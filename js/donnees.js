@@ -1,0 +1,52 @@
+/* Tout ce qui se règle : services, patients, étapes du mandat. Montants en milliers d'euros, durées en jours. */
+export const SEMAINE=40;          // secondes réelles pour une semaine de gestion, à la vitesse 1 : un cycle jour et nuit
+export const JOUR=SEMAINE/7;
+export const N=24;                // côté de la grille
+export const ILE0={x0:5,x1:18,z0:8,z1:21},PONT=12; // le pont arrive au milieu du bord z1
+export const SAL={S:55,M:128};    // coût annuel chargé d'un soignant, d'un médecin
+export const C={R:"#c22d25",B:"#23479a",J:"#f0b91e",V:"#197754",V2:"#4fae88",VI:"#6a3f9c",OR:"#d9662a",RO:"#e88aa8",CI:"#5b9bcf",MA:"#c2409a",GR:"#8d8b85"};
+/* t : côté en cases. lits : places au premier niveau. S, M : effectif nécessaire. cout : construction. ch : charges fixes par an. nivs : niveaux possibles */
+export const SERV={
+urg:{nom:"Urgences",de:"aux urgences",c:C.R,t:3,lits:14,S:20,M:7,cout:4200,j:60,ch:300,nivs:3,quoi:"La porte d'entrée. Un patient garde son box tant qu'aucun lit ne se libère plus loin.",unite:"box",g:"soin"},
+med:{nom:"Médecine",de:"en médecine",c:C.B,t:3,lits:24,S:23,M:4,cout:5200,j:70,ch:260,nivs:3,quoi:"Infections, cœur, diabète. Le service qui vide les urgences, ou les bloque.",unite:"lits",g:"soin"},
+ger:{nom:"Gériatrie",de:"en gériatrie",c:C.J,t:3,lits:24,S:25,M:3,cout:5000,j:70,ch:240,nivs:3,quoi:"Les personnes âgées y restent moins longtemps qu'en médecine, et en sortent mieux.",unite:"lits",g:"soin"},
+chir:{ars:45,nom:"Chirurgie",de:"en chirurgie",c:C.V,t:3,lits:20,S:19,M:3,cout:5000,j:70,ch:250,nivs:3,quoi:"Les lits après l'opération. Sans bloc, ils ne servent à rien.",unite:"lits",g:"soin"},
+bloc:{ars:45,nom:"Bloc opératoire",de:"au bloc",c:C.V2,t:3,lits:2,S:14,M:6,cout:7800,j:100,ch:700,nivs:3,quoi:"La salle d'opération est la ressource la plus chère de l'hôpital. Elle doit tourner.",unite:"salles",g:"tech"},
+ima:{nom:"Imagerie",de:"en imagerie",c:C.CI,t:2,lits:5,S:7,M:2,cout:2600,j:45,ch:260,nivs:3,quoi:"Radio et scanner. Placez-la près des urgences : chaque aller-retour occupe un box.",unite:"créneaux",g:"tech"},
+lab:{nom:"Laboratoire",de:"au laboratoire",c:C.MA,t:2,lits:6,S:6,M:1,cout:1500,j:35,ch:180,nivs:2,quoi:"Pas de résultat, pas de décision. Le patient attend dans son box.",unite:"paillasses",g:"tech"},
+smr:{ars:45,nom:"Soins de suite",de:"en soins de suite",c:C.OR,t:3,lits:30,S:22,M:2,cout:4400,j:65,ch:220,nivs:3,quoi:"La rééducation après l'hôpital. C'est l'aval : il libère les lits de médecine et de gériatrie.",unite:"lits",g:"soin"},
+hdj:{nom:"Hôpital de jour",de:"en hôpital de jour",c:C.CI,t:2,lits:10,S:8,M:2,cout:2200,j:40,ch:120,nivs:3,quoi:"Entré le matin, sorti le soir. Une place sert plusieurs fois par semaine.",unite:"places",g:"soin"},
+mat:{ars:60,nom:"Maternité",de:"à la maternité",c:C.RO,t:2,lits:14,S:18,M:5,cout:4300,j:70,ch:260,nivs:2,quoi:"Des naissances, jour et nuit. Sous 300 par an, l'autorisation peut être retirée.",unite:"lits",g:"soin"},
+rea:{nom:"Soins critiques",de:"en soins critiques",c:C.VI,t:2,lits:8,S:31,M:6,ars:75,cout:5600,j:90,ch:420,nivs:2,quoi:"Pour les patients instables. Peu de lits, beaucoup de soignants.",unite:"lits",g:"soin"},
+dia:{ars:50,nom:"Dialyse",de:"en dialyse",c:C.R,t:2,lits:12,S:10,M:2,cout:2700,j:45,ch:240,nivs:2,quoi:"Trois séances par semaine et par patient, toute l'année. L'activité la plus régulière.",unite:"postes",g:"soin"},
+dim:{nom:"Information médicale",de:"au DIM",c:C.GR,t:2,S:4,M:1,cout:900,j:30,ch:40,nivs:1,quoi:"Le codage des séjours. Un séjour bien codé est payé à son juste prix : recettes +4 %.",g:"appui"},
+rh:{nom:"Maison des équipes",de:"à la maison des équipes",c:C.J,t:2,S:3,M:0,cout:1300,j:35,ch:140,nivs:1,quoi:"Crèche, repos, self de nuit. La fatigue baisse partout, les candidats arrivent plus vite.",g:"appui"},
+ifsi:{nom:"École d'infirmiers",de:"à l'école",c:C.B,t:2,S:6,M:0,cout:2400,j:60,ch:200,nivs:1,quoi:"Une promotion par an, en juillet. Les diplômés restent s'ils connaissent la maison.",g:"appui"},
+log:{nom:"Pharmacie et logistique",de:"à la logistique",c:C.V,t:2,S:9,M:1,cout:1900,j:40,ch:120,nivs:1,quoi:"Achats groupés, stocks, brancardage. Médicaments −12 %, transferts plus rapides.",g:"appui"},
+arb:{nom:"Jardin",de:"au jardin",c:C.V2,t:1,S:0,M:0,cout:40,j:4,ch:2,nivs:1,quoi:"Une case d'arbres et un banc. Les patients patientent mieux autour.",g:"appui"}};
+export const ALLEE=12; // une case d'allée
+/* étapes : [service, durée]. un ? marque la suite facultative et sa probabilité */
+export const PAT={
+bobo:{nom:"Petite blessure",p:54,urg:1,e:[["urg",.13]],r:.13,cv:.02,col:"#ffffff"},
+radio:{nom:"Entorse",p:26,urg:1,e:[["urg",.16],["ima",.06]],r:.24,cv:.04,col:"#ffffff"},
+infection:{nom:"Infection",p:17,urg:1,e:[["urg",.26],["lab",.06],["med",6]],r:3.9,cv:.75,col:C.CI,g:1},
+chute:{nom:"Chute, 84 ans",p:11,urg:1,e:[["urg",.3],["ima",.06],["ger",9],["smr",20,.4]],r:5.3,cv:.8,col:C.J,g:1},
+fracture:{nom:"Fracture",p:6,urg:1,e:[["urg",.2],["ima",.06],["bloc",.16],["chir",5],["smr",20,.25]],r:5.3,cv:1.5,col:C.OR,g:1},
+coeur:{nom:"Infarctus",p:3,urg:1,e:[["urg",.1],["lab",.05],["rea",3],["med",5]],r:8.8,cv:2.3,col:C.R,g:2},
+hanche:{nom:"Prothèse de hanche",prog:1.5,e:[["bloc",.2],["chir",4],["smr",20,.3]],r:6.6,cv:2.4,col:C.V},
+cataracte:{nom:"Chirurgie d'un jour",prog:3.2,e:[["bloc",.07],["hdj",.3]],r:1.55,cv:.4,col:C.V2},
+chimio:{nom:"Séance de chimiothérapie",prog:4,e:[["hdj",.35]],r:.62,cv:.12,col:C.MA},
+naissance:{nom:"Naissance",prog:1.9,e:[["mat",3.8]],r:3.3,cv:.45,col:C.RO},
+dialyse:{nom:"Séance de dialyse",prog:16,e:[["dia",.42]],r:.34,cv:.06,col:C.VI}};
+export const SMR_R=.205; // un jour de soins de suite
+/* quand un service n'existe pas : un autre l'accueille, moins bien, ou le patient est transféré (null) */
+export const REPLI={ger:["med",1.35],chir:["med",1.3],hdj:["chir",2.2],med:null,bloc:null,rea:null,smr:null,mat:null,dia:null,ima:null,lab:null,urg:null};
+/* le déblocage : un but à la fois, chacun ouvre des bâtiments et verse un crédit */
+export const ETAPES=[
+{t:"Ouvrir des lits de médecine",d:"Les urgences soignent, puis transfèrent tout le monde. Sans lits derrière, un hôpital est une salle d'attente.",ok:["med"],ouvre:["med","arb"],prime:0},
+{t:"Donner aux urgences de quoi décider",d:"Une radio, une prise de sang : il faut une imagerie et un laboratoire, tout près des urgences.",ok:["ima","lab"],ouvre:["ima","lab"],prime:800},
+{t:"Ouvrir l'aval",d:"Des patients guéris restent au lit, faute de place ailleurs. Il faut des soins de suite.",ok:["smr"],ouvre:["smr","ger","rh"],prime:1000},
+{t:"Accueillir les personnes âgées dans leur service",d:"En médecine, elles restent un tiers de temps en plus. Ouvrez une gériatrie.",ok:["ger"],ouvre:["dim","log"],prime:1000},
+{t:"Opérer",d:"Un bloc, et des lits de chirurgie pour ceux qui en sortent. L'un sans l'autre bloque tout l'hôpital.",ok:["bloc","chir"],ouvre:["bloc","chir"],prime:2500},
+{t:"Soigner sans garder",d:"L'hôpital de jour libère des lits et des nuits.",ok:["hdj"],ouvre:["hdj","ifsi"],prime:1500},
+{t:"Devenir l'hôpital du territoire",d:"Maternité, dialyse, soins critiques : ouvrez-en deux sur trois.",ok:["mat","dia","rea"],n:2,ouvre:["mat","dia","rea"],prime:3000}];

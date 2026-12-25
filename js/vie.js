@@ -1,0 +1,134 @@
+/* La vie de l'hôpital : ce qui arrive, ce que l'on décide, et ce que cela change dans les flux.
+   Une carte laisse du temps. Sans réponse à l'échéance, son choix par défaut s'applique. */
+import{SERV,PAT}from"./donnees.js";
+import*as M from"./moteur.js";
+const AN=364,B=(E,k)=>E.bats.filter(b=>b.k==k&&b.ok),a=(E,k)=>B(E,k).some(b=>M.actif(E,b)),soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok);
+const nb=(n,m)=>`${n} ${m}${n>1?"s":""}`;
+/* un effet : une clé, une valeur, une durée en jours. Les facteurs se multiplient, les points s'ajoutent */
+const PTS=new Set(["fat","tut","soi","med","usa","dot"]);
+export function effet(E,cle,v,j=9999){(E.tmp??=[]).push({cle,v,fin:E.t+j});calcule(E)}
+function calcule(E){E.tmp=(E.tmp||[]).filter(z=>z.fin>E.t);const m={};for(const{cle,v}of E.tmp)m[cle]=PTS.has(cle)?(m[cle]||0)+v:(m[cle]??1)*v;E.m=m}
+const conf=(E,k,v)=>{E.conf[k]=Math.max(0,Math.min(100,E.conf[k]+v))};
+const abs=(E,v,j)=>{E.absT=E.t+j;soin(E).concat(B(E,"bloc")).forEach(b=>b.abs=v)};
+const eur=k=>Math.abs(k)>=1000?(Math.abs(k)/1000).toLocaleString("fr",{maximumFractionDigits:1})+" M€":Math.round(Math.abs(k))+" 000 €";
+
+/* ---------- les cartes : titre, situation, choix. j : jours pour répondre. d : choix par défaut */
+export const CARTES={
+ete:{t:"Les congés d'été",j:21,d:2,txt:()=>"En juillet et en août, un soignant sur sept sera absent. Les patients, eux, ne prennent pas de congés.",c:[
+ {t:"Fermer un lit sur six, partout",e:"Les équipes tiennent. Les urgences attendent davantage.",f:E=>{abs(E,.14,62);soin(E).forEach(b=>{if(b.k!="urg"&&b.k!="rea"){b.avant=b.ouv;M.regleLits(E,b,Math.round(b.ouv*.84))}});E.rouvre=E.t+62;return"Les lits rouvriront le 1er septembre."}},
+ {t:"Remplacer par de l'intérim",e:E=>`Environ ${eur(E.bats.reduce((s,b)=>s+b.s,0)*.14*55*2.1/6)} pour l'été.`,f:E=>{abs(E,.14,62);E.bats.forEach(b=>{if(b.s&&!b.int)b.int=2});return"Les remplaçants arrivent, au double du tarif."}},
+ {t:"Rappeler sur les repos",e:"Gratuit cet été. La fatigue présentera la facture à l'automne.",f:E=>{effet(E,"fat",17,95);conf(E,"soi",-5);return"Les postes sont tenus par les mêmes agents."}}]},
+tarif:{t:"La campagne tarifaire",j:21,d:0,txt:E=>`Tous les hôpitaux ont soigné davantage. L'enveloppe nationale, elle, est fixée d'avance : le prix de chaque séjour baisse de ${E.baisse.toLocaleString("fr")} %.`,avant:E=>{E.baisse=[.6,.9,1.2,.8,1.4][M.annee(E)%5]},c:[
+ {t:"Absorber la baisse",e:"Rien ne change ce matin. Il faudra soigner un peu plus pour gagner autant.",f:E=>{E.tarif=(E.tarif||1)*(1-E.baisse/100);return"Le nouveau tarif s'applique depuis le 1er mars."}},
+ {t:"Revoir les actes inutiles avec les médecins",e:"Séjours plus courts, dépenses en baisse. Demande une confiance médicale de 50.",si:E=>E.conf.med>=50,f:E=>{E.tarif=(E.tarif||1)*(1-E.baisse/100);effet(E,"los",.96);conf(E,"med",-3);return"Les durées de séjour reculent de 4 %, sans fermer un lit."}}]},
+eau:{t:"Bouteilles d'eau",j:28,d:2,txt:()=>"177 000 bouteilles en plastique par an. Un médecin propose de les remplacer par des carafes.",c:[
+ {t:"Partout, dès lundi",e:"Le plus rapide.",f:E=>{conf(E,"soi",-4);E.eau=0;return"Il manquait des carafes, des bouchons et l'accord des étages. Tout le monde est revenu aux bouteilles."}},
+ {t:"Deux services volontaires, puis les autres",e:"Un an avant de voir l'économie.",f:E=>{effet(E,"soi",3,728);effet(E,"dot",35);E.eau=1;return"Les volontaires ont corrigé les défauts avant tout le monde. La mesure s'étend."}},
+ {t:"Plus tard",e:"",f:()=>"La proposition repart dans un tiroir."}]},
+banderole:{t:"Une voiture sur la pelouse",j:4,d:2,objet:"voiture",txt:()=>"Un ancien patient, en conflit avec un autre hôpital, a garé sa voiture devant l'entrée et déplié une banderole. Aucun danger constaté. Il parle de douleurs.",c:[
+ {t:"Faire enlever la voiture",e:"La pelouse est libre dans l'heure.",f:E=>{conf(E,"usa",-9);conf(E,"soi",-3);return"La dépanneuse a été filmée. La banderole compte maintenant douze signataires."}},
+ {t:"Aller lui parler",e:"Une heure de votre temps. Accès des pompiers vérifié, évaluation médicale proposée.",f:E=>{conf(E,"usa",5);return"Un médecin l'a reçu. Il a replié sa banderole lui-même."}},
+ {t:"Attendre",e:"",f:E=>{conf(E,"usa",-4);return"Il est resté quatre jours. La presse locale, une matinée."}}]},
+greve:{t:"Préavis de grève",j:5,d:2,txt:()=>"Cinq jours francs avant la grève. La loi oblige à négocier pendant le préavis. Les équipes demandent des repos garantis.",c:[
+ {t:"Garantir les repos, avec un pool de volontaires",e:"250 000 € par an. La fatigue baisse partout.",f:E=>{effet(E,"dot",-250);effet(E,"fat",-9);conf(E,"soi",14);return"Le préavis est levé. Les rappels sur repos s'arrêtent."}},
+ {t:"Verser une prime",e:"400 000 €, une fois.",f:E=>{M.verse(E,-400);conf(E,"soi",8);effet(E,"soi",6,180);return"Le préavis est levé. Les plannings n'ont pas changé."}},
+ {t:"Laisser la grève commencer",e:"Un tiers des postes vides pendant trois semaines, hors service minimum.",f:E=>{abs(E,.33,21);conf(E,"soi",-6);return"Les agents indispensables sont assignés un par un. Le reste de l'hôpital ralentit."}}]},
+panne:{t:"La clinique ferme ses urgences",j:21,d:1,txt:()=>"De l'autre côté du pont, la clinique arrête ses urgences le mois prochain. Ses patients viendront chez vous.",c:[
+ {t:"Signer une convention avec le petit hôpital voisin",e:"300 000 € par an. Il reprend une partie de vos patients guéris.",f:E=>{E.pop*=1.14;effet(E,"dot",-300);effet(E,"los",.95);return"Vos patients sortent plus vite. Le voisin a retrouvé de l'activité."}},
+ {t:"Les accueillir seul",e:"Un patient de plus sur sept, sans moyen nouveau.",f:E=>{E.pop*=1.14;conf(E,"usa",3);return"Les premières ambulances sont arrivées avant le courrier."}},
+ {t:"Demander des moyens à l'ARS",e:"Une dotation si sa confiance dépasse 55.",f:E=>{E.pop*=1.14;if(E.conf.tut>=55){effet(E,"dot",600);return"L'ARS accorde 600 000 € par an."}conf(E,"tut",-3);return"L'ARS répond qu'elle étudiera la demande, une fois vos comptes redressés."}}]},
+normes:{t:"Remettre les urgences aux normes",j:28,d:1,txt:()=>"La commission de sécurité donne un an. Il faut travailler dans un service qui ne ferme jamais.",c:[
+ {t:"Par moitié, en restant ouvert",e:"900 000 €, et la moitié des box fermée dix semaines.",f:E=>{M.verse(E,-900);const u=B(E,"urg")[0];if(u){u.avant=u.ouv;M.regleLits(E,u,Math.ceil(u.ouv/2));E.rouvre=E.t+70}return"Le chantier avance derrière une cloison."}},
+ {t:"La nuit et les week-ends",e:"1,6 M€. Aucun box fermé, des équipes qui dorment mal.",f:E=>{M.verse(E,-1600);effet(E,"fat",8,130);return"Les urgences restent ouvertes, au son des perceuses."}},
+ {t:"Demander un délai",e:"L'ARS s'en souviendra pour vos autorisations.",f:E=>{conf(E,"tut",-14);return"Un an de plus. La commission reviendra."}}]},
+cyber:{t:"Les écrans sont noirs",j:2,d:1,crise:1,txt:()=>"Un logiciel malveillant chiffre les serveurs depuis 4 h du matin. Les compteurs de l'hôpital ne répondent plus, les vôtres non plus.",c:[
+ {t:"Isoler tout le réseau et passer au papier",e:"Le retour sera lent, et sûr. Les patients restent un peu plus longtemps.",f:E=>{E.noir=E.t+(E.sauve?24:46);effet(E,"los",1.12,E.sauve?24:46);return"L'ARS et l'agence de sécurité des systèmes sont prévenues. Il vous reste vos yeux : les fenêtres allumées sont des lits occupés."}},
+ {t:"Garder les serveurs utiles en marche",e:"Les écrans pourraient revenir plus tôt.",f:E=>{E.noir=E.t+70;effet(E,"los",1.18,70);M.verse(E,-500);return"L'attaque s'est étendue pendant la nuit. Il faut tout reconstruire."}}]},
+sauvegarde:{t:"Un exercice de panne informatique",j:28,d:1,txt:()=>"Le responsable informatique propose une journée sans écran, et des sauvegardes hors réseau.",c:[
+ {t:"Faire l'exercice",e:"180 000 €, et une journée pénible.",f:E=>{M.verse(E,-180);E.sauve=1;return"Trois services n'avaient plus de formulaires papier. Ils en ont."}},
+ {t:"Reporter",e:"",f:()=>"L'agenda est chargé pour tout le monde."}]},
+canicule:{t:"Alerte canicule",j:5,d:1,txt:E=>`Dix jours à plus de 36 degrés. Les personnes âgées arriveront d'abord.${B(E,"arb").length>=5?" Vos jardins gardent de l'ombre autour des services.":""}`,c:[
+ {t:"Rafraîchir une salle par service",e:"120 000 €.",f:E=>{M.verse(E,-120);effet(E,"p:chute",1.4,14);conf(E,"usa",3);return"Les chambres du dernier étage ont été vidées à temps."}},
+ {t:"Appliquer le protocole habituel",e:"",f:E=>{const j=B(E,"arb").length>=5;effet(E,"p:chute",j?1.4:2.1,16);effet(E,"fat",j?3:9,20);return j?"Les arbres plantés les années passées ont fait une partie du travail.":"Il a fait 31 degrés dans les chambres, la nuit."}}]},
+grippe:{t:"La grippe monte",j:14,d:2,crise:1,txt:()=>"Le SAMU et les médecins de ville comptent deux fois plus de fièvres. Le pic est attendu dans trois semaines.",c:[
+ {t:"Garder dix lits prêts",e:"L'activité programmée s'arrête cinq semaines. Les recettes aussi.",f:E=>{E.stopProg=E.t+35;E.pret=1;effet(E,"p:infection",1.5,42);return"Les opérations non urgentes sont reportées."}},
+ {t:"Vacciner et former les équipes",e:"90 000 €. Moins d'absences pendant le pic.",f:E=>{M.verse(E,-90);E.pret=2;effet(E,"p:infection",1.5,42);effet(E,"fat",-6,45);return"Quatre agents sur dix se font vacciner. L'an dernier, deux."}},
+ {t:"Attendre de voir",e:"",f:E=>{E.pret=0;abs(E,.1,30);effet(E,"p:infection",1.5,42);return"Un soignant sur dix est malade la semaine suivante."}}]},
+certif:{t:"La certification approche",j:28,d:1,txt:()=>"Une visite dans trois mois. Les évaluateurs choisiront un patient et referont son trajet, pas à pas.",c:[
+ {t:"Refaire le trajet d'un patient avec les équipes",e:"60 000 €, et des vérités utiles.",f:E=>{M.verse(E,-60);effet(E,"los",.97,364);conf(E,"soi",4);return"Entre les urgences et l'étage, personne ne savait qui prévenait qui."}},
+ {t:"Mettre à jour les classeurs",e:"Trois cents pages.",f:E=>{conf(E,"soi",-3);return"Les classeurs sont parfaits. Ils ne marchent pas."}}]},
+depart:{t:"Votre poste est publié",j:28,d:1,txt:()=>"Vous quittez l'hôpital le 31 décembre. Il continuera sans vous : que laissez-vous derrière ?",c:[
+ {t:"Un an de tuilage avec les chefs de service",e:"Vos règles deviennent les leurs.",f:E=>{E.relais=1;conf(E,"med",5);conf(E,"soi",5);return"Les décisions prises avec les équipes leur survivront."}},
+ {t:"Un dernier grand chantier",e:"1 M€ de l'ARS, à dépenser avant de partir.",f:E=>{E.argent+=1000;E.relais=0;return"Le ruban sera coupé en votre absence."}}]}};
+/* le calendrier du mandat : [année, jour, carte, condition] */
+const CAL=[[1,152,"ete",E=>soin(E).length>1],[2,2,"grippe"],[2,66,"tarif"],[2,110,"sauvegarde"],[2,152,"ete"],[2,250,"banderole"],[3,20,"normes"],[3,66,"tarif"],[3,118,"eau"],[3,152,"ete"],[3,215,"cyber"],[4,6,"grippe"],[4,66,"tarif"],[4,95,"panne"],[4,152,"ete"],[4,196,"canicule"],[5,12,"certif"],[5,66,"tarif"],[5,152,"ete"],[5,240,"depart"]];
+/* chaque année pose son problème */
+export const ANNEES=[["Tenir","Le bâtiment est neuf et vide. Ouvrez des lits, sans vider la caisse."],["Trouver des équipes","Les hôpitaux voisins recrutent aussi. Les candidats seront un quart de moins, toute l'année."],["Bâtir sans fermer","La commission de sécurité s'annonce. Il faudra faire des travaux pendant que les patients arrivent."],["Compter avec le territoire","La clinique d'en face va mal. Ce qui ferme là-bas arrive ici par le pont."],["Laisser une maison qui tient","La certification, puis votre départ. Après vous, l'hôpital vivra un an sans vous."]];
+
+export function vie(E,dt){const j=Math.floor(E.t);E.cartes??=[];E.fait??={};if(j!=E.jv){E.jv=j;calcule(E);const an=M.annee(E),d=j%AN;
+  for(const[y,q,k,si]of CAL)if(an==y&&d>=q&&d<q+21&&!E.fait[y+k]){if(k=="grippe"||!CARTES[k].crise||calmeE(E)){E.fait[y+k]=1;if(!si||si(E))pose(E,k)}}
+  if(E.conf.soi<33&&(E.greveT||-999)<j-300&&an>1){E.greveT=j;pose(E,"greve")}
+  if(an==2&&!E.fait.rec){E.fait.rec=1;effet(E,"rec",.75,AN)}
+  if(E.absT&&E.t>=E.absT){E.absT=0;E.bats.forEach(b=>{b.abs=0;if(b.int==2)b.int=0})}
+  if(E.rouvre&&E.t>=E.rouvre){E.rouvre=0;E.bats.forEach(b=>{if(b.avant){M.regleLits(E,b,Math.max(b.ouv,b.avant));b.avant=0}});E.ev.push(["dit","Les lits fermés rouvrent."])}
+  if(E.stopProg&&E.t>=E.stopProg)E.stopProg=0;
+  if(E.noir&&E.t>=E.noir){E.noir=0;E.ev.push(["dit","Les écrans se rallument. Certains chiffres vous manquaient, d'autres non."])}
+  if((an==2||an==4)&&d>=24&&d<40&&d%7==4&&!E.fait["nuit"+an]&&E.bats.length>4){E.fait["nuit"+an]=1;nuit(E)}
+  if(an==5&&d==110&&!E.fait.visite){E.fait.visite=1;visite(E)}
+  for(const c of[...E.cartes])if(E.t>=c.fin)repond(E,c,CARTES[c.k].d)}
+ if(E.nuit)veille(E)}
+const calmeE=E=>E.argent>-1200;
+export function pose(E,k){const c={id:E.nid++,k,t0:E.t,fin:E.t+CARTES[k].j};CARTES[k].avant?.(E);E.cartes.push(c);E.ev.push(["carte",c.id])}
+export function repond(E,c,i){const C=CARTES[c.k],o=C.c[i];if(o.si&&!o.si(E))return null;E.cartes=E.cartes.filter(z=>z!=c);const r=o.f(E);calcule(E);(E.memo??=[]).push({t:E.t,k:c.k,i,r});E.ev.push(["reponse",C.t,r]);return r}
+
+/* ---------- la nuit sans lit : l'heure remplace la semaine, sur l'hôpital tel qu'il est bâti */
+export const heure=E=>17+(E.t-E.nuit.t0)*24;
+export const hh=h=>`${Math.floor(h)%24} h${h%1>.02?" "+String(Math.floor(h%1*60)).padStart(2,"0"):""}`;
+const lib=(E,k)=>B(E,k).reduce((s,b)=>s+Math.max(0,M.libres(E,b)),0),att=E=>E.pats.filter(p=>p.et=="bloque"&&B(E,"urg").some(b=>b.id==p.b)).length;
+export function nuit(E){E.nuit={t0:E.t,i:0,q:0,log:[],av:{tr:E.an.transf,gr:E.an.graves,pa:E.an.partis,so:E.sorties}};effet(E,"vague",1.35,.42);effet(E,"p:infection",2.2,.6);effet(E,"p:chute",1.6,.6);
+ for(let i=0;i<14;i++)M.arrive(E,["infection","infection","chute","radio","infection","bobo","chute","coeur"][i%8]);E.ev.push(["nuit"])}
+const note=(E,t)=>E.nuit.log.push([hh(heure(E)),t]);
+/* les moments où le directeur de garde décide de moyens. Les médecins gardent les priorités et les sorties */
+export const GARDE=[
+{h:17.4,t:E=>`${E.pats.filter(p=>p.et!="marche"||!p.sort).filter(p=>B(E,"urg").some(b=>b.id==p.b||b.id==p.dest)).length} patients aux urgences`,x:E=>`Les médecins estiment qu'il faudra hospitaliser la moitié d'entre eux. Il reste ${nb(lib(E,"med"),"lit")} en médecine et ${lib(E,"chir")} en chirurgie.`,c:[
+ {t:"Appeler les services pour connaître les sorties possibles",e:"Les médecins décident des sorties. Vous organisez les transports.",f:E=>{let n=0;for(const p of E.pats)if(p.et=="soin"&&p.f<1.3&&!["urg","bloc","ima","lab"].includes(E.bats.find(b=>b.id==p.b)?.k)){p.f=.03+n*.012;n++}return n?`${n} sortie${n>1?"s validées":" validée"} par les médecins. ${n>1?"Ces lits se libèrent":"Ce lit se libère"} avant 20 h.`:"Aucune sortie n'est possible ce soir."}},
+ {t:"Rappeler des soignants sur leurs repos",e:"Les lits sans équipe s'ouvrent. La fatigue monte pour des semaines.",f:E=>{let n=0;for(const b of soin(E)){const v=M.cible(b,"S")-b.s*(1-(b.abs||0));if(v>0){b.rap=Math.ceil(v);n+=b.rap}b.fat+=6}E.finRap=E.t+3;return n?`${nb(n,"agent")} ${n>1?"reviennent":"revient"} pour la nuit.`:"Les équipes étaient au complet. Elles ont compris le message."}},
+ {t:"Laisser les urgences gérer",e:"",f:()=>"Vous laissez votre numéro au cadre de garde."}]},
+{h:21,t:()=>"L'étage de médecine se remplit",x:E=>`${lib(E,"med")} lit${lib(E,"med")>1?"s libres":" libre"} en médecine, ${lib(E,"chir")} en chirurgie. ${nb(att(E),"patient")} ${att(E)>1?"attendent":"attend"} un lit dans un box.`,c:[
+ {t:"Ouvrir tous les lits de chirurgie à la médecine",e:"Les box se vident tout de suite.",f:E=>{E.garde=0;E.nuit.ch=0;effet(E,"cellule",1,.6);return"Les patients montent en chirurgie."}},
+ {t:"Garder deux lits de chirurgie pour la nuit",e:"Deux personnes de plus dormiront aux urgences.",f:E=>{E.garde=2;E.nuit.ch=1;return"Deux lits restent vides, et tout le monde vous demande pourquoi."}},
+ {t:"Déclencher le plan de mobilisation interne",e:"Renforts et lits d'appoint. L'ARS est informée sans délai.",f:E=>{E.nuit.plan=1;E.garde=2;E.nuit.ch=1;for(const b of soin(E)){b.fat+=5;if(b.s<M.cible(b,"S"))b.rap=M.cible(b,"S")-b.s}E.finRap=E.t+3;M.verse(E,-140);return"Le niveau 1 est déclenché. L'ARS prévient le préfet."}}]},
+{h:25,t:()=>"Une péritonite, au bloc maintenant",x:E=>{const l=lib(E,"chir");return a(E,"bloc")?`Le chirurgien opère dans vingt minutes. ${l>0?`Il reste ${nb(l,"lit")} en chirurgie pour le réveil.`:"Il ne reste aucun lit de chirurgie pour le réveil."}`:"Il n'y a pas de bloc ici. Il faut trouver un hôpital qui opère."},c:[
+ {t:"Lui donner un lit de chirurgie",e:"",si:E=>a(E,"bloc")&&lib(E,"chir")>0,f:E=>{M.arrive(E,"fracture");conf(E,"med",5);E.nuit.perit=1;return"Opéré à 1 h 40, réveillé dans un vrai lit."}},
+ {t:"Demander un lit au CHU, de l'autre côté du pont",e:"Quarante minutes d'ambulance.",f:E=>{E.an.transf++;E.transf++;E.nuit.perit=0;conf(E,"med",-2);return"Le CHU a dit oui à 1 h 25. L'équipe a attendu près du téléphone."}},
+ {t:"Le garder en salle de réveil jusqu'au matin",e:"Une infirmière du bloc ne rentrera pas chez elle.",si:E=>a(E,"bloc"),f:E=>{B(E,"bloc").forEach(b=>b.fat+=14);E.nuit.perit=1;return"Opéré à temps. Le bloc commencera en retard demain."}}]}];
+function veille(E){const N=E.nuit,h=heure(E),g=GARDE[N.i];if(g&&h>=g.h&&!N.q){N.q=1;E.ev.push(["garde"])}if(h>=31){N.fini=1;N.res={tr:E.an.transf-N.av.tr,gr:E.an.graves-N.av.gr,pa:E.an.partis-N.av.pa,so:E.sorties-N.av.so};E.derniere=N;E.nuit=null;E.garde=0;E.bats.forEach(b=>b.rap=0);E.ev.push(["matin"])}}
+export function decideNuit(E,i){const N=E.nuit,g=GARDE[N.i],o=g.c[i];if(o.si&&!o.si(E))return;const r=o.f(E);note(E,`${o.t}. ${r}`);N.i++;N.q=0;return r}
+/* le retour d'expérience : une seule leçon devient une règle */
+export const LECONS=[
+{t:"Une cellule qui suit les lits à chaque heure",e:"200 000 € par an. Un lit libre est trouvé deux fois plus vite.",f:E=>{effet(E,"cellule",1);effet(E,"dot",-200)}},
+{t:"Un accord avec le voisin pour l'aval",e:"150 000 € par an. Les séjours raccourcissent de 3 %.",f:E=>{effet(E,"los",.97);effet(E,"dot",-150)}},
+{t:"Un pool de volontaires pour les renforts",e:"180 000 € par an. La fatigue recule partout.",f:E=>{effet(E,"fat",-6);effet(E,"dot",-180)}},
+{t:"Classer la main courante",e:"Gratuit. Tout le monde est fatigué.",f:()=>{}}];
+export function retiens(E,i){LECONS[i].f(E);(E.lecons??=[]).push(LECONS[i].t);calcule(E)}
+
+/* ---------- la certification : un patient réel, son trajet réel */
+export function visite(E){const L=E.pats.filter(p=>p.h&&p.h.length>1&&p.et!="marche").sort((x,y)=>y.h.length-x.h.length),p=L[0]||E.pats.find(p=>p.h);if(!p)return;const pas=p.h.map(([b,t,w,hors])=>{const z=E.bats.find(q=>q.id==b);if(!z)return null;const D=SERV[z.k],q=[];if(z.k=="urg")q.push([w<.17,w<.17?`Vu en ${Math.max(5,Math.round(w*24*60/5)*5)} minutes`:`A attendu ${Math.round(w*24)} heures à la porte`]);else if(w>.02)q.push([w<.25,w<.25?"Place trouvée le jour même":`Bloqué ${Math.round(w*24)} heures, faute de place`]);
+  if(hors)q.push([0,`Hébergé ${D.de}, loin de son service`]);const s=M.cible(z,"S")-z.s;q.push([s<=1,s<=1?"Équipe au complet":`${s} postes vides`]);if(z.fat>60)q.push([0,`Fatigue de l'équipe à ${Math.round(z.fat)} %`]);if(D.g=="soin"&&z.k!="urg")q.push([M.places(E,z)>z.occ-1,"Chambre et matériel conformes"]);return{b,q}}).filter(Boolean);
+ const T=pas.flatMap(z=>z.q),n=T.filter(q=>q[0]).length;E.visite={p:PAT[p.k].nom,pas,ok:n,sur:T.length,note:n/T.length>=.8?"Certifié":n/T.length>=.55?"Certifié sous conditions":"Non certifié"};const v=E.visite.note;if(v=="Certifié"){effet(E,"tut",10,728);effet(E,"dot",350,728);conf(E,"soi",5)}else if(v[0]=="N"){effet(E,"tut",-14,728);conf(E,"soi",-5)}E.ev.push(["visite"])}
+
+/* ---------- le budget prévisionnel : un pari, comparé un an plus tard */
+export function prevoit(E){const p=E.passe.at(-1);if(!p)return null;const chant=E.bats.filter(b=>!b.ok||b.val&&b.c0==null);return{act:0,pers:0,dep:0,base:{rec:p.rec,dot:M.DOT(E),pers:p.pers+p.int,dep:p.med+p.ch,am:p.am,fin:p.fin}}}
+export const totalPrevu=B=>{const b=B.base;return b.rec*(1+B.act/100)+b.dot-b.pers*(1+B.pers/100)-b.dep*(1+B.dep/100)-b.am-b.fin};
+export function depose(E,B){const t=totalPrevu(B),b=B.base,pr=b.rec*(1+B.act/100)+b.dot;E.eprd={...B,res:t,an:M.annee(E)};if(t<-pr*.03){conf(E,"tut",-8);E.redress=1;return`Un déficit de plus de 3 % des produits. L'ARS demande un plan de redressement.`}E.redress=0;conf(E,"tut",2);return"Transmis à l'ARS. Sans réponse sous trente jours, il est approuvé."}
+export function juge(E,p){const e=E.eprd;if(!e||e.an!=E.passe.length)return null;const ec=p.res-e.res,part=Math.abs(ec)/(p.rec+p.dot);if(part<.02){effet(E,"tut",9,364);effet(E,"dot",300,364)}else if(part>.05)conf(E,"tut",-6);return{ec,part,prevu:e.res}}
+/* pourquoi le résultat a changé : les trois écarts les plus lourds, dits par leur cause */
+export function explique(E,n){const x=E.passe[n-1],y=E.passe[n-2];if(!y)return[];const L=[],k=(v,t)=>L.push([v,t]),rt=(x.tarif||1)/(y.tarif||1);const prix=x.rec*(1-1/rt);if(Math.abs(prix)>20)k(prix,"Le prix des séjours a baissé");k(x.rec-y.rec-prix,x.rec>y.rec?(x.sorties>y.sorties?`${nb(x.sorties-y.sorties,"patient")} de plus`:"Des soins plus lourds"):"Moins de soins facturés");k(y.pers-x.pers,x.pers>y.pers?"Des équipes plus nombreuses":"Des postes en moins ou vides");k(y.int-x.int,x.int>y.int?"L'intérim":"Moins d'intérim");k(y.med-x.med,"Les médicaments et le matériel, qui suivent l'activité");k(y.ch+y.am+y.fin-x.ch-x.am-x.fin,"Les murs : énergie, entretien, amortissements, intérêts");k(x.dot-y.dot,x.dot>y.dot?"Les dotations":"Des engagements pris, retirés des dotations");return L.filter(z=>Math.abs(z[0])>25).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,4)}
+
+/* ---------- la fin : un an sans vous. Personne ne répond aux cartes, personne ne règle rien */
+export function sansVous(E){const av=E.passe.at(-1);E.seul=1;E.cartes=[];if(!E.relais){effet(E,"soi",-10,364);effet(E,"med",-10,364)}const fin=E.t+363.9;return{av,pas:(n)=>{while(n-->0&&E.t<fin+.2){M.avance(E,.05);E.jv!=Math.floor(E.t)&&(E.jv=Math.floor(E.t),calcule(E))}return E.t>=fin+.15},frac:()=>1-(fin-E.t)/364}}
+export function verdict(E,av){const p=E.passe.at(-1),pr=p.rec+p.dot;return[
+ ["Les patients",p.partis<av.partis*1.15&&p.partis/(p.sorties+p.partis)<.18,`${p.sorties.toLocaleString("fr")} soignés, ${p.partis.toLocaleString("fr")} repartis sans être vus`],
+ ["Les équipes",p.conf.soi>=45,`Confiance à ${Math.round(p.conf.soi)}, ${nb(p.parS,"départ")} dans l'année`],
+ ["Les comptes",p.res>-pr*.03&&p.argent>-1000,`Résultat de ${p.res<0?"−":"+"}${eur(p.res)}`],
+ ["La maison",p.res>=av.res-pr*.03&&p.conf.med>=av.conf.med-10,p.res>=av.res-pr*.03?"Elle a tenu sans vous":"Elle reposait sur vous"]]}

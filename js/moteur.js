@@ -1,0 +1,175 @@
+/* Le moteur : il fait vivre l'hôpital, sans rien dessiner. Une seule règle au centre :
+   un patient occupe une place tant que la suivante n'est pas libre. Un lit ne sert que s'il est bâti, autorisé, doté et financé. */
+import{N,ILE0,PONT,SAL,SERV,ALLEE,PAT,SMR_R,REPLI,ETAPES}from"./donnees.js";
+const lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),AN=364,VIT=38; // l'année compte 52 semaines ; VIT : distance parcourue en un jour
+export const T=2.2; // côté d'une case, en unités de la carte
+let R=Math.random;export const graine=g=>{R=()=>(g=g*16807%2147483647)/2147483647};
+const ent=l=>(l|0)+(R()<l%1?1:0);
+const ix=(x,z)=>z*N+x;
+
+export function neuf(){
+ const E={t:0,vit:1,argent:15000,ile:{...ILE0},g:new Array(N*N).fill(0),bats:[],pats:[],nid:1,dette:[],liste:{},ev:[],
+  conf:{soi:55,med:55,usa:55,tut:60},cand:{S:0,M:0},an:compte(),passe:[],sem:[],sorties:0,partis:0,transf:0,graves:0,pop:1,vus:{},cles:{},attU:.05,tuto:0};
+ for(const[k,c]of Object.entries(PAT))if(c.prog)E.liste[k]=0;
+ for(let z=12;z<=ILE0.z1;z++)E.g[ix(PONT,z)]=1;for(let x=8;x<=16;x++)E.g[ix(x,15)]=1;
+ const u=poseLibre(E,"urg",13,16);u.s=20;u.m=7;return E}
+/* les compteurs d'une année */
+const compte=()=>({rec:0,dot:0,pers:0,int:0,med:0,ch:0,fin:0,am:0,sorties:0,partis:0,transf:0,graves:0,entS:0,parS:0});
+function poseLibre(E,k,x,z){const D=SERV[k],b={id:E.nid++,k,x,z,niv:1,ok:1,s:0,m:0,ouv:D.lits||0,occ:0,res:0,file:[],fat:30,int:0,prio:0,c:{rec:0,vari:0,n:0,pers:0,jl:0},c0:null,att:0,bl:0,ch:null,ars:null};
+ for(let j=0;j<D.t;j++)for(let i=0;i<D.t;i++)E.g[ix(x+i,z+j)]=-b.id;E.bats.push(b);E.carte=null;return b}
+
+/* ---------- le terrain */
+export const dansIle=(E,x,z)=>x>=E.ile.x0&&x<=E.ile.x1&&z>=E.ile.z0&&z<=E.ile.z1;
+export const caseA=(E,x,z)=>dansIle(E,x,z)?E.g[ix(x,z)]:null;
+export function peutPoser(E,k,x,z){const t=SERV[k].t;for(let j=0;j<t;j++)for(let i=0;i<t;i++)if(caseA(E,x+i,z+j)!==0)return false;return true}
+const voisins=(E,b)=>{const t=SERV[b.k].t,L=[];for(let i=0;i<t;i++)for(const[x,z]of[[b.x+i,b.z-1],[b.x+i,b.z+t],[b.x-1,b.z+i],[b.x+t,b.z+i]])if(caseA(E,x,z)===1)L.push(ix(x,z));return L};
+/* les distances à pied : une carte par destination, refaite quand le plan change */
+function carte(E){const G=E.carte={d:{},sortie:null};const vague=S=>{const d=new Int16Array(N*N).fill(-1),q=[...S];for(const c of q)d[c]=0;for(let h=0;h<q.length;h++){const c=q[h],x=c%N,z=c/N|0;for(const[a,b]of[[x+1,z],[x-1,z],[x,z+1],[x,z-1]])if(caseA(E,a,b)===1&&d[ix(a,b)]<0){d[ix(a,b)]=d[c]+1;q.push(ix(a,b))}}return d};
+ G.sortie=vague([ix(PONT,E.ile.z1)]);for(const b of E.bats)G.d[b.id]=vague(voisins(E,b));return G}
+const plan=E=>E.carte||carte(E);
+export const relie=(E,b)=>{const d=plan(E).sortie;return voisins(E,b).some(c=>d[c]>=0)};
+export const porte=(E,b)=>{const d=plan(E).sortie,L=voisins(E,b).filter(c=>d[c]>=0).sort((a,c)=>d[a]-d[c]);return L[0]??null};
+export const distance=(E,a,b)=>{const p=porte(E,a);return p==null?-1:plan(E).d[b.id][p]};
+
+/* ---------- les places : bâties, autorisées, dotées, ouvertes */
+export const besoin=(b,q)=>SERV[b.k][q]*b.niv;
+export const baties=b=>(SERV[b.k].lits||0)*b.niv;
+export const cible=(b,q)=>{const D=SERV[b.k];return D.lits?Math.ceil(besoin(b,q)*b.ouv/baties(b)):besoin(b,q)};
+export const actif=(E,b)=>!!b.ok&&!(b.ars>E.t)&&relie(E,b);
+export function dotees(b){const n=baties(b),s=(b.s*(1-(b.abs||0))+(b.is||0)+(b.rap||0))/besoin(b,"S"),m=besoin(b,"M")?(b.m+(b.im||0))/besoin(b,"M"):1;return Math.min(b.ouv,Math.floor(n*Math.min(1,s,m)+(n<5?.34:.02)))}
+export const places=(E,b)=>actif(E,b)?dotees(b):0;
+const court={ima:1,lab:1,bloc:1}; // des gestes brefs : une salle d'attente alimente la salle, le trajet ne la bloque pas
+export const libres=(E,b)=>places(E,b)*(court[b.k]?3:1)-b.occ-b.res;
+export const appui=(E,k)=>E.bats.some(b=>b.k==k&&actif(E,b)&&b.s>=besoin(b,"S")*.5);
+
+/* ---------- les décisions du joueur */
+export const coutTotal=(k,niv=1)=>Math.round(SERV[k].cout*(niv>1?.62:1));
+export const peutPayer=(E,c)=>E.argent-c>-400&&!E.gel;
+export function construit(E,k,x,z){const c=coutTotal(k);if(!peutPayer(E,c)||!peutPoser(E,k,x,z))return null;const D=SERV[k],L=D.g=="appui"&&k=="arb"?[]:trace(E,k,x,z)||[],b=poseLibre(E,k,x,z);for(const c of L)E.g[c]=1;E.argent-=c+L.length*ALLEE;b.ok=0;b.ch={d:E.t,f:E.t+D.j,niv:1};if(D.ars)b.ars=E.t+D.ars*(E.conf.tut<40?1.7:1);b.val=c;return b}
+/* l'allée la plus courte entre un bâtiment, réel ou envisagé, et le réseau : les cases à tracer, ou null */
+export function trace(E,k,x,z){const t=SERV[k].t,dans=(a,b)=>a>=x&&a<x+t&&b>=z&&b<z+t,d=plan(E).sortie,av=new Map,q=[];const met=(a,b,de)=>{if(dans(a,b)||av.has(ix(a,b)))return;const v=caseA(E,a,b);if(v===0||v===1&&d[ix(a,b)]>=0){av.set(ix(a,b),de);q.push([a,b])}};
+ for(let i=0;i<t;i++)for(const[a,b]of[[x+i,z+t],[x+i,z-1],[x-1,z+i],[x+t,z+i]])met(a,b,-1);
+ for(let h=0;h<q.length;h++){const[a,b]=q[h],c=ix(a,b);if(E.g[c]===1){const L=[];let k=c;while(k>=0){if(E.g[k]!==1)L.push(k);k=av.get(k)}return L}for(const[u,v]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])met(u,v,c)}return null}
+export function agrandit(E,b){const D=SERV[b.k],c=coutTotal(b.k,2);if(!b.ok||b.ch||b.niv>=D.nivs||!peutPayer(E,c))return 0;E.argent-=c;b.val=(b.val||0)+c;b.ch={d:E.t,f:E.t+D.j*.6,niv:b.niv+1};return 1}
+export function allee(E,x,z){if(caseA(E,x,z)!==0||E.argent<ALLEE)return 0;E.g[ix(x,z)]=1;E.argent-=ALLEE;E.carte=null;return 1}
+export function enleve(E,x,z){const v=caseA(E,x,z);if(v===1){if(x==PONT&&z==E.ile.z1)return 0;E.g[ix(x,z)]=0;E.carte=null;return 1}return 0}
+export function ferme(E,b){if(E.pats.some(p=>p.b==b.id||p.base==b.id||p.dest==b.id))return 0;for(let i=0;i<E.g.length;i++)if(E.g[i]==-b.id)E.g[i]=0;E.bats.splice(E.bats.indexOf(b),1);E.volantS=(E.volantS||0)+b.s;E.volantM=(E.volantM||0)+b.m;E.carte=null;return 1}
+export const prixIle=E=>1500+900*(E.vus.ile||0);
+export function etend(E,c){const i=E.ile,p=prixIle(E);if(!peutPayer(E,p))return 0;if(c=="o"&&i.x0>0)i.x0=Math.max(0,i.x0-3);else if(c=="e"&&i.x1<N-1)i.x1=Math.min(N-1,i.x1+3);else if(c=="n"&&i.z0>0)i.z0=Math.max(0,i.z0-4);else return 0;E.argent-=p;E.vus.ile=(E.vus.ile||0)+1;E.carte=null;return 1}
+export const annuite=(m,n=20,r=.035)=>m*r/(1-(1+r)**-n);
+export const capEmprunt=E=>Math.max(0,Math.min(15000,Math.round((recettesAn(E)*.9-E.dette.reduce((s,d)=>s+d.reste,0))/500)*500));
+export function emprunte(E,m){if(m>capEmprunt(E))return 0;E.argent+=m;E.dette.push({m,reste:m,an:annuite(m)});return 1}
+export function regleLits(E,b,n){b.ouv=lim(n,0,baties(b))}
+
+/* ---------- la vie d'un patient */
+const de=(E,id)=>E.bats.find(b=>b.id==id);
+function choisit(E,k,p){let best=null,bs=1e9;for(const b of E.bats)if(b.k==k&&actif(E,b)&&places(E,b)>0){const l=libres(E,b),d=p.b?plan(E).d[b.id][porte(E,de(E,p.b))??0]:0,s=(l>0?0:1000+b.file.length)+d;if(s<bs){bs=s;best=b}}return best}
+/* où aller pour l'étape i ? Rend le service, un repli, ou null s'il n'existe pas */
+const HEBERGE={ger:["med",1.35],med:["ger","chir",1.15],chir:["med",1.3]}; // lits pleins : le patient est hébergé ailleurs, et y reste plus longtemps
+function vers(E,k,p){const b=choisit(E,k,p);if(b){const H=HEBERGE[k];if(H&&p.w>(E.m?.cellule?.08:.2)&&libres(E,b)<=0)for(const q of H){if(!q.at)break;const c=choisit(E,q,p);if(c&&c.id!=p.b&&libres(E,c)>(q=="chir"?E.garde||0:0))return{b:c,f:H[H.length-1],hors:1}}return{b,f:1}}const r=REPLI[k];if(r){const c=choisit(E,r[0],p);if(c)return{b:c,f:r[1],hors:1}}return null}
+let cree=(E,k)=>{const P=PAT[k];return{id:E.nid++,k,i:-1,e:P.e.filter(z=>!(z[2]<1)||R()<z[2]),et:"",f:0,w:0,x:0,z:0,b:0,base:0,dest:0,t0:E.t}};
+const tech={ima:1,lab:1};
+function marche(E,p,b){p.et="marche";p.dest=b?b.id:0;p.but=b?porte(E,b):ix(PONT,E.ile.z1);if(p.c==null)p.c=p.b?porte(E,de(E,p.b)):ix(PONT,E.ile.z1);p.pas=0;p.sort=!b}
+function sort(E,p,cas){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);if(p.base){const z=de(E,p.base);if(z)z.occ--;p.base=0}p.c=b?porte(E,b)??p.c:p.c;p.b=0;p.fin=cas;marche(E,p,null)}
+function quitte(E,p,b){if(p.base==b.id)return;b.occ--}
+/* le séjour est fini : la recette tombe */
+function paie(E,p,cas){const P=PAT[p.k],dim=appui(E,"dim")?1.04:1,log=appui(E,"log")?.88:1;let r=0,v=0;
+ if(cas=="guéri"){r=P.r*dim*(E.tarif||1);v=P.cv*log}else if(cas=="transféré"){r=.2;v=.05}else return;
+ const pr=p.e.filter(z=>!tech[z[0]]&&z[0]!="smr"&&z[0]!="bloc").map(z=>z[0]),k=pr[pr.length-1],b=p.pay&&de(E,p.pay)||E.bats.find(b=>b.k==k)||E.bats.find(b=>b.k=="urg");
+ if(b){b.c.rec+=r;b.c.vari+=v;b.c.n++}E.an.rec+=r;E.an.med+=v;E.argent+=r-v;if(r>1)E.ev.push(["sou",b&&b.id,r])}
+function avanceEtape(E,p){const cur=p.b&&de(E,p.b);
+ for(;;){const s=p.e[p.i+1];if(!s){paie(E,p,"guéri");E.sorties++;E.an.sorties++;sort(E,p,"guéri");return}
+  const V=vers(E,s[0],p);
+  if(!V){if(tech[s[0]]){p.i++;p.manque=s[0];E.vus["m_"+s[0]]=(E.vus["m_"+s[0]]||0)+1;if(R()<.5){transfere(E,p,s[0]);return}continue}
+   if(s[0]=="smr"){if(!p.ext){p.ext=1;p.f=8+R()*6;p.et="soin";p.aval=1;E.vus.m_smr=(E.vus.m_smr||0)+1;return}p.i++;continue}
+   E.vus["m_"+s[0]]=(E.vus["m_"+s[0]]||0)+1;transfere(E,p,s[0]);return}
+  if(libres(E,V.b)>0){p.i++;p.mul=V.f*(p.manque?1.25:1);p.hors=V.hors;if(V.hors)E.an.heb=(E.an.heb||0)+1;V.b.res++;if(p.et!="soinbase"&&cur&&!tech[cur.k]&&tech[s[0]]){p.base=cur.id}else if(cur&&!(p.base==cur.id)){cur.occ--}
+   if(cur){const f=cur.id+">"+V.b.id;(E.flux??={})[f]=(E.flux[f]||0)+1}p.avant=cur&&cur.id;const c=cur?porte(E,cur):null;if(c!=null)p.c=c;if(!tech[s[0]]&&p.base&&p.b!=p.base){}
+   if(!tech[s[0]]&&p.base){const z=de(E,p.base);if(z)z.occ--;p.base=0}p.b=0;p.bl=0;marche(E,p,V.b);return}
+  if(s[0]=="smr"&&p.w>10){p.i++;continue}
+  if(cur&&tech[cur.k]&&p.base){cur.occ--;p.b=p.base;p.c=porte(E,de(E,p.base))??p.c;const z=de(E,p.base);p.retour=1;p.et="marche";p.dest=z.id;p.but=porte(E,z);p.c=porte(E,cur)??p.c;p.sort=0;p.b=0;return}
+  if(!p.bl){p.bl=1;p.cause=V.b.id}p.et="bloque";p.cause=V.b.id;return}}
+function transfere(E,p,k){E.transf++;E.an.transf++;p.manq=k;paie(E,p,"transféré");E.conf.usa=lim(E.conf.usa-.05);sort(E,p,"transféré")}
+function entre(E,p,b){p.b=b.id;if(p.retour){p.retour=0;p.et="bloque";return}
+ b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);p.att=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6);if(!tech[b.k]&&b.k!="bloc"&&b.k!="smr")p.pay=b.id;if(court[b.k]){const n=Math.max(1,places(E,b)),F=(b.salles||[]).slice(0,n);while(F.length<n)F.push(0);const j=F.indexOf(Math.min(...F));F[j]=Math.max(E.t,F[j])+p.f;p.f=F[j]-E.t;b.salles=F}
+ if(b.k=="smr"){const r=s[1]*SMR_R;b.c.rec+=r;b.c.vari+=r*.12;b.c.n++;E.an.rec+=r;E.an.med+=r*.12;E.argent+=r*.88}}
+/* un pas le long des allées */
+const pos=c=>[(c%N+.5)*T,((c/N|0)+.5)*T];export{pos};
+function passe(E,p,dt){const G=plan(E),b=p.dest&&de(E,p.dest);if(p.dest&&!b){sort(E,p,"transféré");return}let d=dt*VIT/T*(E.nuit?9:1)*(appui(E,"log")&&p.b!==0?1.15:1)*(p.g||1);const D=p.sort?G.sortie:G.d[p.dest];
+ while(d>0){if(D[p.c]<0){if(caseA(E,p.c%N,p.c/N|0)!==1){p.perdu=(p.perdu||0)+dt;if(p.perdu>1){if(b)b.res=Math.max(0,b.res-1);p.mort=1}return}p.perdu=(p.perdu||0)+dt;if(p.perdu>2){if(b&&!p.retour)b.res--;p.mort=1;if(p.retour&&b)b.occ--}return}
+  if(D[p.c]==0){p.pas=0;if(p.sort){p.mort=1}else if(p.i<0)enFile(E,p,b);else entre(E,p,b);return}
+  if(p.n==null||p.nd!==(p.sort?-1:p.dest)||D[p.n]<0||D[p.n]>=D[p.c]){const x=p.c%N,z=p.c/N|0,L=[[x+1,z],[x-1,z],[x,z+1],[x,z-1]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&D[ix(a,b)]>=0&&D[ix(a,b)]<D[p.c]);if(!L.length)return;const v=L[(p.id+x)%L.length];p.n=ix(...v);p.nd=p.sort?-1:p.dest}
+  const r=1-p.pas;if(d<r){p.pas+=d;d=0}else{d-=r;p.c=p.n;p.n=null;p.pas=0}}}
+/* devant la porte : les malades graves passent d'abord, c'est le tri des soignants */
+function enFile(E,p,b){p.et="file";p.w=0;p.dest=b.id;b.file.push(p)}
+function appelle(E,b){while(b.file.length&&libres(E,b)>0){let j=0;b.file.forEach((q,i)=>{if((PAT[q.k].g||0)>(PAT[b.file[j].k].g||0))j=i});const p=b.file.splice(j,1)[0];p.i=0;b.res++;p.mul=1;p.attente=p.att=p.w;E.attU=E.attU*.985+p.w*.015;entre(E,p,b)}}
+
+/* ---------- le temps */
+const SAISON=[1.18,1.12,1.02,.96,.94,.96,1.04,1.02,.95,.97,1.02,1.12];
+export const mois=E=>Math.floor((E.t%AN)/AN*12),annee=E=>1+Math.floor(E.t/AN),semaine=E=>1+Math.floor((E.t%AN)/7);
+export const demande=E=>25*E.pop*(.72+.56*E.conf.usa/100)*SAISON[mois(E)]*(E.m?.vague||1);
+/* un patient précis, au pont */
+export function arrive(E,k){const b=E.bats.find(b=>b.k=="urg"&&actif(E,b));if(!b)return;const p=cree(E,k);p.c=null;E.pats.push(p);marche(E,p,b)}
+let tot=null;function tire(){if(!tot)tot=Object.entries(PAT).filter(z=>z[1].urg);const v=E0=>{let r=R()*tot.reduce((s,z)=>s+z[1].p*(E0.m?.["p:"+z[0]]||1),0);for(const[k,c]of tot)if((r-=c.p*(E0.m?.["p:"+k]||1))<0)return k;return"bobo"};return v}
+export function avance(E,dt){dt=Math.min(dt,.06);const j0=Math.floor(E.t);E.t+=dt;
+ const U=E.bats.filter(b=>b.k=="urg"&&actif(E,b));if(U.length){let n=ent(demande(E)*dt);while(n--){const k=tire()(E),p=cree(E,k),b=U.reduce((a,c)=>c.file.length+c.occ/Math.max(1,places(E,c))<a.file.length+a.occ/Math.max(1,places(E,a))?c:a);p.c=null;E.pats.push(p);marche(E,p,b)}}
+ for(const k in E.liste){const s=PAT[k].e[0][0],B=E.bats.filter(b=>b.k==s&&actif(E,b));if(!B.length){E.liste[k]=0;continue}const n2=PAT[k].e[1]?.[0];if(n2&&!E.bats.some(b=>(b.k==n2||REPLI[n2]&&b.k==REPLI[n2][0])&&actif(E,b)&&places(E,b)>0))continue;
+  E.liste[k]=Math.min(PAT[k].prog*40,E.liste[k]+PAT[k].prog*E.pop*(.5+E.conf.med/100)*dt);
+  if(E.liste[k]>=1&&R()<dt*30){const b=B.find(b=>(s=="bloc"?places(E,b)-b.occ-b.res:libres(E,b))>0);const suite=!n2||E.bats.some(c=>(c.k==n2||REPLI[n2]&&c.k==REPLI[n2][0])&&libres(E,c)>1);if(b&&suite&&!E.stopProg){E.liste[k]--;const p=cree(E,k);p.c=null;p.i=0;b.res++;p.mul=1;E.pats.push(p);marche(E,p,b)}}}
+ for(const b of E.bats){if(b.ch&&E.t>=b.ch.f){const n=b.ch.niv;b.ouv=n>1?b.ouv+(SERV[b.k].lits||0):SERV[b.k].lits||0;b.niv=n;b.ok=1;b.ch=null;E.carte=null;E.ev.push(["ouvre",b.id])}if(b.ars&&b.ars<=E.t){b.ars=null;E.ev.push(["ars",b.id])}appelle(E,b)}
+ for(const p of E.pats){if(p.et=="marche")passe(E,p,dt);else if(p.et=="soin"){p.f-=dt;if(p.f<=0){if(p.aval){p.aval=0;p.i++}p.w=0;avanceEtape(E,p)}}else if(p.et=="bloque"){p.w+=dt;p.att=(p.att||0)+dt;if(R()<dt*24)avanceEtape(E,p)}
+  else if(p.et=="file"){p.w+=dt;const g=PAT[p.k].g||0,b=de(E,p.dest);if(!g&&p.w>.42){b.file.splice(b.file.indexOf(p),1);E.partis++;E.an.partis++;E.conf.usa=lim(E.conf.usa-.04);p.b=0;p.c=porte(E,b);p.fin="parti";marche(E,p,null)}else if(g&&p.w>.55&&!p.grave){p.grave=1;E.graves++;E.an.graves++;E.conf.usa=lim(E.conf.usa-.5);E.conf.med=lim(E.conf.med-.35);E.ev.push(["grave",b.id])}if(g&&p.w>1.1){b.file.splice(b.file.indexOf(p),1);E.transf++;E.an.transf++;p.b=0;p.c=porte(E,b);p.fin="transféré";marche(E,p,null)}}}
+ if(E.pats.some(p=>p.mort))E.pats=E.pats.filter(p=>!p.mort);
+ if(Math.floor(E.t)>j0)jour(E)}
+export const recettesAn=E=>{const j=Math.max(1,E.t%AN),a=E.passe[E.passe.length-1];const v=(E.an.rec+E.an.dot)/j*AN;return j<90?(a?a.rec+a.dot:5200)*(1-j/90)+v*j/90:v};
+export const STRUCT=E=>950+E.bats.reduce((s,b)=>s+(b.ok?(b.val||4000)*.018:0),0); // direction, énergie, restauration, ménage
+export const DOT=E=>3100+(E.bats.some(b=>b.k=="urg")?1500:0)+E.bats.filter(b=>b.k=="rea"&&b.ok).length*900;
+function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0),usure=0,ns=0;
+ const rh=appui(E,"rh");
+ for(const b of E.bats){const D=SERV[b.k],bs=besoin(b,"S"),n=baties(b);if(b.ok&&!b.ch0){salS+=b.s;salM+=b.m;
+   /* l'intérim comble les postes vides, au double du prix */
+   if(b.int){b.is=Math.max(0,Math.round(cible(b,"S")-b.s*(1-(b.abs||0))));b.im=Math.max(0,cible(b,"M")-b.m)}else b.is=b.im=0;const ci=(b.is*SAL.S+b.im*SAL.M)*2.1*q;A.int+=ci;E.argent-=ci;b.c.pers+=(b.s*SAL.S+b.m*SAL.M)*q+ci;
+   const oc=n?b.occ/Math.max(1,places(E,b)):.7;b.oc=(b.oc??oc)*.9+oc*.1;b.att=(b.att||0)*.8+b.file.length*.2;b.c.jl+=b.occ;
+   const du=lim(24+b.oc*34+(b.file.length?Math.min(26,b.file.length*2.2):0)+(b.is?6:0)+(b.rap?14:0)+(E.m?.fat||0)-(rh?12:0)-(E.conf.soi-50)*.12,8,96);b.fat+=(du-b.fat)*.03;usure+=b.fat*b.s;ns+=b.s;
+   /* départs */
+   const pr=b.s*.13*q*(.4+(b.fat/50)**2)*(1.5-E.conf.soi/100);if(R()<pr){b.s--;A.parS++;E.ev.push(["part",b.id])}if(R()<b.m*.09*q*(1.6-E.conf.med/100)*(.5+b.fat/60)){b.m--;A.parS++}}
+  if(b.ok)A.ch+=D.ch*b.niv*q,E.argent-=D.ch*b.niv*q}
+ A.pers+=(salS*SAL.S+salM*SAL.M)*q;E.argent-=(salS*SAL.S+salM*SAL.M)*q;const st=STRUCT(E)*q;A.ch+=st;E.argent-=st;const dt=(DOT(E)+(E.m?.dot||0))*q*(E.conf.tut<20?.85:E.conf.tut<35?.93:1);A.dot+=dt;E.argent+=dt;
+ A.am+=E.bats.reduce((s,b)=>s+(b.val||3000)/28,0)*q;for(const d of E.dette){const i=d.reste*.035*q,k=d.an*q-i;d.reste-=k;A.fin+=i;E.argent-=d.an*q}E.dette=E.dette.filter(d=>d.reste>1);
+ /* recrutement : les candidats viennent si la maison a bonne réputation */
+ const at=(.55+E.conf.soi/110)*(rh?1.35:1),B=E.bats.filter(b=>b.ok||b.ch&&b.ch.f-E.t<21),mq=q=>B.map(b=>({b,v:b.ok&&!b.ch?cible(b,q)-b[q.toLowerCase()]:(b.ch?.niv==1?SERV[b.k][q]:cible(b,q))-b[q.toLowerCase()]})).filter(z=>z.v>0).sort((a,c)=>c.b.prio-a.b.prio||c.v/besoin(c.b,q)-a.v/besoin(a.b,q));
+ for(const[Q,q2,r]of[["S","s",.95*at],["M","m",.17*(.4+E.conf.med/75)]]){const vol="volant"+Q;while(E[vol]>0){const L=mq(Q);if(!L.length)break;L[0].b[q2]++;E[vol]--}let L=mq(Q);if(L.length)E.cand[Q]=Math.min(8,E.cand[Q]+r*(E.m?.rec||1)*Math.min(1.8,.6+L.reduce((s,z)=>s+z.v,0)/25)*(E.gelE?.0:1));while(E.cand[Q]>=1&&L.length){L[0].b[q2]++;E.cand[Q]--;A.entS++;E.ev.push(["recrue",L[0].b.id,Q]);L=mq(Q)}}
+ if(E.t%AN>AN/2&&E.vus.promo!=annee(E)&&appui(E,"ifsi")){E.vus.promo=annee(E);E.cand.S+=18;E.ev.push(["promo"])}
+ /* la confiance suit les flux, elle ne s'achète pas */
+ const fm=ns?usure/ns:30,vac=B.reduce((s,b)=>s+Math.max(0,cible(b,"S")-b.s),0)/Math.max(20,ns),blo=E.pats.filter(p=>p.et=="bloque").length,ur=E.bats.filter(b=>b.k=="urg"),fi=ur.reduce((s,b)=>s+b.file.length,0);
+ const va=(k,c)=>E.conf[k]+=(lim(c,3,97)-E.conf[k])*.012,jar=E.bats.filter(b=>b.k=="arb"&&b.ok).length;
+ va("soi",(E.m?.soi||0)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*2.4-blo*.6-E.attU*70+Math.min(8,jar*1.2));va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
+ for(const f in E.flux)if((E.flux[f]*=.965)<.05)delete E.flux[f];
+ E.fm=fm;E.pop+=.08/AN;
+ if(Math.floor(E.t)%7==0){E.sem.push({t:Math.floor(E.t),ar:Math.round(E.argent),fi,blo,occ:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?b.occ:0),0),lits:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?places(E,b):0),0),...E.conf,r:Math.round(resultat(E))});if(E.sem.length>520)E.sem.shift();E.ev.push(["semaine"])}
+ E.gel=E.argent<-1500;if(E.argent<-4500)E.fini="tresor";
+ if(Math.floor(E.t)%AN==0){E.passe.push({...A,tarif:E.tarif||1,pop:E.pop,fat:fm,res:resultat(E),argent:E.argent,conf:{...E.conf}});for(const b of E.bats){b.c0=b.c;b.c={rec:0,vari:0,n:0,pers:0,jl:0}}E.ev.push(["annee",annee(E)-1]);E.an=compte()}}
+export const resultat=E=>{const A=E.an;return A.rec+A.dot-A.pers-A.int-A.med-A.ch-A.fin-A.am};
+
+/* ---------- comprendre : d'où vient le blocage, et la cause de la cause */
+export function manque(E,b){const D=SERV[b.k];if(!relie(E,b))return"allee";if(!b.ok||b.ch&&b.niv<1)return"bati";if(b.ars>E.t)return"ars";if(!D.lits)return b.s<besoin(b,"S")*.5?"dote":null;if(dotees(b)<b.ouv)return"dote";if(b.ouv<baties(b))return"ouvert";return null}
+export function pourquoi(E,b,vu=[]){if(!b||vu.includes(b.id))return[];vu.push(b.id);const L=[],pl=places(E,b),m=manque(E,b);
+ const at=E.pats.filter(p=>p.et=="bloque"&&(p.b==b.id)),n=b.file.length;
+ if(m=="allee")return[{b:b.id,t:"Aucune allée ne mène au pont.",a:"allee"}];if(m=="ars")return[{b:b.id,t:`Autorisation de l'ARS attendue dans ${Math.ceil((b.ars-E.t)/7)} semaines.`}];
+ if(pl&&b.occ>=pl*.95||n){if(at.length>=Math.max(2,pl*.12)){const c={};at.forEach(p=>c[p.cause]=(c[p.cause]||0)+1);const[id,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0],d=E.bats.find(z=>z.id==id);L.push({b:b.id,t:`${at.length} patients ont fini ici et attendent une place${d?" "+SERV[d.k].de:""}.`});if(d)L.push(...pourquoi(E,d,vu));return L}
+  const av=E.pats.filter(p=>p.b==b.id&&p.aval).length;if(av>=2){L.push({b:b.id,t:`${av} patients guéris restent au lit, faute de soins de suite.`,a:"smr"});return L}
+  if(m=="dote"){L.push({b:b.id,t:`${pl} ${SERV[b.k].unite} sur ${baties(b)} : il manque ${Math.max(0,cible(b,"S")-b.s)} soignants et ${Math.max(0,cible(b,"M")-b.m)} médecins.`,a:"dote"});return L}
+  if(m=="ouvert")L.push({b:b.id,t:`${baties(b)-b.ouv} ${SERV[b.k].unite} sont fermés par votre décision.`,a:"ouvrir"});else if(pl&&b.occ>=pl*.95)L.push({b:b.id,t:`Les ${pl} ${SERV[b.k].unite} sont pleins. La demande dépasse la capacité bâtie.`,a:"agrandir"})}
+ else if(m=="dote")L.push({b:b.id,t:`${pl} ${SERV[b.k].unite||"poste"} sur ${baties(b)||1} : il manque ${Math.max(0,cible(b,"S")-b.s)} soignants et ${Math.max(0,cible(b,"M")-b.m)} médecins.`,a:"dote"});
+ if(!L.length&&vu.length>1)L.push({b:b.id,t:court[b.k]?"Les salles s'enchaînent sans pause. Un niveau de plus, ou des trajets plus courts.":"Les dernières places viennent d'être prises.",a:"agrandir"});
+ return L}
+/* deux lectures d'un même service : la marge directe, puis le coût complet */
+export function comptesDe(E,b){const c=b.c,j=E.t%AN||1,f=AN/j,A=E.an,D=SERV[b.k],rec=c.rec*f,dir=(c.vari+c.pers)*f+D.ch*b.niv;const tr=E.bats.filter(z=>SERV[z.k].g!="soin").reduce((s,z)=>s+z.c.pers*f+(z.ok?SERV[z.k].ch*z.niv:0),0)+STRUCT(E)+(A.am+A.fin)*f-DOT(E),RT=E.bats.reduce((s,z)=>s+z.c.rec,0)||1;return{rec,dir,marge:rec-dir,complet:rec-dir-tr*c.rec/RT}}
+/* sauvegarde : tout est du JSON, sauf les files et la carte */
+/* une dépense ou une recette hors du courant */
+export function verse(E,m){E.argent+=m;if(m<0)E.an.ch-=m;else E.an.dot+=m}
+export const range=E=>JSON.stringify({...E,carte:null,ev:[],bats:E.bats.map(b=>({...b,file:b.file.map(p=>p.id)}))});
+export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];return E}
+/* ---------- les étapes du mandat */
+export const permis=E=>{const S=new Set(["urg"]);ETAPES.slice(0,(E.etape||0)+1).forEach(e=>e.ouvre.forEach(k=>S.add(k)));return S};
+export function etape(E){const e=ETAPES[E.etape||0];if(!e)return null;const n=e.ok.filter(k=>E.bats.some(b=>b.k==k&&actif(E,b)&&(!SERV[k].lits||dotees(b)>=SERV[k].lits*.4))).length;if(n>=(e.n||e.ok.length)){E.etape=(E.etape||0)+1;E.argent+=e.prime;return e}return null}

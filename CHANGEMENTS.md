@@ -1,0 +1,15 @@
+# Changements
+
+## 1, nuit du 25 au 26 décembre 2026
+- Le jeu passe en temps réel : une île à bâtir, des allées, seize services, des patients qui circulent.
+- Un patient garde sa place tant que la suivante n'est pas libre. Lits pleins, il est hébergé dans un autre service et y reste plus longtemps.
+- Un lit sert s'il est bâti, autorisé, doté et ouvert. Une fenêtre du bâtiment représente un lit.
+- « D'où vient le blocage » remonte de service en service jusqu'à la cause.
+- Sept étapes ouvrent les bâtiments peu à peu.
+
+## 2, même nuit
+- Nuit de garde heure par heure (17 h, 21 h, 1 h), jouée sur l'hôpital tel qu'il est bâti, avec main courante et leçon à retenir.
+- Treize cartes de l'année : congés d'été, tarif, grippe, canicule, cyberattaque, grève, normes, clinique voisine.
+- Budget prévisionnel chaque 1er janvier, comparé un an plus tard. Le compte de fin d'année explique ses écarts.
+- Certification : les évaluateurs refont sur la carte le trajet d'un patient réel.
+- Départ après cinq ans : l'hôpital vit un an sans vous, puis quatre points sont jugés.
