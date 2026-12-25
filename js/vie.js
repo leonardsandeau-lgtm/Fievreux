@@ -5,6 +5,11 @@ import*as M from"./moteur.js";
 const AN=364,B=(E,k)=>E.bats.filter(b=>b.k==k&&b.ok),a=(E,k)=>B(E,k).some(b=>M.actif(E,b)),soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok);
 const nb=(n,m)=>`${n} ${m}${n>1?"s":""}`;
 /* un effet : une clé, une valeur, une durée en jours. Les facteurs se multiplient, les points s'ajoutent */
+/* trois caps. Chacun aide un flux, en charge un autre, et se mesure sur les patients de l'année */
+export const PROJETS={
+vite:{t:"Voir tout le monde à temps",e:"Un accord avec les médecins de ville : 6 % d'arrivées en moins aux urgences, 120 000 € par an. Cible : presque personne ne repart sans être vu.",nom:"partis sans être vus",m:[["vague",.94],["dot",-120]],qui:"usa",sens:-1,but:[.1,.09,.08,.07],v:A=>A.partis/Math.max(1,A.sorties+A.partis),r:"Le cap est voté. Tout ce qui ralentit la porte des urgences sera regardé."},
+place:{t:"Soigner sur place",e:"Les candidats viennent plus volontiers, 15 % de plus, et les frais de structure montent de 3 %. Cible : presque plus de transferts.",nom:"transférés ailleurs",m:[["rec",1.15],["ch",1.03]],qui:"med",sens:-1,but:[.08,.04,.03,.02],v:A=>A.transf/Math.max(1,A.sorties+A.partis),r:"Le cap est voté. Chaque transfert dira ce qui manque encore sur l'île."},
+jour:{t:"Rentrer dormir chez soi",e:"La ville adresse 30 % de patients d'un jour en plus, et le bloc se remplit. Cible : près d'un séjour sur deux sans nuit.",nom:"de séjours sans nuit",m:[["jour",1.3]],qui:"soi",sens:1,but:[.25,.38,.43,.46],v:A=>A.jour/Math.max(1,A.sej),r:"Le cap est voté. L'hôpital de jour et le bloc seront les premiers servis, ou les premiers débordés."}};
 const PTS=new Set(["fat","tut","soi","med","usa","dot"]);
 export function effet(E,cle,v,j=9999){(E.tmp??=[]).push({cle,v,fin:E.t+j});calcule(E)}
 function calcule(E){E.tmp=(E.tmp||[]).filter(z=>z.fin>E.t);const m={};for(const{cle,v}of[...E.tmp,...actives(E).flatMap(r=>Object.entries(REGLES[r.k].m(E,r)).map(([cle,v])=>({cle,v})))])m[cle]=PTS.has(cle)?(m[cle]||0)+v:(m[cle]??1)*v;E.m=m}
@@ -39,6 +44,7 @@ eau:{t:"Bouteilles d'eau",j:28,d:2,txt:()=>"Des palettes de bouteilles arrivent 
  {t:"Partout, dès lundi",e:"Le plus rapide.",f:E=>{conf(E,"soi",-4);return"Il manquait des carafes, des bouchons et l'accord des étages. Tout le monde est revenu aux bouteilles."}},
  {t:"Deux services volontaires, puis les autres",e:"Moins de chariots : les patients circulent 6 % plus vite.",f:E=>{effet(E,"pas",1.06);effet(E,"dot",35);E.eau=1;return"Les volontaires ont corrigé les défauts avant tout le monde. Les palettes disparaissent de l'entrée."}},
  {t:"Plus tard",e:"",f:()=>"La proposition repart dans un tiroir."}]},
+projet:{t:"Le projet d'établissement",j:35,d:1,txt:()=>"La communauté médicale, les équipes et la ville attendent un cap. Il sera mesuré chaque année, jusqu'à votre départ.",c:Object.entries({vite:0,place:0,jour:0}).map(([k])=>({t:PROJETS[k].t,e:PROJETS[k].e,f:E=>{E.projet={k,ok:0,n:0};for(const[c,v]of PROJETS[k].m)effet(E,c,v);return PROJETS[k].r}}))},
 banderole:{t:"Une voiture sur la pelouse",j:4,d:2,objet:"voiture",txt:()=>"Un ancien patient, en conflit avec un autre hôpital, a garé sa voiture devant l'entrée et déplié une banderole. Aucun danger constaté. Il parle de douleurs.",c:[
  {t:"Faire enlever la voiture",e:"La pelouse est libre dans l'heure.",f:E=>{conf(E,"usa",-9);conf(E,"soi",-3);return"La dépanneuse a été filmée. La banderole compte maintenant douze signataires."}},
  {t:"Aller lui parler",e:"Une heure de votre temps. Accès des pompiers vérifié, évaluation médicale proposée.",f:E=>{conf(E,"usa",5);return"Un médecin l'a reçu. Il a replié sa banderole lui-même."}},
@@ -105,6 +111,7 @@ depart:{t:"Votre poste est publié",j:28,d:1,txt:()=>"Vous quittez l'hôpital le
  {t:"Un dernier grand chantier",e:"1 M€ de l'ARS, à dépenser avant de partir.",f:E=>{E.argent+=1000;E.relais=0;return"Le ruban sera coupé en votre absence."}}]}};
 /* le carnet : la notion de cours derrière chaque moment vécu, avec son unité d'enseignement */
 export const NOTIONS={
+projet:["Un cap, cinq ans au plus","Le projet d'établissement fixe la politique générale de l'hôpital, pour cinq ans au maximum, et s'appuie sur un projet médical. Il sert à refuser autant qu'à choisir. Le jeu le réduit à un seul indicateur.","stratégie et projet d'établissement, cas Bouvret"],
 nuit:["Un lit donné à 21 h manque à 1 h","À 17 h, on compte les patients à hospitaliser. À 21 h, on compte ce qu'il restera pour l'urgence de 1 h. Le directeur organise les moyens, les médecins décident des priorités, de l'orientation et des sorties.","Garde de direction"],
 ete:["La dette des rappels","Solliciter toujours les mêmes agents remplit le planning ce soir et vide les équipes plus tard. Un pool de volontaires, qui choisissent leurs créneaux, supprime les rappels subis.","UE 09.09"],
 tarif:["La régulation prix-volume","L'enveloppe nationale est fixée d'avance. Quand l'activité de tous les hôpitaux augmente plus vite que prévu, le tarif de chaque séjour baisse.","UE 07.02"],
@@ -126,7 +133,7 @@ regle:["Trois questions avant de décider","Quel comportement cette règle encou
 eprd:["Le budget prévisionnel","L'EPRD part au plus tard le 1er janvier. Sans réponse de l'ARS sous trente jours, il est approuvé. Le compte financier vient en juin.","UE 07.05"]};
 export const apprends=(E,k)=>{E.carnet??=[];if(NOTIONS[k]&&!E.carnet.includes(k)){E.carnet.push(k);return 1}return 0};
 /* le calendrier du mandat : [année, jour, carte, condition] */
-const CAL=[[1,152,"ete",E=>soin(E).length>1],[2,2,"grippe"],[2,66,"tarif"],[2,110,"sauvegarde"],[2,152,"ete"],[2,250,"banderole"],[3,20,"normes"],[3,118,"eau"],[3,215,"cyber"],[4,6,"grippe"],[4,66,"tarif"],[4,95,"panne"],[4,152,"ete"],[4,196,"canicule"],[5,12,"certif"],[5,240,"depart"]];
+const CAL=[[1,152,"ete",E=>soin(E).length>1],[1,225,"projet",E=>soin(E).length>1],[2,2,"grippe"],[2,66,"tarif"],[2,110,"sauvegarde"],[2,152,"ete"],[2,250,"banderole"],[3,20,"normes"],[3,118,"eau"],[3,215,"cyber"],[4,6,"grippe"],[4,66,"tarif"],[4,95,"panne"],[4,152,"ete"],[4,196,"canicule"],[5,12,"certif"],[5,240,"depart"]];
 /* ce qui revient sans être redemandé : le tarif de mars, et l'été réglé comme l'an dernier */
 const HAB=[[3,66,E=>{CARTES.tarif.avant(E);E.tarif=(E.tarif||1)*(1-E.baisse/100);return`Campagne tarifaire : le prix des séjours baisse encore de ${E.baisse.toLocaleString("fr")} %.`}],[3,170,ete2],[5,66,E=>{CARTES.tarif.avant(E);E.tarif=(E.tarif||1)*(1-E.baisse/100);return`Campagne tarifaire : le prix des séjours baisse encore de ${E.baisse.toLocaleString("fr")} %.`}],[5,170,ete2]];
 function ete2(E){const m=[...(E.memo||[])].reverse().find(z=>z.k=="ete"),o=CARTES.ete.c[m?m.i:2];o.f(E);return`Congés d'été, comme l'an dernier : ${o.t.toLowerCase()}.`}
@@ -196,6 +203,11 @@ export function visite(E){const L=E.pats.filter(p=>p.h&&p.h.length>1&&p.et!="mar
 export function prevoit(E){const p=E.passe.at(-1);if(!p)return null;const chant=E.bats.filter(b=>!b.ok||b.val&&b.c0==null);return{act:0,pers:0,dep:0,base:{rec:p.rec,dot:M.DOT(E),pers:p.pers+p.int,dep:p.med+p.ch,am:p.am,fin:p.fin}}}
 export const totalPrevu=B=>{const b=B.base;return b.rec*(1+B.act/100)+b.dot-b.pers*(1+B.pers/100)-b.dep*(1+B.dep/100)-b.am-b.fin};
 export function depose(E,B){const t=totalPrevu(B),b=B.base,pr=b.rec*(1+B.act/100)+b.dot;apprends(E,"eprd");E.eprd={...B,res:t,an:M.annee(E)};if(t<-pr*.03){conf(E,"tut",-8);E.redress=1;return`Un déficit de plus de 3 % des produits. L'ARS demande un plan de redressement.`}E.redress=0;conf(E,"tut",2);return"Transmis à l'ARS. Sans réponse sous trente jours, il est approuvé."}
+/* le projet, une fois par an : l'ARS et les équipes comparent la mesure et la cible */
+export const cible=(P,an)=>P.but[Math.min(4,Math.max(1,an-1))-1];
+export const tenu=(P,A,an)=>P.sens*(P.v(A)-cible(P,an))>=0;
+export function jugeProjet(E,A,an){const p=E.projet,P=p&&PROJETS[p.k];if(!P||an<2||p.vu>=an)return p?.der;const ok=tenu(P,A,an);p.vu=an;p.n++;if(ok){p.ok++;E.argent+=600;conf(E,"tut",5);conf(E,P.qui,6)}else conf(E,"tut",-4);return p.der={an,ok,v:P.v(A),but:cible(P,an)}}
+export const pct=v=>(v*100).toLocaleString("fr",{maximumFractionDigits:1})+" %";
 export function juge(E,p){const e=E.eprd;if(!e||e.an!=E.passe.length)return null;const ec=p.res-e.res,part=Math.abs(ec)/(p.rec+p.dot);if(part<.02){effet(E,"tut",9,364);effet(E,"dot",300,364)}else if(part>.05)conf(E,"tut",-6);return{ec,part,prevu:e.res}}
 /* ce que l'on sait déjà au 1er janvier, et que l'an dernier ne contenait pas */
 export function connu(E){const L=[],d=E.t-364;for(const b of E.bats){if(b.k=="arb")continue;const D=SERV[b.k],t=(b.dates||[]).at(-1);if(t>d+20)L.push(`${D.nom} : ${Math.max(1,Math.round((t-d)/30.3))} mois sans ${b.dates.length>1?"ce niveau":"ce service"} l'an dernier, une année pleine cette fois.`);else if(b.ch)L.push(`${D.nom} : ouverture dans ${nb(Math.ceil((b.ch.f-E.t)/7),"semaine")}, avec ses équipes à payer.`)}return L.slice(0,3)}
@@ -205,7 +217,7 @@ export function explique(E,n){const x=E.passe[n-1],y=E.passe[n-2];if(!y)return[]
 /* ---------- la fin : un an sans vous. Personne ne répond aux cartes, personne ne règle rien */
 export function sansVous(E){const av=E.passe.at(-1);E.seul=1;E.cartes=[];if(!E.relais){effet(E,"soi",-10,364);effet(E,"med",-10,364)}const fin=E.t+363.9;return{av,pas:(n)=>{while(n-->0&&E.t<fin+.2){M.avance(E,.05);E.jv!=Math.floor(E.t)&&(E.jv=Math.floor(E.t),calcule(E))}return E.t>=fin+.15},frac:()=>1-(fin-E.t)/364}}
 export function verdict(E,av){const p=E.passe.at(-1),pr=p.rec+p.dot;return[
- ["Les patients",p.partis<av.partis*1.15&&p.partis/(p.sorties+p.partis)<.18,`${p.sorties.toLocaleString("fr")} soignés, ${p.partis.toLocaleString("fr")} repartis sans être vus`],
- ["Les équipes",p.conf.soi>=45,`Confiance à ${Math.round(p.conf.soi)}, ${nb(p.parS,"départ")} dans l'année`],
- ["Les comptes",p.res>-pr*.03&&p.argent>-1000,`Résultat de ${p.res<0?"−":"+"}${eur(p.res)}`],
- ["La maison",p.res>=av.res-pr*.03&&p.conf.med>=av.conf.med-10,p.res>=av.res-pr*.03?"Elle a tenu sans vous":"Elle reposait sur vous"]]}
+ ["Les patients",p.partis<av.partis*1.15&&p.partis/(p.sorties+p.partis)<.18,`${p.sorties.toLocaleString("fr")} soignés, ${p.partis.toLocaleString("fr")} repartis sans être vus, contre ${av.partis.toLocaleString("fr")} sous votre direction`],
+ ["Les équipes",p.conf.soi>=45,`Confiance à ${Math.round(p.conf.soi)}, ${nb(p.parS,"départ")} dans l'année, contre ${av.parS}`],
+ ["Les comptes",p.res>-pr*.03&&p.argent>-1000,`Résultat de ${p.res<0?"−":"+"}${eur(p.res)}, contre ${av.res<0?"−":"+"}${eur(av.res)}`],
+ ["La maison",p.res>=av.res-pr*.03&&p.conf.med>=av.conf.med-10,p.res>=av.res-pr*.03?"Elle a tenu sans vous":"Elle reposait sur vous"],...(E.projet?[[PROJETS[E.projet.k].t,tenu(PROJETS[E.projet.k],p,5),`${pct(PROJETS[E.projet.k].v(p))} ${PROJETS[E.projet.k].nom}, cible de ${pct(cible(PROJETS[E.projet.k],5))}. Tenu ${E.projet.ok} ${E.projet.ok>1?"années":"année"} sur ${E.projet.n} avec vous`]]:[])]}

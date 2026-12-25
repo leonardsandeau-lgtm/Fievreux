@@ -14,7 +14,7 @@ export function neuf(){
  for(let z=12;z<=ILE0.z1;z++)E.g[ix(PONT,z)]=1;for(let x=8;x<=16;x++)E.g[ix(x,15)]=1;
  const u=poseLibre(E,"urg",13,16);u.s=20;u.m=7;return E}
 /* les compteurs d'une année */
-const compte=()=>({rec:0,dot:0,pers:0,int:0,med:0,ch:0,fin:0,am:0,sorties:0,partis:0,transf:0,graves:0,entS:0,parS:0,ei:0,decl:0});
+const compte=()=>({rec:0,dot:0,pers:0,int:0,med:0,ch:0,fin:0,am:0,sorties:0,partis:0,transf:0,graves:0,entS:0,parS:0,ei:0,decl:0,sej:0,jour:0}),COURT=new Set(["bobo","radio","dialyse"]),JOURS=new Set(["cataracte","chimio"]);
 function poseLibre(E,k,x,z){const D=SERV[k],b={id:E.nid++,k,x,z,niv:1,ok:1,s:0,m:0,ouv:D.lits||0,occ:0,res:0,file:[],fat:30,int:0,prio:0,c:{rec:0,vari:0,n:0,pers:0,jl:0},c0:null,att:0,bl:0,ch:null,ars:null};
  for(let j=0;j<D.t;j++)for(let i=0;i<D.t;i++)E.g[ix(x+i,z+j)]=-b.id;E.bats.push(b);E.carte=null;return b}
 
@@ -80,7 +80,7 @@ function paie(E,p,cas){const P=PAT[p.k],dim=appui(E,"dim")?1.04:1,log=appui(E,"l
  const pr=p.e.filter(z=>!tech[z[0]]&&z[0]!="smr"&&z[0]!="bloc").map(z=>z[0]),k=pr[pr.length-1],b=p.pay&&de(E,p.pay)||E.bats.find(b=>b.k==k)||E.bats.find(b=>b.k=="urg");
  if(b){b.c.rec+=r;b.c.vari+=v;b.c.n++}E.an.rec+=r;E.an.med+=v;E.argent+=r-v;if(r>1)E.ev.push(["sou",b&&b.id,r])}
 function avanceEtape(E,p){const cur=p.b&&de(E,p.b);
- for(;;){const s=p.e[p.i+1];if(!s){paie(E,p,"guéri");E.sorties++;E.an.sorties++;sort(E,p,"guéri");return}
+ for(;;){const s=p.e[p.i+1];if(!s){paie(E,p,"guéri");E.sorties++;E.an.sorties++;if(!COURT.has(p.k)){E.an.sej++;if(JOURS.has(p.k))E.an.jour++}sort(E,p,"guéri");return}
   const V=vers(E,s[0],p);
   if(!V){if(tech[s[0]]){p.i++;p.manque=s[0];E.vus["m_"+s[0]]=(E.vus["m_"+s[0]]||0)+1;if(R()<.5){transfere(E,p,s[0]);return}continue}
    if(s[0]=="smr"){if(!p.ext){p.ext=1;p.f=8+R()*6;p.et="soin";p.aval=1;E.vus.m_smr=(E.vus.m_smr||0)+1;return}p.i++;continue}
@@ -120,7 +120,7 @@ let tot=null;function tire(){if(!tot)tot=Object.entries(PAT).filter(z=>z[1].urg)
 export function avance(E,dt){dt=Math.min(dt,.06);const j0=Math.floor(E.t);E.t+=dt;
  const U=E.bats.filter(b=>b.k=="urg"&&actif(E,b));if(U.length){let n=ent(demande(E)*dt);while(n--){const k=tire()(E),p=cree(E,k),b=U.reduce((a,c)=>c.file.length+c.occ/Math.max(1,places(E,c))<a.file.length+a.occ/Math.max(1,places(E,a))?c:a);p.c=null;E.pats.push(p);marche(E,p,b)}}
  for(const k in E.liste){const s=PAT[k].e[0][0],B=E.bats.filter(b=>b.k==s&&actif(E,b));if(!B.length){E.liste[k]=0;continue}const n2=PAT[k].e[1]?.[0];if(n2&&!E.bats.some(b=>(b.k==n2||REPLI[n2]&&b.k==REPLI[n2][0])&&actif(E,b)&&places(E,b)>0))continue;
-  E.liste[k]=Math.min(PAT[k].prog*40,E.liste[k]+PAT[k].prog*E.pop*(.5+E.conf.med/100)*dt);
+  E.liste[k]=Math.min(PAT[k].prog*40,E.liste[k]+PAT[k].prog*(JOURS.has(k)?E.m?.jour||1:1)*E.pop*(.5+E.conf.med/100)*dt);
   if(E.liste[k]>=1&&R()<dt*30){const b=B.find(b=>(s=="bloc"?places(E,b)-b.occ-b.res:libres(E,b))>0);const suite=!n2||E.bats.some(c=>(c.k==n2||REPLI[n2]&&c.k==REPLI[n2][0])&&libres(E,c)>1);if(b&&suite&&!E.stopProg){E.liste[k]--;const p=cree(E,k);p.c=null;p.i=0;b.res++;p.mul=1;E.pats.push(p);marche(E,p,b)}}}
  for(const b of E.bats){if(b.ch&&E.t>=b.ch.f){const n=b.ch.niv;b.ouv=n>1?b.ouv+(SERV[b.k].lits||0):SERV[b.k].lits||0;b.niv=n;b.ok=1;(b.dates??=[]).push(Math.floor(E.t));b.ch=null;E.carte=null;E.ev.push(["ouvre",b.id])}if(b.ars&&b.ars<=E.t){b.ars=null;E.ev.push(["ars",b.id])}appelle(E,b)}
  for(const p of E.pats){if(p.et=="marche")passe(E,p,dt);else if(p.et=="soin"){p.f-=dt;if(p.f<=0){if(p.aval){p.aval=0;p.i++}p.w=0;avanceEtape(E,p)}}else if(p.et=="bloque"){p.w+=dt;p.att=(p.att||0)+dt;const ur=p.b&&de(E,p.b)?.k=="urg";if(ur&&p.w>.8)transfere(E,p,p.e[p.i+1]?.[0]);else if(R()<dt*24)avanceEtape(E,p)}

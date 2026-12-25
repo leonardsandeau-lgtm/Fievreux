@@ -12,7 +12,7 @@
 - Treize cartes de l'année : congés d'été, tarif, grippe, canicule, cyberattaque, grève, normes, clinique voisine.
 - Budget prévisionnel chaque 1er janvier, comparé un an plus tard. Le compte de fin d'année explique ses écarts.
 - Certification : les évaluateurs refont sur la carte le trajet d'un patient réel.
-- Départ après cinq ans : l'hôpital vit un an sans vous, puis quatre points sont jugés.
+- Départ après cinq ans : l'hôpital vit un an sans vous, puis plusieurs points sont jugés.
 
 ## 3, même nuit
 - Un clic sur un patient raconte son trajet et ce qu'il attend. Un repère le suit sur la carte.
@@ -41,3 +41,8 @@
 - Neuf visites suivent l'état réel de l'hôpital : brancardiers trop loin, patients hébergés, équipe de nuit sans repas, maternité promise au maire.
 - Les bouteilles d'eau agissent sur la circulation : palettes visibles à l'entrée, patients plus rapides quand elles disparaissent.
 - Le compte de fin d'année survit à un rechargement de la page.
+
+## 7, nuit du 26 décembre
+- Un projet d'établissement se choisit à l'été de la première année : voir tout le monde à temps, soigner sur place, ou rentrer dormir chez soi. Il aide un flux, en charge un autre, et sa mesure reste affichée.
+- Il est jugé chaque année sur les patients réels, puis au départ, où cinq points sont comparés à votre dernière année.
+- Reprendre passe avant Nouvel hôpital, et effacer une partie demande une confirmation.

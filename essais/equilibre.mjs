@@ -1,4 +1,5 @@
 // Des joueurs automatiques, sans écran. Usage : node essais/equilibre.mjs [stratégie|toutes] [années] [graine]
+// SAUVE=fichier garde la partie au dernier jour joué, pour la rouvrir dans le jeu
 import*as M from"../js/moteur.js";import*as V from"../js/vie.js";import{SERV}from"../js/donnees.js";
 const[,,qui="raisonnable",ans=5,gr=5]=process.argv;
 /* une stratégie : ce qu'elle bâtit, dans l'ordre (+k agrandit), et ce qu'elle fait chaque mois */
@@ -13,11 +14,11 @@ rienBatir:{plan:["med"]},
 urgencesSeules:{plan:["med","ima","lab","+urg","+urg"]}};
 function joue(nom,g){M.graine(g);const E=M.neuf(),St=S[nom];let i=0,m=-1;const log=[];
  while(E.t<364*ans&&!E.fini){M.avance(E,.05);V.vie(E);M.etape(E);if(E.nuit?.q)V.decideNuit(E,E.nuit.i==2?1:0);if(M.mois(E)!=m){m=M.mois(E);St.mois?.(E)}
-  const o=St.plan[i];for(const c of[...E.cartes])if(E.t>c.t0+2)V.repond(E,c,0);if(o&&Math.floor(E.t)%7==0&&E.t>(i<3?i*6:i*28)){const k=o.replace("+",""),b0=o[0]=="+"&&E.bats.find(b=>b.k==k);if(o[0]!="+"&&!M.permis(E).has(k)){if(E.t>i*28+200)i++;continue}
+  const o=St.plan[i];for(const c of[...E.cartes])if(E.t>c.t0+2)V.repond(E,c,c.k=="projet"?+(process.env.PROJET||0):0);if(o&&Math.floor(E.t)%7==0&&E.t>(i<3?i*6:i*28)){const k=o.replace("+",""),b0=o[0]=="+"&&E.bats.find(b=>b.k==k);if(o[0]!="+"&&!M.permis(E).has(k)){if(E.t>i*28+200)i++;continue}
    const c=M.coutTotal(k,b0?2:1);if(!M.peutPayer(E,c+800)&&M.capEmprunt(E)>=2000)M.emprunte(E,Math.min(5000,M.capEmprunt(E)));
    if(M.peutPayer(E,c+600)){let ok=0;if(b0)ok=M.agrandit(E,b0);else{let best=null;for(let z=E.ile.z0;z<=E.ile.z1;z++)for(let x=E.ile.x0;x<=E.ile.x1;x++)if(M.peutPoser(E,k,x,z)){const t=M.trace(E,k,x,z);if(!t)continue;const v=t.length*2+Math.abs(x-14)+Math.abs(z-16);if(!best||v<best[0])best=[v,x,z]}if(best)ok=M.construit(E,k,best[1],best[2]);else if(M.peutPayer(E,M.prixIle(E)+c))M.etend(E,"n")}if(ok)i++}}
-  for(const e of E.ev)if(e[0]=="annee"){const p=E.passe.at(-1);log.push(`an ${E.passe.length} caisse ${p.argent|0} rés ${p.res|0} rec ${p.rec|0} pers ${p.pers|0} int ${p.int|0} ch ${p.ch|0} sortis ${p.sorties} partis ${p.partis} transf ${p.transf} graves ${p.graves} arr/dép ${p.entS}/${p.parS} conf ${Object.values(p.conf).map(v=>v|0)} bâtis ${i}`)}E.ev=[]}
+  for(const e of E.ev)if(e[0]=="annee"){const p=E.passe.at(-1);V.jugeProjet(E,p,E.passe.length);log.push(`an ${E.passe.length} caisse ${p.argent|0} rés ${p.res|0} rec ${p.rec|0} pers ${p.pers|0} int ${p.int|0} ch ${p.ch|0} sortis ${p.sorties} partis ${p.partis} transf ${p.transf} projet ${E.projet?.ok}/${E.projet?.n} jour ${Math.round(100*p.jour/(p.sej||1))}% graves ${p.graves} arr/dép ${p.entS}/${p.parS} conf ${Object.values(p.conf).map(v=>v|0)} bâtis ${i}`)}E.ev=[]}
  for(const b of E.bats){const v=E.pats.filter(p=>p.b==b.id&&p.et!="file"||p.base==b.id&&p.b!=b.id).length;if(v!=b.occ||b.res<0)log.push(`INCOHÉRENT ${b.k} ${v} ${b.occ} ${b.res}`)}
  return{E,log}}
 if(qui=="toutes")for(const n in S){const{E,log}=joue(n,+gr);console.log(n.padEnd(18),E.fini?"TRÉSOR an "+M.annee(E):"tient",log.filter(l=>l.startsWith("INCO")).join(),"\n  ",log.filter(l=>l.startsWith("an")).at(-1))}
-else{const{E,log}=joue(qui,+gr);console.log(log.join("\n"));for(const b of E.bats){const c=M.comptesDe(E,{...b,c:b.c0||b.c});console.log(b.k.padEnd(5),"pl",M.places(E,b)+"/"+M.baties(b),"occ",b.occ,"file",b.file.length,"S",b.s,"M",b.m,"fat",b.fat|0,"n",(b.c0||b.c).n,"rec",(b.c0||b.c).rec|0)}console.log(M.pourquoi(E,E.bats[0]).map(z=>z.t).join(" > "))}
+else{const{E,log}=joue(qui,+gr);if(process.env.SAUVE)(await import("node:fs")).writeFileSync(process.env.SAUVE,M.range(E));console.log(log.join("\n"));for(const b of E.bats){const c=M.comptesDe(E,{...b,c:b.c0||b.c});console.log(b.k.padEnd(5),"pl",M.places(E,b)+"/"+M.baties(b),"occ",b.occ,"file",b.file.length,"S",b.s,"M",b.m,"fat",b.fat|0,"n",(b.c0||b.c).n,"rec",(b.c0||b.c).rec|0)}console.log(M.pourquoi(E,E.bats[0]).map(z=>z.t).join(" > "))}
