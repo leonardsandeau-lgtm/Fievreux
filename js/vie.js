@@ -60,6 +60,26 @@ certif:{t:"La certification approche",j:28,d:1,txt:()=>"Une visite dans trois mo
 depart:{t:"Votre poste est publié",j:28,d:1,txt:()=>"Vous quittez l'hôpital le 31 décembre. Il continuera sans vous : que laissez-vous derrière ?",c:[
  {t:"Un an de tuilage avec les chefs de service",e:"Vos règles deviennent les leurs.",f:E=>{E.relais=1;conf(E,"med",5);conf(E,"soi",5);return"Les décisions prises avec les équipes leur survivront."}},
  {t:"Un dernier grand chantier",e:"1 M€ de l'ARS, à dépenser avant de partir.",f:E=>{E.argent+=1000;E.relais=0;return"Le ruban sera coupé en votre absence."}}]}};
+/* le carnet : la notion de cours derrière chaque moment vécu, avec son unité d'enseignement */
+export const NOTIONS={
+nuit:["Un lit donné à 21 h manque à 1 h","À 17 h, on compte les patients à hospitaliser. À 21 h, on compte ce qu'il restera pour l'urgence de 1 h. Le directeur organise les moyens, les médecins décident des priorités, de l'orientation et des sorties.","Garde de direction"],
+ete:["La dette des rappels","Solliciter toujours les mêmes agents remplit le planning ce soir et vide les équipes plus tard. Un pool de volontaires, qui choisissent leurs créneaux, supprime les rappels subis.","UE 09.09"],
+tarif:["La régulation prix-volume","L'enveloppe nationale est fixée d'avance. Quand l'activité de tous les hôpitaux augmente plus vite que prévu, le tarif de chaque séjour baisse.","UE 07.02"],
+eau:["Tester petit, persévérer","Un hôpital est passé de 177 000 à 13 000 bouteilles par an, après un premier échec : quelques services d'abord, jamais en plein été.","UE 24.03"],
+banderole:["Qualifier, sécuriser, alerter, tracer","Une mesure de garde doit rester proportionnée. L'enlèvement immédiat traite la voiture et laisse le conflit entier.","UE 06.11"],
+greve:["Le préavis sert à négocier","Cinq jours francs, avec obligation de négocier. L'assignation par le directeur se limite aux agents indispensables. La réquisition relève du préfet.","UE 09.07"],
+panne:["Coopérer, du plus souple au plus intégré","Convention, groupement de coopération, groupement d'intérêt public. Un voisin traité en partenaire aide quand vos lits sont pleins.","UE 06.03"],
+normes:["Payer une fois, amortir longtemps","Un bâtiment de 1,4 M€ amorti sur vingt ans pèse 70 000 € par an sur le résultat. La caisse, elle, se vide le jour du paiement.","UE 07"],
+cyber:["Isoler, alerter, passer au papier","Après une attaque, compter un mois pour la messagerie, trois mois pour les applications critiques, plus de neuf mois pour tout retrouver. Le jeu raccourcit ces délais.","UE 12.03"],
+sauvegarde:["S'exercer avant la crise","Un plan jamais essayé reste un classeur. L'exercice montre ce qui manque, au moment où l'on peut encore l'acheter.","UE 14.01"],
+canicule:["Le bâtiment soigne aussi","Bloc, dialyse et chambres froides sont exposés à la chaleur. L'isolation et les arbres comptent, à condition d'avoir été prévus des années plus tôt.","UE 17.04"],
+grippe:["Le premier niveau, puis le plan blanc","Le plan de mobilisation interne vient d'abord. Le directeur déclenche et informe l'ARS sans délai, qui informe le préfet.","UE 14.01"],
+certif:["Le patient traceur","La certification revient tous les quatre ans. Les évaluateurs refont le parcours d'un patient : ils voient l'organisation réelle.","UE 13.01"],
+depart:["La robustesse est dans l'organisation","Une maison qui tient grâce à une seule personne ne tient pas. Ce qui reste : des règles partagées, des équipes stables, des marges.","UE 20.05"],
+cle:["La clé de répartition","Il existe autant de coûts complets que de façons de partager les frais communs. Fermer un service qui paraît en déficit laisse ces frais aux autres.","UE 08.02"],
+poste:["Un poste, six personnes","Tenir un poste jour et nuit, toute l'année, demande environ 6,05 équivalents temps plein.","UE 09.09"],
+eprd:["Le budget prévisionnel","L'EPRD part au plus tard le 1er janvier. Sans réponse de l'ARS sous trente jours, il est approuvé. Le compte financier vient en juin.","UE 07.05"]};
+export const apprends=(E,k)=>{E.carnet??=[];if(NOTIONS[k]&&!E.carnet.includes(k)){E.carnet.push(k);return 1}return 0};
 /* le calendrier du mandat : [année, jour, carte, condition] */
 const CAL=[[1,152,"ete",E=>soin(E).length>1],[2,2,"grippe"],[2,66,"tarif"],[2,110,"sauvegarde"],[2,152,"ete"],[2,250,"banderole"],[3,20,"normes"],[3,66,"tarif"],[3,118,"eau"],[3,152,"ete"],[3,215,"cyber"],[4,6,"grippe"],[4,66,"tarif"],[4,95,"panne"],[4,152,"ete"],[4,196,"canicule"],[5,12,"certif"],[5,66,"tarif"],[5,152,"ete"],[5,240,"depart"]];
 /* chaque année pose son problème */
@@ -79,7 +99,7 @@ export function vie(E,dt){const j=Math.floor(E.t);E.cartes??=[];E.fait??={};if(j
  if(E.nuit)veille(E)}
 const calmeE=E=>E.argent>-1200;
 export function pose(E,k){const c={id:E.nid++,k,t0:E.t,fin:E.t+CARTES[k].j};CARTES[k].avant?.(E);E.cartes.push(c);E.ev.push(["carte",c.id])}
-export function repond(E,c,i){const C=CARTES[c.k],o=C.c[i];if(o.si&&!o.si(E))return null;E.cartes=E.cartes.filter(z=>z!=c);const r=o.f(E);calcule(E);(E.memo??=[]).push({t:E.t,k:c.k,i,r});E.ev.push(["reponse",C.t,r]);return r}
+export function repond(E,c,i){const C=CARTES[c.k],o=C.c[i];if(o.si&&!o.si(E))return null;E.cartes=E.cartes.filter(z=>z!=c);const r=o.f(E);calcule(E);apprends(E,c.k);(E.memo??=[]).push({t:E.t,k:c.k,i,r});E.ev.push(["reponse",C.t,r]);return r}
 
 /* ---------- la nuit sans lit : l'heure remplace la semaine, sur l'hôpital tel qu'il est bâti */
 export const heure=E=>17+(E.t-E.nuit.t0)*24;
@@ -102,7 +122,7 @@ export const GARDE=[
  {t:"Lui donner un lit de chirurgie",e:"",si:E=>a(E,"bloc")&&lib(E,"chir")>0,f:E=>{M.arrive(E,"fracture");conf(E,"med",5);E.nuit.perit=1;return"Opéré à 1 h 40, réveillé dans un vrai lit."}},
  {t:"Demander un lit au CHU, de l'autre côté du pont",e:"Quarante minutes d'ambulance.",f:E=>{E.an.transf++;E.transf++;E.nuit.perit=0;conf(E,"med",-2);return"Le CHU a dit oui à 1 h 25. L'équipe a attendu près du téléphone."}},
  {t:"Le garder en salle de réveil jusqu'au matin",e:"Une infirmière du bloc ne rentrera pas chez elle.",si:E=>a(E,"bloc"),f:E=>{B(E,"bloc").forEach(b=>b.fat+=14);E.nuit.perit=1;return"Opéré à temps. Le bloc commencera en retard demain."}}]}];
-function veille(E){const N=E.nuit,h=heure(E),g=GARDE[N.i];if(g&&h>=g.h&&!N.q){N.q=1;E.ev.push(["garde"])}if(h>=31){N.fini=1;N.res={tr:E.an.transf-N.av.tr,gr:E.an.graves-N.av.gr,pa:E.an.partis-N.av.pa,so:E.sorties-N.av.so};E.derniere=N;E.nuit=null;E.garde=0;E.bats.forEach(b=>b.rap=0);E.ev.push(["matin"])}}
+function veille(E){const N=E.nuit,h=heure(E),g=GARDE[N.i];if(g&&h>=g.h&&!N.q){N.q=1;E.ev.push(["garde"])}if(h>=31){N.fini=1;N.res={tr:E.an.transf-N.av.tr,gr:E.an.graves-N.av.gr,pa:E.an.partis-N.av.pa,so:E.sorties-N.av.so};E.derniere=N;apprends(E,"nuit");E.nuit=null;E.garde=0;E.bats.forEach(b=>b.rap=0);E.ev.push(["matin"])}}
 export function decideNuit(E,i){const N=E.nuit,g=GARDE[N.i],o=g.c[i];if(o.si&&!o.si(E))return;const r=o.f(E);note(E,`${o.t}. ${r}`);N.i++;N.q=0;return r}
 /* le retour d'expérience : une seule leçon devient une règle */
 export const LECONS=[
@@ -120,7 +140,7 @@ export function visite(E){const L=E.pats.filter(p=>p.h&&p.h.length>1&&p.et!="mar
 /* ---------- le budget prévisionnel : un pari, comparé un an plus tard */
 export function prevoit(E){const p=E.passe.at(-1);if(!p)return null;const chant=E.bats.filter(b=>!b.ok||b.val&&b.c0==null);return{act:0,pers:0,dep:0,base:{rec:p.rec,dot:M.DOT(E),pers:p.pers+p.int,dep:p.med+p.ch,am:p.am,fin:p.fin}}}
 export const totalPrevu=B=>{const b=B.base;return b.rec*(1+B.act/100)+b.dot-b.pers*(1+B.pers/100)-b.dep*(1+B.dep/100)-b.am-b.fin};
-export function depose(E,B){const t=totalPrevu(B),b=B.base,pr=b.rec*(1+B.act/100)+b.dot;E.eprd={...B,res:t,an:M.annee(E)};if(t<-pr*.03){conf(E,"tut",-8);E.redress=1;return`Un déficit de plus de 3 % des produits. L'ARS demande un plan de redressement.`}E.redress=0;conf(E,"tut",2);return"Transmis à l'ARS. Sans réponse sous trente jours, il est approuvé."}
+export function depose(E,B){const t=totalPrevu(B),b=B.base,pr=b.rec*(1+B.act/100)+b.dot;apprends(E,"eprd");E.eprd={...B,res:t,an:M.annee(E)};if(t<-pr*.03){conf(E,"tut",-8);E.redress=1;return`Un déficit de plus de 3 % des produits. L'ARS demande un plan de redressement.`}E.redress=0;conf(E,"tut",2);return"Transmis à l'ARS. Sans réponse sous trente jours, il est approuvé."}
 export function juge(E,p){const e=E.eprd;if(!e||e.an!=E.passe.length)return null;const ec=p.res-e.res,part=Math.abs(ec)/(p.rec+p.dot);if(part<.02){effet(E,"tut",9,364);effet(E,"dot",300,364)}else if(part>.05)conf(E,"tut",-6);return{ec,part,prevu:e.res}}
 /* pourquoi le résultat a changé : les trois écarts les plus lourds, dits par leur cause */
 export function explique(E,n){const x=E.passe[n-1],y=E.passe[n-2];if(!y)return[];const L=[],k=(v,t)=>L.push([v,t]),rt=(x.tarif||1)/(y.tarif||1);const prix=x.rec*(1-1/rt);if(Math.abs(prix)>20)k(prix,"Le prix des séjours a baissé");k(x.rec-y.rec-prix,x.rec>y.rec?(x.sorties>y.sorties?`${nb(x.sorties-y.sorties,"patient")} de plus`:"Des soins plus lourds"):"Moins de soins facturés");k(y.pers-x.pers,x.pers>y.pers?"Des équipes plus nombreuses":"Des postes en moins ou vides");k(y.int-x.int,x.int>y.int?"L'intérim":"Moins d'intérim");k(y.med-x.med,"Les médicaments et le matériel, qui suivent l'activité");k(y.ch+y.am+y.fin-x.ch-x.am-x.fin,"Les murs : énergie, entretien, amortissements, intérêts");k(x.dot-y.dot,x.dot>y.dot?"Les dotations":"Des engagements pris, retirés des dotations");return L.filter(z=>Math.abs(z[0])>25).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,4)}

@@ -1,0 +1,7 @@
+/* Quelques sons brefs, fabriqués ici. Coupés d'un bouton, ils le restent d'une partie à l'autre. */
+let X=null,mut=(()=>{try{return localStorage.getItem("hopital-son")=="non"}catch{return false}})();
+const ctx=()=>{if(!X){try{X=new(window.AudioContext||window.webkitAudioContext)}catch{return null}}if(X.state=="suspended")X.resume();return X};
+const note=(f,t,d,v=.08,o="triangle",g=f)=>{const c=X,a=c.createOscillator(),n=c.createGain(),h=c.currentTime+t;a.type=o;a.frequency.setValueAtTime(f,h);a.frequency.exponentialRampToValueAtTime(g,h+d);n.gain.setValueAtTime(0,h);n.gain.linearRampToValueAtTime(v,h+.012);n.gain.exponentialRampToValueAtTime(.0004,h+d);a.connect(n).connect(c.destination);a.start(h);a.stop(h+d+.03)};
+const S={pose:()=>{note(150,0,.16,.16,"sine",70);note(420,.05,.07,.05,"square",300)},ouvre:()=>[523,659,784].forEach((f,i)=>note(f,i*.09,.35)),carte:()=>{note(660,0,.18);note(495,.14,.3)},grave:()=>{note(220,0,.35,.09,"sawtooth",160)},etape:()=>[392,523,659,784,1047].forEach((f,i)=>note(f,i*.08,.4,.07)),nuit:()=>{note(196,0,1.4,.09,"sine");note(233,.25,1.4,.07,"sine")},clic:()=>note(880,0,.05,.03,"sine"),sou:()=>note(1180,0,.09,.012,"sine",1500),refus:()=>{note(180,0,.12,.07,"square",150)}};
+let der={};export function son(k){if(mut||!ctx())return;const n=performance.now();if(n-(der[k]||0)<(k=="sou"?700:90))return;der[k]=n;S[k]?.()}
+export const muet=()=>mut;export function coupe(){mut=!mut;try{localStorage.setItem("hopital-son",mut?"non":"oui")}catch{}return mut}

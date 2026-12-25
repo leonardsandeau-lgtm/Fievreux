@@ -13,3 +13,11 @@
 - Budget prévisionnel chaque 1er janvier, comparé un an plus tard. Le compte de fin d'année explique ses écarts.
 - Certification : les évaluateurs refont sur la carte le trajet d'un patient réel.
 - Départ après cinq ans : l'hôpital vit un an sans vous, puis quatre points sont jugés.
+
+## 3, même nuit
+- Un clic sur un patient raconte son trajet et ce qu'il attend. Un repère le suit sur la carte.
+- La vue « Marge » propose trois clés de répartition : les couleurs changent, le résultat de l'hôpital reste le même.
+- Un carnet garde la notion de cours derrière chaque moment vécu, avec son unité d'enseignement.
+- Une photo de l'île à la fin de chaque année, puis les cinq côte à côte au départ.
+- Sons, que l'on peut couper. Le bâtiment suivant se débloque dès le premier mur posé.
+- Un clic n'est plus perdu quand les compteurs se rafraîchissent. Les étiquettes ne gênent plus la construction.

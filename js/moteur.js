@@ -118,7 +118,7 @@ export function avance(E,dt){dt=Math.min(dt,.06);const j0=Math.floor(E.t);E.t+=d
   if(E.liste[k]>=1&&R()<dt*30){const b=B.find(b=>(s=="bloc"?places(E,b)-b.occ-b.res:libres(E,b))>0);const suite=!n2||E.bats.some(c=>(c.k==n2||REPLI[n2]&&c.k==REPLI[n2][0])&&libres(E,c)>1);if(b&&suite&&!E.stopProg){E.liste[k]--;const p=cree(E,k);p.c=null;p.i=0;b.res++;p.mul=1;E.pats.push(p);marche(E,p,b)}}}
  for(const b of E.bats){if(b.ch&&E.t>=b.ch.f){const n=b.ch.niv;b.ouv=n>1?b.ouv+(SERV[b.k].lits||0):SERV[b.k].lits||0;b.niv=n;b.ok=1;b.ch=null;E.carte=null;E.ev.push(["ouvre",b.id])}if(b.ars&&b.ars<=E.t){b.ars=null;E.ev.push(["ars",b.id])}appelle(E,b)}
  for(const p of E.pats){if(p.et=="marche")passe(E,p,dt);else if(p.et=="soin"){p.f-=dt;if(p.f<=0){if(p.aval){p.aval=0;p.i++}p.w=0;avanceEtape(E,p)}}else if(p.et=="bloque"){p.w+=dt;p.att=(p.att||0)+dt;if(R()<dt*24)avanceEtape(E,p)}
-  else if(p.et=="file"){p.w+=dt;const g=PAT[p.k].g||0,b=de(E,p.dest);if(!g&&p.w>.42){b.file.splice(b.file.indexOf(p),1);E.partis++;E.an.partis++;E.conf.usa=lim(E.conf.usa-.04);p.b=0;p.c=porte(E,b);p.fin="parti";marche(E,p,null)}else if(g&&p.w>.55&&!p.grave){p.grave=1;E.graves++;E.an.graves++;E.conf.usa=lim(E.conf.usa-.5);E.conf.med=lim(E.conf.med-.35);E.ev.push(["grave",b.id])}if(g&&p.w>1.1){b.file.splice(b.file.indexOf(p),1);E.transf++;E.an.transf++;p.b=0;p.c=porte(E,b);p.fin="transféré";marche(E,p,null)}}}
+  else if(p.et=="file"){p.w+=dt;const g=PAT[p.k].g||0,b=de(E,p.dest);if(!g&&p.w>.42){b.file.splice(b.file.indexOf(p),1);E.partis++;E.an.partis++;E.conf.usa=lim(E.conf.usa-.04);p.b=0;p.c=porte(E,b);p.fin="parti";marche(E,p,null)}else if(g&&p.w>.55&&!p.grave){p.grave=1;E.graves++;E.an.graves++;E.conf.usa=lim(E.conf.usa-.3);E.conf.med=lim(E.conf.med-.2);E.ev.push(["grave",b.id])}if(g&&p.w>1.1){b.file.splice(b.file.indexOf(p),1);E.transf++;E.an.transf++;p.b=0;p.c=porte(E,b);p.fin="transféré";marche(E,p,null)}}}
  if(E.pats.some(p=>p.mort))E.pats=E.pats.filter(p=>!p.mort);
  if(Math.floor(E.t)>j0)jour(E)}
 export const recettesAn=E=>{const j=Math.max(1,E.t%AN),a=E.passe[E.passe.length-1];const v=(E.an.rec+E.an.dot)/j*AN;return j<90?(a?a.rec+a.dot:5200)*(1-j/90)+v*j/90:v};
@@ -143,7 +143,7 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
  /* la confiance suit les flux, elle ne s'achète pas */
  const fm=ns?usure/ns:30,vac=B.reduce((s,b)=>s+Math.max(0,cible(b,"S")-b.s),0)/Math.max(20,ns),blo=E.pats.filter(p=>p.et=="bloque").length,ur=E.bats.filter(b=>b.k=="urg"),fi=ur.reduce((s,b)=>s+b.file.length,0);
  const va=(k,c)=>E.conf[k]+=(lim(c,3,97)-E.conf[k])*.012,jar=E.bats.filter(b=>b.k=="arb"&&b.ok).length;
- va("soi",(E.m?.soi||0)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*2.4-blo*.6-E.attU*70+Math.min(8,jar*1.2));va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
+ va("soi",(E.m?.soi||0)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*1.6-blo*.45-E.attU*50+Math.min(8,jar*1.2));va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
  for(const f in E.flux)if((E.flux[f]*=.965)<.05)delete E.flux[f];
  E.fm=fm;E.pop+=.08/AN;
  if(Math.floor(E.t)%7==0){E.sem.push({t:Math.floor(E.t),ar:Math.round(E.argent),fi,blo,occ:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?b.occ:0),0),lits:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?places(E,b):0),0),...E.conf,r:Math.round(resultat(E))});if(E.sem.length>520)E.sem.shift();E.ev.push(["semaine"])}
@@ -164,12 +164,13 @@ export function pourquoi(E,b,vu=[]){if(!b||vu.includes(b.id))return[];vu.push(b.
  if(!L.length&&vu.length>1)L.push({b:b.id,t:court[b.k]?"Les salles s'enchaînent sans pause. Un niveau de plus, ou des trajets plus courts.":"Les dernières places viennent d'être prises.",a:"agrandir"});
  return L}
 /* deux lectures d'un même service : la marge directe, puis le coût complet */
-export function comptesDe(E,b){const c=b.c,j=E.t%AN||1,f=AN/j,A=E.an,D=SERV[b.k],rec=c.rec*f,dir=(c.vari+c.pers)*f+D.ch*b.niv;const tr=E.bats.filter(z=>SERV[z.k].g!="soin").reduce((s,z)=>s+z.c.pers*f+(z.ok?SERV[z.k].ch*z.niv:0),0)+STRUCT(E)+(A.am+A.fin)*f-DOT(E),RT=E.bats.reduce((s,z)=>s+z.c.rec,0)||1;return{rec,dir,marge:rec-dir,complet:rec-dir-tr*c.rec/RT}}
+export function comptesDe(E,b){const c=b.c,j=E.t%AN||1,f=AN/j,A=E.an,D=SERV[b.k],rec=c.rec*f,dir=(c.vari+c.pers)*f+D.ch*b.niv;const tr=E.bats.filter(z=>SERV[z.k].g!="soin").reduce((s,z)=>s+z.c.pers*f+(z.ok?SERV[z.k].ch*z.niv:0),0)+STRUCT(E)+(A.am+A.fin)*f-DOT(E),poids={rec:z=>z.c.rec,surf:z=>SERV[z.k].t**2*z.niv,eff:z=>z.s+z.m}[E.cle||"rec"],RT=E.bats.reduce((s,z)=>s+(SERV[z.k].g=="soin"&&z.ok?poids(z):0),0)||1;return{rec,dir,marge:rec-dir,complet:rec-dir-tr*poids(b)/RT}}
 /* sauvegarde : tout est du JSON, sauf les files et la carte */
 /* une dépense ou une recette hors du courant */
 export function verse(E,m){E.argent+=m;if(m<0)E.an.ch-=m;else E.an.dot+=m}
 export const range=E=>JSON.stringify({...E,carte:null,ev:[],bats:E.bats.map(b=>({...b,file:b.file.map(p=>p.id)}))});
 export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];return E}
 /* ---------- les étapes du mandat */
-export const permis=E=>{const S=new Set(["urg"]);ETAPES.slice(0,(E.etape||0)+1).forEach(e=>e.ouvre.forEach(k=>S.add(k)));return S};
+/* poser le premier mur suffit pour préparer la suite ; le crédit, lui, attend l'ouverture */
+export const permis=E=>{const S=new Set(["urg"]);let i=E.etape||0;const la=e=>e.ok.filter(k=>E.bats.some(b=>b.k==k)).length>=(e.n||e.ok.length);while(ETAPES[i]&&la(ETAPES[i]))i++;ETAPES.slice(0,i+1).forEach(e=>e.ouvre.forEach(k=>S.add(k)));return S};
 export function etape(E){const e=ETAPES[E.etape||0];if(!e)return null;const n=e.ok.filter(k=>E.bats.some(b=>b.k==k&&actif(E,b)&&(!SERV[k].lits||dotees(b)>=SERV[k].lits*.4))).length;if(n>=(e.n||e.ok.length)){E.etape=(E.etape||0)+1;E.argent+=e.prime;return e}return null}

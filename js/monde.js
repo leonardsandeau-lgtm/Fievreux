@@ -118,11 +118,14 @@ const cadre=new T.Mesh(new T.BoxGeometry(1,.05,1),new T.MeshBasicMaterial({color
 
 /* ---------- la souris */
 const ray=new T.Raycaster,PLAN=new T.Mesh(new T.PlaneGeometry(400,400).rotateX(-Math.PI/2),new T.MeshBasicMaterial({visible:false}));PLAN.position.set(26,0,26);S.add(PLAN);let ax=0,ay=0,bas=0;
+/* le patient sous la souris, et le repère au-dessus de celui qu'on suit */
+const repere=new T.Mesh(new T.ConeGeometry(.34,.7,4),new T.MeshBasicMaterial({color:J}));repere.rotation.x=Math.PI;repere.visible=false;S.add(repere);let suivi=0;const suit=id=>{suivi=id};
+const patient=e=>{const r=toile.getBoundingClientRect();let b=0,m=20;for(const[id,q]of PM){const[x,y]=ecran(q.x,.8,q.z),d=Math.hypot(x-e.clientX+r.left,y-e.clientY+r.top);if(d<m){m=d;b=id}}return b};
 const vise=e=>{const r=toile.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),C)};
 const caseDe=e=>{vise(e);const h=ray.intersectObject(PLAN)[0];return h?[Math.floor(h.point.x/P),Math.floor(h.point.z/P)]:null},batDe=e=>{vise(e);return ray.intersectObjects(CIB)[0]?.object.userData.b??null};
 toile.addEventListener("pointerdown",e=>{ax=e.clientX;ay=e.clientY;bas=e.button==0?1:0;if(bas)bouge?.(caseDe(e),1,e)});
 toile.addEventListener("pointermove",e=>{bouge?.(caseDe(e),bas?2:0,e);if(!e.buttons)survol?.(batDe(e),e)});
-addEventListener("pointerup",e=>{if(bas&&e.target==toile&&Math.hypot(e.clientX-ax,e.clientY-ay)<6&&e.button==0)touche?.(caseDe(e),batDe(e),e);bas=0});
+addEventListener("pointerup",e=>{if(bas&&e.target==toile&&Math.hypot(e.clientX-ax,e.clientY-ay)<6&&e.button==0)touche?.(caseDe(e),batDe(e),e,patient(e));bas=0});
 toile.addEventListener("contextmenu",e=>e.preventDefault());
 
 /* ---------- l'image */
@@ -143,11 +146,13 @@ function image(E,ms,op={}){const t=T0=ms/1000,dt=lim(t-der,0,.08);der=t;ile(E);s
  {let n=0;for(const[,o]of BAT)if(o.fete&&t-o.fete<3.2&&n<90){const k=t-o.fete;rep(45,i=>{if(n>=90)return;const a=i*2.4,r=(.8+i%7*.35)*k*1.7;M4.compose(VA.set(o.g.position.x+Math.cos(a)*r,o.H+.5+(4+i%5)*k-3.2*k*k,o.g.position.z+Math.sin(a)*r),QA.setFromAxisAngle(HAUT,t*5+i),SA.set(1.3,1.3,1.3));conf.setMatrixAt(n++,M4)})}conf.count=n;if(n)conf.instanceMatrix.needsUpdate=true}
  flux(E,op.flux,t);gObj.visible=!!op.objet;gObj.position.z=(E.ile.z1-.6)*P;const s=op.sel&&BAT.get(op.sel);cadre.visible=!!s;if(s){const b=E.bats.find(z=>z.id==op.sel),w=SERV[b.k].t*P+.35;cadre.scale.set(w,1,w);cadre.position.set(s.g.position.x,.03,s.g.position.z)}
  if(but){O.target.lerp(but,Math.min(1,dt*5));C.position.add(VV.copy(but).sub(O.target).multiplyScalar(0));if(O.target.distanceTo(but)<.1)but=null}
- if(Math.abs(decB-dec)>.3){dec+=(decB-dec)*(calme?1:Math.min(1,dt*9));C.setViewOffset(larg,haut,dec,0,larg,haut)}O.update();W.render(S,C);if(!calme)regle(ms)}
+ {const q=suivi&&PM.get(suivi);repere.visible=!!q;if(q){repere.position.set(q.x,2.5+Math.sin(t*5)*.15,q.z);repere.rotation.y=t*2}}if(Math.abs(decB-dec)>.3){dec+=(decB-dec)*(calme?1:Math.min(1,dt*9));C.setViewOffset(larg,haut,dec,0,larg,haut)}O.update();W.render(S,C);if(!calme)regle(ms)}
 /* un panneau ouvert cache une partie de l'écran : la vue se recentre sur le reste */
 let dec=0,decB=0;const decale=v=>{decB=v};
 const tourne=a=>{const d=C.position.clone().sub(O.target).applyAxisAngle(HAUT,a);C.position.copy(O.target).add(d)},glisse=(x,z)=>{const d=new T.Vector3(C.position.x-O.target.x,0,C.position.z-O.target.z).normalize(),l=new T.Vector3(d.z,0,-d.x),v=l.multiplyScalar(x).addScaledVector(d,z).multiplyScalar(1/C.zoom);O.target.add(v);C.position.add(v)};
-return{image,decale,taille,ecran,fantome,tourne,glisse,arrive,O,
+/* une photo de l'île, vue de face, sans curseur ni repère */
+const photo=(E,L=560,H=340)=>{const n=net,p=C.position.clone(),o=O.target.clone(),z=C.zoom,q=[larg,haut],v=nv,d=dec;nv=0;lumiere();W.setPixelRatio(1);C.clearViewOffset();dec=0;C.zoom=1.3;O.target.copy(CX);C.position.set(CX.x+70,CX.y+62,CX.z+70);C.lookAt(CX);taille(L,H);sol(E);batiments(E);ombres();W.render(S,C);const u=toile.toDataURL("image/webp",.82);W.setPixelRatio(n);C.zoom=z;O.target.copy(o);C.position.copy(p);taille(...q);nv=v;nvD=-1;lumiere();return u};
+return{photo,suit,image,decale,taille,ecran,fantome,tourne,glisse,arrive,O,
  zoom:f=>{C.zoom=lim(C.zoom*f,O.minZoom,O.maxZoom);C.updateProjectionMatrix()},haut:id=>BAT.get(id)?.H??2,pos:id=>{const p=BAT.get(id)?.g.position;return p?[p.x,p.z]:null},
  ambulance(){const a=AMB.find(a=>a.k>=1);if(a)a.k=0},heli(id){if(!heliB){heliB=id;heliT=T0}},main:g=>{O.mouseButtons.LEFT=g?-1:2},
  va(id){const p=BAT.get(id)?.g.position;if(p){const d=new T.Vector3(p.x-O.target.x,0,p.z-O.target.z);O.target.add(d);C.position.add(d)}},perdu:f=>toile.addEventListener("webglcontextlost",e=>{e.preventDefault();f()}),BAT,C}}
