@@ -32,3 +32,12 @@
 - La clinique d'en face est visible sur son îlot, avec sa part de patients. Elle suit la confiance des usagers.
 - Un patient sans lit quitte les urgences pour un autre hôpital après une journée. Ouvrir de la médecine ne bloque plus les urgences pour des mois.
 - Envoyer ses patients ailleurs coûte la confiance de l'ARS et des usagers, donc des dotations.
+
+## 6, nuit du 26 décembre
+- Les trois premiers gestes sont guidés : regarder qui attend, bâtir des lits, faire passer le temps.
+- La fiche d'un patient indique le service suivant, et s'il manque à l'hôpital.
+- L'emprunt se demande au moment de bâtir, avec l'annuité à payer.
+- Avant d'agrandir, le jeu distingue un service toujours plein d'un pic passager.
+- Neuf visites suivent l'état réel de l'hôpital : brancardiers trop loin, patients hébergés, équipe de nuit sans repas, maternité promise au maire.
+- Les bouteilles d'eau agissent sur la circulation : palettes visibles à l'entrée, patients plus rapides quand elles disparaissent.
+- Le compte de fin d'année survit à un rechargement de la page.

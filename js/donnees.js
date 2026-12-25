@@ -30,7 +30,7 @@ export const PAT={
 bobo:{nom:"Petite blessure",p:54,urg:1,e:[["urg",.13]],r:.13,cv:.02,col:"#ffffff"},
 radio:{nom:"Entorse",p:26,urg:1,e:[["urg",.16],["ima",.06]],r:.24,cv:.04,col:"#ffffff"},
 infection:{nom:"Infection",p:17,urg:1,e:[["urg",.26],["lab",.06],["med",6]],r:3.9,cv:.75,col:C.CI,g:1},
-chute:{nom:"Chute, 84 ans",p:11,urg:1,e:[["urg",.3],["ima",.06],["ger",9],["smr",20,.4]],r:5.3,cv:.8,col:C.J,g:1},
+chute:{nom:"Chute à domicile",p:11,urg:1,e:[["urg",.3],["ima",.06],["ger",9],["smr",20,.4]],r:5.3,cv:.8,col:C.J,g:1},
 fracture:{nom:"Fracture",p:6,urg:1,e:[["urg",.2],["ima",.06],["bloc",.16],["chir",5],["smr",20,.25]],r:5.3,cv:1.5,col:C.OR,g:1},
 coeur:{nom:"Infarctus",p:3,urg:1,e:[["urg",.1],["lab",.05],["rea",3],["med",5]],r:8.8,cv:2.3,col:C.R,g:2},
 hanche:{nom:"Prothèse de hanche",prog:1.5,e:[["bloc",.2],["chir",4],["smr",20,.3]],r:6.6,cv:2.4,col:C.V},
