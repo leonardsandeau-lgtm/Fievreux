@@ -14,7 +14,7 @@ export function neuf(){
  for(let z=12;z<=ILE0.z1;z++)E.g[ix(PONT,z)]=1;for(let x=8;x<=16;x++)E.g[ix(x,15)]=1;
  const u=poseLibre(E,"urg",13,16);u.s=20;u.m=7;return E}
 /* les compteurs d'une année */
-const compte=()=>({rec:0,dot:0,pers:0,int:0,med:0,ch:0,fin:0,am:0,sorties:0,partis:0,transf:0,graves:0,entS:0,parS:0});
+const compte=()=>({rec:0,dot:0,pers:0,int:0,med:0,ch:0,fin:0,am:0,sorties:0,partis:0,transf:0,graves:0,entS:0,parS:0,ei:0,decl:0});
 function poseLibre(E,k,x,z){const D=SERV[k],b={id:E.nid++,k,x,z,niv:1,ok:1,s:0,m:0,ouv:D.lits||0,occ:0,res:0,file:[],fat:30,int:0,prio:0,c:{rec:0,vari:0,n:0,pers:0,jl:0},c0:null,att:0,bl:0,ch:null,ars:null};
  for(let j=0;j<D.t;j++)for(let i=0;i<D.t;i++)E.g[ix(x+i,z+j)]=-b.id;E.bats.push(b);E.carte=null;return b}
 
@@ -74,7 +74,7 @@ function sort(E,p,cas){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);if(p.base){cons
 function quitte(E,p,b){if(p.base==b.id)return;b.occ--}
 /* le séjour est fini : la recette tombe */
 function paie(E,p,cas){const P=PAT[p.k],dim=appui(E,"dim")?1.04:1,log=appui(E,"log")?.88:1;let r=0,v=0;
- if(cas=="guéri"){r=P.r*dim*(E.tarif||1);v=P.cv*log}else if(cas=="transféré"){r=.2;v=.05}else return;
+ if(cas=="guéri"){r=P.r*dim*(E.tarif||1);v=P.cv*log*(E.m?.cv||1)}else if(cas=="transféré"){r=.2;v=.05}else return;
  const pr=p.e.filter(z=>!tech[z[0]]&&z[0]!="smr"&&z[0]!="bloc").map(z=>z[0]),k=pr[pr.length-1],b=p.pay&&de(E,p.pay)||E.bats.find(b=>b.k==k)||E.bats.find(b=>b.k=="urg");
  if(b){b.c.rec+=r;b.c.vari+=v;b.c.n++}E.an.rec+=r;E.an.med+=v;E.argent+=r-v;if(r>1)E.ev.push(["sou",b&&b.id,r])}
 function avanceEtape(E,p){const cur=p.b&&de(E,p.b);
@@ -91,7 +91,9 @@ function avanceEtape(E,p){const cur=p.b&&de(E,p.b);
   if(!p.bl){p.bl=1;p.cause=V.b.id}p.et="bloque";p.cause=V.b.id;return}}
 function transfere(E,p,k){E.transf++;E.an.transf++;p.manq=k;paie(E,p,"transféré");E.conf.usa=lim(E.conf.usa-.05);sort(E,p,"transféré")}
 function entre(E,p,b){p.b=b.id;if(p.retour){p.retour=0;p.et="bloque";return}
- b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);p.att=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6);if(!tech[b.k]&&b.k!="bloc"&&b.k!="smr")p.pay=b.id;if(court[b.k]){const n=Math.max(1,places(E,b)),F=(b.salles||[]).slice(0,n);while(F.length<n)F.push(0);const j=F.indexOf(Math.min(...F));F[j]=Math.max(E.t,F[j])+p.f;p.f=F[j]-E.t;b.salles=F}
+ b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);p.att=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6)*(b.k=="urg"&&!PAT[p.k].g?E.m?.tri||1:1)*(b.k=="chir"?E.m?.ambu||1:1);
+ /* un événement indésirable allonge le séjour. Il arrive surtout aux équipes fatiguées, et ne se voit que s'il est déclaré */
+ if(SERV[b.k].lits&&s[1]>1&&R()<(.015+Math.max(0,b.fat-35)*.0016)*(E.m?.ei||1)){p.f*=1.5;E.an.ei++;if(R()<(E.m?.decl||.12))E.an.decl++}if(!tech[b.k]&&b.k!="bloc"&&b.k!="smr")p.pay=b.id;if(court[b.k]){const n=Math.max(1,places(E,b)),F=(b.salles||[]).slice(0,n);while(F.length<n)F.push(0);const j=F.indexOf(Math.min(...F));F[j]=Math.max(E.t,F[j])+p.f;p.f=F[j]-E.t;b.salles=F}
  if(b.k=="smr"){const r=s[1]*SMR_R;b.c.rec+=r;b.c.vari+=r*.12;b.c.n++;E.an.rec+=r;E.an.med+=r*.12;E.argent+=r*.88}}
 /* un pas le long des allées */
 const pos=c=>[(c%N+.5)*T,((c/N|0)+.5)*T];export{pos};
@@ -134,7 +136,7 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
    /* départs */
    const pr=b.s*.13*q*(.4+(b.fat/50)**2)*(1.5-E.conf.soi/100);if(R()<pr){b.s--;A.parS++;E.ev.push(["part",b.id])}if(R()<b.m*.09*q*(1.6-E.conf.med/100)*(.5+b.fat/60)){b.m--;A.parS++}}
   if(b.ok)A.ch+=D.ch*b.niv*q,E.argent-=D.ch*b.niv*q}
- A.pers+=(salS*SAL.S+salM*SAL.M)*q;E.argent-=(salS*SAL.S+salM*SAL.M)*q;const st=STRUCT(E)*q;A.ch+=st;E.argent-=st;const dt=(DOT(E)+(E.m?.dot||0))*q*(E.conf.tut<20?.85:E.conf.tut<35?.93:1);A.dot+=dt;E.argent+=dt;
+ const pay=(salS*SAL.S+salM*SAL.M)*q*(1+.012*E.t/AN);A.pers+=pay;E.argent-=pay; /* l'ancienneté : 1,2 % de plus chaque année */const st=STRUCT(E)*q*(E.m?.ch||1);A.ch+=st;E.argent-=st;const dt=(DOT(E)+(E.m?.dot||0))*q*(E.conf.tut<20?.85:E.conf.tut<35?.93:1);A.dot+=dt;E.argent+=dt;
  A.am+=E.bats.reduce((s,b)=>s+(b.val||3000)/28,0)*q;for(const d of E.dette){const i=d.reste*.035*q,k=d.an*q-i;d.reste-=k;A.fin+=i;E.argent-=d.an*q}E.dette=E.dette.filter(d=>d.reste>1);
  /* recrutement : les candidats viennent si la maison a bonne réputation */
  const at=(.55+E.conf.soi/110)*(rh?1.35:1),B=E.bats.filter(b=>b.ok||b.ch&&b.ch.f-E.t<21),mq=q=>B.map(b=>({b,v:b.ok&&!b.ch?cible(b,q)-b[q.toLowerCase()]:(b.ch?.niv==1?SERV[b.k][q]:cible(b,q))-b[q.toLowerCase()]})).filter(z=>z.v>0).sort((a,c)=>c.b.prio-a.b.prio||c.v/besoin(c.b,q)-a.v/besoin(a.b,q));

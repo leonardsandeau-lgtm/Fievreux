@@ -5,7 +5,7 @@ const[,,qui="raisonnable",ans=5,gr=5]=process.argv;
 const S={
 raisonnable:{plan:["med","ima","lab","smr","ger","dim","rh","chir","bloc","hdj","+med","log","mat","dia","+urg"]},
 /* suit le conseil du jeu : agrandit ou dote le service que la chaîne des causes désigne */
-attentif:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dim"],mois:E=>{if(E.t<330||M.mois(E)%2)return;const q=M.pourquoi(E,E.bats[0]).at(-1);const b=q&&E.bats.find(z=>z.id==q.b);if(!b)return;if(q.a=="dote")b.int=1;else if(q.a=="agrandir"){const c=M.coutTotal(b.k,2);if(!M.peutPayer(E,c+300)&&M.capEmprunt(E)>=3000)M.emprunte(E,3000);M.agrandit(E,b)}}},
+attentif:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dim"],mois:E=>{for(const k of["midi","pool","decl","tri"])if(!(E.regles||[]).some(r=>r.k==k))V.regle(E,k);if(E.t<330||M.mois(E)%2)return;const q=M.pourquoi(E,E.bats[0]).at(-1);const b=q&&E.bats.find(z=>z.id==q.b);if(!b)return;if(q.a=="dote")b.int=1;else if(q.a=="agrandir"){const c=M.coutTotal(b.k,2);if(!M.peutPayer(E,c+300)&&M.capEmprunt(E)>=3000)M.emprunte(E,3000);M.agrandit(E,b)}}},
 ambulatoire:{plan:["med","ima","lab","smr","ger","chir","bloc","hdj","+hdj","+bloc","+hdj"],mois:E=>{const c=E.bats.find(b=>b.k=="chir"&&b.ok);if(c)M.regleLits(E,c,5)}},
 fermeDeficitaires:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj"],mois:E=>{if(E.t%364<340||M.annee(E)<2)return;for(const b of E.bats)if(SERV[b.k].g=="soin"&&b.k!="urg"&&b.ok&&b.c.n>20&&M.comptesDe(E,b).complet<0)M.regleLits(E,b,0)}},
 interim:{plan:["med","ima","lab","smr","ger","dim","rh","+med","chir","bloc","hdj"],mois:E=>E.bats.forEach(b=>b.int=1)},

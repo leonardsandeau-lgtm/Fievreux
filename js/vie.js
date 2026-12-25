@@ -7,10 +7,23 @@ const nb=(n,m)=>`${n} ${m}${n>1?"s":""}`;
 /* un effet : une clé, une valeur, une durée en jours. Les facteurs se multiplient, les points s'ajoutent */
 const PTS=new Set(["fat","tut","soi","med","usa","dot"]);
 export function effet(E,cle,v,j=9999){(E.tmp??=[]).push({cle,v,fin:E.t+j});calcule(E)}
-function calcule(E){E.tmp=(E.tmp||[]).filter(z=>z.fin>E.t);const m={};for(const{cle,v}of E.tmp)m[cle]=PTS.has(cle)?(m[cle]||0)+v:(m[cle]??1)*v;E.m=m}
+function calcule(E){E.tmp=(E.tmp||[]).filter(z=>z.fin>E.t);const m={};for(const{cle,v}of[...E.tmp,...actives(E).flatMap(r=>Object.entries(REGLES[r.k].m(E,r)).map(([cle,v])=>({cle,v})))])m[cle]=PTS.has(cle)?(m[cle]||0)+v:(m[cle]??1)*v;E.m=m}
 const conf=(E,k,v)=>{E.conf[k]=Math.max(0,Math.min(100,E.conf[k]+v))};
 const abs=(E,v,j)=>{E.absT=E.t+j;soin(E).concat(B(E,"bloc")).forEach(b=>b.abs=v)};
 const eur=k=>Math.abs(k)>=1000?(Math.abs(k)/1000).toLocaleString("fr",{maximumFractionDigits:1})+" M€":Math.round(Math.abs(k))+" 000 €";
+
+/* ---------- les règles de la maison : peu nombreuses, durables, chacune avec son prix. Quatre semaines avant d'agir */
+export const REGLES={
+midi:{t:"Sorties préparées avant midi",e:"Séjours plus courts de 5 %. Un effort de plus chaque matin.",m:()=>({los:.95,fat:3,dot:-60}),c:60},
+tri:{t:"Un médecin de tri à l'entrée",e:"Les petites blessures repartent un tiers plus vite.",m:()=>({tri:.67,dot:-260}),c:260},
+pool:{t:"Un pool de volontaires",e:"Plus de rappels subis. La fatigue baisse partout.",m:()=>({fat:-7,dot:-190}),c:190},
+decl:{t:"Déclarer sans sanctionner",e:"Le nombre d'événements déclarés va monter. Celui des accidents baissera, d'année en année.",m:(E,r)=>({decl:.7,ei:Math.max(.45,1-(E.t-r.t0)/364*.3),soi:4,dot:-40}),c:40},
+ambu:{t:"La chirurgie de jour d'abord",e:"Un cinquième de nuits en moins en chirurgie. Les chirurgiens doivent changer leurs habitudes.",m:()=>({ambu:.8,med:-5}),c:0},
+achats:{t:"Acheter avec les hôpitaux voisins",e:"Médicaments et matériel, 8 % de moins. Moins de choix pour les médecins.",m:()=>({cv:.92,med:-4}),c:0},
+sobre:{t:"Isoler, réparer, éteindre",e:"L'énergie et l'entretien baissent peu à peu, jusqu'à 12 %.",m:(E,r)=>({ch:Math.max(.88,1-(E.t-r.t0)/364*.05),dot:-90}),c:90}};
+const actives=E=>(E.regles||[]).filter(r=>E.t>=r.t0+28);
+export const emplacements=E=>Math.min(4,1+M.annee(E));
+export function regle(E,k){const L=E.regles??=[],i=L.findIndex(r=>r.k==k);if(i>=0){L.splice(i,1);calcule(E);return"La règle est abandonnée. Il faudra tout reprendre pour y revenir."}if(L.length>=emplacements(E))return null;L.push({k,t0:E.t});apprends(E,k=="decl"?"decl":"regle");return"Quatre semaines pour l'expliquer aux équipes, puis elle s'applique."}
 
 /* ---------- les cartes : titre, situation, choix. j : jours pour répondre. d : choix par défaut */
 export const CARTES={
@@ -78,6 +91,8 @@ certif:["Le patient traceur","La certification revient tous les quatre ans. Les 
 depart:["La robustesse est dans l'organisation","Une maison qui tient grâce à une seule personne ne tient pas. Ce qui reste : des règles partagées, des équipes stables, des marges.","UE 20.05"],
 cle:["La clé de répartition","Il existe autant de coûts complets que de façons de partager les frais communs. Fermer un service qui paraît en déficit laisse ces frais aux autres.","UE 08.02"],
 poste:["Un poste, six personnes","Tenir un poste jour et nuit, toute l'année, demande environ 6,05 équivalents temps plein.","UE 09.09"],
+decl:["Le service qui ne déclare rien","Les équipes où l'on déclare le plus ne sont pas les plus dangereuses : une étude de 1996 sur huit équipes trouvait davantage d'erreurs signalées là où l'encadrement était mieux noté. Zéro déclaration est un signal d'alerte.","UE 26.02"],
+regle:["Trois questions avant de décider","Quel comportement cette règle encourage-t-elle ? Quels effets apparaîtront plus tard ? Où est le vrai point de levier ?","UE 20.01"],
 eprd:["Le budget prévisionnel","L'EPRD part au plus tard le 1er janvier. Sans réponse de l'ARS sous trente jours, il est approuvé. Le compte financier vient en juin.","UE 07.05"]};
 export const apprends=(E,k)=>{E.carnet??=[];if(NOTIONS[k]&&!E.carnet.includes(k)){E.carnet.push(k);return 1}return 0};
 /* le calendrier du mandat : [année, jour, carte, condition] */
@@ -143,7 +158,7 @@ export const totalPrevu=B=>{const b=B.base;return b.rec*(1+B.act/100)+b.dot-b.pe
 export function depose(E,B){const t=totalPrevu(B),b=B.base,pr=b.rec*(1+B.act/100)+b.dot;apprends(E,"eprd");E.eprd={...B,res:t,an:M.annee(E)};if(t<-pr*.03){conf(E,"tut",-8);E.redress=1;return`Un déficit de plus de 3 % des produits. L'ARS demande un plan de redressement.`}E.redress=0;conf(E,"tut",2);return"Transmis à l'ARS. Sans réponse sous trente jours, il est approuvé."}
 export function juge(E,p){const e=E.eprd;if(!e||e.an!=E.passe.length)return null;const ec=p.res-e.res,part=Math.abs(ec)/(p.rec+p.dot);if(part<.02){effet(E,"tut",9,364);effet(E,"dot",300,364)}else if(part>.05)conf(E,"tut",-6);return{ec,part,prevu:e.res}}
 /* pourquoi le résultat a changé : les trois écarts les plus lourds, dits par leur cause */
-export function explique(E,n){const x=E.passe[n-1],y=E.passe[n-2];if(!y)return[];const L=[],k=(v,t)=>L.push([v,t]),rt=(x.tarif||1)/(y.tarif||1);const prix=x.rec*(1-1/rt);if(Math.abs(prix)>20)k(prix,"Le prix des séjours a baissé");k(x.rec-y.rec-prix,x.rec>y.rec?(x.sorties>y.sorties?`${nb(x.sorties-y.sorties,"patient")} de plus`:"Des soins plus lourds"):"Moins de soins facturés");k(y.pers-x.pers,x.pers>y.pers?"Des équipes plus nombreuses":"Des postes en moins ou vides");k(y.int-x.int,x.int>y.int?"L'intérim":"Moins d'intérim");k(y.med-x.med,"Les médicaments et le matériel, qui suivent l'activité");k(y.ch+y.am+y.fin-x.ch-x.am-x.fin,"Les murs : énergie, entretien, amortissements, intérêts");k(x.dot-y.dot,x.dot>y.dot?"Les dotations":"Des engagements pris, retirés des dotations");return L.filter(z=>Math.abs(z[0])>25).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,4)}
+export function explique(E,n){const x=E.passe[n-1],y=E.passe[n-2];if(!y)return[];const L=[],k=(v,t)=>L.push([v,t]),rt=(x.tarif||1)/(y.tarif||1);const prix=x.rec*(1-1/rt);if(Math.abs(prix)>20)k(prix,"Le prix des séjours a baissé");k(x.rec-y.rec-prix,x.rec>y.rec?(x.sorties>y.sorties?`${nb(x.sorties-y.sorties,"patient")} de plus`:"Des soins plus lourds"):"Moins de soins facturés");k(y.pers-x.pers,x.pers>y.pers?"Les équipes : postes pourvus et ancienneté":"Des postes en moins ou vides");k(y.int-x.int,x.int>y.int?"L'intérim":"Moins d'intérim");k(y.med-x.med,"Les médicaments et le matériel, qui suivent l'activité");k(y.ch+y.am+y.fin-x.ch-x.am-x.fin,"Les murs : énergie, entretien, amortissements, intérêts");k(x.dot-y.dot,x.dot>y.dot?"Les dotations":"Des engagements pris, retirés des dotations");return L.filter(z=>Math.abs(z[0])>25).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,4)}
 
 /* ---------- la fin : un an sans vous. Personne ne répond aux cartes, personne ne règle rien */
 export function sansVous(E){const av=E.passe.at(-1);E.seul=1;E.cartes=[];if(!E.relais){effet(E,"soi",-10,364);effet(E,"med",-10,364)}const fin=E.t+363.9;return{av,pas:(n)=>{while(n-->0&&E.t<fin+.2){M.avance(E,.05);E.jv!=Math.floor(E.t)&&(E.jv=Math.floor(E.t),calcule(E))}return E.t>=fin+.15},frac:()=>1-(fin-E.t)/364}}

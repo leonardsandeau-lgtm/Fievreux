@@ -21,3 +21,9 @@
 - Une photo de l'île à la fin de chaque année, puis les cinq côte à côte au départ.
 - Sons, que l'on peut couper. Le bâtiment suivant se débloque dès le premier mur posé.
 - Un clic n'est plus perdu quand les compteurs se rafraîchissent. Les étiquettes ne gênent plus la construction.
+
+## 4, même nuit
+- Sept règles de la maison, deux emplacements la première année, quatre au plus. Chacune a un prix, un délai et un effet sur les patients.
+- Les événements indésirables allongent les séjours et ne se voient que s'ils sont déclarés.
+- L'ancienneté augmente la masse salariale chaque année.
+- Un essai appuie au hasard sur tous les boutons (`node essais/hasard.cjs`).
