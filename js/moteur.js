@@ -109,6 +109,8 @@ function appelle(E,b){while(b.file.length&&libres(E,b)>0){let j=0;b.file.forEach
 /* ---------- le temps */
 const SAISON=[1.18,1.12,1.02,.96,.94,.96,1.04,1.02,.95,.97,1.02,1.12];
 export const mois=E=>Math.floor((E.t%AN)/AN*12),annee=E=>1+Math.floor(E.t/AN),semaine=E=>1+Math.floor((E.t%AN)/7);
+/* la part des habitants qui choisissent cet hôpital */
+export const part=E=>(.72+.56*E.conf.usa/100)/1.75*(E.voisinFerme?1.14:1);
 export const demande=E=>25*E.pop*(.72+.56*E.conf.usa/100)*SAISON[mois(E)]*(E.m?.vague||1);
 /* un patient précis, au pont */
 export function arrive(E,k){const b=E.bats.find(b=>b.k=="urg"&&actif(E,b));if(!b)return;const p=cree(E,k);p.c=null;E.pats.push(p);marche(E,p,b)}
@@ -119,7 +121,7 @@ export function avance(E,dt){dt=Math.min(dt,.06);const j0=Math.floor(E.t);E.t+=d
   E.liste[k]=Math.min(PAT[k].prog*40,E.liste[k]+PAT[k].prog*E.pop*(.5+E.conf.med/100)*dt);
   if(E.liste[k]>=1&&R()<dt*30){const b=B.find(b=>(s=="bloc"?places(E,b)-b.occ-b.res:libres(E,b))>0);const suite=!n2||E.bats.some(c=>(c.k==n2||REPLI[n2]&&c.k==REPLI[n2][0])&&libres(E,c)>1);if(b&&suite&&!E.stopProg){E.liste[k]--;const p=cree(E,k);p.c=null;p.i=0;b.res++;p.mul=1;E.pats.push(p);marche(E,p,b)}}}
  for(const b of E.bats){if(b.ch&&E.t>=b.ch.f){const n=b.ch.niv;b.ouv=n>1?b.ouv+(SERV[b.k].lits||0):SERV[b.k].lits||0;b.niv=n;b.ok=1;b.ch=null;E.carte=null;E.ev.push(["ouvre",b.id])}if(b.ars&&b.ars<=E.t){b.ars=null;E.ev.push(["ars",b.id])}appelle(E,b)}
- for(const p of E.pats){if(p.et=="marche")passe(E,p,dt);else if(p.et=="soin"){p.f-=dt;if(p.f<=0){if(p.aval){p.aval=0;p.i++}p.w=0;avanceEtape(E,p)}}else if(p.et=="bloque"){p.w+=dt;p.att=(p.att||0)+dt;if(R()<dt*24)avanceEtape(E,p)}
+ for(const p of E.pats){if(p.et=="marche")passe(E,p,dt);else if(p.et=="soin"){p.f-=dt;if(p.f<=0){if(p.aval){p.aval=0;p.i++}p.w=0;avanceEtape(E,p)}}else if(p.et=="bloque"){p.w+=dt;p.att=(p.att||0)+dt;const ur=p.b&&de(E,p.b)?.k=="urg";if(ur&&p.w>.8)transfere(E,p,p.e[p.i+1]?.[0]);else if(R()<dt*24)avanceEtape(E,p)}
   else if(p.et=="file"){p.w+=dt;const g=PAT[p.k].g||0,b=de(E,p.dest);if(!g&&p.w>.42){b.file.splice(b.file.indexOf(p),1);E.partis++;E.an.partis++;E.conf.usa=lim(E.conf.usa-.04);p.b=0;p.c=porte(E,b);p.fin="parti";marche(E,p,null)}else if(g&&p.w>.55&&!p.grave){p.grave=1;E.graves++;E.an.graves++;E.conf.usa=lim(E.conf.usa-.3);E.conf.med=lim(E.conf.med-.2);E.ev.push(["grave",b.id])}if(g&&p.w>1.1){b.file.splice(b.file.indexOf(p),1);E.transf++;E.an.transf++;p.b=0;p.c=porte(E,b);p.fin="transféré";marche(E,p,null)}}}
  if(E.pats.some(p=>p.mort))E.pats=E.pats.filter(p=>!p.mort);
  if(Math.floor(E.t)>j0)jour(E)}
@@ -136,7 +138,7 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
    /* départs */
    const pr=b.s*.13*q*(.4+(b.fat/50)**2)*(1.5-E.conf.soi/100);if(R()<pr){b.s--;A.parS++;E.ev.push(["part",b.id])}if(R()<b.m*.09*q*(1.6-E.conf.med/100)*(.5+b.fat/60)){b.m--;A.parS++}}
   if(b.ok)A.ch+=D.ch*b.niv*q,E.argent-=D.ch*b.niv*q}
- const pay=(salS*SAL.S+salM*SAL.M)*q*(1+.012*E.t/AN);A.pers+=pay;E.argent-=pay; /* l'ancienneté : 1,2 % de plus chaque année */const st=STRUCT(E)*q*(E.m?.ch||1);A.ch+=st;E.argent-=st;const dt=(DOT(E)+(E.m?.dot||0))*q*(E.conf.tut<20?.85:E.conf.tut<35?.93:1);A.dot+=dt;E.argent+=dt;
+ const pay=(salS*SAL.S+salM*SAL.M)*q*(1+.012*E.t/AN);A.pers+=pay;E.argent-=pay; /* l'ancienneté : 1,2 % de plus chaque année */const st=STRUCT(E)*q*(E.m?.ch||1);A.ch+=st;E.argent-=st;const dt=(DOT(E)+(E.m?.dot||0))*q*(E.conf.tut<20?.7:E.conf.tut<35?.88:1);A.dot+=dt;E.argent+=dt;
  A.am+=E.bats.reduce((s,b)=>s+(b.val||3000)/28,0)*q;for(const d of E.dette){const i=d.reste*.035*q,k=d.an*q-i;d.reste-=k;A.fin+=i;E.argent-=d.an*q}E.dette=E.dette.filter(d=>d.reste>1);
  /* recrutement : les candidats viennent si la maison a bonne réputation */
  const at=(.55+E.conf.soi/110)*(rh?1.35:1),B=E.bats.filter(b=>b.ok||b.ch&&b.ch.f-E.t<21),mq=q=>B.map(b=>({b,v:b.ok&&!b.ch?cible(b,q)-b[q.toLowerCase()]:(b.ch?.niv==1?SERV[b.k][q]:cible(b,q))-b[q.toLowerCase()]})).filter(z=>z.v>0).sort((a,c)=>c.b.prio-a.b.prio||c.v/besoin(c.b,q)-a.v/besoin(a.b,q));
@@ -144,8 +146,10 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
  if(E.t%AN>AN/2&&E.vus.promo!=annee(E)&&appui(E,"ifsi")){E.vus.promo=annee(E);E.cand.S+=18;E.ev.push(["promo"])}
  /* la confiance suit les flux, elle ne s'achète pas */
  const fm=ns?usure/ns:30,vac=B.reduce((s,b)=>s+Math.max(0,cible(b,"S")-b.s),0)/Math.max(20,ns),blo=E.pats.filter(p=>p.et=="bloque").length,ur=E.bats.filter(b=>b.k=="urg"),fi=ur.reduce((s,b)=>s+b.file.length,0);
+ /* les transferts de chaque jour, lissés : un hôpital qui envoie ses patients ailleurs perd l'ARS et les usagers */
+ E.trj=(E.trj||0)*.97+.03*(E.transf-(E.tr0||0));E.tr0=E.transf;
  const va=(k,c)=>E.conf[k]+=(lim(c,3,97)-E.conf[k])*.012,jar=E.bats.filter(b=>b.k=="arb"&&b.ok).length;
- va("soi",(E.m?.soi||0)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*1.6-blo*.45-E.attU*50+Math.min(8,jar*1.2));va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
+ va("soi",(E.m?.soi||0)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*1.6-blo*.45-E.attU*50-Math.min(50,E.trj*3.6)+Math.min(8,jar*1.2));va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.min(45,E.trj*3.2)-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
  for(const f in E.flux)if((E.flux[f]*=.965)<.05)delete E.flux[f];
  E.fm=fm;E.pop+=.08/AN;
  if(Math.floor(E.t)%7==0){E.sem.push({t:Math.floor(E.t),ar:Math.round(E.argent),fi,blo,occ:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?b.occ:0),0),lits:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?places(E,b):0),0),...E.conf,r:Math.round(resultat(E))});if(E.sem.length>520)E.sem.shift();E.ev.push(["semaine"])}

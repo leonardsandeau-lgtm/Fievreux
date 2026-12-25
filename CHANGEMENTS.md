@@ -27,3 +27,8 @@
 - Les événements indésirables allongent les séjours et ne se voient que s'ils sont déclarés.
 - L'ancienneté augmente la masse salariale chaque année.
 - Un essai appuie au hasard sur tous les boutons (`node essais/hasard.cjs`).
+
+## 5, nuit du 26 décembre
+- La clinique d'en face est visible sur son îlot, avec sa part de patients. Elle suit la confiance des usagers.
+- Un patient sans lit quitte les urgences pour un autre hôpital après une journée. Ouvrir de la médecine ne bloque plus les urgences pour des mois.
+- Envoyer ses patients ailleurs coûte la confiance de l'ARS et des usagers, donc des dotations.
