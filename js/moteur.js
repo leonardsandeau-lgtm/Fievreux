@@ -45,7 +45,12 @@ export const appui=(E,k)=>E.bats.some(b=>b.k==k&&actif(E,b)&&b.s>=besoin(b,"S")*
 /* ---------- les décisions du joueur */
 export const coutTotal=(k,niv=1)=>Math.round(SERV[k].cout*(niv>1?.62:1));
 export const peutPayer=(E,c)=>E.argent-c>-400&&!E.gel;
-export function construit(E,k,x,z){const c=coutTotal(k);if(!peutPayer(E,c)||!peutPoser(E,k,x,z))return null;const D=SERV[k],L=D.g=="appui"&&k=="arb"?[]:trace(E,k,x,z)||[],b=poseLibre(E,k,x,z);for(const c of L)E.g[c]=1;E.argent-=c+L.length*ALLEE;b.ok=0;b.ch={d:E.t,f:E.t+D.j,niv:1};if(D.ars)b.ars=E.t+D.ars*(E.conf.tut<40?1.7:1);b.val=c;return b}
+/* maternité, dialyse, soins critiques : l'ARS reçoit les dossiers deux fois par an. On peut déposer avant de bâtir */
+export const FENETRES=[[56,126],[238,308]],AFENETRE=new Set(["mat","dia","rea"]),INSTR=84;
+export const fenetre=E=>{const d=E.t%AN,a=E.t-d;for(const[x,y]of FENETRES)if(d<y)return{ouverte:d>=x,de:a+x,a:a+y};return{ouverte:false,de:a+AN+FENETRES[0][0],a:a+AN+FENETRES[0][1]}};
+export const accord=(E,k)=>{const D=SERV[k],l=E.conf.tut<40?1.7:1;if(!D.ars)return 0;if(!AFENETRE.has(k))return E.t+D.ars*l;return E.dos?.[k]??Math.max(E.t,fenetre(E).de)+INSTR*l};
+export function deposeDossier(E,k){if(!AFENETRE.has(k)||E.dos?.[k]!=null||!fenetre(E).ouverte||E.argent<60)return 0;E.argent-=60;(E.dos??={})[k]=accord(E,k);return E.dos[k]}
+export function construit(E,k,x,z){const c=coutTotal(k);if(!peutPayer(E,c)||!peutPoser(E,k,x,z))return null;const D=SERV[k],L=D.g=="appui"&&k=="arb"?[]:trace(E,k,x,z)||[],b=poseLibre(E,k,x,z);for(const c of L)E.g[c]=1;E.argent-=c+L.length*ALLEE;b.ok=0;b.ch={d:E.t,f:E.t+D.j,niv:1};if(D.ars){const j=accord(E,k);b.ars=j>E.t?j:null;if(AFENETRE.has(k))(E.dos??={})[k]=j}b.val=c;return b}
 /* un bâtiment offert : ni prix ni chantier */
 export function offre(E,k,x,z){if(!peutPoser(E,k,x,z))return null;const b=poseLibre(E,k,x,z);b.val=1;return b}
 /* l'allée la plus courte entre un bâtiment, réel ou envisagé, et le réseau : les cases à tracer, ou null */
@@ -93,7 +98,7 @@ function avanceEtape(E,p){const cur=p.b&&de(E,p.b);
   if(!p.bl){p.bl=1;p.cause=V.b.id}p.et="bloque";p.cause=V.b.id;return}}
 function transfere(E,p,k){E.transf++;E.an.transf++;p.manq=k;paie(E,p,"transféré");E.conf.usa=lim(E.conf.usa-.05);sort(E,p,"transféré")}
 function entre(E,p,b){p.b=b.id;if(p.retour){p.retour=0;p.et="bloque";return}
- b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);p.att=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6)*(b.k=="urg"&&!PAT[p.k].g?E.m?.tri||1:1)*(b.k=="chir"?E.m?.ambu||1:1);
+ b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1)*(b.vit||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);p.att=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6)*(b.k=="urg"&&!PAT[p.k].g?E.m?.tri||1:1)*(b.k=="chir"?E.m?.ambu||1:1);
  /* un événement indésirable allonge le séjour. Il arrive surtout aux équipes fatiguées, et ne se voit que s'il est déclaré */
  if(SERV[b.k].lits&&s[1]>1&&R()<(.015+Math.max(0,b.fat-35)*.0016)*(E.m?.ei||1)){p.f*=1.5;E.an.ei++;if(R()<(E.m?.decl||.12))E.an.decl++}if(!tech[b.k]&&b.k!="bloc"&&b.k!="smr")p.pay=b.id;if(court[b.k]){const n=Math.max(1,places(E,b)),F=(b.salles||[]).slice(0,n);while(F.length<n)F.push(0);const j=F.indexOf(Math.min(...F));F[j]=Math.max(E.t,F[j])+p.f;p.f=F[j]-E.t;b.salles=F}
  if(b.k=="smr"){const r=s[1]*SMR_R;b.c.rec+=r;b.c.vari+=r*.12;b.c.n++;E.an.rec+=r;E.an.med+=r*.12;E.argent+=r*.88}}
@@ -136,7 +141,7 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
    /* l'intérim comble les postes vides, au double du prix */
    if(b.int){b.is=Math.max(0,Math.round(cible(b,"S")-b.s*(1-(b.abs||0))));b.im=Math.max(0,cible(b,"M")-b.m)}else b.is=b.im=0;const ci=(b.is*SAL.S+b.im*SAL.M)*2.1*q;A.int+=ci;E.argent-=ci;b.c.pers+=(b.s*SAL.S+b.m*SAL.M)*q+ci;
    const oc=n?b.occ/Math.max(1,places(E,b)):.7;b.oc=(b.oc??oc)*.9+oc*.1;b.att=(b.att||0)*.8+b.file.length*.2;b.c.jl+=b.occ;
-   const du=lim(24+b.oc*34+(b.file.length?Math.min(26,b.file.length*2.2):0)+(b.is?6:0)+(b.rap?14:0)+(E.m?.fat||0)-(rh?12:0)-(E.conf.soi-50)*.12,8,96);b.fat+=(du-b.fat)*.03;usure+=b.fat*b.s;ns+=b.s;
+   const du=lim(24+b.oc*34+(b.file.length?Math.min(26,b.file.length*2.2):0)+(b.is?6:0)+(b.rap?14:0)-(b.renf||0)+(E.m?.fat||0)-(rh?12:0)-(E.conf.soi-50)*.12,8,96);b.fat+=(du-b.fat)*.03;usure+=b.fat*b.s;ns+=b.s;
    /* départs */
    const pr=b.s*.13*q*(.4+(b.fat/50)**2)*(1.5-E.conf.soi/100);if(R()<pr){b.s--;A.parS++;E.ev.push(["part",b.id])}if(R()<b.m*.09*q*(1.6-E.conf.med/100)*(.5+b.fat/60)){b.m--;A.parS++}}
   if(b.ok)A.ch+=D.ch*b.niv*q,E.argent-=D.ch*b.niv*q}
@@ -161,14 +166,17 @@ export const resultat=E=>{const A=E.an;return A.rec+A.dot-A.pers-A.int-A.med-A.c
 
 /* ---------- comprendre : d'où vient le blocage, et la cause de la cause */
 export function manque(E,b){const D=SERV[b.k];if(!relie(E,b))return"allee";if(!b.ok||b.ch&&b.niv<1)return"bati";if(b.ars>E.t)return"ars";if(!D.lits)return b.s<besoin(b,"S")*.5?"dote":null;if(dotees(b)<b.ouv)return"dote";if(b.ouv<baties(b))return"ouvert";return null}
+/* au-delà de ce taux moyen, un niveau de plus se remplit. Les urgences saturent plus tôt : leurs patients arrivent par vagues */
+const SEUIL=b=>b.k=="urg"?.68:.84;
 export function pourquoi(E,b,vu=[]){if(!b||vu.includes(b.id))return[];vu.push(b.id);const L=[],pl=places(E,b),m=manque(E,b);
  const at=E.pats.filter(p=>p.et=="bloque"&&(p.b==b.id)),n=b.file.length;
  if(m=="allee")return[{b:b.id,t:"Aucune allée ne mène au pont.",a:"allee"}];if(m=="ars")return[{b:b.id,t:`Autorisation de l'ARS attendue dans ${Math.ceil((b.ars-E.t)/7)} semaines.`}];
  if(pl&&b.occ>=pl*.95||n){if(at.length>=Math.max(2,pl*.12)){const c={};at.forEach(p=>c[p.cause]=(c[p.cause]||0)+1);const[id,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0],d=E.bats.find(z=>z.id==id);L.push({b:b.id,t:`${at.length} patients ont fini ici et attendent une place${d?" "+SERV[d.k].de:""}.`});if(d)L.push(...pourquoi(E,d,vu));return L}
   const av=E.pats.filter(p=>p.b==b.id&&p.aval).length;if(av>=2){L.push({b:b.id,t:`${av} patients guéris restent au lit, faute de soins de suite.`,a:"smr"});return L}
   if(m=="dote"){L.push({b:b.id,t:`${pl} ${SERV[b.k].unite} sur ${baties(b)} : il manque ${Math.max(0,cible(b,"S")-b.s)} soignants et ${Math.max(0,cible(b,"M")-b.m)} médecins.`,a:"dote"});return L}
-  if(m=="ouvert")L.push({b:b.id,t:`${baties(b)-b.ouv} ${SERV[b.k].unite} sont fermés par votre décision.`,a:"ouvrir"});else if(pl&&b.occ>=pl*.95)L.push((b.oc??1)>.84?{b:b.id,t:`Les ${pl} ${SERV[b.k].unite} sont pleins, et le sont presque toujours. La demande dépasse la capacité bâtie.`,a:"agrandir"}:{b:b.id,t:`Les ${pl} ${SERV[b.k].unite} sont pleins en ce moment. En moyenne, ${Math.round(b.oc*100)} % servent : un niveau de plus resterait vide le reste de l'année.`,a:"pic"})}
+  if(m=="ouvert")L.push({b:b.id,t:`${baties(b)-b.ouv} ${SERV[b.k].unite} sont fermés par votre décision.`,a:"ouvrir"});else if(pl&&b.occ>=pl*.95)L.push((b.oc??1)>SEUIL(b)?{b:b.id,t:b.k=="urg"?`Les ${pl} box sont pleins. En moyenne, ${Math.round((b.oc??1)*100)} % servent : c'est déjà trop, car les patients arrivent par vagues. Il faut plus de box.`:`Les ${pl} ${SERV[b.k].unite} sont pleins, et le sont presque toujours. La demande dépasse la capacité bâtie.`,a:"agrandir"}:{b:b.id,t:`Les ${pl} ${SERV[b.k].unite} sont pleins en ce moment. En moyenne, ${Math.round(b.oc*100)} % servent : un niveau de plus resterait vide le reste de l'année.`,a:"pic"})}
  else if(m=="dote")L.push({b:b.id,t:`${pl} ${SERV[b.k].unite||"poste"} sur ${baties(b)||1} : il manque ${Math.max(0,cible(b,"S")-b.s)} soignants et ${Math.max(0,cible(b,"M")-b.m)} médecins.`,a:"dote"});
+ if(!L.length&&vu.length==1&&n)L.push((b.oc??0)>SEUIL(b)?{b:b.id,t:`${n} ${n>1?"personnes attendent":"personne attend"}. ${b.k=="urg"?"Les box se remplissent dès qu'ils se libèrent":"Les places se remplissent dès qu'elles se libèrent"} : la capacité bâtie ne suffit plus.`,a:"agrandir"}:{b:b.id,t:`${n} ${n>1?"personnes viennent":"personne vient"} d'arriver. Une place se libère, l'attente reste courte.`,a:"pic"});
  if(!L.length&&vu.length>1)L.push((b.oc??1)<.8&&!court[b.k]?{b:b.id,t:`Un pic passager : en moyenne, ${Math.round(b.oc*100)} % des ${SERV[b.k].unite} servent.`,a:"pic"}:{b:b.id,t:court[b.k]?"Les salles s'enchaînent sans pause. Un niveau de plus, ou des trajets plus courts.":"Les dernières places viennent d'être prises.",a:"agrandir"});
  return L}
 /* deux lectures d'un même service : la marge directe, puis le coût complet */

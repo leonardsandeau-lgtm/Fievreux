@@ -46,3 +46,9 @@
 - Un projet d'établissement se choisit à l'été de la première année : voir tout le monde à temps, soigner sur place, ou rentrer dormir chez soi. Il aide un flux, en charge un autre, et sa mesure reste affichée.
 - Il est jugé chaque année sur les patients réels, puis au départ, où cinq points sont comparés à votre dernière année.
 - Reprendre passe avant Nouvel hôpital, et effacer une partie demande une confirmation.
+
+## 8, nuit du 26 décembre
+- Maternité, dialyse et soins critiques : l'ARS reçoit les dossiers pendant deux fenêtres par an. Le dossier peut partir avant le chantier. Un service bâti sans accord attend, vide.
+- Chaque automne, trois chefs de service demandent des moyens, d'après l'état réel de leur service. Une seule demande est financée, et son effet reste inscrit sur la fiche du service.
+- Aux urgences, le jeu conseille des box dès 68 % d'occupation moyenne (réglage du jeu) : les arrivées viennent par vagues.
+- L'essai d'équilibre rejoue tous les projets (`PROJET=0`, `1` ou `2`) et peut garder une partie (`SAUVE=fichier`).

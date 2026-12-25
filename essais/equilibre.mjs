@@ -6,14 +6,14 @@ const[,,qui="raisonnable",ans=5,gr=5]=process.argv;
 const S={
 raisonnable:{plan:["med","ima","lab","smr","ger","dim","rh","chir","bloc","hdj","+med","log","mat","dia","+urg"]},
 /* suit le conseil du jeu : agrandit ou dote le service que la chaîne des causes désigne */
-attentif:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dim"],mois:E=>{for(const k of["midi","pool","decl","tri"])if(!(E.regles||[]).some(r=>r.k==k))V.regle(E,k);if(E.t<330||M.mois(E)%2)return;const q=M.pourquoi(E,E.bats[0]).at(-1);const b=q&&E.bats.find(z=>z.id==q.b);if(!b)return;if(q.a=="dote")b.int=1;else if(q.a=="agrandir"){const c=M.coutTotal(b.k,2);if(!M.peutPayer(E,c+300)&&M.capEmprunt(E)>=3000)M.emprunte(E,3000);M.agrandit(E,b)}}},
+attentif:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dim"],mois:(E,fini)=>{for(const k of["midi","pool","decl","tri"])if(!(E.regles||[]).some(r=>r.k==k))V.regle(E,k);if(E.t<330)return;const q=M.pourquoi(E,E.bats[0]).at(-1);const b=q&&E.bats.find(z=>z.id==q.b);if(!b)return;if(q.a=="dote")b.int=1;else if(q.a=="agrandir"&&fini){const c=M.coutTotal(b.k,2);if(!M.peutPayer(E,c+300)&&M.capEmprunt(E)>=3000)M.emprunte(E,3000);M.agrandit(E,b)}}},
 ambulatoire:{plan:["med","ima","lab","smr","ger","chir","bloc","hdj","+hdj","+bloc","+hdj"],mois:E=>{const c=E.bats.find(b=>b.k=="chir"&&b.ok);if(c)M.regleLits(E,c,5)}},
 fermeDeficitaires:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj"],mois:E=>{if(E.t%364<340||M.annee(E)<2)return;for(const b of E.bats)if(SERV[b.k].g=="soin"&&b.k!="urg"&&b.ok&&b.c.n>20&&M.comptesDe(E,b).complet<0)M.regleLits(E,b,0)}},
 interim:{plan:["med","ima","lab","smr","ger","dim","rh","+med","chir","bloc","hdj"],mois:E=>E.bats.forEach(b=>b.int=1)},
 rienBatir:{plan:["med"]},
 urgencesSeules:{plan:["med","ima","lab","+urg","+urg"]}};
 function joue(nom,g){M.graine(g);const E=M.neuf(),St=S[nom];let i=0,m=-1;const log=[];
- while(E.t<364*ans&&!E.fini){M.avance(E,.05);V.vie(E);M.etape(E);if(E.nuit?.q)V.decideNuit(E,E.nuit.i==2?1:0);if(M.mois(E)!=m){m=M.mois(E);St.mois?.(E)}
+ while(E.t<364*ans&&!E.fini){M.avance(E,.05);V.vie(E);M.etape(E);if(E.nuit?.q)V.decideNuit(E,E.nuit.i==2?1:0);if(M.mois(E)!=m){m=M.mois(E);St.mois?.(E,i>=St.plan.length)}
   const o=St.plan[i];for(const c of[...E.cartes])if(E.t>c.t0+2)V.repond(E,c,c.k=="projet"?+(process.env.PROJET||0):0);if(o&&Math.floor(E.t)%7==0&&E.t>(i<3?i*6:i*28)){const k=o.replace("+",""),b0=o[0]=="+"&&E.bats.find(b=>b.k==k);if(o[0]!="+"&&!M.permis(E).has(k)){if(E.t>i*28+200)i++;continue}
    const c=M.coutTotal(k,b0?2:1);if(!M.peutPayer(E,c+800)&&M.capEmprunt(E)>=2000)M.emprunte(E,Math.min(5000,M.capEmprunt(E)));
    if(M.peutPayer(E,c+600)){let ok=0;if(b0)ok=M.agrandit(E,b0);else{let best=null;for(let z=E.ile.z0;z<=E.ile.z1;z++)for(let x=E.ile.x0;x<=E.ile.x1;x++)if(M.peutPoser(E,k,x,z)){const t=M.trace(E,k,x,z);if(!t)continue;const v=t.length*2+Math.abs(x-14)+Math.abs(z-16);if(!best||v<best[0])best=[v,x,z]}if(best)ok=M.construit(E,k,best[1],best[2]);else if(M.peutPayer(E,M.prixIle(E)+c))M.etend(E,"n")}if(ok)i++}}

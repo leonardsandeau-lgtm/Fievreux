@@ -7,7 +7,7 @@ const nb=(n,m)=>`${n} ${m}${n>1?"s":""}`;
 /* un effet : une clé, une valeur, une durée en jours. Les facteurs se multiplient, les points s'ajoutent */
 /* trois caps. Chacun aide un flux, en charge un autre, et se mesure sur les patients de l'année */
 export const PROJETS={
-vite:{t:"Voir tout le monde à temps",e:"Un accord avec les médecins de ville : 6 % d'arrivées en moins aux urgences, 120 000 € par an. Cible : presque personne ne repart sans être vu.",nom:"partis sans être vus",m:[["vague",.94],["dot",-120]],qui:"usa",sens:-1,but:[.1,.09,.08,.07],v:A=>A.partis/Math.max(1,A.sorties+A.partis),r:"Le cap est voté. Tout ce qui ralentit la porte des urgences sera regardé."},
+vite:{t:"Voir tout le monde à temps",e:"Un accord avec les médecins de ville : 6 % d'arrivées en moins aux urgences, 120 000 € par an. Cible : presque personne ne repart sans être vu.",nom:"partis sans être vus",m:[["vague",.94],["dot",-120]],qui:"usa",sens:-1,but:[.1,.08,.05,.03],v:A=>A.partis/Math.max(1,A.sorties+A.partis),r:"Le cap est voté. Tout ce qui ralentit la porte des urgences sera regardé."},
 place:{t:"Soigner sur place",e:"Les candidats viennent plus volontiers, 15 % de plus, et les frais de structure montent de 3 %. Cible : presque plus de transferts.",nom:"transférés ailleurs",m:[["rec",1.15],["ch",1.03]],qui:"med",sens:-1,but:[.08,.04,.03,.02],v:A=>A.transf/Math.max(1,A.sorties+A.partis),r:"Le cap est voté. Chaque transfert dira ce qui manque encore sur l'île."},
 jour:{t:"Rentrer dormir chez soi",e:"La ville adresse 30 % de patients d'un jour en plus, et le bloc se remplit. Cible : près d'un séjour sur deux sans nuit.",nom:"de séjours sans nuit",m:[["jour",1.3]],qui:"soi",sens:1,but:[.25,.38,.43,.46],v:A=>A.jour/Math.max(1,A.sej),r:"Le cap est voté. L'hôpital de jour et le bloc seront les premiers servis, ou les premiers débordés."}};
 const PTS=new Set(["fat","tut","soi","med","usa","dot"]);
@@ -32,6 +32,15 @@ export const emplacements=E=>Math.min(4,1+M.annee(E));
 export function regle(E,k){const L=E.regles??=[],i=L.findIndex(r=>r.k==k);if(i>=0){L.splice(i,1);calcule(E);return"La règle est abandonnée. Il faudra tout reprendre pour y revenir."}if(L.length>=emplacements(E))return null;L.push({k,t0:E.t});apprends(E,k=="decl"?"decl":"regle");return"Quatre semaines pour l'expliquer aux équipes, puis elle s'applique."}
 
 /* ---------- les cartes : titre, situation, choix. j : jours pour répondre. d : choix par défaut */
+/* l'automne : trois services demandent, le budget en suit un. Les demandes viennent de l'état réel */
+const DEM={
+nuit:{t:"Deux soignants de plus la nuit",x:"Son équipe est la plus fatiguée",n:110,f:b=>{b.renf=(b.renf||0)+14}},
+sortie:{t:"Un médecin de sortie chaque matin",x:"Ses lits sont les plus occupés",n:120,f:b=>{b.vit=(b.vit||1)*.9}},
+echo:{t:"Un échographe au lit du patient",x:"Les diagnostics y prennent le plus de temps",n:70,f:b=>{b.vit=(b.vit||1)*.9}}};
+function demandes(E){const L=soin(E).filter(b=>M.actif(E,b)),pris=new Set,D=[],met=(k,l)=>{const b=l.find(b=>!pris.has(b.id)&&!(b.acc||[]).some(z=>z[0]==DEM[k].t));if(b){pris.add(b.id);D.push([k,b.id])}};met("echo",L.filter(b=>b.k=="urg"));met("nuit",[...L].sort((a,b)=>b.fat-a.fat));const S=()=>met("sortie",L.filter(b=>["med","ger","chir","smr","mat","rea"].includes(b.k)).sort((a,b)=>(b.oc||0)-(a.oc||0)));S();if(D.length<3)S();if(D.length<3)met("nuit",L);E.dem=D}
+const dem=(E,i)=>{const z=E.dem?.[i],b=z&&E.bats.find(q=>q.id==z[1]);return b&&{D:DEM[z[0]],b}};
+const demande=i=>({t:E=>{const q=dem(E,i);return q?`${SERV[q.b.k].nom} : ${q.D.t.toLowerCase()}`:"Aucune autre demande"},e:E=>{const q=dem(E,i);return q?`${q.D.x}${q.D==DEM.sortie?`, ${Math.round((q.b.oc||0)*100)} % en moyenne`:q.D==DEM.nuit?`, ${Math.round(q.b.fat)} %`:""}. ${q.D.n}\u00a0000\u00a0€ par an.`:""},si:E=>!!dem(E,i),f:E=>{const q=dem(E,i);q.D.f(q.b);(q.b.acc??=[]).push([q.D.t,M.annee(E)]);effet(E,"dot",-q.D.n);conf(E,"med",2);return`Accordé ${SERV[q.b.k].de}. Les autres chefs de service demanderont pourquoi.`}});
+export const texte=(z,E)=>typeof z=="function"?z(E):z;
 export const CARTES={
 ete:{t:"Les congés d'été",j:21,d:2,txt:()=>"En juillet et en août, un soignant sur sept sera absent. Les patients, eux, ne prennent pas de congés.",c:[
  {t:"Fermer un lit sur six, partout",e:"Les équipes tiennent. Les urgences attendent davantage.",f:E=>{abs(E,.14,62);soin(E).forEach(b=>{if(b.k!="urg"&&b.k!="rea"){b.avant=b.ouv;M.regleLits(E,b,Math.round(b.ouv*.84))}});E.rouvre=E.t+62;return"Les lits rouvriront le 1er septembre."}},
@@ -44,6 +53,8 @@ eau:{t:"Bouteilles d'eau",j:28,d:2,txt:()=>"Des palettes de bouteilles arrivent 
  {t:"Partout, dès lundi",e:"Le plus rapide.",f:E=>{conf(E,"soi",-4);return"Il manquait des carafes, des bouchons et l'accord des étages. Tout le monde est revenu aux bouteilles."}},
  {t:"Deux services volontaires, puis les autres",e:"Moins de chariots : les patients circulent 6 % plus vite.",f:E=>{effet(E,"pas",1.06);effet(E,"dot",35);E.eau=1;return"Les volontaires ont corrigé les défauts avant tout le monde. Les palettes disparaissent de l'entrée."}},
  {t:"Plus tard",e:"",f:()=>"La proposition repart dans un tiroir."}]},
+demandes:{t:"Trois demandes, un budget",j:28,d:3,avant:demandes,txt:()=>"Le budget de l'an prochain se prépare. Trois chefs de service arrivent avec une demande chacun. Une seule peut être financée.",c:[demande(0),demande(1),demande(2),
+ {t:"Aucune cette année",e:"Le compte respire, les médecins moins.",f:E=>{conf(E,"med",-7);return"Trois dossiers retournent dans trois tiroirs."}}]},
 projet:{t:"Le projet d'établissement",j:35,d:1,txt:()=>"La communauté médicale, les équipes et la ville attendent un cap. Il sera mesuré chaque année, jusqu'à votre départ.",c:Object.entries({vite:0,place:0,jour:0}).map(([k])=>({t:PROJETS[k].t,e:PROJETS[k].e,f:E=>{E.projet={k,ok:0,n:0};for(const[c,v]of PROJETS[k].m)effet(E,c,v);return PROJETS[k].r}}))},
 banderole:{t:"Une voiture sur la pelouse",j:4,d:2,objet:"voiture",txt:()=>"Un ancien patient, en conflit avec un autre hôpital, a garé sa voiture devant l'entrée et déplié une banderole. Aucun danger constaté. Il parle de douleurs.",c:[
  {t:"Faire enlever la voiture",e:"La pelouse est libre dans l'heure.",f:E=>{conf(E,"usa",-9);conf(E,"soi",-3);return"La dépanneuse a été filmée. La banderole compte maintenant douze signataires."}},
@@ -112,6 +123,8 @@ depart:{t:"Votre poste est publié",j:28,d:1,txt:()=>"Vous quittez l'hôpital le
 /* le carnet : la notion de cours derrière chaque moment vécu, avec son unité d'enseignement */
 export const NOTIONS={
 projet:["Un cap, cinq ans au plus","Le projet d'établissement fixe la politique générale de l'hôpital, pour cinq ans au maximum, et s'appuie sur un projet médical. Il sert à refuser autant qu'à choisir. Le jeu le réduit à un seul indicateur.","stratégie et projet d'établissement, cas Bouvret"],
+dossier:["Deux fenêtres par an","Les demandes d'autorisation se déposent pendant deux fenêtres annuelles, puis six mois d'instruction et une visite de conformité. Le jeu ramène l'instruction à trois mois, et n'applique les fenêtres qu'à trois activités.","UE 04.03"],
+demandes:["Financer, c'est refuser","Chaque demande est fondée. La comparer aux autres oblige à dire quel blocage compte le plus pour les patients. Le jeu simplifie : dans la réalité, un pôle peut décider de ses recrutements s'il les finance.","UE 20.04"],
 nuit:["Un lit donné à 21 h manque à 1 h","À 17 h, on compte les patients à hospitaliser. À 21 h, on compte ce qu'il restera pour l'urgence de 1 h. Le directeur organise les moyens, les médecins décident des priorités, de l'orientation et des sorties.","Garde de direction"],
 ete:["La dette des rappels","Solliciter toujours les mêmes agents remplit le planning ce soir et vide les équipes plus tard. Un pool de volontaires, qui choisissent leurs créneaux, supprime les rappels subis.","UE 09.09"],
 tarif:["La régulation prix-volume","L'enveloppe nationale est fixée d'avance. Quand l'activité de tous les hôpitaux augmente plus vite que prévu, le tarif de chaque séjour baisse.","UE 07.02"],
@@ -133,7 +146,7 @@ regle:["Trois questions avant de décider","Quel comportement cette règle encou
 eprd:["Le budget prévisionnel","L'EPRD part au plus tard le 1er janvier. Sans réponse de l'ARS sous trente jours, il est approuvé. Le compte financier vient en juin.","UE 07.05"]};
 export const apprends=(E,k)=>{E.carnet??=[];if(NOTIONS[k]&&!E.carnet.includes(k)){E.carnet.push(k);return 1}return 0};
 /* le calendrier du mandat : [année, jour, carte, condition] */
-const CAL=[[1,152,"ete",E=>soin(E).length>1],[1,225,"projet",E=>soin(E).length>1],[2,2,"grippe"],[2,66,"tarif"],[2,110,"sauvegarde"],[2,152,"ete"],[2,250,"banderole"],[3,20,"normes"],[3,118,"eau"],[3,215,"cyber"],[4,6,"grippe"],[4,66,"tarif"],[4,95,"panne"],[4,152,"ete"],[4,196,"canicule"],[5,12,"certif"],[5,240,"depart"]];
+const CAL=[[1,152,"ete",E=>soin(E).length>1],[1,225,"projet",E=>soin(E).length>1],[1,300,"demandes",E=>soin(E).length>2],[2,300,"demandes"],[3,300,"demandes"],[4,300,"demandes"],[2,2,"grippe"],[2,66,"tarif"],[2,110,"sauvegarde"],[2,152,"ete"],[2,250,"banderole"],[3,20,"normes"],[3,118,"eau"],[3,215,"cyber"],[4,6,"grippe"],[4,66,"tarif"],[4,95,"panne"],[4,152,"ete"],[4,196,"canicule"],[5,12,"certif"],[5,240,"depart"]];
 /* ce qui revient sans être redemandé : le tarif de mars, et l'été réglé comme l'an dernier */
 const HAB=[[3,66,E=>{CARTES.tarif.avant(E);E.tarif=(E.tarif||1)*(1-E.baisse/100);return`Campagne tarifaire : le prix des séjours baisse encore de ${E.baisse.toLocaleString("fr")} %.`}],[3,170,ete2],[5,66,E=>{CARTES.tarif.avant(E);E.tarif=(E.tarif||1)*(1-E.baisse/100);return`Campagne tarifaire : le prix des séjours baisse encore de ${E.baisse.toLocaleString("fr")} %.`}],[5,170,ete2]];
 function ete2(E){const m=[...(E.memo||[])].reverse().find(z=>z.k=="ete"),o=CARTES.ete.c[m?m.i:2];o.f(E);return`Congés d'été, comme l'an dernier : ${o.t.toLowerCase()}.`}
@@ -153,6 +166,8 @@ export function vie(E,dt){const j=Math.floor(E.t);E.cartes??=[];E.fait??={};if(j
   if(an==2&&!E.fait.rec){E.fait.rec=1;effet(E,"rec",.75,AN)}
   if(E.absT&&E.t>=E.absT){E.absT=0;E.bats.forEach(b=>{b.abs=0;if(b.int==2)b.int=0})}
   if(E.rouvre&&E.t>=E.rouvre){E.rouvre=0;E.bats.forEach(b=>{if(b.avant){M.regleLits(E,b,Math.max(b.ouv,b.avant));b.avant=0}});E.ev.push(["dit","Les lits fermés rouvrent."])}
+  if([56,238].includes(d)&&E.fait.fen!=j){E.fait.fen=j;const L=[...M.permis(E)].filter(k=>M.AFENETRE.has(k)&&E.dos?.[k]==null&&!E.bats.some(b=>b.k==k));if(L.length)E.ev.push(["dit",`L'ARS reçoit les dossiers pendant dix semaines : ${L.map(k=>SERV[k].nom.toLowerCase()).join(", ")}.`])}
+  for(const k in E.dos||{})if(E.dos[k]<=E.t&&!E.fait["acc"+k]){E.fait["acc"+k]=1;if(!E.bats.some(b=>b.k==k))E.ev.push(["dit",`L'ARS autorise ${{mat:"la maternité",dia:"la dialyse",rea:"les soins critiques"}[k]}. Il reste à bâtir.`])}
   if(E.stopProg&&E.t>=E.stopProg)E.stopProg=0;
   if(E.noir&&E.t>=E.noir){E.noir=0;E.ev.push(["dit","Les écrans se rallument. Certains chiffres vous manquaient, d'autres non."])}
   if((an==2||an==4)&&d>=24&&d<40&&d%7==4&&!E.fait["nuit"+an]&&E.bats.length>4){E.fait["nuit"+an]=1;nuit(E)}
