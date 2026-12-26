@@ -71,7 +71,7 @@ export function jour(E,j){const d=j%AN,an=M.annee(E),q=1/AN;E.envL??={et:100,fo:
  for(const b of E.bats){if(b.hs&&E.t>=b.hs){b.hs=0;b.hsT="";E.ev.push(["dit",`${SERV[b.k].nom} : tout fonctionne à nouveau.`])}if(b.clos&&E.t>=b.clos){b.clos=0;E.ev.push(["dit",`${SERV[b.k].nom} : les admissions reprennent.`])}}
  if(E.pontF&&E.t>=E.pontF){E.pontF=0;effet(E,"vague",1.45,3);E.ev.push(["dit","Le pont rouvre. Ceux qui attendaient de l'autre côté arrivent ensemble."])}
  if(E.inc&&(E.seul||E.t>E.inc.t0+.9))INC.auto(E);INC.suites(E);
- if(E.seul||E.nuit||E.noir||E.cartes?.some(c=>CART[c.k]?.crise)||an>5||E.argent<-1200)return;
+ if(E.seul||E.nuit||E.noir||E.cartes?.some(c=>CART[c.k]?.crise)||an>5&&!E.duo||E.argent<-1200)return;
  /* une panne de machine : d'autant plus fréquente que l'entretien baisse */
  if(j>150&&E.t>(E.panT||0)+90&&hasard(E,"pan"+j)<.0032*2.6**((100-L(E,"et"))/50)){const T=E.bats.filter(b=>["ima","bloc","lab","dia"].includes(b.k)&&b.ok&&!b.hs&&M.actif(E,b));if(T.length){E.panT=E.t;E.panB=T[hasard(E,"pb"+j)*T.length|0].id;pose(E,"machine")}}
  /* une crise à la fois, jamais deux en quatre mois. L'état de l'hôpital dit laquelle */

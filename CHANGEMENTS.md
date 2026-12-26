@@ -362,3 +362,14 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 ## 47. La prise en main
 
 - `js/tutoriel.js` : dix gestes, reconnus quand ils sont faits, chacun peut être passé. Une fiche en quatre dessins explique le parcours aux urgences. Relance depuis Menu. Aucune règle du jeu ne change.
+
+## 48. Le jeu à deux, sur le même Wi-Fi
+
+- **Connexion** (`js/lien.js`) : liaison directe entre deux navigateurs, par échange de deux codes. Aucun serveur ne reçoit la partie. Essayée le 26/12/2026 entre deux Mac, avec Chrome, sur le même Wi-Fi.
+- **Règles** (`js/duo.js`) : même territoire et même caisse au départ, habitants et candidats partagés, appels à projets de l'ARS disputés, crise commune chaque année, alliances et trahisons, douze coups dont neuf secrets, surveillance, enquêtes et sanctions. Les coups bas sont une invention du jeu. Aucun ne vise les patients.
+- **Classement** : un score sur 100 chaque année (30 patients soignés, 30 qualité, 20 équipes, 20 comptes). L'hôpital en retard reçoit 300 000 € et paie ses coups 30 % de moins.
+- **Temps commun** : la vitesse est celle du plus lent, une pause arrête les deux, et aucun ne prend plus d'une demi-journée d'avance. Une coupure arrête le temps sans rien perdre.
+- **Écran** (`js/duel.js`) : connexion, noms des hôpitaux, tableau du rival (touche D), sigles expliqués au survol.
+- **Durée** : pas de fin après cinq ans. La partie à deux a sa propre sauvegarde ; la partie à un joueur reste à part.
+- **Versions** : chaque fichier porte une empreinte. Deux fichiers différents refusent de jouer ensemble et le disent.
+- Moteur commun aux deux modes. Essais : `node essais/duel.mjs attentif attentif 6`.

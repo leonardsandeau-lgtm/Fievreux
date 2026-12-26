@@ -120,7 +120,7 @@ function national(E,j){const P=pol(E);P.na??=0;const q=[AN+215,3*AN+95][P.na];if
 /* ---------- les petites histoires : un patient, un agent, une surprise. Jamais deux à la fois, jamais pendant une crise */
 /* un texte qui parle du bloc, de la radio ou de la maternité attend qu'ils ouvrent */
 const lieu=(E,u)=>{const K={urg:["urg"],med:["med"],ger:["ger","smr","med"],blo:["chir","bloc","hdj"],mat:["mat"],ima:["ima"],dia:["dia"]}[u]||[u];for(const k of K){const b=E.bats.find(b=>b.k==k&&M.actif(E,b)&&!b.som);if(b)return b}return null};
-function raconte(E,j){const P=pol(E);if(j<P.hT||E.cartes?.length||P.gr||E.nuit||E.noir||E.seul||M.annee(E)>5||E.t%AN>352||E.argent<-1200)return;
+function raconte(E,j){const P=pol(E);if(j<P.hT||E.cartes?.length||P.gr||E.nuit||E.noir||E.seul||M.annee(E)>5&&!E.duo||E.t%AN>352||E.argent<-1200)return;
  const s=P.suite.filter(z=>z.j<=j&&apropos(E,RECITS[z.k]))[0];let k=null;
  if(s){P.suite.splice(P.suite.indexOf(s),1);k=s.k}else{P.hN=(P.hN||0)+1;const type=["pa","ag","pa","ev"][P.hN%4],pas=z=>!P.vu.includes(z),choisit=(L)=>L.sort((a,b)=>tire(E,"h"+a)-tire(E,"h"+b))[0];
   const L={pa:()=>choisit(Object.keys(PATIENTS).filter(z=>pas(z)&&apropos(E,PATIENTS[z])&&lieu(E,PATIENTS[z].u)&&(!PATIENTS[z].si||PATIENTS[z].si(E)))),ev:()=>choisit(Object.keys(EVENTS).filter(z=>pas(z)&&apropos(E,EVENTS[z])&&(!EVENTS[z].si||EVENTS[z].si(E,P)))),ag:()=>P.suite.length>1?null:choisit(["gwen1","dylan1","fabrice1","gaspard1","hortense1","moussa1","yvette1","edmond1"].filter(z=>pas(z)&&apropos(E,[RECITS[z],AGENTS[RECITS[z].q]])&&lieu(E,RECITS[z].u)))};
