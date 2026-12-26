@@ -12,10 +12,26 @@ export function neuf(){
   conf:{soi:55,med:55,usa:55,tut:60},cand:{S:0,M:0},an:compte(),passe:[],sem:[],sorties:0,partis:0,transf:0,graves:0,pop:1,vus:{},cles:{},attU:.05,tuto:0};
  for(const[k,c]of Object.entries(PAT))if(c.prog)E.liste[k]=0;
  for(let z=12;z<=ILE0.z1;z++)E.g[ix(PONT,z)]=1;for(let x=8;x<=16;x++)E.g[ix(x,15)]=1;
- parvis(E);const u=poseLibre(E,"urg",13,16);u.s=20;u.m=7;return E}
-/* le parvis : trois cases de large devant le pont. Il ne se démolit pas et ne coûte rien */
-const auParvis=(E,x,z)=>Math.abs(x-PONT)<2&&z==E.ile.z1;
-export function parvis(E){for(let z=E.ile.z1;z<=E.ile.z1;z++)for(let x=PONT-1;x<=PONT+1;x++)if(!E.g[ix(x,z)])E.g[ix(x,z)]=1;E.carte=null}
+ parvis(E);const u=poseLibre(E,"urg",13,16);voieAmb(E);u.s=20;u.m=7;return E}
+/* le parvis : quatre cases de large devant le pont, trois pour les piétons, une pour les ambulances. Il ne se démolit pas et ne coûte rien */
+const auParvis=(E,x,z)=>x>PONT-3&&x<PONT+2&&z==E.ile.z1;
+export function parvis(E){for(let z=E.ile.z1;z<=E.ile.z1;z++)for(let x=PONT-2;x<=PONT+1;x++)if(!E.g[ix(x,z)])E.g[ix(x,z)]=1;E.carte=null}
+/* ---------- les voies réservées : amb, pat, soi, pub, logi. Une allée sans marque sert à tous.
+   Les autres ne prennent une voie réservée qu'en dernier recours : un service n'est jamais coupé du pont par une marque */
+export const MARQUE=4,VOIES=["amb","pat","soi","pub","logi"];
+export function reserve(E,x,z,k){const v=caseA(E,x,z),c=ix(x,z),R=E.vr??={};if(x==PONT&&z==E.ile.z1)return 0;if(v===1&&R[c]==k){delete R[c];fini(E);return 1}const p=MARQUE+(v===0?ALLEE:0);if(v!==0&&v!==1||E.argent<p)return 0;E.g[c]=1;R[c]=k;E.argent-=p;fini(E);return 1}
+const fini=E=>{E.carte=null;E.netV=(E.netV||0)+1};
+/* la voie des ambulances, du parvis au sas des urgences, si le terrain est libre. Rend les cases à prendre, ou null */
+export function voieAmb(E,essai){const u=E.bats.find(b=>b.k=="urg");if(!u||Object.values(E.vr||{}).includes("amb"))return null;const t=SERV.urg.t,d0=ix(PONT+1,E.ile.z1),v0=caseA(E,PONT+1,E.ile.z1);if(v0!==1&&v0!==0)return null;const sas=ix(u.x+(t>>1),u.z+t),but=new Set([[0,t],[1,t],[2,t],[-1,0],[-1,1],[-1,2],[t,0],[t,1],[t,2]].map(([a,b])=>ix(u.x+a,u.z+b))),av=new Map([[d0,-1]]),q=[d0];let fin=null;for(let h=0;h<q.length;h++){const c=q[h];if(c==sas||fin==null&&but.has(c)&&caseA(E,PONT+1,E.ile.z1)!=null){fin=c;if(c==sas)break}const x=c%N,z=c/N|0;for(const[a,b]of[[x,z-1],[x+1,z],[x-1,z],[x,z+1]])if(!av.has(ix(a,b))&&caseA(E,a,b)===0){av.set(ix(a,b),c);q.push(ix(a,b))}}
+ if(fin==null)return null;const L=[];for(let c=fin;c>=0;c=av.get(c))L.push(c);if(L.length>9)return null;if(!essai){E.vr??={};for(const c of L){E.g[c]=1;E.vr[c]="amb"}fini(E)}return L}
+/* tracée après coup, elle se paie */
+export const prixVoie=(E,L)=>L.length*MARQUE+L.filter(c=>E.g[c]===0).length*ALLEE;
+export function traceAmb(E){const L=voieAmb(E,1);if(!L||E.argent<prixVoie(E,L))return 0;E.argent-=prixVoie(E,L);voieAmb(E);return 1}
+/* le trajet d'une ambulance : sa voie d'abord, l'allée commune sinon */
+export function routeAmb(E){const G=plan(E);if(G.ra!==undefined)return G.ra;const u=E.bats.find(b=>b.k=="urg"),R=E.vr||{},s=caseA(E,PONT+1,E.ile.z1)===1&&R[ix(PONT+1,E.ile.z1)]=="amb"?ix(PONT+1,E.ile.z1):ix(PONT,E.ile.z1),D=new Map([[s,0]]),av=new Map([[s,-1]]),F=[s],vus=new Set,but=new Set(u?voisins(E,u):[]);G.ra=null;
+ while(F.length){let m=0;for(let i=1;i<F.length;i++)if(D.get(F[i])<D.get(F[m]))m=i;const c=F.splice(m,1)[0];if(vus.has(c))continue;vus.add(c);if(but.has(c)&&!(R[c]=="amb"&&[1,-1,N,-N].some(o=>but.has(c+o)&&R[c+o]=="amb"&&!vus.has(c+o)))){const L=[];for(let k=c;k>=0;k=av.get(k))L.unshift(k);G.ra={L,seule:L.every(k=>R[k]=="amb")};break}const x=c%N,z=c/N|0;for(const[a,b]of[[x+1,z],[x-1,z],[x,z+1],[x,z-1]]){const n=ix(a,b);if(caseA(E,a,b)!==1)continue;const w=D.get(c)+(R[n]=="amb"?1:R[n]?30:3);if(w<(D.get(n)??1e9)){D.set(n,w);av.set(n,c);F.push(n)}}}return G.ra}
+/* le chemin à pied du pont à une porte, case par case */
+export function versPorte(E,b){const G=plan(E),p=porte(E,b),L=[];if(p==null)return L;let c=p,g=60;while(g--){L.unshift(c);if(!G.sortie[c])break;const x=c%N,z=c/N|0,V=[[x,z+1],[x-1,z],[x+1,z],[x,z-1]].filter(([a,b])=>caseA(E,a,b)===1&&G.sortie[ix(a,b)]>=0&&G.sortie[ix(a,b)]<G.sortie[c]).sort((a,b)=>G.sortie[ix(...a)]-G.sortie[ix(...b)]);if(!V.length)break;c=ix(...V[0])}return L}
 /* les compteurs d'une année */
 const compte=()=>({rec:0,dot:0,pers:0,int:0,med:0,ch:0,fin:0,am:0,sorties:0,partis:0,transf:0,graves:0,entS:0,parS:0,ei:0,decl:0,sej:0,jour:0}),COURT=new Set(["bobo","radio","dialyse"]),JOURS=new Set(["cataracte","chimio"]);
 function poseLibre(E,k,x,z){const D=SERV[k],b={id:E.nid++,cy:E.cyF||1,st:E.fac=(E.fac??Math.abs((E.grain||0)%7))+1,k,x,z,niv:1,ok:1,s:0,m:0,ouv:D.lits||0,occ:0,res:0,file:[],fat:30,int:0,prio:0,c:{rec:0,vari:0,n:0,pers:0,jl:0},c0:null,att:0,bl:0,ch:null,ars:null};
@@ -27,7 +43,7 @@ export const caseA=(E,x,z)=>dansIle(E,x,z)?E.g[ix(x,z)]:null;
 export function peutPoser(E,k,x,z){const t=SERV[k].t;for(let j=0;j<t;j++)for(let i=0;i<t;i++)if(caseA(E,x+i,z+j)!==0)return false;return true}
 const voisins=(E,b)=>{const t=SERV[b.k].t,L=[];for(let i=0;i<t;i++)for(const[x,z]of[[b.x+i,b.z-1],[b.x+i,b.z+t],[b.x-1,b.z+i],[b.x+t,b.z+i]])if(caseA(E,x,z)===1)L.push(ix(x,z));return L};
 /* les distances à pied : une carte par destination, refaite quand le plan change */
-function carte(E){const G=E.carte={d:{},sortie:null};const vague=S=>{const d=new Int16Array(N*N).fill(-1),q=[...S];for(const c of q)d[c]=0;for(let h=0;h<q.length;h++){const c=q[h],x=c%N,z=c/N|0;for(const[a,b]of[[x+1,z],[x-1,z],[x,z+1],[x,z-1]])if(caseA(E,a,b)===1&&d[ix(a,b)]<0){d[ix(a,b)]=d[c]+1;q.push(ix(a,b))}}return d};
+function carte(E){const G=E.carte={d:{},sortie:null},R=E.vr||{};const vague=S=>{const d=new Int16Array(N*N).fill(-1),B=[[...S]];for(const c of S)d[c]=0;for(let h=0;h<B.length;h++)for(const c of B[h]||[]){if(d[c]!=h)continue;const x=c%N,z=c/N|0;for(const[a,b]of[[x+1,z],[x-1,z],[x,z+1],[x,z-1]])if(caseA(E,a,b)===1){const n=ix(a,b),w=h+(R[n]&&R[n]!="pat"?7:1);if(d[n]<0||w<d[n]){d[n]=w;(B[w]??=[]).push(n)}}}return d};
  G.sortie=vague([ix(PONT,E.ile.z1)]);for(const b of E.bats)G.d[b.id]=vague(voisins(E,b));return G}
 const plan=E=>E.carte||carte(E);
 /* le réseau (reseau.js) branche ici le passage par le bas et le ralentissement des allées encombrées */
@@ -78,10 +94,10 @@ export function offre(E,k,x,z){if(!peutPoser(E,k,x,z))return null;const b=poseLi
 /* l'allée la plus courte entre un bâtiment, réel ou envisagé, et le réseau : les cases à tracer, ou null */
 export function trace(E,k,x,z){const t=SERV[k].t,dans=(a,b)=>a>=x&&a<x+t&&b>=z&&b<z+t,d=plan(E).sortie,av=new Map,q=[];const met=(a,b,de)=>{if(dans(a,b)||av.has(ix(a,b)))return;const v=caseA(E,a,b);if(v===0||v===1&&d[ix(a,b)]>=0){av.set(ix(a,b),de);q.push([a,b])}};
  for(let i=0;i<t;i++)for(const[a,b]of[[x+i,z+t],[x+i,z-1],[x-1,z+i],[x+t,z+i]])met(a,b,-1);
- for(let h=0;h<q.length;h++){const[a,b]=q[h],c=ix(a,b);if(E.g[c]===1){const L=[];let k=c;while(k>=0){if(E.g[k]!==1)L.push(k);k=av.get(k)}return L}for(const[u,v]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])met(u,v,c)}return null}
+ for(let h=0;h<q.length;h++){const[a,b]=q[h],c=ix(a,b);if(E.g[c]===1&&!(E.vr?.[c]&&E.vr[c]!="pat")){const L=[];let k=c;while(k>=0){if(E.g[k]!==1)L.push(k);k=av.get(k)}return L}for(const[u,v]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])met(u,v,c)}return null}
 export function agrandit(E,b){oublie(E);const D=SERV[b.k],c=coutTotal(b.k,2);if(!b.ok||b.ch||b.niv>=D.nivs||!peutBatir(E,c))return 0;E.argent-=acompte(c);b.du={t:E.t+D.j*.3,m:c-acompte(c)};b.val=(b.val||0)+c;b.ch={d:E.t,f:E.t+D.j*.6,niv:b.niv+1};return 1}
 export function allee(E,x,z){if(caseA(E,x,z)!==0||E.argent<ALLEE)return 0;E.g[ix(x,z)]=1;E.argent-=ALLEE;E.carte=null;return 1}
-export function enleve(E,x,z){const v=caseA(E,x,z);if(v===1){if(auParvis(E,x,z))return 0;E.g[ix(x,z)]=0;E.carte=null;return 1}return 0}
+export function enleve(E,x,z){const v=caseA(E,x,z);if(v===1){if(auParvis(E,x,z))return 0;E.g[ix(x,z)]=0;if(E.vr)delete E.vr[ix(x,z)];fini(E);return 1}return 0}
 export function ferme(E,b){oublie(E);if(E.pats.some(p=>p.b==b.id||p.base==b.id||p.dest==b.id))return 0;for(let i=0;i<E.g.length;i++)if(E.g[i]==-b.id)E.g[i]=0;E.bats.splice(E.bats.indexOf(b),1);E.volantS=(E.volantS||0)+b.s;E.volantM=(E.volantM||0)+b.m;E.carte=null;return 1}
 /* ---------- se corriger : mettre un service en sommeil, le rouvrir, le reconvertir, le céder */
 const chB=b=>SERV[b.k].ch*b.niv*(b.som==2?.2:1);
@@ -134,7 +150,7 @@ const HEBERGE={ger:["med",1.35],med:["ger","chir",1.15],chir:["med",1.3]}; // li
 function vers(E,k,p){const b=choisit(E,k,p);if(b){const H=HEBERGE[k];if(H&&(E.fl?.heb??1)&&p.w>(E.fl?.heb==2?.02:E.m?.cellule?.08:.2)&&libres(E,b)<=0)for(const q of H){if(!q.at)break;const c=choisit(E,q,p);if(c&&c.id!=p.b&&libres(E,c)>(q==(E.preteur||"chir")?E.garde||0:0))return{b:c,f:H[H.length-1]*(E.m?.heb||1),hors:1}}return{b,f:1}}const r=REPLI[k];if(r){const c=choisit(E,r[0],p);if(c)return{b:c,f:r[1],hors:1}}return null}
 let cree=(E,k)=>{const P=PAT[k];return{id:E.nid++,k,i:-1,e:P.e.filter(z=>!(z[2]<1)||R()<z[2]),et:"",f:0,w:0,x:0,z:0,b:0,base:0,dest:0,t0:E.t}};
 const tech={ima:1,lab:1};
-function marche(E,p,b){p.et="marche";p.dest=b?b.id:0;p.but=b?porte(E,b):ix(PONT,E.ile.z1);if(p.c==null)p.c=p.b?porte(E,de(E,p.b)):ix(PONT,E.ile.z1);p.pas=0;p.sort=!b;const o=b&&p.i>=0&&p.h?.at(-1)?.[0];p.ss=o&&o!=b.id?lien.chemin(E,o,b.id):null}
+function marche(E,p,b){p.et="marche";p.dest=b?b.id:0;p.but=b?porte(E,b):ix(PONT,E.ile.z1);if(p.c==null)p.c=p.b?porte(E,de(E,p.b)):ix(PONT,E.ile.z1);p.pas=0;p.sort=!b;if(b&&p.i<0&&p.mo=="amb"&&b.k=="urg"&&routeAmb(E)?.seule)p.g=1.6;const o=b&&p.i>=0&&p.h?.at(-1)?.[0];p.ss=o&&o!=b.id?lien.chemin(E,o,b.id):null}
 function sort(E,p,cas){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.c=b?porte(E,b)??p.c:p.c;p.b=0;p.fin=cas;marche(E,p,null)}
 function quitte(E,p,b){if(p.base==b.id)return;lache(b,p)}
 /* le séjour est fini : la recette tombe */
@@ -315,7 +331,7 @@ export function prete(E,b){const z=versQui(E,b);if(!z)return null;const n=Math.m
 export function investit(E,b,m){E.argent-=m;if(b)b.val=(b.val||3000)+m}
 export function verse(E,m){E.argent+=m;E.an.exc=(E.an.exc||0)+m;const x=m<0?"exM":"exP";E.an[x]=(E.an[x]||0)+Math.abs(m);if(m<0)E.an.ch-=m;else E.an.dot+=m}
 export const range=E=>JSON.stringify({...E,carte:null,net:null,ev:[],bats:E.bats.map(b=>({...b,file:b.file.map(p=>p.id)}))});
-export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];parvis(E);
+export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];parvis(E);if(voieAmb(E,1)?.length<7)voieAmb(E);
  /* parties d'avant : un feu déjà traité brûlait encore cinq jours, et le service restait marqué « incendie » pendant tous les travaux */
  if(!(E.cartes||[]).some(c=>c.k=="feu")){if(E.feu)E.feu.t=E.t;for(const b of E.bats)if(b.hsT=="incendie")b.hsT="en travaux"}
  /* parties d'avant : les entrées n'étaient pas distinguées selon la façon d'arriver */

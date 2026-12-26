@@ -216,3 +216,12 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 - Il montre ce qui reste à faire, service par service : à bâtir, en chantier, sans allée, accord de l'ARS attendu, manque de personnel.
 - Un service compte dès sa première place ouverte avec une équipe, et pour de bon. Avant, il fallait 40 % des places dotées dans tous les services demandés au même moment.
 - Une croix ferme le panneau jusqu'à l'étape suivante. Il se rouvre depuis Menu, « Objectif en cours ».
+
+## 28. Flux séparés jusqu'aux urgences, voies réservées (26 décembre 2026)
+
+- Pont : tous les piétons à gauche (ligne jaune pour arriver, bleue pour repartir), voitures au milieu, ambulances à droite. Piétons et ambulances ne se croisent plus entre le pont et les urgences.
+- Urgences : entrée des piétons sur le côté, avec une porte d'arrivée et une porte de sortie ; ambulances sous l'auvent rouge, par leur propre voie.
+- `E.vr` : une case d'allée peut être réservée (amb, pat, soi, pub, logi). Sans marque, elle sert à tous. L'exclusion est souple : un service n'est jamais coupé du pont par une marque.
+- Outil « Voie réservée », à partir du troisième bâtiment. Les types apparaissent avec les flux correspondants.
+- Anciennes parties : voie des ambulances ajoutée si le trajet libre fait moins de sept cases, sinon bouton payant dans la fiche des urgences.
+- Équilibre : joueur attentif, huit graines, toutes bénéficiaires en année 5.
