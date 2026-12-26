@@ -540,3 +540,14 @@ Demandes de Léonard après l'avis de Jules (répétitif à partir de l'année 3
 - Fermeture : confiance en baisse, puis naissances en route. Seul, une maternité isolée garde son autorisation (R. 6123-50).
 - Aire de jeux puis écoles apparaissent dans la ville (js/cite.js).
 - Source : DREES, Études et Résultats n° 1201, 2021, reprise par Vie publique : 717 maternités en 2000, 496 en 2017.
+
+## 69. Jeu à deux : l'avancée ne se fait plus par à-coups
+
+Signalé en année 4 : le jeu avance par à-coups alors que la carte tourne sans gêne, tantôt chez l'un, tantôt chez l'autre. Reproduit sur la partie de la semaine 15.
+
+- Cause : chaque partie avançait à son rythme, et rien ne réduisait l'écart. Arrivé à un jour d'avance, le premier s'arrêtait puis repartait à chaque message de l'autre. Désormais, celui qui est devant ralentit un peu et celui qui est derrière accélère un peu, 30 % au plus (`accord` dans js/duo.js, `allure` dans js/duel.js).
+- Mesure à la vitesse 3, réseau retardé et un ordinateur plus lent que l'autre : 14 à 21 % du temps à l'arrêt et environ trois bascules par seconde avant ; aucun arrêt après la mise en route, ensuite.
+- Le plan de l'hôpital d'en face partait presque à chaque message, à cause de compteurs qui bougent sans cesse. Les compteurs partent à part, les patients seulement quand ils changent : environ 230 ko par seconde avant, 35 après.
+- Si le réseau est encombré, le temps et les décisions passent d'abord ; l'image de l'autre hôpital attend le tour suivant.
+- Pendant un mini-jeu, chaque position reçue enregistrait toute la partie : 34 enregistrements en 10 secondes, contre 2 maintenant.
+- Les versions 6 et précédentes à carte commune ont la même règle d'avance : y revenir ne corrige rien.

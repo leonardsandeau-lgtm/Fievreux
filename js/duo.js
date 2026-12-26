@@ -11,7 +11,7 @@ const art=n=>/^h[ôo]pital/i.test(n)?"l'"+n:/^(clinique|maison|villa|fondation|p
 export function accorde(E,t){for(const n of[D(E).hM,D(E).hL])if(art(n)!=n)t=t.split(n).map((s,i,T)=>i<T.length-1&&!/[«'] ?\u00a0?$|l'$/.test(s)?s+art(n).slice(0,art(n).length-n.length):s).join(n);for(const n of[D(E).moi,D(E).lui])if(/^[aeiouyéèêëàâîïôœ]/i.test(n))t=t.split(" de "+n).join(" d'"+n).split(" que "+n).join(" qu'"+n);return t.replace(/ ([%€])/g,"\u00a0$1").replace(/\bde le /g,"du ").replace(/\bà le /g,"au ").replace(/(^|[.!?:»] )(l'|la |le )/g,(m,a,b)=>a.endsWith(": ")||a.endsWith("» ")?m:a+b[0].toUpperCase()+b.slice(1))}
 /* un message garde son numéro jusqu'à ce que l'autre l'ait reçu : une coupure ne fait rien perdre */
 export const envoi=(E,m)=>{const d=D(E);d.out.push({n:++d.n,m})};
-export function recoit(E,n,m){const d=D(E);if(n<=d.lu)return 0;d.lu=n;R[m.k]?.(E,m);return 1}
+export function recoit(E,n,m){const d=D(E);if(n<=d.lu)return 0;d.lu=n;R[m.k]?.(E,m);/* la position dans un mini-jeu arrive neuf fois par seconde : rien à enregistrer ni à redessiner */return m.k=="mjp"?0:1}
 export const accuse=(E,n)=>{const d=D(E);d.out=d.out.filter(o=>o.n>n)};
 
 /* ---------- ce que l'on sait de l'autre */
@@ -193,4 +193,6 @@ Object.assign(CARTE,RV.CARTE,MA.CARTE,NA.CARTE,LO.CARTE,TB.CARTE,RU.CARTE);Objec
 export const SANS=new Set(["panne","pontdor"]);
 /* ---------- le temps commun : personne ne prend plus d'une journée d'avance */
 export const AVANCE=1;
+/* e : mon avance en jours. Rend le facteur qui s'applique à mon temps */
+export const accord=e=>e>.15?Math.max(0,1-(e-.15)/(AVANCE-.15)):e<-.1?1+Math.min(.3,-e-.1):1;
 export const permis=(E,autre)=>!!autre&&E.t<autre.t+AVANCE;

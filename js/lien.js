@@ -22,7 +22,7 @@ export function lien({recu,etat}){let pc=null,ch=null,E0="",t0=0,alive=0,tic=0,v
   async rejoint(code){const x=deplie(code);if(x.qui!="H")throw"autre";const p=neuf();p.ondatachannel=e=>branche(e.channel);await p.setRemoteDescription(x.d);await p.setLocalDescription(await p.createAnswer());await pret(p);dis("attente");return resume(p.localDescription,"I")},
   /* l'hôte : lit le second code */
   async accepte(code){const x=deplie(code);if(x.qui!="I")throw"autre";await pc.setRemoteDescription(x.d);dis("cherche");guette()},
-  envoie(m){if(ch?.readyState!="open")return 0;ch.send(JSON.stringify(m));return 1},ouvert:()=>ch?.readyState=="open"&&E0=="ouvert",ferme,
+  envoie(m){if(ch?.readyState!="open")return 0;ch.send(JSON.stringify(m));return 1},ouvert:()=>ch?.readyState=="open"&&E0=="ouvert",/* ce qui attend encore de partir, en octets */charge:()=>ch?.bufferedAmount||0,ferme,
   /* pour comprendre un échec */
   async detail(){if(!pc)return"";const L=[];(await pc.getStats()).forEach(s=>{if(s.type=="candidate-pair")L.push(s.state);if(s.type=="local-candidate")L.push("ici:"+s.candidateType);if(s.type=="remote-candidate")L.push("autre:"+s.candidateType)});return pc.iceConnectionState+" / "+L.join(" ")}}}
 /* si les adresses cachées ne se trouvent pas, l'autorisation du micro fait donner les vraies adresses. Rien n'est écouté : on coupe aussitôt */
