@@ -66,5 +66,9 @@ function fin(E,I){I.fini=1;I.nv=NIV(I);if(I.vrai&&I.or)origine(I);const b=E.bats
 /* sans joueur, ou si la partie a avancé d'un jour : la conduite attendue d'une équipe entraînée, après un temps d'hésitation */
 export function auto(E){const I=E.inc;if(!I)return;let g=4000;while(!I.fini&&g--){if(I.m>1)for(const k of["pomp","portes","samu","ext","ars","des","guide","fam"])ordre(E,k);if(I.m>3&&I.mode<1)regle(E,"mode",1);if(I.m>4&&!I.ren)regle(E,"ren",4);pas(E,.25)}range(E)}
 export function range(E){E.inc=null}
+/* à deux, le reste de l'hôpital continue. Sans ordre au bout de vingt secondes, le chef de la sécurité prend la main ; le bilan se range seul. Rend 1 quand il est rangé */
+export function aDeux(E,dt){const I=E.inc;if(!I)return 0;if(I.fini){I.rf=(I.rf||0)+dt;if(I.rf>20){range(E);return 1}return 0}
+ I.re=(I.re||0)+dt;const vide=!Object.keys(I.fait).length&&!I.q.sec&&!I.q.tel;if(!I.chef&&(vide&&I.re>20||I.re>75)){I.chef=1;note(I,"Le chef de la sécurité prend la main.")}
+ if(I.chef){for(const k of["pomp","portes","samu","ext","ars","des","guide","fam"])ordre(E,k);if(I.mode<1)regle(E,"mode",1);if(!I.ren)regle(E,"ren",4)}return 0}
 /* deux jours plus tard : les travaux, et les familles s'il y a eu des morts */
 export function suites(E){const S=E.feuS;if(!S||E.t<S.t)return;E.feuS=null;if(S.mo)V.pose(E,"feu3");else if(S.nv>1)V.pose(E,"feu2")}

@@ -196,9 +196,9 @@ export function vie(E,dt){const j=Math.floor(E.t);E.cartes??=[];E.fait??={};if(j
   for(const k in E.dos||{})if(E.dos[k]<=E.t&&!E.fait["acc"+k]){E.fait["acc"+k]=1;if(!E.bats.some(b=>b.k==k))E.ev.push(["dit",`L'ARS autorise ${{mat:"la maternité",dia:"la dialyse",rea:"les soins critiques"}[k]}. Il reste à bâtir.`])}
   if(E.stopProg&&E.t>=E.stopProg)E.stopProg=0;
   if(E.noir&&E.t>=E.noir){E.noir=0;E.ev.push(["dit","Les écrans se rallument. Certains chiffres vous manquaient, d'autres non."])}
-  if((an==2&&d>=24&&d<40||an==4&&d>=270&&d<290)&&d%7==4&&!E.fait["nuit"+an]&&E.bats.length>4){E.fait["nuit"+an]=1;nuit(E,an==4?1:0)}
+  if((an==2&&d>=24&&d<40||an==4&&d>=270&&d<290)&&d%7==4&&!E.duo/* la garde de nuit arrête le temps : jamais à deux */&&!E.fait["nuit"+an]&&E.bats.length>4){E.fait["nuit"+an]=1;nuit(E,an==4?1:0)}
   if(an==5&&d==110&&!E.fait.visite){E.fait.visite=1;visite(E)}
-  for(const c of[...E.cartes])if(E.t>=c.fin)repond(E,c,CARTES[c.k].d,1)}
+  /* à deux, une carte attend au moins trente-six vraies secondes : c.r les compte */for(const c of[...E.cartes])if(E.t>=c.fin&&(!E.duo||(c.r??99)>=36))repond(E,c,CARTES[c.k].d,1)}
  if(E.nuit)veille(E)}
 const calmeE=E=>E.argent>-1200;
 export function pose(E,k){if(E.duo&&DU.SANS.has(k))return;const c={id:E.nid++,k,t0:E.t,fin:E.t+CARTES[k].j};CARTES[k].avant?.(E);E.cartes.push(c);E.ev.push(["carte",c.id])}

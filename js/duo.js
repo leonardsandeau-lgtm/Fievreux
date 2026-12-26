@@ -139,8 +139,8 @@ export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.p
  for(const a of d.af)if(a.q&&E.t>=a.q)cherche(E,a);
  /* les petites pannes, à des dates propres à chacun */
  if(j>60&&j%7==0&&j-(d.haT||0)>90&&V.de1(E,"ha"+d.hote+j)<.09){d.haT=j;const K=Object.keys(HASARD),k=K[Math.floor(V.de1(E,"hb"+d.hote+j)*K.length)];if(!d.af.some(a=>a.c==k&&!a.fin&&E.t-a.t<60)){COUPS[k].f(E);affaire(E,k,0,0,HASARD[k]);dit(E,HASARD[k]);E.ev.push(["duo","coup"])}}
- if([70,190,300].includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+17;V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
- const jc=110+Math.floor(V.de1(E,"cj"+an)*150);if(q==jc&&d.cr?.an!=an&&j>90){d.cr={an};V.pose(E,"duo_crise")}if(d.cr&&!d.cr.fini){d.cr.lui??=d.crL?.[d.cr.an];if(d.cr.moi&&(d.cr.lui||q>jc+5))denoue(E)}
+ if([70,190,300].includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+30;V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
+ const jc=110+Math.floor(V.de1(E,"cj"+an)*150);if(q==jc&&d.cr?.an!=an&&j>90){d.cr={an};V.pose(E,"duo_crise")}if(d.cr&&!d.cr.fini){d.cr.lui??=d.crL?.[d.cr.an];if(d.cr.moi&&(d.cr.lui||q>jc+30)&&(d.cr.pm||q>jc+58))denoue(E)}
  /* une caisse vide ne finit pas la partie : l'ARS reprend la main, et cela se paie au classement */
  if(E.fini){E.fini=0;M.verse(E,900-E.argent);d.tut=an;V.conf(E,"tut",-15);E.cartes=E.cartes.filter(c=>c.k!="plan");envoi(E,{k:"tut"});dit(E,"Administration provisoire : l'ARS remplit votre caisse, et vous retire quinze points au classement de l'année.")}
  if(q==0&&j>0&&d.anJ!=j){d.anJ=j;const A=E.passe.at(-1);if(A){(d.anM??={})[an-1]={...mesures(E,A),ma:A.res/Math.max(1,A.rec+A.dot),tu:d.tut==an-1?1:0,pe:d.pen||0,bo:d.bo||0};d.pen=0;d.bo=0;d.sec=0;envoi(E,{k:"an",an:an-1,X:d.anM[an-1]});classe(E)}}}
@@ -173,13 +173,14 @@ duo_crise:{t:"Une catastrophe pour deux hôpitaux",j:2,d:1,crise:1,txt:E=>`${cri
  {t:"Envoyer une équipe de renfort",e:"60 000 € et de la fatigue. Si vous le faites tous les deux, chacun reçoit moins de victimes.",f:E=>{M.verse(E,-60);V.effet(E,"fat",5,14);choix(E,"aide");V.pose(E,"duo_pma");return"Une équipe part avec le premier véhicule."}},
  {t:"Garder toutes les équipes ici",e:"Rien à payer. Si l'autre envoie du renfort, cela se saura.",f:E=>{choix(E,"garde");V.pose(E,"duo_pma");return"Vos équipes attendent à la porte des urgences."}}]},
 duo_pma:{t:"Où trier les victimes ?",j:1,d:1,crise:1,txt:()=>"Le commandant des opérations demande votre avis avant de faire partir les véhicules.",c:[
- {t:"Les envoyer tout de suite à l'hôpital le plus proche",e:"Partir vite.",f:()=>"Les moins blessés, arrivés les premiers, occupent les box. Les plus graves arrivent après eux."},
- {t:"Les trier au poste médical avancé, puis les répartir",e:"Quelques minutes sur place.",f:E=>{const c=D(E).cr;if(c&&!c.fini)c.pma=1;V.conf(E,"med",3);return"Chaque victime est examinée et classée sur place, puis orientée par le SAMU vers l'hôpital qui a la place. Quatre victimes de moins chez vous."}},
- {t:"Laisser chacun venir par ses moyens",e:"Aucun véhicule à engager.",f:()=>"Des voitures bloquent l'accès des ambulances. Le commandant ne vous a pas remercié."}]}};
+ {t:"Les envoyer tout de suite à l'hôpital le plus proche",e:"Partir vite.",f:E=>{trie(E);return"Les moins blessés, arrivés les premiers, occupent les box. Les plus graves arrivent après eux."}},
+ {t:"Les trier au poste médical avancé, puis les répartir",e:"Quelques minutes sur place.",f:E=>{const c=D(E).cr;if(c&&!c.fini)c.pma=1;trie(E);V.conf(E,"med",3);return"Chaque victime est examinée et classée sur place, puis orientée par le SAMU vers l'hôpital qui a la place. Quatre victimes de moins chez vous."}},
+ {t:"Laisser chacun venir par ses moyens",e:"Aucun véhicule à engager.",f:E=>{trie(E);return"Des voitures bloquent l'accès des ambulances. Le commandant ne vous a pas remercié."}}]}};
+const trie=E=>{const c=D(E).cr;if(c)c.pm=1};
 const retard=(E,j)=>{const b=E.bats.find(b=>b.ch);if(b)b.ch.f+=j};
 Object.assign(CARTE,RV.CARTE,MA.CARTE,NA.CARTE);Object.assign(R,RV.RECU,MA.RECU,NA.RECU);const outils={points:RV.points,envoi,dit,note,scores,qualite,une};RV.relie(outils);MA.relie(outils);NA.relie(outils);
 /* ce qui n'a plus de sens quand l'autre hôpital est dirigé par quelqu'un */
 export const SANS=new Set(["panne","pontdor"]);
-/* ---------- le temps commun : personne ne prend plus d'une demi-journée d'avance */
-export const AVANCE=.45;
+/* ---------- le temps commun : personne ne prend plus d'une journée d'avance */
+export const AVANCE=1;
 export const permis=(E,autre)=>!!autre&&E.t<autre.t+AVANCE;

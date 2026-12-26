@@ -51,8 +51,8 @@ export const REPLI={ger:["med",1.35],chir:["med",1.3],hdj:["chir",2.2],med:null,
 export const ETAPES=[
 {t:"Ouvrir des lits de médecine",d:"Les urgences soignent, puis transfèrent tout le monde. Sans lits derrière, un hôpital est une salle d'attente.",ok:["med"],ouvre:["med","arb"],prime:0},
 {t:"Donner aux urgences de quoi décider",d:"Une radio, une prise de sang : il faut une imagerie et un laboratoire, tout près des urgences.",ok:["ima","lab"],ouvre:["ima","lab"],prime:800},
-{t:"Ouvrir l'aval",d:"Des patients guéris restent au lit, faute de place ailleurs. Il faut un service de réadaptation.",ok:["smr"],ouvre:["smr","ger","rh"],prime:1000},
-{t:"Raccourcir les séjours trop longs",d:"Des personnes âgées sont hospitalisées en médecine. Elles y restent un tiers de temps de plus que dans un service fait pour elles.",ok:["ger"],ouvre:["dim","log"],prime:1000},
+{t:"Raccourcir les séjours trop longs",d:"Des personnes âgées sont hospitalisées en médecine. Elles y restent un tiers de temps de plus que dans un service fait pour elles.",ok:["ger"],ouvre:["ger","smr","rh"],prime:1000},
+{t:"Ouvrir l'aval",d:"Des patients guéris restent au lit, faute de place ailleurs. Il faut un service de réadaptation.",ok:["smr"],ouvre:["dim","log"],prime:1000},
 {t:"Garder les blessés à Port-Clair",d:"Les fractures et les ventres aigus repartent par le pont. Il leur faut une équipe qui opère, et un lit au réveil.",ok:["bloc","chir"],ouvre:["bloc","chir"],prime:2500},
 {t:"Rendre des nuits aux malades",d:"Certains dorment ici pour un soin qui tient en une journée. D'autres, faute de solution, vont ailleurs.",ok:["hdj"],ouvre:["hdj","ifsi"],prime:1500},
 {t:"Répondre aux derniers départs",d:"Une partie du territoire traverse encore le pont pour se soigner. Deux activités nouvelles suffiraient à presque tous.",ok:["mat","dia","rea"],n:2,ouvre:["mat","dia","rea"],prime:3000}];

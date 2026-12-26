@@ -356,4 +356,8 @@ export const permisLa=(E,k)=>E.bats.some(b=>(b.k==k||REPLI[k]&&b.k==REPLI[k][0])
 const compteE=(E,k)=>!!E.acquis?.[k]||E.bats.some(b=>b.k==k&&actif(E,b)&&(SERV[k].lits?dotees(b)>0:b.s>0||!SERV[k].S))&&!!((E.acquis??={})[k]=1);
 /* ce qui reste à faire pour l'étape, service par service */
 export function reste1(E,k){if(compteE(E,k))return"fait";const L=E.bats.filter(b=>b.k==k),b=L.find(b=>b.ok)||L[0];if(!b)return"à bâtir";if(!relie(E,b))return"sans allée jusqu'au pont";if(!b.ok)return`en chantier, encore ${Math.max(1,Math.ceil((b.ch.f-E.t)/7))} sem.`;if(b.ars>E.t)return`accord de l'ARS dans ${Math.ceil((b.ars-E.t)/7)} sem.`;if(b.som)return"en sommeil";if(!b.ouv&&SERV[k].lits)return"aucune place ouverte";return`il manque ${Math.max(0,cible(b,"S")-b.s)>0?"des soignants":"un médecin"}`}
-export function etape(E){const e=ETAPES[E.etape||0];if(!e)return null;const n=e.ok.filter(k=>compteE(E,k)).length;if(n>=(e.n||e.ok.length)){E.etape=(E.etape||0)+1;E.argent+=e.prime;return e}return null}
+/* la gériatrie (rang 2) et la réadaptation (rang 3) se bâtissent dans l'ordre que l'on veut : chacune verse son crédit à l'ouverture, une seule fois */
+export function etape(E){if(!E.ordG){E.ordG=1;/* avant le 26 décembre 2026, la réadaptation passait en premier */if(E.etape==3){E.etape=2;E.prisE=3}}
+ const i=E.etape||0,e=ETAPES[i];if(!e)return null;const la=e=>e.ok.filter(k=>compteE(E,k)).length>=(e.n||e.ok.length);
+ if(i==2&&!E.prisE&&!la(e)&&la(ETAPES[3])){E.prisE=3;E.argent+=ETAPES[3].prime;return ETAPES[3]}
+ if(!la(e))return null;E.etape=i+1;if(E.prisE==i){E.prisE=0;return null}E.argent+=e.prime;return e}

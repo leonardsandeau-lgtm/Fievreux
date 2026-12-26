@@ -381,7 +381,7 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 
 ## 50. Le jeu à deux : situations, ville, retournements, gages
 
-- `js/rivaux.js` : treize situations communes et des élections, où chacun répond sans voir l'autre ; défis de trente jours avec mise ; aide liée à l'écart ; points d'avance pour le perdant de l'année ; six gages.
+- `js/rivaux.js` : treize situations communes et des élections, où chacun répond sans voir l'autre ; défis de trente jours avec mise ; aide liée à l'écart ; points d'avance pour le perdant de l'année ; cinq gages (voir la section 55).
 - Retournements annoncés par des indices : espion retourné, coup qui frappe son auteur, chirurgienne changeante, maire qui change de camp, ancien complice, pari de fin d'année.
 - `js/mairie.js` : cinq quartiers à convaincre, deux conseils municipaux par an, cinq drapeaux sur le pont.
 - Carte : l'hôpital d'en face grandit avec ses lits ; canard géant, statue, urgences roses et banderole visibles chez les deux.
@@ -398,3 +398,20 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 
 - Titre choisi par Léonard et son frère, sur l'accueil, dans l'onglet et dans le nom des parties enregistrées en fichier. Les sauvegardes du navigateur gardent leur emplacement : les anciennes parties s'ouvrent.
 - Dans les textes, « le plan blanc de l'hôpital » désigne le dispositif de crise ; « Plan blanc », avec une majuscule, le jeu.
+
+## 53. À deux, aucune pause automatique
+Demande de Léonard, 26/12/2026. Cartes, histoires, bilan, budget, classement, gage, certification, incendie et onglet caché n'arrêtent plus le temps, ni pour l'un ni pour l'autre.
+- Les écrans de fin d'année s'ouvrent en panneau à gauche ; la carte reste visible.
+- Une carte attend au moins 36 secondes réelles, affiche ce délai et la réponse prise par défaut.
+- Le budget est reconduit au bout de 120 secondes, ou d'un bouton.
+- Incendie : sans ordre pendant 20 secondes, le chef de la sécurité prend la main ; le compte rendu se ferme seul.
+- Pas de nuit de garde à deux. Coups, crises et votes ont des délais plus longs (un mois pour la grève nationale).
+- Restent : la pause voulue par un joueur, l'arrêt en cas de déconnexion, l'écran des règles au départ, et l'attente si l'un prend plus de trois jours de retard.
+
+## 54. Objectifs : gériatrie avant réadaptation
+Les 1 000 k€ de chaque étape sont versés une fois, quel que soit l'ordre de construction. Les parties en cours sont converties (`E.ordG`).
+
+## 55. Gages sans moquerie, spectacle au large
+- Le compliment mensuel est supprimé (« je veux pas que ce soit humiliant »). Statue et banderole ne visent plus personne ; le nom farfelu est proposé d'avance.
+- `js/fetes.js` : cinq apparitions rares sur la carte, sans effet sur la partie. Rien pendant une tempête, un incendie, ou si le système demande moins d'animations.
+- Le tableau du budget était décalé (une règle de style du tutoriel le touchait) : corrigé dans les deux modes.
