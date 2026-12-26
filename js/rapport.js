@@ -2,7 +2,7 @@
    Vous répondez avec du temps, des promesses à tenir et des alliés. Les partenariats votés se construisent sur la carte.
    Seuils, durées et effets : réglages du jeu. */
 import{SERV,N}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";
-import{GENS,DOSSIERS}from"./gens.js";import*as P from"./politique.js";import{galerieEn,localEn}from"./reseau.js";
+import{GENS,DOSSIERS}from"./gens.js";import*as VI from"./ville.js";import*as P from"./politique.js";import{galerieEn,localEn}from"./reseau.js";
 const AN=364,lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),min=s=>s[0].toLowerCase()+s.slice(1),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`;
 const pre=k=>GENS[k].n,som=(E,q)=>E.bats.reduce((s,b)=>s+(b[q]||0),0)+(E["volant"+q.toUpperCase()]||0),manque=E=>{const c=E.bats.filter(b=>b.ok).reduce((s,b)=>s+M.cible(b,"S"),0);return Math.max(0,c-som(E,"s"))};
 
@@ -66,8 +66,14 @@ export function libreP(E,x,z,s=TP){for(let j=0;j<s;j++)for(let i=0;i<s;i++){if(M
 export const coinP=(E,c)=>{const X=c[0]-1,Z=c[1]-1;let b=[X,Z],m=9;for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const d=Math.hypot(i,j);if(d<m&&libreP(E,X+i,Z+j)){m=d;b=[X+i,Z+j]}}return b};
 /* le vote est acquis : la mer se comble seule, le reste attend un emplacement */
 export function obtient(E,k){const D=DOSSIERS[k],p={id:par(E).id++,k,t0:E.t,ok:0};if(D.par.mer)p.f=E.t+D.par.j;else p.att=1;par(E).L.push(p);V.apprends(E,"partenaire");return p}
-export function placeP(E,id,x,z){const p=listeP(E).find(p=>p.id==id);if(!p?.att||!libreP(E,x,z))return null;p.att=0;p.x=x;p.z=z;p.f=E.t+DOSSIERS[p.k].par.j;for(let j=0;j<TP;j++)for(let i=0;i<TP;i++)E.g[(z+j)*N+x+i]=CASE;E.carte=null;E.netV=(E.netV||0)+1;return p}
+export function placeP(E,id,x,z){const p=listeP(E).find(p=>p.id==id);if(!p?.att||!libreP(E,x,z))return null;p.att=0;p.x=x;p.z=z;p.g=VI.taille(E);p.f=E.t+DOSSIERS[p.k].par.j;for(let j=0;j<TP;j++)for(let i=0;i<TP;i++)E.g[(z+j)*N+x+i]=CASE;E.carte=null;E.netV=(E.netV||0)+1;return p}
 export const enP=(E,x,z)=>listeP(E).find(p=>p.x!=null&&x>=p.x&&x<p.x+TP&&z>=p.z&&z<p.z+TP)||null;
+/* ce que la carte dessine : la taille de la ville quand le lieu fut choisi, le mois, l'avancement des travaux */
+export const aspect=(E,p)=>({g:p.g??VI.taille(E),m:M.mois(E),e:p.ok?1:Math.max(0,Math.min(1,1-(p.f-E.t)/DOSSIERS[p.k].par.j))});
+/* l'écran prête son peintre : les règles ne dessinent rien elles-mêmes */
+let peintre=null;export const relie=f=>{peintre=f};
+/* l'image d'un projet : tel qu'il est, ou tel qu'il serait ici s'il était voté */
+export const image=(E,k,p)=>{const D=DOSSIERS[k];if(!D.par||!peintre)return"";const q=p&&!p.att?p:{id:3,k,ok:1},u=peintre(q,D.par.c,aspect(E,q));return u?`<img class="prj" src="${u}" width="640" height="360" alt="${D.t}">`:""};
 export const attente=E=>listeP(E).find(p=>p.att)||null;
 function chantiers(E){for(const p of listeP(E))if(!p.ok&&p.f&&E.t>=p.f){p.ok=1;const D=DOSSIERS[p.k];if(D.par.mer&&E.ile.z0>0){E.ile.z0=Math.max(0,E.ile.z0-4);E.carte=null;E.netV=(E.netV||0)+1}E.ev.push(["dit",D.par.f]);P.journal(E,`${D.t} : ouvert.`,"#197754");for(const q of D.par.L)if(GENS[q[0]])P.bouge(E,q[0],4,`Votre projet commun a ouvert : ${min(D.t)}`)}}
 export const modifs=E=>listeP(E).filter(p=>p.ok).flatMap(p=>[...DOSSIERS[p.k].ef.map(([cle,v])=>({cle,v})),{cle:"dot",v:-(DOSSIERS[p.k].an+(p.cc||0))}]);
@@ -82,12 +88,5 @@ promesse:["Une promesse se compte","Promettre rallie une voix tout de suite. L'e
 front:["Les mécontents s'additionnent","Des personnes qui ne s'apprécient pas peuvent voter ensemble. La moyenne de leurs relations avec vous déclenche le vote. Le seuil monte avec la taille de l'hôpital et avec les années. Une motion de défiance ne démet pas un directeur d'hôpital : elle affaiblit sa position.","réglage du jeu"],
 partenaire:["Un partenaire a sa propre assemblée","Un avis interne ne lie pas le directeur. Un partenaire, lui, doit dire oui : sans l'accord du conseil municipal, du CHU ou de la clinique, il n'y a pas de convention. Les votes et leurs seuils sont des réglages du jeu.","réglage du jeu"]};
 
-/* ---------- la fiche d'un partenariat, puis son dessin */
-export function fiche(E,p,entete,eur){const D=DOSSIERS[p.k];return entete(D.t,D.par.c)+`<section><p>${D.x}</p><dl class="cq"><dt>État</dt><dd>${p.ok?"Ouvert":p.att?"À placer":`Ouverture dans ${nb(Math.max(1,Math.ceil((p.f-E.t)/7-.01)),"semaine")}`}</dd><dt>Par an</dt><dd>${D.an+(p.cc||0)<0?"+":"−"}${eur(Math.abs(D.an+(p.cc||0)))}</dd></dl></section>`}
-export function dessine(q,p,w){const BL="#f6f5f0",G="#8d8b85",D=DOSSIERS[p.k],c=D.par.c,h=w/2-.2;q.bo(w-.3,.05,w-.3,"#e6e0d2",0,0,0);
- if(!p.ok){for(const[x,z]of[[-h,-h],[h,-h],[-h,h],[h,h]])q.bo(.12,.7,.12,c,x,0,z);for(const s of[-h,h])q.bo(w-.4,.06,.06,c,0,.5,s).bo(.06,.06,w-.4,c,s,.5,0);q.bo(2.6,.5,2,"#a58365",0,.05,-.6).bo(.12,1.8,.12,G,0,0,h-.5).bo(2.2,.9,.1,c,0,1.2,h-.5);return}
- if(p.k=="msp"){q.bo(4.4,1.5,2.6,"#f3efe4",0,.05,-.9).bo(4.6,.16,2.8,c,0,1.55,-.9).bo(1.6,1.1,1.6,"#f3efe4",1.2,1.7,-1).bo(1.8,.14,1.8,c,1.2,2.8,-1).bo(.7,1.1,.06,"#262624",0,.05,.44);for(const x of[-1.6,-.95,.95,1.6])q.bo(.5,.55,.05,"#8fb6cf",x,.6,.43);q.bo(1.8,.12,.9,c,0,1.25,.85).bo(1.2,.1,.4,"#c98d63",-1.5,.35,1.9).bo(.12,1.5,.12,G,1.9,.05,1.9).bo(.7,.7,.12,"#197754",1.9,1.3,1.9).bo(.5,.16,.05,BL,1.9,1.57,1.98).bo(.16,.5,.05,BL,1.9,1.4,1.98)}
- else if(p.k=="univ"){q.bo(5,.3,3.6,"#d9d7cd",0,.05,-.4).bo(4.4,2.2,2.6,"#f3efe4",0,.35,-.8).bo(4.8,.25,3,c,0,2.55,-.7).bo(2.4,1.3,1.8,"#f3efe4",0,2.8,-.9).bo(2.7,.2,2.1,c,0,4.1,-.9).bo(1.5,.14,1.5,"#262624",0,4.75,-.9).bo(.8,.45,.8,"#262624",0,4.3,-.9).bo(.08,.5,.08,"#f0b91e",.7,4.3,-.2);for(const x of[-1.9,-1.15,-.4,.4,1.15,1.9])q.bo(.26,2.2,.26,BL,x,.35,.75);q.bo(1,1.5,.06,"#262624",0,.35,.52).bo(3.4,.12,.5,"#d9d7cd",0,.05,1.6)}
- else if(p.k=="chu"){q.bo(4,3.6,3,"#dfe3ea",0,.05,-.6).bo(4.2,.2,3.2,c,0,3.65,-.6);for(let e=0;e<4;e++)q.bo(3.7,.42,.05,"#4d6f9c",0,.45+e*.85,.92).bo(.05,.42,2.7,"#4d6f9c",2.02,.45+e*.85,-.6);q.bo(1.3,.9,1.1,BL,-.8,3.85,-.8).bo(.1,1.6,.1,G,1.2,3.85,-.8).bo(1.5,1,.1,"#262624",0,.05,.95).bo(3,.1,1,c,0,1.15,1.4)}
- else if(p.k=="resi"){for(const[x,e]of[[-1.5,2],[0,3],[1.5,2]]){q.bo(1.4,e*.9,2.4,["#f0b91e","#f3efe4","#4fae88"][x+1.5|0],x,.05,-.9).bo(1.5,.14,2.5,c,x,e*.9+.05,-.9);for(let i=0;i<e;i++)q.bo(1.1,.07,.5,BL,x,i*.9+.15,.5).bo(.8,.5,.05,"#8fb6cf",x,i*.9+.28,.33)}q.bo(3.8,.06,1,"#8ec76f",0,.05,1.9).bo(1.1,.1,.35,"#c98d63",-.8,.35,1.9).bo(1.1,.1,.35,"#c98d63",.9,.35,1.9)}
- else{q.bo(4.4,1.8,3,"#e9e8e4",0,.05,-.6).bo(4.6,.18,3.2,c,0,1.85,-.6).bo(3.8,.8,.05,"#8fb6cf",0,.6,.93).bo(2.2,1,1.4,"#c2409a",-.7,2.03,-.7).bo(1,1.2,.1,"#262624",0,.05,.95).bo(.12,2,.12,G,1.9,.05,1.9).bo(1.2,.8,.1,c,1.9,1.6,1.9)}}
+/* ---------- la fiche d'un partenariat. Son dessin est dans projets.js */
+export function fiche(E,p,entete,eur){const D=DOSSIERS[p.k];return entete(D.t,D.par.c)+image(E,p.k,p)+`<section><p>${D.x}</p><dl class="cq"><dt>État</dt><dd>${p.ok?"Ouvert":p.att?"À placer":`Ouverture dans ${nb(Math.max(1,Math.ceil((p.f-E.t)/7-.01)),"semaine")}`}</dd><dt>Par an</dt><dd>${D.an+(p.cc||0)<0?"+":"−"}${eur(Math.abs(D.an+(p.cc||0)))}</dd></dl></section>`}

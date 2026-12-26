@@ -40,4 +40,4 @@ export function fiche(E,entete,eur){const n=rang(E),R=RANGS[n],S=RANGS[n+1],B=vi
  +(n?`<section><button class="bt" data-f="coop">Coopérations<em>${(E.coop||[]).length} signées</em></button></section>`:"")
  +`<section><h3>Votre poids dans la région</h3><dl class="cq"><dt>Patients du territoire soignés chez vous</dt><dd>${pc(M.part(E))} %</dd>${av?`<dt>Patients soignés l'an dernier</dt><dd>${av.sorties.toLocaleString("fr")}</dd>`:""}${av&&prem!=av?`<dt>La première année</dt><dd>${prem.sorties.toLocaleString("fr")}</dd>`:""}<dt>Services ouverts</dt><dd>${B.length}</dd><dt>Places ouvertes</dt><dd>${lits.toLocaleString("fr")}</dd><dt>Soignants et médecins</dt><dd>${Math.round(ag).toLocaleString("fr")}</dd></dl></section>`}
 /* le mât à l'entrée : un drapeau de plus à chaque rang */
-export function mat(q,E){const n=rang(E),h=2.4+n*.85;q.bo(.9,.3,.9,"#d9d7cd",0,0,0).bo(.12,h,.12,"#8d8b85",0,.3,0).bo(.26,.2,.26,"#f0b91e",0,h+.3,0);for(let i=0;i<=n;i++)q.bo(1.25,.62,.06,RANGS[i].c,.7,h-.5-i*.8,0)}
+

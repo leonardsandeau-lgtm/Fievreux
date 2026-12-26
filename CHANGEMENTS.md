@@ -562,3 +562,18 @@ Demande de Léonard : les flux se concentrent beaucoup à l'entrée. Mesuré sur
 - À deux, les embarcadères de l'autre se voient. Une rive perdue avec son terrain ferme l'embarcadère.
 - Parts, prix et effets : réglages du jeu.
 - L'attroupement à l'entrée venait aussi du dessin : à la vitesse 1, un jour dure douze secondes, et les patients sortis se freinaient entre eux sur le trottoir. Aux entrées d'un grand hôpital, une silhouette en vaut deux ou trois, et ceux qui partent ne se freinent plus. Sur la partie de Léonard : de 90 à 32 personnes au même endroit après 36 secondes, sans embarcadère. Volumes et encombrement calculés inchangés.
+
+## 71. Les constructions nées de la politique, redessinées (version 10)
+
+Remarque de Léonard : ces bâtiments étaient restés au style des premières versions.
+
+- `js/projets.js` : maison de santé, résidence, antenne du CHU, chirurgie d'un jour, faculté. L'architecture dépend de la taille de la ville au moment du choix (`p.g`), le décor suit les saisons et la nuit. Des passants entrent et sortent ; de nuit et en hiver, personne ne reste assis dehors.
+- Chantiers en trois temps : fouille, structure, échafaudage, avec la grue commune à tous les chantiers.
+- « Gagner du terrain sur la mer » n'avait aucun dessin pendant ses seize semaines de travaux : digue, sable et barge avancent désormais avec le chantier. La promenade publique, si elle a été concédée, se voit au nord de l'île.
+- Même reprise pour la clinique d'en face, le mât du rang et les drapeaux des accords.
+- Une image du projet, calculée avec le même dessin, dans sa fiche, au moment de le placer et dans l'écran Politique.
+- `js/rapport.js` ne dessine plus rien : les essais sans écran restent possibles.
+
+## 72. Les rails du tramway
+
+Remarque de Léonard : on ne les voyait pas. Ils mesuraient moins d'un point d'écran. Une assise sombre et deux rails clairs (`voie` dans js/cite.js), en ville, sur les deux ponts et sur le viaduc du métro. Deux courbes relient l'avenue à la ligne.
