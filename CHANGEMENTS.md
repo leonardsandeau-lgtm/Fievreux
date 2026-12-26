@@ -313,3 +313,33 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 - `js/foule.js` : chacun tient sa place. Seul le dessin s'écarte, le trajet et les volumes ne changent pas. Personnes superposées à vitesse normale : de 18,5 à 2,1 en moyenne sur 65 personnes visibles (partie d'essai de deuxième année), de 7,6 à 3,2 en vitesse rapide.
 - `js/passant.js` : toute personne ou tout véhicule de la carte s'ouvre d'un clic, dedans, dehors et au niveau -1. Les visiteurs viennent pour un patient réellement hospitalisé.
 - Les douze personnes de l'écran Politique se promènent sur la carte, avec un repère violet. On peut les écouter sur place.
+
+## 40. Une politique qui se défend (26 décembre 2026)
+
+- Léonard : « la politique n'est pas encore assez challengeante », et utile pour « des projets d'extension ou de partenariats visibles sur la carte ».
+- `js/rapport.js` : votes contre la direction (comité social, médecins, conseil municipal), à partir du jour 460. Une campagne adverse tous les six à huit jours. Une rencontre par personne avant un vote, deux pour un dossier.
+- Promesses chiffrées et datées, deux à la fois. Une promesse déjà remplie n'est pas proposée. Une promesse manquée se retient.
+- Partenariats votés aussi par le partenaire, puis placés sur la carte : maison de santé, résidence, antenne du CHU, centre de chirurgie d'un jour avec la clinique, terrain gagné sur la mer.
+- Contrôle : 24 votes rejetés et 9 adoptés sur huit parties simulées avec un joueur qui se défend.
+
+## 41. La grande maison
+
+- `js/grande.js`, à partir de huit services et de la troisième année : lourdeur administrative, services qui ne se parlent pas, contre-attaque de la clinique. Huit remèdes, avec un coût. Bâtiments qui vieillissent, rénovation. Arbitrages entre deux services.
+- Contrôle sur six graines : la meilleure stratégie garde 85 à 99. Une stratégie ordinaire qui ignore ses urgences peut descendre à 37. La même, qui les agrandit plus tôt, obtient 58 à 70.
+- Sources : Giancotti, Guglielmo et Mauro, PLoS ONE, 2017 ; DREES, Les établissements de santé, édition 2026, fiche 25. Seuils : réglages du jeu.
+
+## 42. Les services sans lits progressent aussi
+
+- `js/appuis.js` : information médicale (codage, relecture, tableaux de bord, prévision), pharmacie et logistique (conciliation des traitements, automate, stocks), maison des équipes, école. La règle de codage et le niveau de stock se règlent.
+- Sources : HAS et Vidal (conciliation médicamenteuse), AP-HP, note sur la grève du codage, 2020.
+
+## 43. Le rang de l'hôpital, jusqu'au CHU
+
+- Léonard : on ne voit pas « à quel point notre hôpital devient important », et « pourquoi ne pourrait-on pas devenir CHU ».
+- `js/rang.js` : cinq rangs, affichés en haut à droite avec les conditions du suivant. Un mât sur l'île porte un drapeau par rang. Le CHU demande une école, une antenne du CHU voisin, la confiance des médecins et une convention votée avec l'université ; la faculté se bâtit sur la carte.
+- Sources : DREES, Les établissements de santé, édition 2025, annexe 2 (définition du CHR et du CHU) ; CNG, fiche de poste du CHU d'Orléans, 2025 (convention d'octobre 2023). « Hôpital de recours », seuils et effets : réglages du jeu.
+
+## 44. Les coopérations
+
+- `js/coop.js` : douze accords ouverts par le rang, sans vote, un an d'engagement, deux à sept à la fois. Le partenaire peut demander à renégocier. Un fanion par accord sur le rivage.
+- Seuil d'emprunt affiché corrigé : 40 de confiance de l'ARS, comme dans le calcul.
