@@ -9,7 +9,7 @@ const eur=(k,s)=>{const v=Math.abs(k),t=v>=999.5?`${(v/1000).toLocaleString("fr"
 const MOISN=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"],nb=(n,m)=>`${n.toLocaleString("fr")} ${m}${n>1?"s":""}`,VIT=[0,1,3,8];
 const CLE="hopital-temps-reel",calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let vOn=0,accOn=0,E,w,sel=null,outil=null,vue="",survolB=null,der=0,t1=0,pose=null,vitA=1,trait=null,bloque=0;
-const lis=()=>{try{const s=localStorage.getItem(CLE);return s?M.rouvre(s):null}catch{return null}},garde=()=>{if(E.seul&&!E.termine)return;try{localStorage.setItem(CLE,M.range(E))}catch{}};
+const lis=()=>{try{const s=localStorage.getItem(CLE);if(!s)return null;const E=M.rouvre(s);E.cartes=(E.cartes||[]).filter(c=>V.CARTES[c.k]);return E}catch{return null}},garde=()=>{if(E.seul&&!E.termine)return;try{localStorage.setItem(CLE,M.range(E))}catch{}};
 const enc=c=>c==C.J?" j":"",bat=id=>E.bats.find(b=>b.id==id);
 
 /* ---------- le haut : le temps et les deux compteurs */
