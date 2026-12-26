@@ -343,3 +343,12 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 
 - `js/coop.js` : douze accords ouverts par le rang, sans vote, un an d'engagement, deux à sept à la fois. Le partenaire peut demander à renégocier. Un fanion par accord sur le rivage.
 - Seuil d'emprunt affiché corrigé : 40 de confiance de l'ARS, comme dans le calcul.
+
+## 45. Graphismes : matières, objets et échelle
+
+- Léonard : « augmente les détails au possible sans sacrifier la lisibilité, quitte à re-dimensionner massivement ».
+- `js/detail.js` : dalles, briques, panneaux, herbe, feuillages, toits, route et mer, calculés dans l'image. Chaque motif s'estompe quand il devient plus fin qu'un point de l'écran : aplats de loin, matière de près.
+- Personnes ramenées de 0,95 à 0,78, pour tenir dans la hauteur d'un étage. Jambes, mains, visages. Vue de départ rapprochée de 30 %.
+- Façades : châssis, rideaux, stores, malades et plantes aux fenêtres, descentes d'eau, aérations. Toits : garde-corps, trappes, conduits, antennes. Portes : jardinières, vélos, bancs. Ces objets n'apparaissent qu'en approchant (zoom 1,2).
+- Enseignes au nom du service sur deux faces. Véhicules, maisons, rues de la ville et clinique redessinés.
+- `js/trois.js` : même version de three.js (180), avec CanvasTexture en plus.

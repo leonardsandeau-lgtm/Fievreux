@@ -12,7 +12,7 @@ export class Lot{constructor(){this.a=[];this.b=[]}
  bl(r,c,x,y,z,n=12,l=0){return this.geo(new T.SphereGeometry(r,n,n*.7|0),c,x,y,z,0,0,0,l)}
  to(r,e,c,x,y,z,ry=0,rx=0,arc=6.284){return this.geo(new T.TorusGeometry(r,e,8,26,arc),c,x,y,z,ry,rx)}
  fo(pts,e,c,x,y,z,ry=0,rx=0){const s=pts instanceof T.Shape?pts:new T.Shape(pts.map(p=>new T.Vector2(...p)));return this.geo(new T.ExtrudeGeometry(s,{depth:e,bevelEnabled:false}),c,x,y,z,ry,rx)}
- fin(p,omb=1){const o=new T.Group;for(const[l,m]of[[this.a,mat],[this.b,lampe]])if(l.length){const q=new T.Mesh(T.mergeGeometries(l),m);l.forEach(g=>g.dispose());q.castShadow=!!omb;q.receiveShadow=true;o.add(q)}p.add(o);return o}}
+ fin(p,omb=1,ma=mat){const o=new T.Group;for(const[l,m]of[[this.a,ma],[this.b,lampe]])if(l.length){const q=new T.Mesh(T.mergeGeometries(l),m);l.forEach(g=>g.dispose());q.castShadow=!!omb;q.receiveShadow=true;o.add(q)}p.add(o);return o}}
 
 export const vide=g=>{g.traverse(o=>{if(o.isMesh||o.isInstancedMesh){o.geometry.dispose();o.dispose?.()}});g.clear()};
 export const groupe=(x=0,y=0,z=0,p)=>{const g=new T.Group;g.position.set(x,y,z);p?.add(g);return g};
@@ -42,7 +42,15 @@ rech:(q,y)=>{q.bl(.38,J,0,y+1.4,0);rep(3,i=>q.geo(new T.TorusGeometry(1.25,.07,8
 fac:(q,y)=>q.bo(2.6,.16,2.6,FE,0,y+1.25,0,face).cy(.85,.75,FE,0,y+.5,0,.85,18).bo(.08,.9,.08,J,1.2,y+.5,.6).bl(.18,J,1.2,y+.5,.6)};
 
 export function grue(h){const g=new T.Group,c=new Lot,n=Math.ceil(h);rep(n,i=>{for(const a of[-.2,.2])for(const b of[-.2,.2])c.bo(.1,1,.1,J,a,i,b);c.bo(.5,.07,.5,"#d9a30c",0,i+.9,0)});c.fin(g);const t=groupe(0,n+.2,0,g),b=new Lot;b.bo(.7,.7,.8,R,0,-.3,0).bo(5.4,.2,.2,J,2,.1,0).bo(5.4,.07,.07,J,2,.6,0).bo(.9,.6,.6,"#55554f",-1.2,-.15,0).bo(.05,2.2,.05,FE,3.8,-2,0).bo(.8,.5,.5,OR,3.8,-2.5,0);rep(6,i=>b.bo(.06,.5,.06,J,-.5+i*.9,.15,0));b.fin(t);g.userData.t=t;return g}
-export function auto(c,am){const q=new Lot;if(am)q.bo(1.05,1,2.3,BL,0,.22,-.2).bo(1,.62,.8,BL,0,.22,1.3).bo(1.07,.2,2.95,R,0,.5,.22).bo(.9,.42,.05,"#6f8bb5",0,.72,1.05,0);else q.bo(1,.42,2.1,c,0,.2,0).bo(.86,.4,1.1,"#6f8bb5",0,.6,-.1).bo(.8,.07,1,c,0,1,-.1);for(const[a,b]of[[-.45,-.7],[.45,-.7],[-.45,am?1.15:.7],[.45,am?1.15:.7]])q.geo(new T.CylinderGeometry(.24,.24,.16,14),FE,a,.24,b,0,0,1.57);q.bl(.09,"#fff1c4",-.32,.42,am?1.72:1.06,6,1).bl(.09,"#fff1c4",.32,.42,am?1.72:1.06,6,1);return q.fin(new T.Group,0)}
+const roues=(q,X,Z,r=.24)=>{for(const x of[-X,X])for(const z of Z)q.geo(new T.CylinderGeometry(r,r,.16,18),FE,x,r,z,0,0,1.57).geo(new T.CylinderGeometry(r*.55,r*.55,.18,10),"#c9c7bf",x,r,z,0,0,1.57)};
+export function auto(c,am){const q=new Lot,VI1="#6f8bb5";
+ if(am){q.bo(1.05,1,2.3,BL,0,.22,-.2).bo(.98,.42,.8,BL,0,.22,1.3).fo([[-.35,0],[.42,0],[.12,.46],[-.35,.46]],.96,BL,.48,.62,1.26,-1.57).bo(1.07,.16,2.95,R,0,.55,.22).bo(1.075,.05,2.95,"#1f6fd0",0,.44,.22).geo(new T.BoxGeometry(.84,.5,.03),VI1,0,.86,1.55,0,-.58).bo(.02,.3,.42,VI1,.49,.76,1.15).bo(.02,.3,.42,VI1,-.49,.76,1.15).bo(.02,.32,.8,"#9fb6d6",.53,.82,-.55).bo(.02,.32,.8,"#9fb6d6",-.53,.82,-.55);
+  for(const s of[-1,1])q.bo(.02,.34,.1,R,s*.54,.8,.45).bo(.02,.1,.34,R,s*.54,.92,.45).bo(.12,.12,.08,FE,s*.58,.82,1.42).bo(.12,.16,.04,"#c22d25",s*.42,.45,-1.36);
+  q.bo(.86,.86,.03,"#eceae3",0,.3,-1.36).bo(.02,.86,.05,"#8d8b85",0,.3,-1.37).bo(.3,.22,.04,VI1,-.24,.82,-1.38).bo(.3,.22,.04,VI1,.24,.82,-1.38).bo(1,.12,.08,"#8d8b85",0,.18,1.72).bo(.9,.1,.1,"#8d8b85",0,.16,-1.42).bo(.5,.08,.5,"#d9d7cf",0,1.22,-.7);roues(q,.45,[-.75,1.15])}
+ else{q.bo(1,.36,2.1,c,0,.2,0).bo(.96,.08,2,c,0,.55,0).fo([[-.72,0],[.62,0],[.3,.4],[-.5,.4]],.86,VI1,.43,.62,-.08,-1.57).bo(.82,.05,.86,c,0,1.01,-.18).bo(.88,.38,.05,c,0,.62,-.12);
+  for(const s of[-1,1])q.bo(.02,.03,.16,FE,s*.505,.46,-.3).bo(.1,.08,.06,c,s*.54,.62,.42).bo(.2,.09,.03,"#c22d25",s*.34,.42,-1.05);
+  q.bo(.96,.1,.08,"#55554f",0,.16,1.04).bo(.96,.1,.08,"#55554f",0,.16,-1.04).bo(.4,.09,.02,BL,0,.3,1.09).bo(.4,.09,.02,J,0,.3,-1.09).bo(.5,.1,.02,FE,0,.42,1.055);roues(q,.46,[-.68,.68])}
+ q.bl(.09,"#fff1c4",-.34,.42,am?1.7:1.05,8,1).bl(.09,"#fff1c4",.34,.42,am?1.7:1.05,8,1);return q.fin(new T.Group,0)}
 export const OBM=[(q)=>q.bl(.7,BL,0,.6,0).bl(.5,BL,0,1.55,0).cy(.5,.08,FE,0,1.95,0).cy(.33,.5,FE,0,2,0).geo(new T.ConeGeometry(.09,.5,8),OR,.3,1.6,.45,face,1.57).cy(.45,.14,R,0,1.15,0),
 q=>q.cy(1.1,.02,"#7f9cb2",0,.01,0).cy(.05,1.7,FE,0,0,0).cy(1.1,.55,J,0,1.5,0,.02,10),
 q=>q.geo(new T.BoxGeometry(1.1,1.1,.06),R,0,3.2,0,face,0,.785).bo(.03,2.6,.03,"#55554f",0,0,0),
