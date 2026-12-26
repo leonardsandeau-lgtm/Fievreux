@@ -1,7 +1,7 @@
 /* Les mêmes patients pour deux hôpitaux : un appel du SAMU apparaît sur la carte des deux joueurs, au même endroit. Le premier qui accepte reçoit les blessés.
    En vrai, c'est le médecin régulateur du SAMU qui oriente chaque patient vers l'établissement adapté (code de la santé publique, R. 6311-2). Ici, le jeu en fait une course. */
 import{PAT}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";
-export const PAS=14,DUREE=4,DEBUT=28;
+export const PAS=14,DUREE=6,DEBUT=28;
 const GENRES=[["Accident de trottinette",["fracture","bobo"]],["Chute dans un escalier",["chute","radio"]],["Collision sur le quai",["fracture","radio","bobo"]],["Forte fièvre dans une maison de retraite",["infection","infection"]],["Match de football très disputé",["fracture","radio","bobo"]],["Marché : un auvent est tombé",["radio","chute","bobo"]]];
 let O=null;export const relie=o=>O=o;
 const D=E=>E.duo;

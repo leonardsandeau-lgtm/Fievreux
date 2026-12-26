@@ -467,3 +467,12 @@ Vérifié sur sa sauvegarde, trois tirages, trente-six semaines : lits fermés, 
 - Écran Flux : habitants qui comptent sur l'hôpital, lits remplis en moyenne, lits prêts. Même chiffre dans la fiche de chaque service et avant de bâtir.
 - Conversion en habitants : 20,9 millions de passages aux urgences en France en 2023 (DREES, Études et résultats, décembre 2024) rapportés à environ 68 millions d'habitants.
 - Partie de Léonard, population relevée à 20 % : environ 30 lits de médecine, 30 de gériatrie, 27 de réadaptation. Avec un bloc et une chirurgie : 25 lits de chirurgie de plus, et deux fois plus de réadaptation.
+
+## 62. L'écran Budget arrêtait le jeu, et des arrivées plus régulières
+
+- Plantage : après une vente de terrain, le Budget comptait une ligne que la prévision de fin d'année n'avait pas. L'erreur coupait aussi la boucle d'image, donc tout le jeu. La ligne existe maintenant toujours, et reste cachée à zéro.
+- Une erreur n'arrête plus le jeu : l'image suivante est demandée d'abord, l'écran fautif se ferme, un panneau montre l'erreur et propose de reprendre, de la copier ou de continuer.
+- Arrivées : demande lissée sur deux à trois semaines, saisons et été limités entre −15 % et +20 %, crises atténuées de 30 %, hasard du jour resserré, maladies dans leurs proportions. Part de chaque joueur entre 0,75 et 1,25, deux fois plus lente.
+- Mesure sur la partie de Léonard, un an, deux tirages : de 38 à 67 patients par jour avant, de 47 à 57 après (neuf jours sur dix), même moyenne (51). Lits occupés : de 81 à 125 avant, de 92 à 117 après.
+- Joueur automatique, cinq ans, quatre graines : caisse finale 5,3 M€ en moyenne, contre 3,8 M€ avant. Le jeu est un peu plus facile.
+- Appel du SAMU : six jours au lieu de quatre, étiquette jaune, son.

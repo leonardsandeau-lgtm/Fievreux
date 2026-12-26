@@ -222,7 +222,7 @@ function prend(E,b,p,siege){b.file.splice(b.file.indexOf(p),1);p.i=0;p.mul=1;p.a
  b.res++;if(siege)p.siege=1;entre(E,p,b)}
 
 /* ---------- le temps */
-const SAISON=[1.18,1.12,1.02,.96,.94,.96,1.04,1.02,.95,.97,1.02,1.12];
+const SAISON=[1.1,1.08,1.02,.97,.96,.97,1.01,1,.97,.98,1.02,1.08];
 export const mois=E=>Math.floor((E.t%AN)/AN*12),annee=E=>1+Math.floor(E.t/AN),semaine=E=>1+Math.floor((E.t%AN)/7);
 /* la part des habitants qui choisissent cet hôpital */
 export const attrait=E=>.6+.8*E.conf.usa/100;
@@ -231,14 +231,20 @@ export const part=E=>attrait(E)/1.75*(E.voisinFerme?1.14:1);
 export const croit=E=>1+.025*E.t/AN,vieillit=E=>1+.09*E.t/AN;
 /* la demande d'un jour ordinaire, puis celle de la saison */
 export const demandeAn=E=>25*E.pop*croit(E)*attrait(E)*(E.m?.vague||1);
-export const demande=E=>demandeAn(E)*(E.m?.ete&&[6,7].includes(mois(E))?E.m.ete:1)*SAISON[mois(E)];
+/* les arrivées changent lentement : la demande rejoint son niveau en trois semaines environ, et ne s'écarte jamais de plus d'un cinquième d'une journée ordinaire. Une crise annoncée s'y ajoute, le temps qu'elle dure */
+const pointe=E=>(E.tmp||[]).reduce((s,z)=>z.cle=="vague"&&z.v>=1.3&&z.fin>E.t?s*z.v:s,1);
+const niveau=E=>{const b=demandeAn(E)/pointe(E);return b*lim((E.m?.ete&&[6,7].includes(mois(E))?1+(E.m.ete-1)*.6:1)*SAISON[mois(E)],.85,1.2)};
+const lisse=E=>{E.dl=(E.dl??niveau(E))+(niveau(E)-(E.dl??niveau(E)))*.07};
+export const demande=E=>(E.dl??niveau(E))*(1+(pointe(E)-1)*.7);
+/* le hasard d'une journée, resserré : les arrivées s'espacent à peu près régulièrement, et les maladies se suivent dans leurs proportions */
+function arrivants(E,dt){E.acA=(E.acA??.5)+demande(E)*dt;let n=0;while(E.acA>=1+(E.acS||0)){E.acA-=1;E.acS=(R()-.5)*.9;n++}return n}
+function maladie(E){const L=melange(E),S=L.reduce((s,z)=>s+z[1],0),c=E.acK??={};let k=null,m=-9;for(const[q,p]of L){c[q]=(c[q]||0)+p/S;if(p){const v=c[q]+R()*.5;if(v>m){m=v;k=q}}}c[k]--;return k}
 /* un patient précis, au pont */
 export function arrive(E,k,mo){const b=E.bats.find(b=>b.k=="urg"&&actif(E,b));if(!b)return;const p=cree(E,k);p.c=null;voie(E,p);if(mo){p.mo=mo;p.g=2.2}E.pats.push(p);marche(E,p,b)}
-let tot=null;const po=(E0,k,c)=>c.p*(E0.m?.["p:"+k]||1)*(k=="chute"?vieillit(E0):1);
+const po=(E0,k,c)=>c.p*(E0.m?.["p:"+k]||1)*(k=="chute"?vieillit(E0):1);
 export const melange=E=>Object.entries(PAT).filter(z=>z[1].urg).map(([k,c])=>[k,po(E,k,c)]);
-function tire(){if(!tot)tot=Object.entries(PAT).filter(z=>z[1].urg);const v=E0=>{let r=R()*tot.reduce((s,z)=>s+po(E0,z[0],z[1]),0);for(const[k,c]of tot)if((r-=po(E0,k,c))<0)return k;return"bobo"};return v}
 export function avance(E,dt){dt=Math.min(dt,.06);greve=E.gp||0;const j0=Math.floor(E.t);E.t+=dt;ici=E.t;
- const U=E.bats.filter(b=>b.k=="urg"&&actif(E,b));if(U.length){let n=E.pontF>E.t?0:ent(demande(E)*dt);while(n--){const k=tire()(E),p=cree(E,k),b=U.reduce((a,c)=>c.file.length+c.occ/Math.max(1,places(E,c))<a.file.length+a.occ/Math.max(1,places(E,a))?c:a);p.c=null;voie(E,p);const g=PAT[k].g||0;
+ const U=E.bats.filter(b=>b.k=="urg"&&actif(E,b));if(U.length){let n=E.pontF>E.t?0:arrivants(E,dt);while(n--){const k=maladie(E),p=cree(E,k),b=U.reduce((a,c)=>c.file.length+c.occ/Math.max(1,places(E,c))<a.file.length+a.occ/Math.max(1,places(E,a))?c:a);p.c=null;voie(E,p);const g=PAT[k].g||0;
    if(E.fl?.reg&&!g&&R()<.25){E.an.ori=(E.an.ori||0)+1;continue}
    if(E.fl?.amb&&p.mo=="amb"&&g<2&&b.file.length>2){E.an.det=(E.an.det||0)+1;E.conf.usa=lim(E.conf.usa-.04);E.conf.tut=lim(E.conf.tut-.03);continue}
    if(p.mo=="heli"){p.c=porte(E,b);E.ev.push(["heli",b.id])}E.pats.push(p);marche(E,p,b)}
@@ -254,7 +260,7 @@ export function avance(E,dt){dt=Math.min(dt,.06);greve=E.gp||0;const j0=Math.flo
 export const recettesAn=E=>{const j=Math.max(1,E.t%AN),a=E.passe[E.passe.length-1];const v=(E.an.rec+E.an.dot)/j*AN;return j<90?(a?a.rec+a.dot:5200)*(1-j/90)+v*j/90:v};
 export const STRUCT=E=>950+E.bats.reduce((s,b)=>s+(b.ok?(b.val||4000)*.018:0),0); // direction, énergie, restauration, ménage
 export const DOT=E=>3100+(E.bats.some(b=>b.k=="urg")?1500:0)+E.bats.filter(b=>b.k=="rea"&&b.ok).length*900;
-function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0),usure=0,ns=0;
+function jour(E){lisse(E);const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0),usure=0,ns=0;
  const rh=appui(E,"rh");
  for(const b of E.bats){const D=SERV[b.k],bs=besoin(b,"S"),n=baties(b);if(b.ok&&!b.ch0){salS+=b.s;salM+=b.m;
    /* l'intérim comble les postes vides, au double du prix */

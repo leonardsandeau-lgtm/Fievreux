@@ -175,7 +175,7 @@ const VISITES=[...Q.VENUES,
 /* deux traits tirés au sort font de Port-Clair une ville différente à chaque partie */
 export const TRAITS={
 age:{t:"une ville âgée",x:"La ville est âgée : un tiers de chutes en plus.",m:[["p:chute",1.33]]},
-plage:{t:"une station balnéaire",x:"La plage attire du monde : un quart de patients en plus en juillet et en août.",m:[["ete",1.25]]},
+plage:{t:"une station balnéaire",x:"La plage attire du monde : 15 % de patients en plus en juillet et en août.",m:[["ete",1.25]]},
 usine:{t:"un port industriel",x:"Le port travaille : un tiers de fractures en plus.",m:[["p:fracture",1.33]]},
 desert:{t:"peu de médecins de ville",x:"Les médecins de ville manquent : un quart de petites blessures en plus.",m:[["p:bobo",1.25]]},
 fac:{t:"une école de santé voisine",x:"Une école de santé est voisine : un cinquième de candidats en plus.",m:[["rec",1.2]]},

@@ -139,7 +139,7 @@ function clinique(E,d,j){if(d.cli||j<AN)return;d.cli=1;let t=`La clinique privé
 
 /* ---------- une fois par jour */
 export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.passe(E);AS.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,r=d.R;
- if(r){const a=envie(E.conf.usa,E.attU),b=envie(r.usa,r.X.at);d.pt+=(lim(2*a/(a+b),.6,1.4)-d.pt)*.06;const x=maison(E.conf.soi,E.fm||30),y=maison(r.soi,r.fa);d.rc+=(lim(2*x/(x+y),.7,1.35)-d.rc)*.06}
+ if(r){const a=envie(E.conf.usa,E.attU),b=envie(r.usa,r.X.at);d.pt+=(lim(2*a/(a+b),.75,1.25)-d.pt)*.03;const x=maison(E.conf.soi,E.fm||30),y=maison(r.soi,r.fa);d.rc+=(lim(2*x/(x+y),.7,1.35)-d.rc)*.06}
  const n=E.transf-(d.tr0??E.transf);d.tr0=E.transf;clinique(E,d,j);if(n>0)envoi(E,{k:"tr",n:Math.min(2,n)});
  if(j%90==0&&d.vus)d.vus--;const cv=VIG[d.vig][1]/AN;if(cv){E.argent-=cv;E.an.ch+=cv}
  if(d.enC&&E.t>=d.enC.f){const c=d.enC;d.enC=null;d.coT=E.t+21;const C=COUPS[c.c];if(!C.b||!RV.retourne(E,C)){const sur=C.b&&d.dbl>E.t?1:0;if(sur)d.dbl=d.dbI=0;envoi(E,{k:"coup",c:c.c,ch:c.ch,sur});if(C.b)d.sec=(d.sec||0)+1;if(c.c=="espion")d.esp=E.t+120;if(C.syn&&PIOCHE(E,"sy")<.2){tend(E,12);dit(E,"Retournement : "+REVIENT[c.c].replace(/^(Le|Vos) /,m=>m.toLowerCase()));E.ev.push(["duo","suite"])}}if(c.c=="affiches")V.effet(E,"usa",6,120);note(E,`Coup joué : ${COUPS[c.c].t.replace(/^./,c=>c.toLowerCase())}.`)}
