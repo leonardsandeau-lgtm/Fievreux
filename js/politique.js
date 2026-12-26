@@ -141,7 +141,7 @@ export function jour(E,j){const P=pol(E),d=j%AN,an=M.annee(E);
  const rs=Object.keys(SYND).reduce((s,k)=>s+(SYND[k].qui?P.g[SYND[k].qui].r:50)*P.sy[k]/100,0),ct=lim(18+(55-E.conf.soi)*1.05+(50-rs)*.9+Math.max(0,(E.fm||30)-48)*.9+(50-P.cp.heures)*.35+guerres(E).reduce((s,g)=>s+(g[4].ten||0),0),4,96);if(!P.gr?.ph)P.ten=lim(P.ten+(ct-P.ten)*.025);
  const pa=P.ten>=50?2:P.ten>=35?1:0;if(pa>(P.pa||0)&&!P.gr&&j>60&&E.t>(P.paT??-99)+60){P.paT=E.t;const t=["","Un tract est affiché à côté de la pointeuse. Les fautes ont été corrigées à la main, par un inconnu.","Assemblée générale dans le hall. Le café est offert par Force majeure, et contesté par la CGR."][pa];journal(E,t,"#8f1f19");E.ev.push(["dit",t])}P.pa=pa;
  if(P.ten>=62&&!P.gr&&E.t>(E.greveT??-999)+240&&j>200&&!E.seul&&!E.noir&&!E.cartes?.some(c=>CARTES[c.k]?.crise))preavis(E);
- greveJour(E);if(!P.gr&&E.gp)E.gp=0;
+ greveJour(E);if(!P.gr&&E.gp)E.gp=0;/* la grève nationale s'ajoute à un conflit de la maison */if(E.nat){if(E.nat.f>E.t){const p=P.gr?.ph?E.nat.p*.4:E.nat.p;E.gp=Math.min(.6,(P.gr?.ph?E.gp:0)+p);E.argent+=p*E.bats.reduce((s,b)=>s+b.s,0)*.13}else{E.nat=null;if(!P.gr?.ph)E.gp=0}}
  effetChefs(E);
  if(P.dos&&E.t>=P.dos.fin&&!P.dos.v&&!E.nuit){P.dos.v=1;pose(E,"vote")}
  if(an==4&&d==340&&!P.elu){P.elu=1;elections(E)}

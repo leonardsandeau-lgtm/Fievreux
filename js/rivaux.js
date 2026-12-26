@@ -6,7 +6,7 @@ let O=null;/* duo.js donne ici ses outils : envoi, dit, note, score */
 export const relie=o=>O=o;
 const envoi=(E,m)=>O.envoi(E,m),dit=(E,t)=>O.dit(E,t),prive=(E,s)=>V.de1(E,D(E).hote+s);
 const paye=(E,k)=>M.verse(E,-k),usa=(E,v)=>V.conf(E,"usa",v),soi=(E,v)=>V.conf(E,"soi",v),tut=(E,v)=>V.conf(E,"tut",v),fat=(E,v,j=21)=>V.effet(E,"fat",v,j);
-export const points=(E,v)=>{const d=D(E);d.bo=lim((d.bo||0)+v,-15,15)};
+export const points=(E,v)=>{const d=D(E);d.bo=lim((d.bo||0)+v,-15,28)};
 const faute=(E,v)=>{D(E).pen=(D(E).pen||0)+v};
 export const nom=(E,moi)=>D(E)[moi?"hM":"hL"];
 
@@ -108,7 +108,7 @@ export const choixGages=E=>{const an=D(E).pal.at(-1)?.an||1;return Object.keys(G
 const net=s=>String(s||"").replace(/[<>&"\\]/g,"").trim().slice(0,26);
 export function gage(E,k,v){const d=D(E);if(d.gaD!==d.pal.at(-1)?.an||!GAGES[k])return null;v=net(v);if(k=="nom"&&!v)return null;d.gaD=0;d.gaL={k,v};if(k=="nom"){d.hLV=d.hL;d.hL=v}envoi(E,{k:"gage",g:k,v});O.note(E,`Votre gage : ${min(GAGES[k].t)}.`);return"Le gage est en route."}
 /* un nouveau classement efface les gages de l'an passé */
-export function nouvelAn(E,p){const d=D(E);if(d.hV){d.hM=d.hV;d.hV=0}if(d.hLV){d.hL=d.hLV;d.hLV=0}d.gaM=d.gaL=null;d.gaD=p.moi>p.lui?p.an:0;/* le perdant part avec quelques points d'avance sur l'année suivante */d.bo=lim(Math.round((p.lui-p.moi)*.3),0,12);d.av=d.bo;d.ec=(d.ec||0)*.5}
+export function nouvelAn(E,p){const d=D(E);if(d.hV){d.hM=d.hV;d.hV=0}if(d.hLV){d.hL=d.hLV;d.hLV=0}d.gaM=d.gaL=null;d.gaD=p.moi>p.lui?p.an:0;/* le perdant part avec quelques points d'avance sur l'année suivante */d.bo=lim(Math.round((p.lui-p.moi)*.6),0,24);d.av=d.bo;d.ec=(d.ec||0)*.5}
 
 /* ---------- les messages */
 export const RECU={

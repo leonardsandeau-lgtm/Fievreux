@@ -178,3 +178,5 @@ abbr[data-ab]{text-decoration:underline;text-decoration-thickness:2px;text-under
 .sg.six{flex-wrap:wrap}.sg.six button{flex:1 0 32%}.qv{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:14px}.qv button{background:var(--q);color:#fff;min-height:62px;padding:8px 14px;text-align:left}.qv button:first-child{grid-column:1/-1}.qv b{display:block;font:800 18px Jost,sans-serif}.qv span{font-size:15px}.qv button[aria-pressed=true]{outline:4px solid #f0b91e;outline-offset:-4px}
 #bande{background:#f0b91e;color:#262624;font:800 20px Jost,sans-serif;padding:8px 18px;white-space:nowrap}#bande[hidden]{display:none}#scene #gnom{border:0;background:#fff;color:#262624;font:700 24px "Nunito Sans",sans-serif;padding:12px 14px;width:min(460px,100%)}#gl label{display:block;font:800 20px Jost,sans-serif;margin-bottom:6px}#ecran #gnom{font:700 20px "Nunito Sans",sans-serif;padding:10px;width:100%;border:2px solid #262624;background:#fff}
 #onglets:has(.riv) button{padding-left:13px;padding-right:13px}#onglets .riv{white-space:nowrap}#lien.b{top:auto;bottom:16px}
+body:has(#lien:not([hidden])) #dit{top:122px}
+body.ec:has(#lien:not([hidden])) #dit{top:auto;bottom:76px}

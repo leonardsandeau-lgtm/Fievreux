@@ -1,14 +1,14 @@
 /* La partie à deux. Chacun dirige son hôpital sur son ordinateur ; les deux s'envoient un résumé et des messages.
    Règles seulement : rien ici ne touche à l'écran ni au réseau. Une partie à un joueur n'a pas de E.duo et n'entre jamais dans ce fichier.
    Les effets chiffrés et les coups sont des inventions du jeu. */
-import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as P from"./politique.js";
+import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import{SYND}from"./gens.js";
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,AN=364,jour=E=>Math.floor(E.t);
 export const eur=k=>Math.abs(k)>=1000?`${(k/1000).toLocaleString("fr",{maximumFractionDigits:1})} M€`:`${Math.round(k)} 000 €`;
 export const commence=(E,{id,hote,moi,lui,hM,hL})=>{E.duo={id,hote:hote?1:0,moi,lui,hM:hM||"Hôpital de "+moi,hL:hL||"Hôpital de "+lui,R:null,vig:0,prud:1,acc:1,pt:1,rc:1,af:[],enC:null,coT:0,fait:{},pac:{},pal:[],out:[],n:0,lu:0,pr:0,rem:0,J:[]};E.cartes??=[];E.fait??={};E.pem=-1;return E};
 const D=E=>E.duo,note=(E,t)=>{const L=D(E).J;L.unshift({t:E.t,x:t});if(L.length>40)L.pop()},dit=(E,t)=>{t=accorde(E,t);D(E).der={t:"Du nouveau",x:t};note(E,t);E.ev.push(["dit",t])};
 /* les noms choisis entrent dans la phrase : « l'Hôpital de… », « du Centre… » */
 const art=n=>/^h[ôo]pital/i.test(n)?"l'"+n:/^(clinique|maison|villa|fondation|polyclinique)\b/i.test(n)?"la "+n:/^(centre|groupe|chu|ch|pavillon|palais|ch[âa]teau)\b/i.test(n)?"le "+n:n;
-export function accorde(E,t){for(const n of[D(E).hM,D(E).hL])if(art(n)!=n)t=t.split(n).map((s,i,T)=>i<T.length-1&&!/[«'] ?\u00a0?$|l'$/.test(s)?s+art(n).slice(0,art(n).length-n.length):s).join(n);for(const n of[D(E).moi,D(E).lui])if(/^[aeiouyéèêëàâîïôœ]/i.test(n))t=t.split(" de "+n).join(" d'"+n).split(" que "+n).join(" qu'"+n);return t.replace(/\bde le /g,"du ").replace(/\bà le /g,"au ").replace(/(^|[.!?:»] )(l'|la |le )/g,(m,a,b)=>a.endsWith(": ")||a.endsWith("» ")?m:a+b[0].toUpperCase()+b.slice(1))}
+export function accorde(E,t){for(const n of[D(E).hM,D(E).hL])if(art(n)!=n)t=t.split(n).map((s,i,T)=>i<T.length-1&&!/[«'] ?\u00a0?$|l'$/.test(s)?s+art(n).slice(0,art(n).length-n.length):s).join(n);for(const n of[D(E).moi,D(E).lui])if(/^[aeiouyéèêëàâîïôœ]/i.test(n))t=t.split(" de "+n).join(" d'"+n).split(" que "+n).join(" qu'"+n);return t.replace(/ ([%€])/g,"\u00a0$1").replace(/\bde le /g,"du ").replace(/\bà le /g,"au ").replace(/(^|[.!?:»] )(l'|la |le )/g,(m,a,b)=>a.endsWith(": ")||a.endsWith("» ")?m:a+b[0].toUpperCase()+b.slice(1))}
 /* un message garde son numéro jusqu'à ce que l'autre l'ait reçu : une coupure ne fait rien perdre */
 export const envoi=(E,m)=>{const d=D(E);d.out.push({n:++d.n,m})};
 export function recoit(E,n,m){const d=D(E);if(n<=d.lu)return 0;d.lu=n;R[m.k]?.(E,m);return 1}
@@ -23,7 +23,7 @@ export const espionne=E=>(D(E).esp||0)>E.t;
 
 /* ---------- le score de l'année, sur cent. Un hôpital seulement riche ne gagne pas */
 export function score(a,b){const q=X=>12*(1-lim(X.at/.25))+9*(1-lim(X.tr/Math.max(1,X.so+X.tr)/.2))+9*(1-lim((X.pa+2*X.gr)/Math.max(1,X.so)/.12)),L=[
- ["Patients soignés",30,30*lim(.5+.8*(a.so-b.so)/Math.max(1,a.so+b.so))],["Qualité des soins",30,q(a)],["Équipes",20,10*lim(a.soi/85)+10*(1-lim((a.fa-20)/70))],["Comptes",20,20*lim((a.ma+.05)/.1)]],p=-(a.tu?15:0)-Math.min(12,a.pe||0)+lim(a.bo||0,-15,15);return{L,p,v:Math.round(lim(L.reduce((s,z)=>s+z[2],0)+p,0,100))}}
+ ["Patients soignés",30,30*lim(.5+.6*(a.so-b.so)/Math.max(1,a.so+b.so))],["Qualité des soins",30,q(a)],["Équipes",20,10*lim(a.soi/85)+10*(1-lim((a.fa-20)/70))],["Comptes",20,20*lim((a.ma+.05)/.1)]],p=-(a.tu?15:0)-Math.min(12,a.pe||0)+lim(a.bo||0,-15,28);return{L,p,v:Math.round(lim(L.reduce((s,z)=>s+z[2],0)+p,0,100))}}
 export const scores=E=>{const d=D(E);if(!d.R)return null;const a=mesures(E),b=d.R.X;return[score(a,b),score(b,a)]};
 
 /* ---------- le territoire : les habitants et les soignants choisissent entre les deux maisons */
@@ -47,8 +47,15 @@ espion:{b:1,t:"Placer un espion à la cafétéria",c:50,j:4,d:.2,x:"Pendant quat
 fanfare:{b:1,t:"Offrir une fanfare à 6 h du matin",c:20,j:3,d:.45,x:"Fatigue +6 pendant dix jours chez lui. Difficile à cacher.",tr:"Une fanfare de vingt musiciens joue sous vos fenêtres à 6 h. Quelqu'un a payé pour dix jours.",f:E=>{V.effet(E,"fat",6,10);V.conf(E,"soi",-1)},vu:"la facture de la fanfare, au nom de {L}"},
 parking:{b:1,t:"Louer toutes ses places de parking",c:45,j:8,d:.2,x:"Confiance des habitants −4 et un dixième de candidats en moins, pendant deux mois.",tr:"Toutes vos places de parking sont occupées par des caravanes. Elles ont payé d'avance.",f:E=>{V.effet(E,"usa",-4,60);V.effet(E,"rec",.9,60)},vu:"le contrat des caravanes, signé par {L}"},
 latin:{b:1,t:"Traduire son logiciel en latin",c:60,j:10,d:.3,x:"Ses séjours sont mal enregistrés : recettes de soins −5 % pendant six semaines.",tr:"Le logiciel des séjours s'affiche en latin. Une infirmière à la retraite traduit bénévolement.",f:E=>V.effet(E,"val",.95,42),vu:"le journal du serveur, qui mène au bureau de {L}"}};
+/* les coups qui passent par un syndicat : il peut aussi se retourner contre vous */
+const tete=E=>{const y=P.pol(E).sy;return SYND[Object.keys(y).sort((a,b)=>y[b]-y[a])[0]].t},tend=(E,v)=>{const p=P.pol(E);p.ten=lim(p.ten+v,0,100)};
+Object.assign(COUPS,{
+tract:{b:1,syn:1,t:"Souffler une colère à son syndicat",c:45,j:7,d:.24,x:"Tension sociale +16 chez lui. À 62, c'est le préavis de grève. Une fois sur cinq, le syndicat s'intéresse aussi à vous.",tr:E=>`Un tract ${tete(E)} compare votre fauteuil aux chaises de la salle de repos. Il est très bien renseigné.`,f:E=>tend(E,16),vu:"le brouillon du tract, corrigé de la main de {L}"},
+prime:{b:1,syn:1,t:"Annoncer une fausse prime chez lui",c:30,j:6,d:.3,x:"Tension sociale +8, et confiance des soignants −5 pendant deux mois. Une fois sur cinq, vos équipes la réclament aussi.",tr:"Une affiche promet 400 € à toutes vos équipes. Elles demandent la date du versement. Vous aussi.",f:E=>{tend(E,8);V.effet(E,"soi",-5,60)},vu:"l'affiche de la prime, sortie de l'imprimante de {L}"},
+reglement:{b:1,syn:1,t:"Offrir à NORD son règlement intérieur",c:20,j:4,d:.16,x:"NORD est le syndicat qui refuse tout. Il lira chaque article à voix haute : deux demi-journées perdues pour l'autre, et de la fatigue. Une fois sur cinq, la lecture continue chez vous.",tr:"NORD a reçu votre règlement intérieur, relié en cuir. Il vous le lit, article par article. Deux demi-journées en moins.",f:E=>{const p=P.pol(E);p.ag=Math.max(0,p.ag-2);V.effet(E,"fat",3,14)},vu:"la dédicace du règlement, signée {L}"}});
+const REVIENT={tract:"Le syndicat a trouvé votre tract excellent. Il le distribue aussi chez vous. Tension sociale +12.",prime:"Vos équipes ont vu l'affiche d'en face. Elles veulent la même prime. Tension sociale +12.",reglement:"NORD a fini le règlement d'en face, et demande le vôtre. Tension sociale +12."};
 /* ce qui casse tout seul : une victime ne peut jamais être sûre */
-const HASARD={cafe:"La machine à café du personnel ne sert plus que de l'eau tiède.",linge:"Le camion de linge s'est perdu. Il a livré vos draps à la piscine.",parking:"Toutes vos places de parking sont prises par un congrès de pêcheurs.",rumeur:"Un article affirme que votre hôpital est hanté.",fanfare:"Une chorale répète sous vos fenêtres dès 6 h."};
+const HASARD={cafe:"La machine à café du personnel ne sert plus que de l'eau tiède.",linge:"Le camion de linge s'est perdu. Il a livré vos draps à la piscine.",parking:"Toutes vos places de parking sont prises par un congrès de pêcheurs.",rumeur:"Un article affirme que votre hôpital est hanté.",prime:"Une faute de frappe sur les fiches de paie annonce une prime. Elle n'existe pas.",fanfare:"Une chorale répète sous vos fenêtres dès 6 h."};
 const gauche=E=>{const a=D(E).pal.at(-1);return a&&a.moi<a.lui&&a.an==M.annee(E)-1};
 export const prix=(E,k)=>{const d=D(E),C=COUPS[k];return Math.round(C.c*(C.b?PRUD[d.prud][1]:1)*Math.min(gauche(E)?.7:1,1-.4*RV.aide(E))*(d.rem>E.t?.5:1))};
 export const empeche=(E,k)=>{const d=D(E),C=COUPS[k];if(d.enC)return"Un coup est déjà en préparation.";if(d.coT>E.t)return`Prochain coup dans ${nb(Math.ceil(d.coT-E.t),"jour")}.`;if((d.fait[k]||-999)>E.t-150)return`Encore ${nb(Math.ceil(d.fait[k]+150-E.t),"jour")} avant de recommencer celui-ci.`;if(C.si&&!C.si(E))return C.no;if(!M.peutPayer(E,prix(E,k)))return"La caisse ne le permet pas.";return""};
@@ -124,11 +131,11 @@ function classe(E){const d=D(E);for(const an in d.anM||{})if(d.anL?.[an]&&!d.pal
 export const titres=E=>D(E).pal.reduce((s,p)=>[s[0]+(p.moi>p.lui),s[1]+(p.lui>p.moi)],[0,0]);
 
 /* ---------- une fois par jour */
-export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,r=d.R;
+export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,r=d.R;
  if(r){const a=envie(E.conf.usa,E.attU),b=envie(r.usa,r.X.at);d.pt+=(lim(2*a/(a+b),.6,1.4)-d.pt)*.06;const x=maison(E.conf.soi,E.fm||30),y=maison(r.soi,r.fa);d.rc+=(lim(2*x/(x+y),.7,1.35)-d.rc)*.06}
  const n=E.transf-(d.tr0??E.transf);d.tr0=E.transf;if(n>0)envoi(E,{k:"tr",n:Math.min(2,n)});
  if(j%90==0&&d.vus)d.vus--;const cv=VIG[d.vig][1]/AN;if(cv){E.argent-=cv;E.an.ch+=cv}
- if(d.enC&&E.t>=d.enC.f){const c=d.enC;d.enC=null;d.coT=E.t+21;const C=COUPS[c.c];if(!C.b||!RV.retourne(E,C)){const sur=C.b&&d.dbl>E.t?1:0;if(sur)d.dbl=d.dbI=0;envoi(E,{k:"coup",c:c.c,ch:c.ch,sur});if(C.b)d.sec=(d.sec||0)+1;if(c.c=="espion")d.esp=E.t+120}if(c.c=="affiches")V.effet(E,"usa",6,120);note(E,`Coup joué : ${COUPS[c.c].t.replace(/^./,c=>c.toLowerCase())}.`)}
+ if(d.enC&&E.t>=d.enC.f){const c=d.enC;d.enC=null;d.coT=E.t+21;const C=COUPS[c.c];if(!C.b||!RV.retourne(E,C)){const sur=C.b&&d.dbl>E.t?1:0;if(sur)d.dbl=d.dbI=0;envoi(E,{k:"coup",c:c.c,ch:c.ch,sur});if(C.b)d.sec=(d.sec||0)+1;if(c.c=="espion")d.esp=E.t+120;if(C.syn&&PIOCHE(E,"sy")<.2){tend(E,12);dit(E,"Retournement : "+REVIENT[c.c].replace(/^(Le|Vos) /,m=>m.toLowerCase()));E.ev.push(["duo","suite"])}}if(c.c=="affiches")V.effet(E,"usa",6,120);note(E,`Coup joué : ${COUPS[c.c].t.replace(/^./,c=>c.toLowerCase())}.`)}
  for(const a of d.af)if(a.q&&E.t>=a.q)cherche(E,a);
  /* les petites pannes, à des dates propres à chacun */
  if(j>60&&j%7==0&&j-(d.haT||0)>90&&V.de1(E,"ha"+d.hote+j)<.09){d.haT=j;const K=Object.keys(HASARD),k=K[Math.floor(V.de1(E,"hb"+d.hote+j)*K.length)];if(!d.af.some(a=>a.c==k&&!a.fin&&E.t-a.t<60)){COUPS[k].f(E);affaire(E,k,0,0,HASARD[k]);dit(E,HASARD[k]);E.ev.push(["duo","coup"])}}
@@ -170,7 +177,7 @@ duo_pma:{t:"Où trier les victimes ?",j:1,d:1,crise:1,txt:()=>"Le commandant des
  {t:"Les trier au poste médical avancé, puis les répartir",e:"Quelques minutes sur place.",f:E=>{const c=D(E).cr;if(c&&!c.fini)c.pma=1;V.conf(E,"med",3);return"Chaque victime est examinée et classée sur place, puis orientée par le SAMU vers l'hôpital qui a la place. Quatre victimes de moins chez vous."}},
  {t:"Laisser chacun venir par ses moyens",e:"Aucun véhicule à engager.",f:()=>"Des voitures bloquent l'accès des ambulances. Le commandant ne vous a pas remercié."}]}};
 const retard=(E,j)=>{const b=E.bats.find(b=>b.ch);if(b)b.ch.f+=j};
-Object.assign(CARTE,RV.CARTE,MA.CARTE);Object.assign(R,RV.RECU,MA.RECU);const outils={envoi,dit,note,scores,qualite,une};RV.relie(outils);MA.relie(outils);
+Object.assign(CARTE,RV.CARTE,MA.CARTE,NA.CARTE);Object.assign(R,RV.RECU,MA.RECU,NA.RECU);const outils={points:RV.points,envoi,dit,note,scores,qualite,une};RV.relie(outils);MA.relie(outils);NA.relie(outils);
 /* ce qui n'a plus de sens quand l'autre hôpital est dirigé par quelqu'un */
 export const SANS=new Set(["panne","pontdor"]);
 /* ---------- le temps commun : personne ne prend plus d'une demi-journée d'avance */

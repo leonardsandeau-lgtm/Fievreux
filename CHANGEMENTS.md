@@ -386,3 +386,10 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 - `js/mairie.js` : cinq quartiers à convaincre, deux conseils municipaux par an, cinq drapeaux sur le pont.
 - Carte : l'hôpital d'en face grandit avec ses lits ; canard géant, statue, urgences roses et banderole visibles chez les deux.
 - Tout est inventé. Aucun coup ne vise un patient.
+
+## 51. Syndicats et grève nationale, à deux
+
+- Trois coups secrets passent par un syndicat pastiche (tract, fausse prime, règlement intérieur). Une fois sur cinq, le syndicat s'intéresse aussi à l'auteur.
+- `js/nationale.js` : une grève nationale par an, annoncée dix jours avant, le même jour chez les deux. La participation additionne six causes tirées des chiffres de chacun, affichées à l'écran. L'hôpital le moins en grève prend 2 points.
+- Écart au classement : poids du volume de patients réduit, avance du perdant portée à 60 % de l'écart, 24 points au plus.
+- Corrigé : les courbes de plus de cent semaines s'arrêtaient en route, car la mise en forme des milliers touchait aussi leur tracé.
