@@ -136,3 +136,8 @@ Demandes de Léonard : bâtiments plus variés, patients moins rapides, écrans 
 - La part des patients et des complémentaires, 7 % des séjours, et les moyennes nationales viennent de la DREES (Les établissements de santé, édition 2026, fiche 25, comptes 2024).
 - Le titre 3 des recettes, « Autres produits », n'apparaît pas : aucun mécanisme du jeu n'en produit.
 - La prévision transmise regroupe les titres 2 et 3 des dépenses. L'écran les partage comme l'an dernier.
+
+## 19, 26 décembre, tempête et vitesse de marche
+- Pendant la tempête, le pont se vide en une seconde environ et reste vide : ni piéton, ni ambulance, ni recrue. Aucun transfert ne part, le patient garde sa place et attend la réouverture.
+- À la réouverture, les arrivées augmentent de 45 % pendant trois jours (réglage du jeu, déjà en place).
+- La marche suit la vitesse choisie : 2,4 fois plus rapide en vitesse 2, 4,5 fois en vitesse 3. Elle reste sous l'accélération du temps, qui est de 3 et de 8 fois, pour que l'on distingue encore les patients.

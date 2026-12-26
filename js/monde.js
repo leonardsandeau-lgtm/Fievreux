@@ -105,29 +105,31 @@ const porteur=(x,z,r,t,id=0)=>{if(nL>=300)return;M4.compose(VA.set(x,.05,z),QA.s
 /* chacun marche à son pas, quelle que soit la vitesse du temps : l'image suit le trajet réel, avec du retard s'il le faut */
 /* un objet posé à un endroit, tourné : les patients couchés de l'intérieur */
 const poseEn=(k,c,x,y,z,r)=>{M4.compose(VA.set(x,y,z),QA.setFromAxisAngle(HAUT,r),SA.set(1,1,1));pousse(k,c)};const INT=interieur(S,{pousse:poseEn,qui,M4,mat});
-const PM=new Map,PAS=4.4;let suivi=0;
-function gens(E,t,dt,vit){for(const k in FO)cF[k]=0;nL=nO=0;pluie=[1,10].includes(mois(E));const rang={},un=vit>4?4:vit>2?2:1,zp=(E.ile.z1+1)*P;for(const q of PM.values())q.vu=0;
- for(const p of E.pats){let q=PM.get(p.id);if(p.et=="marche"){if(p.c==null)continue;const c=p.c;if(!q){if(p.id%un&&p.id!=suivi)continue;const ox=((p.id%5)-2)*.27,oz=((p.id*3%5)-2)*.27,neuf=p.i<0&&c==E.ile.z1*N+PONT;q={x:neuf?CO+(p.id%2?1.45:-1.45):(c%N+.5)*P+ox,z:neuf?zp+9:((c/N|0)+.5)*P+oz,r:Math.PI,f:[],l:-1,ox,oz,al:allure(p.id,p.k)};PM.set(p.id,q)}
+/* la marche suit la vitesse du jeu, sans aller jusqu'au flou ; pendant la tempête, le pont est vide */
+const PM=new Map,PAS=4.4,ALLURE=v=>v>4?4.5:v>2?2.4:1;let ferme=0,pas=1;let suivi=0;
+function gens(E,t,dt,vit){for(const k in FO)cF[k]=0;nL=nO=0;pluie=[1,10].includes(mois(E));const rang={},un=vit>4?4:vit>2?2:1,zp=(E.ile.z1+1)*P;pas=ALLURE(vit);for(const q of PM.values())q.vu=0;
+ for(const p of E.pats){let q=PM.get(p.id);if(p.et=="marche"){if(p.c==null)continue;const c=p.c;if(!q){if(p.id%un&&p.id!=suivi)continue;const ox=((p.id%5)-2)*.27,oz=((p.id*3%5)-2)*.27,neuf=p.i<0&&c==E.ile.z1*N+PONT;q={x:neuf?CO+(p.id%2?1.45:-1.45):(c%N+.5)*P+ox,z:neuf?(ferme?zp-.5:zp+9):((c/N|0)+.5)*P+oz,r:Math.PI,f:[],l:-1,ox,oz,al:allure(p.id,p.k)};PM.set(p.id,q)}
    if(q.l!=c){q.l=c;q.f.push([(c%N+.5)*P+q.ox,((c/N|0)+.5)*P+q.oz]);if(q.f.length>70)q.f=q.f.slice(-3)}q.vu=1;q.file=null}
   else if(p.et=="file"){const b=BAT.get(p.dest);if(!b||p.c==null)continue;const i=rang[p.dest]=(rang[p.dest]??-1)+1,px=(p.c%N+.5)*P,pz=((p.c/N|0)+.5)*P,L=5;let x=px-.85+(i%L)*.42,z=pz+.75-(i/L|0)*.45;if(i>19){x=px+((i*7)%11-5)*.42;z=pz+((i*5)%9-4)*.42}if(!q)PM.set(p.id,q={x,z,r:0,f:[],l:p.c,ox:0,oz:0,al:allure(p.id,p.k)});q.vu=1;q.file=[x,z,b]}
   else if(q)q.file=null;if(q){q.g=PAT[p.k].g&&!p.sort;q.parti=p.fin=="parti";q.sort=p.sort}}
  for(const[id,q]of PM){/* sorti de l'île : il finit de traverser le pont */
-  if(!q.vu&&!q.file&&q.sort&&!q.pont){q.pont=1;q.f.push([CO+(id%2?1.45:-1.45),zp+1],[CO+(id%2?1.45:-1.45),zp+15])}if(!q.vu)q.file=null;
+  const dehors=ferme&&q.z>zp+.2;if(dehors&&q.pont){PM.delete(id);continue}if(ferme&&q.sort&&!q.vu&&!q.pont&&!q.f.length){porteurOu(q,id,t,0);continue}
+  if(!q.vu&&!q.file&&q.sort&&!q.pont&&!ferme){q.pont=1;q.f.push([CO+(id%2?1.45:-1.45),zp+1],[CO+(id%2?1.45:-1.45),zp+15])}if(!q.vu)q.file=null;
   let but=q.f[0]||q.file;if(!but){if(!q.vu)PM.delete(id);else porteurOu(q,id,t,0);continue}
-  let rem=Math.hypot(but[0]-q.x,but[1]-q.z);for(let i=1;i<Math.min(6,q.f.length);i++)rem+=P;let d=dt*(vit?Math.min(PAS,.5+rem*1.4):0),mv=0;
+  let rem=Math.hypot(but[0]-q.x,but[1]-q.z);for(let i=1;i<Math.min(6,q.f.length);i++)rem+=P;let d=dehors?dt*16:dt*pas*(vit?Math.min(PAS,.5+rem*1.4):0),mv=0;
   while(d>0&&but){const dx=but[0]-q.x,dz=but[1]-q.z,l=Math.hypot(dx,dz);if(l>.001)q.v=Math.atan2(dx,dz);if(l<=d){q.x=but[0];q.z=but[1];d-=l;mv+=l;if(q.f.length)q.f.shift();else break;but=q.f[0]||q.file}else{q.x+=dx/l*d;q.z+=dz/l*d;mv+=d;d=0}}
   const vise=q.file&&!q.f.length&&mv<.002?Math.atan2(q.file[2].g.position.x-q.x,q.file[2].g.position.z-q.z):q.v??q.r;let a=vise-q.r;a=Math.atan2(Math.sin(a),Math.cos(a));q.r+=a*Math.min(1,dt*9);porteurOu(q,id,t,mv>.002)}
  figurants(E,t,dt,vit);
  /* ceux qu'on recrute arrivent par le pont */
- for(let i=ARR.length;i--;){const a=ARR[i];a.d+=dt*4.6;let d=a.d,j=0;while(j<a.L.length-1&&d>a.l[j])d-=a.l[j++];if(j>=a.L.length-1){ARR.splice(i,1);continue}const[u,v]=[a.L[j],a.L[j+1]],k=d/a.l[j];qui(u[0]+(v[0]-u[0])*k,u[1]+(v[1]-u[1])*k,Math.atan2(v[0]-u[0],v[1]-u[1]),{...SOIN,v:a.c,...(a.c==BL?{}:{})},Math.abs(Math.sin(t*10+i))*.08,1.4)}
- if(INT.actif()){const b=E.bats.find(b=>b.id==INT.actif().id);if(b&&b.ok&&!b.ch){const v=C.position,o=O.target;INT.image(E,b,etages(b.k,b.niv),t,dt,vit,[v.x>o.x?1:-1,v.z>o.z?1:-1])}}
+ for(let i=ARR.length;i--;){const a=ARR[i];a.d+=dt*4.6*(vit?pas:0);let d=a.d,j=0;while(j<a.L.length-1&&d>a.l[j])d-=a.l[j++];if(j>=a.L.length-1){ARR.splice(i,1);continue}const[u,v]=[a.L[j],a.L[j+1]],k=d/a.l[j];qui(u[0]+(v[0]-u[0])*k,u[1]+(v[1]-u[1])*k,Math.atan2(v[0]-u[0],v[1]-u[1]),{...SOIN,v:a.c,...(a.c==BL?{}:{})},Math.abs(Math.sin(t*10+i))*.08,1.4)}
+ if(INT.actif()){const b=E.bats.find(b=>b.id==INT.actif().id);if(b&&b.ok&&!b.ch){const v=C.position,o=O.target;INT.image(E,b,etages(b.k,b.niv),t,dt*pas,vit,[v.x>o.x?1:-1,v.z>o.z?1:-1])}}
  for(const k in FO){FO[k].count=cF[k];FO[k].instanceMatrix.needsUpdate=FO[k].instanceColor.needsUpdate=true}imL.count=nL;OMB.count=nO;imL.instanceMatrix.needsUpdate=OMB.instanceMatrix.needsUpdate=true}
 const GRIS={v:"#8d8b85"},porteurOu=(q,id,t,m)=>q.g?porteur(q.x,q.z,q.r,m?t+id:0,id):qui(q.x,q.z,q.r,q.parti?{...q.al,...GRIS}:q.al,m?Math.abs(Math.sin(t*8+id))*.07:0);
 /* soignants, jardiniers et visiteurs vont et viennent sur les allées, d'autant plus que l'hôpital grandit */
 const FIG=[];function figurants(E,t,dt,vit){const n=Math.min(26,3+E.bats.filter(b=>b.ok&&b.k!="arb").length*2);if(FIG.length<n&&Math.random()<dt*2){const L=[];for(let i=0;i<N*N;i++)if(E.g[i]==1)L.push(i);const c=L[Math.random()*L.length|0],i=FIG.length*17+5;if(c!=null)FIG.push({c,n:c,k:1,p:c,a:{...allure(i),...(i%3?{v:i%2?BL:"#8fd0c4",canne:0}:{})},x:0,z:0,r:0,o:((i%5)-2)*.3,w:0,i})}
- for(let j=FIG.length;j--;){const f=FIG[j];if(E.g[f.c]!=1){FIG.splice(j,1);continue}if(f.w>0)f.w-=vit?dt:0;else if(vit)f.k+=dt*1.15;if(f.k>=1){f.p=f.c;f.c=f.n;f.k=0;const x=f.c%N,z=f.c/N|0,V4=[[x+1,z],[x-1,z],[x,z+1],[x,z-1]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&E.g[b*N+a]==1).map(([a,b])=>b*N+a),W4=V4.filter(v=>v!=f.p);f.n=(W4.length?W4:V4)[Math.random()*(W4.length||V4.length)|0]??f.c;if(Math.random()<.12)f.w=2+Math.random()*4}
+ for(let j=FIG.length;j--;){const f=FIG[j];if(E.g[f.c]!=1){FIG.splice(j,1);continue}if(f.w>0)f.w-=vit?dt*pas:0;else if(vit)f.k+=dt*1.15*pas;if(f.k>=1){f.p=f.c;f.c=f.n;f.k=0;const x=f.c%N,z=f.c/N|0,V4=[[x+1,z],[x-1,z],[x,z+1],[x,z-1]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&E.g[b*N+a]==1).map(([a,b])=>b*N+a),W4=V4.filter(v=>v!=f.p);f.n=(W4.length?W4:V4)[Math.random()*(W4.length||V4.length)|0]??f.c;if(Math.random()<.12)f.w=2+Math.random()*4}
   const ax=f.c%N,az=f.c/N|0,bx=f.n%N,bz=f.n/N|0,x=(ax+(bx-ax)*f.k+.5)*P+f.o,z=(az+(bz-az)*f.k+.5)*P-f.o,m=bx!=ax||bz!=az;if(m){let a=Math.atan2(bx-ax,bz-az)-f.r;a=Math.atan2(Math.sin(a),Math.cos(a));f.r+=a*Math.min(1,dt*7)}qui(x,z,f.r,f.a,m&&f.w<=0&&vit?Math.abs(Math.sin(t*8+f.i))*.07:0)}}
-const ARR=[],arrive=(E,b,c)=>{const t=SERV[b.k].t;if(ARR.length>14)return;const L=[[CO,(E.ile.z1+1)*P+22],[CO,(b.z+t/2)*P],[(b.x+t/2)*P,(b.z+t/2)*P]];ARR.push({L,l:L.slice(1).map((p,i)=>Math.max(.1,Math.hypot(p[0]-L[i][0],p[1]-L[i][1]))),d:0,c})};
+const ARR=[],arrive=(E,b,c)=>{const t=SERV[b.k].t;if(ARR.length>14||ferme)return;const L=[[CO,(E.ile.z1+1)*P+22],[CO,(b.z+t/2)*P],[(b.x+t/2)*P,(b.z+t/2)*P]];ARR.push({L,l:L.slice(1).map((p,i)=>Math.max(.1,Math.hypot(p[0]-L[i][0],p[1]-L[i][1]))),d:0,c})};
 /* ambulances, bateaux, oiseaux, hélicoptère, météo */
 const AMB=[0,1,2].map(()=>{const o=auto(BL,1),g=new T.Mesh(new T.BoxGeometry(.7,.16,.25),new T.MeshBasicMaterial({color:"#3d8bff"}));g.position.set(0,1.3,.4);o.add(g);o.visible=false;S.add(o);return{o,g,k:9}});
 const VOI=[OR,CI,V2,"bus",BL,"velo",VI].map((c,i)=>{const o=c=="bus"||c=="velo"?groupe(0,0,0):auto(c);if(c=="bus"){const q=new Lot;q.bo(1.15,1.25,3.6,J,0,.2,0).bo(1.17,.45,3,"#33506e",0,.75,.1).bo(1.05,.06,3.4,BL,0,1.45,0).bo(.9,.5,.05,"#33506e",0,.75,1.8);for(const a of[-.52,.52])for(const b of[-1.1,1.1])q.geo(new T.CylinderGeometry(.26,.26,.16,14),FE,a,.26,b,0,0,1.57);q.fin(o,0)}if(c=="velo"){const q=new Lot;for(const b of[-.42,.42])q.to(.28,.04,FE,0,.3,b,1.57);q.bo(.05,.05,.8,R,0,.55,0).bo(.45,.05,.05,FE,0,.85,.35).cy(.17,.5,CI,0,.7,-.1,.13,8).bl(.17,PEAU[2],0,1.38,-.05,8).geo(new T.SphereGeometry(.19,8,5,0,6.3,0,1.4),J,0,1.42,-.05);q.fin(o,0)}S.add(o);return{o,d:i/7+hach(i,8)*.05,s:i%2}});
@@ -189,7 +191,7 @@ const taille=(w,h)=>{larg=w;haut=h;W.setSize(w,h,false);const D=20,a=w/h,k=a>1.5
 const ecran=(x,y,z)=>{VV.set(x,y,z).project(C);return[(VV.x+1)/2*larg,(1-VV.y)/2*haut]};
 const cpt={n:0,t:0,e:0};function regle(ms){cpt.n++;if(!cpt.t){cpt.t=ms;return}const d=ms-cpt.t;if(d<2000)return;const f=cpt.n*1000/d;cpt.n=0;cpt.t=ms;if(d<5000&&f<40&&net>1&&cpt.e<3){cpt.e++;net=Math.max(1,net-.35);W.setPixelRatio(net);W.setSize(larg,haut,false)}}
 let tv=0;function image(E,ms,op={}){const t=T0=ms/1000,dt=lim(t-der,0,.08);der=t;ile(E);sol(E);batiments(E,op.vue);
- nv+=(((op.nuit??(calme?0:nuitDe(E))))-nv)*Math.min(1,dt*3);lumiere();gens(E,t,dt,op.vit||0);
+ nv+=(((op.nuit??(calme?0:nuitDe(E))))-nv)*Math.min(1,dt*3);lumiere();if(op.tempete&&!ferme){ARR.length=0;for(const a of AMB)a.k=9}ferme=!!op.tempete;gens(E,t,dt,op.vit||0);
 if(op.anime){tv+=dt;phase=(phase+Math.min(dt/45,dt*(op.vit||0)/84))%1}for(const a of AMB){if(a.k<1){if(op.anime)a.k+=dt/6.5;const z1=(E.ile.z1+1)*P;a.o.visible=true;a.o.position.set(CO+(op.car?-.8:a.k<.55?-.45:.45),-.02,a.k<.55?z1+2+44*(1-a.k/.55):z1+2+44*((a.k-.55)/.45));a.o.rotation.y=a.k<.55?Math.PI:0;a.g.material.color.set(Math.sin(t*14)>0?"#3d8bff":"#d6e8ff")}else a.o.visible=false}
  for(const v of VOI){const k=(tv*.021+v.d)%1,z1=(E.ile.z1+1)*P+7;v.x=(v.x??.8)+((AMB.some(a=>a.k<1)?1.45:.8)-(v.x??.8))*Math.min(1,dt*5);v.o.position.set(CO+(v.s?v.x:-v.x),-.02,z1+(v.s?k:1-k)*46);v.o.rotation.y=v.s?0:Math.PI}
  for(const[,o]of BAT){if(o.grue)o.grue.userData.t.rotation.y=Math.sin(tv*.35+o.g.position.x)*1.2+2.4;const k=lim((t-o.nait)*3),e=k<1?1+Math.sin(k*3.14)*.12:1;o.g.scale.set(1,k<1?Math.max(.05,k)*e:1,1)}
@@ -214,6 +216,6 @@ const centre=()=>{but=CX.clone()};
 let avantZ=null;const entre=(id,e=0)=>{const o=BAT.get(id);if(!o)return 0;if(!avantZ)avantZ=[C.zoom,O.target.clone()];INT.ouvre(id,e);but=new T.Vector3(o.g.position.x,.6,o.g.position.z);zB=larg<1500?3.7:4.2;ombres();return 1},sortDe=()=>{if(!INT.actif())return;INT.ferme();zB=avantZ?.[0]??1;but=avantZ?.[1]??CX.clone();avantZ=null;ombres()};let zB=0;
 return{entre,sortDe,dedans:()=>INT.actif(),etage:e=>INT.etage(e),centre,info:()=>W.info.render,VOIS,photo,suit,image,decale,taille,ecran,fantome,tourne,glisse,arrive,O,
  zoom:f=>{C.zoom=lim(C.zoom*f,O.minZoom,O.maxZoom);C.updateProjectionMatrix()},haut:id=>BAT.get(id)?.H??2,pos:id=>{const p=BAT.get(id)?.g.position;return p?[p.x,p.z]:null},
- ambulance(){const a=AMB.find(a=>a.k>=1);if(a)a.k=0},heli(id){if(!heliB){heliB=id;heliT=T0}},main:g=>{O.mouseButtons.LEFT=g?-1:2},
+ ambulance(){if(ferme)return;const a=AMB.find(a=>a.k>=1);if(a)a.k=0},heli(id){if(!heliB){heliB=id;heliT=T0}},main:g=>{O.mouseButtons.LEFT=g?-1:2},
  va(id){const p=BAT.get(id)?.g.position;if(p){const d=new T.Vector3(p.x-O.target.x,0,p.z-O.target.z);O.target.add(d);C.position.add(d)}},perdu:f=>toile.addEventListener("webglcontextlost",e=>{e.preventDefault();f()}),BAT,C}}
 
