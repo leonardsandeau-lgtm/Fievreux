@@ -13,7 +13,7 @@ jour:{t:"Rentrer dormir chez soi",e:"La ville adresse 30 % de patients d'un jour
 const PTS=new Set(["fat","tut","soi","med","usa","dot"]);
 export function effet(E,cle,v,j=9999){(E.tmp??=[]).push({cle,v,fin:E.t+j});calcule(E)}
 function calcule(E){E.tmp=(E.tmp||[]).filter(z=>z.fin>E.t);const m={};for(const{cle,v}of[...E.tmp,...actives(E).flatMap(r=>Object.entries(REGLES[r.k].m(E,r)).map(([cle,v])=>({cle,v})))])m[cle]=PTS.has(cle)?(m[cle]||0)+v:(m[cle]??1)*v;E.m=m}
-const conf=(E,k,v)=>{if(k=="usa"&&E.usaH!=null)E.usaH=Math.max(0,Math.min(100,E.usaH+v));E.conf[k]=Math.max(0,Math.min(100,E.conf[k]+v))};
+const conf=(E,k,v)=>{if(k=="med"&&E.medH!=null)E.medH=Math.max(0,Math.min(100,E.medH+v));if(k=="usa"&&E.usaH!=null)E.usaH=Math.max(0,Math.min(100,E.usaH+v));E.conf[k]=Math.max(0,Math.min(100,E.conf[k]+v))};
 const abs=(E,v,j)=>{E.absT=E.t+j;soin(E).concat(B(E,"bloc")).forEach(b=>b.abs=v)};
 const grand=E=>soin(E).filter(b=>b.k!="urg").sort((x,y)=>y.m-x.m)[0];
 const eur=k=>Math.abs(k)>=1000?(Math.abs(k)/1000).toLocaleString("fr",{maximumFractionDigits:1})+" M€":Math.round(Math.abs(k))+" 000 €";
@@ -183,7 +183,7 @@ export function vie(E,dt){const j=Math.floor(E.t);E.cartes??=[];E.fait??={};if(j
   if(E.gel&&!E.fait.plan){E.fait.plan=1;pose(E,"plan")}
   if(E.absT&&E.t>=E.absT){E.absT=0;E.bats.forEach(b=>{b.abs=0;if(b.int==2)b.int=0})}
   if(E.rouvre&&E.t>=E.rouvre){E.rouvre=0;E.bats.forEach(b=>{if(b.avant){M.regleLits(E,b,Math.max(b.ouv,b.avant));b.avant=0}});E.ev.push(["dit","Les lits fermés rouvrent."])}
-  if([56,238].includes(d)&&E.fait.fen!=j){E.fait.fen=j;const L=[...M.permis(E)].filter(k=>M.AFENETRE.has(k)&&E.dos?.[k]==null&&!E.bats.some(b=>b.k==k));if(L.length)E.ev.push(["dit",`L'ARS reçoit les dossiers pendant dix semaines : ${L.map(k=>SERV[k].nom.toLowerCase()).join(", ")}.`])}
+  if([56,238].includes(d)&&E.fait.fen!=j){E.fait.fen=j;const L=[...M.permis(E)].filter(k=>M.AFENETRE.has(k)&&E.dos?.[k]==null&&!E.bats.some(b=>b.k==k));if(L.length)E.ev.push(["dit",`L'ARS reçoit les dossiers pendant dix semaines : ${L.map(k=>SERV[k].nom.replace(/^./,c=>c.toLowerCase())).join(", ")}.`])}
   for(const k in E.dos||{})if(E.dos[k]<=E.t&&!E.fait["acc"+k]){E.fait["acc"+k]=1;if(!E.bats.some(b=>b.k==k))E.ev.push(["dit",`L'ARS autorise ${{mat:"la maternité",dia:"la dialyse",rea:"les soins critiques"}[k]}. Il reste à bâtir.`])}
   if(E.stopProg&&E.t>=E.stopProg)E.stopProg=0;
   if(E.noir&&E.t>=E.noir){E.noir=0;E.ev.push(["dit","Les écrans se rallument. Certains chiffres vous manquaient, d'autres non."])}

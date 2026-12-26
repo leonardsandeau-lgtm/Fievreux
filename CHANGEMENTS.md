@@ -107,3 +107,11 @@
 - Un sureffectif se résorbe : un agent par semaine rejoint un autre hôpital, trois pendant le plan. Fermer des lits finit donc par réduire la dépense.
 - L'alerte d'administration provisoire paraît dix mois avant la date prévue, au rythme du moment.
 - Une première année a été jouée à la souris, dans un navigateur neuf : cinq bâtiments, déficit de 1,4 %, 3,5 M€ en caisse, aucune erreur.
+
+## 16, nuit du 26 décembre, second essai critique
+- L'alerte de caisse tient compte des dates de versement des chantiers, demande quatorze jours de suite de prévision défavorable et ne se déclenche plus à tort en janvier. Sur les parties rejouées, chaque alerte restante précède une caisse inférieure à 250 000 €.
+- « D'où vient le blocage » porte sur deux semaines : la cause ne change plus d'un jour à l'autre.
+- Le cadre jaune n'est plus réécrit en continu, ses liens répondent à chaque clic. Il se réduit à son titre pendant la pose d'un bâtiment.
+- La confiance des médecins varie de trois points par semaine au plus, hors décisions. Les fiches des soignants, des médecins et de l'ARS donnent les deux causes principales.
+- L'objectif « Ouvrir l'aval » attend que des patients guéris soient bloqués. Avant, il demande de suivre la file jusqu'à sa cause.
+- Attente en heures, trajet complet dans la fiche du patient, arbres d'hiver, photo de l'année plus nette.

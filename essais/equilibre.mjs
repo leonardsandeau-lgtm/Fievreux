@@ -7,7 +7,7 @@ const[,,qui="raisonnable",ans=5,gr=5]=process.argv;
 const S={
 raisonnable:{plan:["med","ima","lab","smr","ger","dim","rh","chir","bloc","hdj","+med","log","mat","dia","+urg"]},
 /* suit le conseil du jeu : agrandit ou dote le service que la chaîne des causes désigne */
-attentif:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dim"],mois:(E,fini)=>{for(const k of["midi","pool","decl","tri"])if(!(E.regles||[]).some(r=>r.k==k))V.regle(E,k);if(E.t<330)return;const q=M.pourquoi(E,E.bats[0]).at(-1);const b=q&&E.bats.find(z=>z.id==q.b);if(!b)return;if(q.a=="dote")b.int=1;else if(q.a=="agrandir"&&fini){const c=M.coutTotal(b.k,2);if(!M.peutPayer(E,c+300)&&M.capEmprunt(E)>=3000)M.emprunte(E,3000);M.agrandit(E,b)}}},
+attentif:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dim"],mois:(E,fini)=>{for(const k of["midi","pool","decl","tri"])if(!(E.regles||[]).some(r=>r.k==k))V.regle(E,k);if(E.t<330)return;const q=M.chaine(E,E.bats[0]).at(-1);const b=q&&E.bats.find(z=>z.id==q.b);if(!b)return;if(q.a=="dote")b.int=1;else if(q.a=="agrandir"&&fini){const c=M.coutTotal(b.k,2);if(!M.peutPayer(E,c+300)&&M.capEmprunt(E)>=3000)M.emprunte(E,3000);M.agrandit(E,b)}}},
 /* deux autres caps, avec le même conseil du jeu : le jour, et la proximité sans bloc */
 jour:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","+bloc","+hdj","dim"],mois:(E,f)=>{const r=E.regles||[];if(!r.some(z=>z.k=="ambu"))V.regle(E,"ambu");S.attentif.mois(E,f)}},
 proximite:{plan:["med","ima","lab","smr","ger","rh","dim","+med","+ger","+smr","+urg","log"],mois:(E,f)=>S.attentif.mois(E,f)},
