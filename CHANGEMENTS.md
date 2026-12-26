@@ -66,3 +66,8 @@
 - Le verdict compte aussi les transferts. Un hôpital qui envoie ses patients ailleurs n'est plus jugé solide.
 - Moins à lire : la barre du bas ne montre que les services utiles à ce stade, les vues apparaissent au quatrième bâtiment, la fiche de construction passe de huit lignes à cinq.
 - Écran de 1280 par 720 vérifié.
+
+## 11, nuit du 26 décembre
+- Tout se joue aussi au clavier : flèches et Entrée posent un bâtiment ou une allée, espace active le bouton choisi.
+- Quand une carte ralentit le temps, la vitesse revient après la réponse.
+- Durée d'une partie de cinq ans, sans les pauses : 2 h 53 en vitesse 1, 58 minutes en vitesse 2, 22 minutes en vitesse 3.
