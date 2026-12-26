@@ -21,8 +21,8 @@ export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),
   if(m.k=="reprend"&&!hote){const S=E.duo?.id==m.id?E:ancienne();if(S?.duo.id==m.id){vuLien=1;jeu=1;return o.pret(S,1)}return}
   if(m.k=="prop"){if([1,2,3].includes(m.v))prop={v:m.v,t:Date.now()};return o.change()}if(m.k=="pnon"){refus=Date.now();offre=0;return o.change()}
   if(m.k=="vu"){fant=VT.recoit(fant,m);if(fant&&autre)fant.t=autre.t;if(m.f!==undefined)main=m.f;return}
-  if(m.k!="e"||!E.duo||m.id!=E.duo.id)return;autre={t:m.t,v:m.v,b:m.b};if(fant)fant.t=m.t;if(m.r)E.duo.R=m.r;D.accuse(E,m.a);let n=0;for(const x of m.o||[])n+=D.recoit(E,x.n,x.m);if(m.r){LO.accorde(E,m.r.lo);VI.accorde(E,m.r.vi)}if(n)o.recu()}
- setInterval(()=>{const E=o.E();if(!L||etat!="ouvert"||!E.duo||!vuLien)return;const d=E.duo,O=d.out.filter(x=>x.n>env);if(O.length)env=O.at(-1).n;envoie({k:"e",id:d.id,t:E.t,v:E.vit,b:o.raison(),a:d.lu,o:O,r:aR++%4?0:D.resume(E)});const M1={k:"vu",h:VT.gens(E)},p=VT.plan(E),g=o.geste?.()||0,gS=JSON.stringify(g);if(p!=plS){plS=p;M1.p=p}if(gS!=geS){geS=gS;M1.f=g}envoie(M1)},180);
+  if(m.k!="e"||!E.duo||m.id!=E.duo.id)return;autre={t:m.t,v:m.v,b:m.b,c:+m.c||0};if(fant)fant.t=m.t;if(m.r)E.duo.R=m.r;D.accuse(E,m.a);let n=0;for(const x of m.o||[])n+=D.recoit(E,x.n,x.m);if(m.r){LO.accorde(E,m.r.lo);VI.accorde(E,m.r.vi)}if(n)o.recu()}
+ setInterval(()=>{const E=o.E();if(!L||etat!="ouvert"||!E.duo||!vuLien)return;const d=E.duo,O=d.out.filter(x=>x.n>env);if(O.length)env=O.at(-1).n;envoie({k:"e",id:d.id,t:E.t,v:E.vit,b:o.raison(),c:Math.round(o.calme?.()||0),a:d.lu,o:O,r:aR++%4?0:D.resume(E)});const M1={k:"vu",h:VT.gens(E)},p=VT.plan(E),g=o.geste?.()||0,gS=JSON.stringify(g);if(p!=plS){plS=p;M1.p=p}if(gS!=geS){geS=gS;M1.f=g}envoie(M1)},180);
  const lance=async h1=>{hote=h1;L?.ferme();vuLien=0;etat=F?jeu?"coupe":"wattente":"prepare";code="";det="";if(micro)try{stop=await adresses()}catch{}
   L=lien({recu,etat(e){if(e=="ouvert")return etat=="coupe"&&vuLien?(etat="ouvert",env=0,plS=geS="",o.change()):ouvre();if(e=="coupe"){if(vuLien||etat=="ouvert"){etat="coupe";o.change()}return}if(F&&(e=="echec"||e=="cherche"))return;if(e=="echec")return L.detail().then(x=>{det=x;etat="echec";o.change()});if(e=="cherche"){etat="cherche";o.change()}}})};
  return{ter:()=>o.ter?.()||"ville",
@@ -39,6 +39,7 @@ export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),
   /* le temps avance si les deux sont là, à la vitesse du plus lent, et sans prendre d'avance */
   vitesse(E,v,VIT){if(etat!="ouvert"||!autre)return 0;if(!autre.v||!D.permis(E,autre))return 0;return Math.min(v,VIT[autre.v]||0)},
   /* un incendie avance aussi pendant que l'un des deux rattrape l'autre */
+  calme:()=>etat=="ouvert"&&autre?.c||0,
   marche:E=>etat=="ouvert"&&!!autre&&!!autre.v&&!!E.vit,
   /* une vitesse proposée à l'autre : elle s'éteint au bout de vingt secondes */
   propose(v){if(envoie({k:"prop",v}))offre=Date.now()},refuse(){prop=null;envoie({k:"pnon"})},accepteV(){const v=prop?.v;prop=null;return v},

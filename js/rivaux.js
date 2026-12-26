@@ -78,6 +78,7 @@ const pioche=(E,n)=>{if(n%14==11)return"elec";const r=Math.floor(n/CLES.length),
 /* sept par an, à des jours fixes, loin des appels à projets et du bilan */
 const DATES=[28,96,128,160,222,262,322];
 const moment=E=>{const j=jour(E),i=DATES.indexOf(j%AN);return i<0||j<20?-1:Math.floor(j/AN)*DATES.length+i};
+export const sujet=E=>pioche(E,D(E).sin??0);
 const actuelle=E=>SIT[pioche(E,D(E).sin??0)];
 function denoue(E){const d=D(E),s=d.si;if(!s||s.fini)return;const S=SIT[s.k],a=s.a??1,b=s.b??-1;s.fini=1;const A=s.A??0,B=s.B??-99,w=S.v?A>B||A==B&&!!d.hote:0;const x=S.res(E,a,b,A,B,k=>V.de1(E,"sg"+s.n+k),w);dit(E,x);d.der.t=S.t;E.ev.push(["duo","suite"])}
 const reponds=(E,c)=>{const d=D(E),S=SIT[d.si.k],A=S.v?Math.round(S.v(E,c)*10)/10:0;d.si.a=c;d.si.A=A;envoi(E,{k:"sit",n:d.si.n,c,A});const y=d.siL?.[d.si.n];if(y){d.si.b=y.c;d.si.B=y.A}};

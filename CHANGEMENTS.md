@@ -492,3 +492,15 @@ Demande de Léonard, 26/12/2026 : « mais la ville elle grandit avec nous ? avec
 - Source affichée dans le jeu : versement mobilité, employeurs publics et privés d'au moins 11 salariés (ministère de l'Économie, page du 22 juin 2026). Populations, seuils, prix et effets sont des réglages.
 
 Mesures : joueur automatique « attentif », cinq ans, quatre graines, caisse finale moyenne 4,5 M€ avant, 4,0 en ville moyenne, 5,9 en campagne, 3,2 en métropole. Cet écart est du même ordre que celui d'une graine à l'autre. Six duels de cinq ans : même ville des deux côtés à chaque fois. Dessin : 17 appels et 28 000 triangles de plus sur la partie de Léonard, 94 ms par image contre 87 en rendu logiciel. Non mesuré sur un vrai Mac.
+
+## 64. Version 5 à deux : moins d'attente, plus d'action (26/12/2026)
+
+Demandes de Léonard après l'avis de Jules (répétitif à partir de l'année 3) : temps morts, situations bizarres animées, relation entre joueurs moins faite de cases à cocher, voie des ambulances libérée, mini-jeux.
+
+- Mesure (`MESURE=1 node essais/duel.mjs`) : cartes jamais vues par an, 36 en année 1, 17 en année 3, 0 ou 1 en année 6. Plus longue attente : 23 à 39 jours, soit 6 à 7 minutes en vitesse 1.
+- Temps calme (`elan`, js/ecran.js) : quand rien n'attend aucun des deux joueurs, les jours défilent trois puis six fois plus vite. Les patients gardent leur allure. Réglable dans le menu.
+- Curiosités (js/curieux.js, js/bizarre.js) : vingt imprévus dessinés sur la carte, sans répétition avant d'avoir tout vu, sac tiré au sort et commun aux deux ordinateurs. Ne pas les dévoiler à Léonard.
+- En direct (js/direct.js, js/vif.js) : l'agent d'un coup secret traverse la carte et s'attrape d'un clic, vente à la criée, envois et avion.
+- Premier pont (js/acces.js, `E.acc.p1`) : la voie bleue, libérée par le second pont, passe aux voitures, au bus ou au tramway, ou aux piétons et vélos. Elle revient aux ambulances si le second pont ne mène plus aux urgences.
+- Mini-jeux (js/minijeux.js, js/arcade.js) : course d'ambulances et exercice à la caserne. Le parcours est le même pour les deux, chacun est chronométré sur son ordinateur, l'hôte arbitre. Le temps du jeu s'arrête pour les deux. Refus possible : enjeu partagé, ou mises gardées.
+- Leçon : ne jamais refaire un bouton sous la souris (innerHTML à chaque image), le clic se perd.

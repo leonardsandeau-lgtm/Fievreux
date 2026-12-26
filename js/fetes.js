@@ -30,7 +30,7 @@ let ev=null,pro=0,file=[],an=null,vu=null,feuA=0,der="",nuit=0;
 const mots=(E,n)=>{const D=E.duo;if(D){const L=[`${D.hL} salue ${D.hM}`,`${D.lui} vous regarde construire`,`${D.hL} recrute. Même vos équipes.`,`Bonne garde à ${D.moi}, signé ${D.lui}`];return L[n%L.length]}
  const L=["Hôpital cherche médecins, vue sur mer","Bravo aux équipes de nuit","Pensez au lavage des mains","Le parking est complet, venez en bateau"];return L[n%L.length]};
 let nA=0,vise=[0,0];
-const lance=(k,t,E)=>{ev={k,t,x:Math.random(),c:vise};der=k;if(k=="avion")ecrit(mots(E,nA++))};
+let msg=[];const lance=(k,t,E)=>{const m=k=="avion"&&msg.shift();ev={k,t,x:Math.random(),c:m?[m[1][0],m[1][2]]:vise};der=k;if(k=="avion")ecrit(m?m[0]:mots(E,nA++))};
 /* op.vu : la carte est visible et rien ne la recouvre */
 function image(E,t,op){const c=E.mid&&!E.px?E.ile.x0*P-15:(E.ile.x1+1)*P,z1=(E.ile.z1+1)*P,cx=(E.ile.x0+E.ile.x1+1)*P/2,cz=(E.ile.z0+E.ile.z1+1)*P/2,a=E.t/364|0;np=0;vise=op.c;
  if(vu!=E){vu=E;an=a;pro=t+75;file=[];feuA=E.inc?.vrai&&!E.inc.fini?1:0}
@@ -47,4 +47,4 @@ function image(E,t,op){const c=E.mid&&!E.px?E.ile.x0*P-15:(E.ile.x1+1)*P,z1=(E.i
  if(e=="feu")rep(5,j=>{const T0=.8+j*.62,n=u-T0;if(n<0)return;const L=3.1,r=Math.floor(n/L),q=n-r*L;if(u-q>DUR.feu-4)return;const s=Math.sin((r*7+j*3+ev.x*50)*12.9)*.5+.5,X=ev.c[0]-6+(j-2)*4.6+s*2,Z=ev.c[1]-6-(j-2)*4.6+s*2,H=3+s*4,C1=COUL[(r+j)%COUL.length],C2=COUL[(r*2+j+3)%COUL.length];
   if(q<.9)rep(5,i=>point(X,H*ease(lim(q/.9-i*.05)),Z,J,.8-i*.13));else{const v=q-.9;if(v>2)return;const R0=GR*(1-Math.exp(-2.6*v));rep(46,i=>{const y=1-2*(i+.5)/46,w=Math.sqrt(1-y*y),A=i*2.39996,rr=i%3?R0:R0*.55;point(X+Math.cos(A)*w*rr,H+y*rr-.9*v*v,Z+Math.sin(A)*w*rr,i%3?C1:C2,1.35*(1-v/2))})}});
  pt.count=np;if(np){pt.instanceMatrix.needsUpdate=true;pt.instanceColor.needsUpdate=true}}
-return{image,nuit:()=>nuit,essai:(k,t,E)=>lance(k,t,E),cache(){avion.visible=bal.visible=pompe.visible=cig.visible=false;pt.count=0;nuit=0}}}
+return{image,/* un message d'un joueur passe avant le reste */message(x,p){msg.push([x,p]);file.unshift("avion");if(ev&&ev.k!="feu")ev=null},nuit:()=>nuit,essai:(k,t,E)=>lance(k,t,E),cache(){avion.visible=bal.visible=pompe.visible=cig.visible=false;pt.count=0;nuit=0}}}
