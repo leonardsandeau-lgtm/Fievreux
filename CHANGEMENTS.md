@@ -157,3 +157,20 @@ Signalé par Léonard, capture à l'appui : les ambulances passaient au travers 
 Le pont est élargi : une chaussée à deux voies, un trottoir de chaque côté, un parapet plus haut. Les véhicules
 circulent à droite, gardent leurs distances et font demi-tour devant l'île. Les piétons descendent aux abribus et
 restent sur les trottoirs. Vérifié par captures aux trois vitesses, avec un afflux d'ambulances provoqué.
+
+## 22. La politique de la maison
+
+Demandé par Léonard : reprendre tout ce que le premier « Année 1 » explorait (relations entre agents, grèves, politique
+interne, instances, alliés, adversaires), les cas de patients et les encarts animés. Ton : satire assumée, situations plausibles.
+
+- `gens.js` : douze personnes, cinq syndicats pastiches, quatre courants, sept grandes réformes, les caractères des chefs de service.
+  Poids des syndicats : élections hospitalières de décembre 2026 (DGOS, 21 décembre 2026), avec un écart local de 25 % au plus.
+- `politique.js` : relations et mémoire de chacun, demi-journées d'agenda, votes des trois instances, tension, préavis, grève,
+  assignations, accord valable à 50 % des suffrages, élections de l'année 4, deux appels nationaux dans le mandat.
+- `histoires.js` : 34 épisodes d'agents, 25 patients, 12 surprises, 8 demandes des courants. `node essais/politique.mjs` essaie toutes les réponses.
+- `vignettes.js` : les images animées, dessinées en SVG. Le réglage du système « réduire les animations » les fige.
+- `tribune.js` : l'écran Politique (touche P), la négociation, le duo qui dirige chaque service.
+- Au départ tout est neutre : personne ne rapporte ni ne coûte avant vos décisions. L'ancienne carte « Préavis de grève » reste lisible dans les parties enregistrées.
+
+Vérifié : 210 réponses sans erreur, trois anciennes parties rouvertes, cinq ans de clics au hasard sans erreur de page,
+joueur automatique attentif (graines 3, 7 et 9) toujours bénéficiaire en année 5.

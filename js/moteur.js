@@ -36,7 +36,9 @@ export const besoin=(b,q)=>q=="S"&&b.cy&&b.cy!=1?Math.ceil(SERV[b.k].S*b.niv*b.c
 export const baties=b=>(SERV[b.k].lits||0)*b.niv;
 export const cible=(b,q)=>{if(b.som)return 0;const D=SERV[b.k];return D.lits?Math.ceil(besoin(b,q)*b.ouv/baties(b)):besoin(b,q)};
 export const actif=(E,b)=>!!b.ok&&!(b.ars>E.t)&&relie(E,b);
-export function dotees(b){const n=baties(b),s=(b.s*(1-(b.abs||0)-Math.max(0,(b.ab||0)-.1))+(b.is||0)+(b.rap||0))/besoin(b,"S"),m=besoin(b,"M")?(b.m+(b.im||0))/besoin(b,"M"):1;return Math.min(b.ouv,Math.floor(n*Math.min(1,s,m)+(n<5?.34:.02)))}
+/* une grève touche moins les urgences et les soins critiques, où presque tous sont assignés */
+let greve=0;
+export function dotees(b){const n=baties(b),s=(b.s*(1-(b.abs||0)-(SERV[b.k].g=="soin"?greve*(b.k=="urg"||b.k=="rea"||b.k=="mat"||b.k=="dia"?.4:1):0)-Math.max(0,(b.ab||0)-.1))+(b.is||0)+(b.rap||0))/besoin(b,"S"),m=besoin(b,"M")?(b.m+(b.im||0))/besoin(b,"M"):1;return Math.min(b.ouv,Math.floor(n*Math.min(1,s,m)+(n<5?.34:.02)))}
 /* une panne ou un incendie retire la moitié des places */
 export const places=(E,b)=>actif(E,b)?(b.hs>E.t?Math.ceil(dotees(b)/2):dotees(b))+(b.appoint||0):0;
 const court={ima:1,lab:1,bloc:1}; // des gestes brefs : une salle d'attente alimente la salle, le trajet ne la bloque pas
@@ -146,7 +148,7 @@ export function transfere(E,p,k){/* pont fermé : personne ne sort, le patient g
 /* les natures d'événements : les chutes dominent chez les plus âgés */
 const natures=["chute","chute","chute","medic","releve","infec","ident","medic","infec","releve"];
 function entre(E,p,b){p.b=b.id;if(p.retour){p.retour=0;p.et="bloque";return}
- b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1)*(b.vit||1)*(b.vn||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);b.wt=(b.wt??0)*.97+(p.att||0)*.03;if(p.avant==null&&!p.ent){p.ent=1;compteFlux(E,"v"+({pied:"p",amb:"a",heli:"h"}[p.mo]||"g")+">"+b.id)}p.att=0;p.g=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6)*(b.k=="urg"&&!PAT[p.k].g?E.m?.tri||1:1)*(b.k=="chir"?E.m?.ambu||1:1);if(s[1]>3&&(b.k=="med"||b.k=="ger"||b.k=="chir")&&place(E,"had")&&R()<.6){p.f*=.65;p.had=1;E.rel.had.L.push(E.t+p.f+6);E.an.had=(E.an.had||0)+1}
+ b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1)*(b.chL||1)*(b.vit||1)*(b.vn||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);b.wt=(b.wt??0)*.97+(p.att||0)*.03;if(p.avant==null&&!p.ent){p.ent=1;compteFlux(E,"v"+({pied:"p",amb:"a",heli:"h"}[p.mo]||"g")+">"+b.id)}p.att=0;p.g=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6)*(b.k=="urg"&&!PAT[p.k].g?E.m?.tri||1:1)*(b.k=="chir"?E.m?.ambu||1:1);if(s[1]>3&&(b.k=="med"||b.k=="ger"||b.k=="chir")&&place(E,"had")&&R()<.6){p.f*=.65;p.had=1;E.rel.had.L.push(E.t+p.f+6);E.an.had=(E.an.had||0)+1}
  /* un événement indésirable allonge le séjour. Il arrive surtout aux équipes fatiguées, et ne se voit que s'il est déclaré */
  if(SERV[b.k].lits&&s[1]>1){const ty=natures[b.k=="ger"||b.k=="smr"?R()*7|0:3+(R()*7|0)];if(R()<(.015+Math.max(0,b.fat-35)*.0016)*(E.m?.ei||1)*(1-.22*(E.proto?.[ty]||0))){p.f*=1.5;E.an.ei++;b.eiA=(b.eiA||0)+1;if(R()<Math.min(.9,.12+(E.m?.decl||0))*(E.m?.declF??1)){E.an.decl++;b.deA=(b.deA||0)+1;(E.dq??=[]).push({t:E.t,k:ty,b:b.id})}}}if(!tech[b.k]&&b.k!="bloc"&&b.k!="smr")p.pay=b.id;if(court[b.k]){const n=Math.max(1,places(E,b)),F=(b.salles||[]).slice(0,n);while(F.length<n)F.push(0);const j=F.indexOf(Math.min(...F));F[j]=Math.max(E.t,F[j])+p.f;p.f=F[j]-E.t;b.salles=F}
  if(b.k=="smr"){const r=s[1]*SMR_R;b.c.rec+=r;b.c.vari+=r*.12;b.c.n++;E.an.rec+=r;E.an.med+=r*.12;E.argent+=r*.88}}
@@ -173,7 +175,7 @@ export const demande=E=>25*E.pop*croit(E)*attrait(E)*(E.m?.ete&&[6,7].includes(m
 /* un patient précis, au pont */
 export function arrive(E,k){const b=E.bats.find(b=>b.k=="urg"&&actif(E,b));if(!b)return;const p=cree(E,k);p.c=null;voie(E,p);E.pats.push(p);marche(E,p,b)}
 let tot=null;function tire(){if(!tot)tot=Object.entries(PAT).filter(z=>z[1].urg);const po=(E0,k,c)=>c.p*(E0.m?.["p:"+k]||1)*(k=="chute"?vieillit(E0):1),v=E0=>{let r=R()*tot.reduce((s,z)=>s+po(E0,z[0],z[1]),0);for(const[k,c]of tot)if((r-=po(E0,k,c))<0)return k;return"bobo"};return v}
-export function avance(E,dt){dt=Math.min(dt,.06);const j0=Math.floor(E.t);E.t+=dt;
+export function avance(E,dt){dt=Math.min(dt,.06);greve=E.gp||0;const j0=Math.floor(E.t);E.t+=dt;
  const U=E.bats.filter(b=>b.k=="urg"&&actif(E,b));if(U.length){let n=E.pontF>E.t?0:ent(demande(E)*dt);while(n--){const k=tire()(E),p=cree(E,k),b=U.reduce((a,c)=>c.file.length+c.occ/Math.max(1,places(E,c))<a.file.length+a.occ/Math.max(1,places(E,a))?c:a);p.c=null;voie(E,p);const g=PAT[k].g||0;
    if(E.fl?.reg&&!g&&R()<.25){E.an.ori=(E.an.ori||0)+1;continue}
    if(E.fl?.amb&&p.mo=="amb"&&g<2&&b.file.length>2){E.an.det=(E.an.det||0)+1;E.conf.usa=lim(E.conf.usa-.04);E.conf.tut=lim(E.conf.tut-.03);continue}
@@ -196,7 +198,7 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
    /* l'intérim comble les postes vides, au double du prix */
    if(b.int){b.is=Math.max(0,Math.round(cible(b,"S")-b.s*(1-(b.abs||0))));b.im=Math.max(0,cible(b,"M")-b.m)}else b.is=b.im=0;const ci=(b.is*SAL.S+b.im*SAL.M)*2.1*q;A.int+=ci;E.argent-=ci;b.c.pers+=(b.s*SAL.S+b.m*SAL.M)*q+ci;
    const oc=n?b.occ/Math.max(1,places(E,b)):.7;b.oc=(b.oc??oc)*.9+oc*.1;b.att=(b.att||0)*.8+b.file.length*.2;b.c.jl+=b.occ;
-   const du=lim(24+b.oc*34+(b.file.length?Math.min(26,b.file.length*2.2):0)+(b.is?6:0)+(b.rap?14:0)-(b.renf||0)+(E.m?.fat||0)-(rh?12:0)-(E.conf.soi-50)*.12,8,96);b.fat+=(du-b.fat)*.03;usure+=b.fat*b.s;ns+=b.s;
+   const du=lim(24+b.oc*34+(b.file.length?Math.min(26,b.file.length*2.2):0)+(b.is?6:0)+(b.rap?14:0)-(b.renf||0)+(E.m?.fat||0)+(b.chF||0)-(rh?12:0)-(E.conf.soi-50)*.12,8,96);b.fat+=(du-b.fat)*.03;usure+=b.fat*b.s;ns+=b.s;
    /* départs */
    const pr=b.s*.13*q*(.4+(b.fat/50)**2)*(1.5-E.conf.soi/100);if(R()<pr){b.s--;A.parS++;E.ev.push(["part",b.id])}if(R()<b.m*.09*q*(1.6-E.conf.med/100)*(.5+b.fat/60)){b.m--;A.parS++}}
   if(b.som){if(b.som==1&&vide(E,b)){b.som=2;rend(E,b);E.ev.push(["dit",`${D.nom} : le service est en sommeil. L'équipe rejoint les postes vides.`])}

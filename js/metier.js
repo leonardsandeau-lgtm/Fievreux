@@ -74,7 +74,7 @@ export function jour(E,j){const d=j%AN,an=M.annee(E),q=1/AN;E.envL??={et:100,fo:
  /* une panne de machine : d'autant plus fréquente que l'entretien baisse */
  if(j>150&&E.t>(E.panT||0)+90&&hasard(E,"pan"+j)<.0032*2.6**((100-L(E,"et"))/50)){const T=E.bats.filter(b=>["ima","bloc","lab","dia"].includes(b.k)&&b.ok&&!b.hs&&M.actif(E,b));if(T.length){E.panT=E.t;E.panB=T[hasard(E,"pb"+j)*T.length|0].id;pose(E,"machine")}}
  /* une crise à la fois, jamais deux en quatre mois. L'état de l'hôpital dit laquelle */
- if(j>240&&E.t>(E.criT??120)+125&&!(d>335||d<45)&&!E.cartes?.length&&hasard(E,"cri"+j)<.012){const l=CRISES.filter(([k,si])=>!E.fait?.["cr"+k]&&si(E)).sort((a,b)=>b[2](E)*(.5+de1(E,b[0]))-a[2](E)*(.5+de1(E,a[0])))[0];if(l){E.criT=E.t;(E.fait??={})["cr"+l[0]]=1;pose(E,l[0])}}}
+ if(j>240&&E.t>(E.criT??120)+125&&!(d>335||d<45)&&!E.cartes?.some(c=>!c.p)&&hasard(E,"cri"+j)<.012){const l=CRISES.filter(([k,si])=>!E.fait?.["cr"+k]&&si(E)).sort((a,b)=>b[2](E)*(.5+de1(E,b[0]))-a[2](E)*(.5+de1(E,a[0])))[0];if(l){E.criT=E.t;(E.fait??={})["cr"+l[0]]=1;pose(E,l[0])}}}
 const hasard=(E,s)=>E.grain?de1(E,s):Math.abs(Math.sin(E.t*12.9898+s.length*7.1)*43758.5453)%1;
 const plein=E=>lits(E).filter(b=>M.actif(E,b)).sort((a,b)=>b.occ-a.occ)[0];
 const CRISES=[["feu",E=>lits(E).length>1,E=>2-L(E,"et")/100],["tempete",E=>[0,1,2,8,9,10].includes(M.mois(E))&&soin(E).length>2,()=>1.1],["coupure",E=>E.bats.length>5,E=>1.9-L(E,"et")/100],["epidemie",E=>lits(E).some(b=>b.oc>.7),E=>1.9-L(E,"hy")/100],["penurie",E=>soin(E).length>2,E=>B(E,"log").length?.5:.9],["violence",E=>soin(E).length>1,E=>.5+Math.min(1,E.attU*6)]];

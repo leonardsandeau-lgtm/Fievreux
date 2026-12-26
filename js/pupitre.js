@@ -1,8 +1,8 @@
-/* Les quatre écrans de détail : flux, budget, équipes, qualité. Chacun montre l'état, puis donne les leviers qui agissent dessus. */
+/* Quatre des cinq écrans de détail : flux, budget, équipes, qualité. Chacun montre l'état, puis donne les leviers qui agissent dessus. */
 import{SERV,PAT,SAL}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as Q from"./metier.js";
 const AN=364,min=s=>s.replace(/^./,c=>c.toLowerCase()),pc=(v,d=0)=>(v*100).toLocaleString("fr",{maximumFractionDigits:d})+" %",ln=v=>Math.round(v).toLocaleString("fr");
 const J="#f0b91e",R="#c22d25",VE="#197754",N="#152a63",GR="#d2d1cc";
-export const ECRANS={flux:["Flux","F"],budget:["Budget","B"],equipes:["Équipes","R"],qualite:["Qualité","Q"]};
+export const ECRANS={flux:["Flux","F"],budget:["Budget","B"],equipes:["Équipes","R"],qualite:["Qualité","Q"],politique:["Politique","P"]};
 export function pupitre({eur,nb,duree,projection,ident,graphe}){
 let foc=null;
 const barre=(v,c=N,m=1)=>`<i class="jg"><i style="width:${Math.max(0,Math.min(100,v/m*100)).toFixed(1)}%;background:${c}"></i></i>`,etat=(v,a,b)=>v>=b?R:v>=a?J:VE;
