@@ -277,3 +277,18 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 - L'avis du conseil de surveillance suit la relation avec le maire. Il ne bloque pas la vente, un avis défavorable coûte de la confiance.
 - La recette figure au titre 3 et ne compte pas dans l'objectif de résultat négocié avec l'ARS.
 - Droit vérifié dans le guide ANAP sur la valorisation du patrimoine (site de l'ARS Pays de la Loire) et sur Hopitalex : L. 6143-1, L. 6143-4, L. 6143-7 du code de la santé publique, L. 2141-1 du CG3P. Prix, délais et effets : réglages du jeu.
+
+## 36. L'accès à l'île, agrandi par le joueur
+
+Demande de Léonard : pouvoir agrandir l'accès plus tard (second pont, parc de stationnement). Bouton « Accès à l'île », dans « Faire tourner », à partir de six services ouverts.
+
+- `js/acces.js` : les règles. `js/quais.js` : le dessin.
+- Second pont, réservé aux ambulances : 1 200 000 € plus la voie, 16 semaines, 30 000 € par an. Le joueur choisit la case d'arrivée, au sud (à droite du premier pont, car le parc est à gauche) ou à l'est. Le jeu trace la voie jusqu'aux urgences ; seules les cases neuves sont réservées, une allée existante reste commune.
+- À l'ouverture, l'ancienne voie des ambulances redevient commune. Événements indésirables −4 % (−2 % si les livraisons passent aussi par là), tempête deux fois plus courte, pompiers plus rapides quand toute la voie est réservée.
+- Usage « Avec les livraisons » : mesuré sur une partie de troisième année, l'allée principale porte de 5 à 45 % de charge en moins selon la case.
+- Agrandir l'île à l'est prolonge la voie sur le terrain gagné.
+- Parc de stationnement sur l'eau, trois niveaux de 60 places : 380 000 € et 8 semaines chacun. L'effet (usagers +3, soignants +2, candidats +5 %) suit la part des besoins couverts. Les voitures y entrent et en sortent sans traverser quand quelqu'un passe sur le trottoir. Un tiers des patients à pied en vient.
+- Tarif : quatrième choix, « Proches exemptés », d'après le texte voté par le Sénat le 17 décembre 2026, pas encore adopté définitivement. À revoir si la loi est promulguée.
+- `mesure()` tient compte du sens des véhicules : deux ambulances qui se croisent dans une allée est-ouest comptaient à tort comme un contact.
+
+Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Sénat, texte adopté n° 56 du 17 décembre 2026. Prix, délais, capacités et effets sont des réglages du jeu.
