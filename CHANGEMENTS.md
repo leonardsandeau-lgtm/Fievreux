@@ -444,3 +444,6 @@ Demandes de Léonard, 26/12/2026 : « une technique plus simple [...] le truc d'
 - Le second versement est annoncé avant la signature, avec la caisse prévue ce jour-là, et signalé quand il tombe.
 - `rythme` : le rythme de la caisse se calcule sur les huit dernières semaines, même à cheval sur deux années. Il mélangeait l'an dernier et l'année en cours, et sous-estimait un hôpital qui grandit.
 - Menu à deux : « Enregistrer un fichier ».
+
+## 59. Signer sous zéro, en le sachant
+Le jeu laisse toujours signer un chantier jusqu'à −400 000 € de caisse, avec une confirmation quand la caisse prévue passe sous zéro à la signature ou au second versement (choix du coordinateur, à confirmer par Léonard).
