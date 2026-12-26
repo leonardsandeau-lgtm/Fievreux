@@ -18,7 +18,7 @@ export const vide=g=>{g.traverse(o=>{if(o.isMesh||o.isInstancedMesh){o.geometry.
 export const groupe=(x=0,y=0,z=0,p)=>{const g=new T.Group;g.position.set(x,y,z);p?.add(g);return g};
 export const clim=(f,x,y,z)=>f.bo(1.1,.6,1.1,"#d9d7cf",x,y,z).cy(.4,.05,"#55554f",x,y+.6,z).bo(.7,.03,.1,"#d9d7cf",x,y+.65,z).bo(.1,.03,.7,"#d9d7cf",x,y+.65,z);
 const coeur=new T.Shape;coeur.moveTo(0,-.9);coeur.bezierCurveTo(-1.9,.3,-.9,1.4,0,.55);coeur.bezierCurveTo(.9,1.4,1.9,.3,0,-.9);
-const croix=(q,y,c,e=1)=>q.bo(1*e,.16,2.8*e,c,0,y,0).bo(2.8*e,.16,1*e,c,0,y,0),litT=(q,y,c)=>q.bo(1.5,.3,2.8,"#8d8b85",0,y+.2,0).bo(1.4,.25,2.7,BL,0,y+.5,0).bo(1.45,.25,1.6,c,0,y+.65,.5).bo(.9,.2,.5,"#e9f2f8",0,y+.75,-.9).bo(1.5,1.1,.1,"#c98d63",0,y+.2,-1.4);
+const croix=(q,y,c,e=1)=>q.bo(1*e,.16,2.8*e,c,0,y,0).bo(2.8*e,.16,1*e,c,0,y,0),litT=(q,y,c)=>q.bo(1.5,.3,2.8,"#8d8b85",0,y+.2,0).bo(1.4,.25,2.7,BL,0,y+.5,0).bo(1.45,.25,1.6,c,0,y+.65,.5).bo(.9,.2,.5,"#e9f2f8",0,y+.75,-.9).bo(1.6,1.1,.1,"#c98d63",0,y+.2,-1.42);
 const face=.785;export const SIG={
 repos:(q,y)=>{q.cy(.05,1.6,MA,.8,y,-.6).cy(1.1,.5,B,.8,y+1.5,-.6,.02,10).bo(.8,.12,2,"#c98d63",-.7,y+.4,.2).bo(.8,.8,.12,"#c98d63",-.7,y+.45,-.8)},
 self:(q,y)=>q.geo(new T.CylinderGeometry(1.35,1.1,.18,26),BL,0,y+1.3,0,face,1.1).geo(new T.CylinderGeometry(.75,.75,.24,22),OR,.04,y+1.33,.04,face,1.1).cy(.12,.8,"#9c9b95",0,y,0),
@@ -41,7 +41,7 @@ cancer:(q,y)=>q.to(.62,.2,BL,0,y+2,0,face,0,3.14).geo(new T.BoxGeometry(.38,2.3,
 rech:(q,y)=>{q.bl(.38,J,0,y+1.4,0);rep(3,i=>q.geo(new T.TorusGeometry(1.25,.07,8,30),BL,0,y+1.4,0,i*1.05,1.1,.3))},
 fac:(q,y)=>q.bo(2.6,.16,2.6,FE,0,y+1.25,0,face).cy(.85,.75,FE,0,y+.5,0,.85,18).bo(.08,.9,.08,J,1.2,y+.5,.6).bl(.18,J,1.2,y+.5,.6)};
 
-export function grue(h){const g=new T.Group,c=new Lot,n=Math.ceil(h);rep(n,i=>{for(const a of[-.2,.2])for(const b of[-.2,.2])c.bo(.1,1,.1,J,a,i,b);c.bo(.5,.07,.5,"#d9a30c",0,i+.9,0)});c.fin(g);const t=groupe(0,n+.2,0,g),b=new Lot;b.bo(.7,.7,.8,R,0,-.3,0).bo(5.4,.2,.2,J,2,.1,0).bo(5.4,.07,.07,J,2,.6,0).bo(.9,.6,.6,"#55554f",-1.2,-.15,0).bo(.05,2.2,.05,FE,3.8,-2,0).bo(.8,.5,.5,OR,3.8,-2.5,0);rep(6,i=>b.bo(.06,.5,.06,J,-.5+i*.9,.15,0));b.fin(t);g.userData.t=t;return g}
+export function grue(h){const g=new T.Group,c=new Lot,n=Math.ceil(h);rep(n,i=>{for(const a of[-.2,.2])for(const b of[-.2,.2])c.bo(.1,1,.1,J,a,i,b);c.bo(.56,.07,.56,"#d9a30c",0,i+.9,0)});c.fin(g);const t=groupe(0,n+.2,0,g),b=new Lot;b.bo(.7,.7,.8,R,0,-.3,0).bo(5.4,.2,.2,J,2,.1,0).bo(5.4,.07,.07,J,2,.6,0).bo(.9,.6,.6,"#55554f",-1.2,-.15,0).bo(.05,2.2,.05,FE,3.8,-2,0).bo(.8,.5,.5,OR,3.8,-2.5,0);rep(6,i=>b.bo(.06,.5,.06,J,-.5+i*.9,.15,0));b.fin(t);g.userData.t=t;return g}
 const roues=(q,X,Z,r=.24)=>{for(const x of[-X,X])for(const z of Z)q.geo(new T.CylinderGeometry(r,r,.16,18),FE,x,r,z,0,0,1.57).geo(new T.CylinderGeometry(r*.55,r*.55,.18,10),"#c9c7bf",x,r,z,0,0,1.57)};
 export function auto(c,am){const q=new Lot,VI1="#6f8bb5";
  if(am){q.bo(1.05,1,2.3,BL,0,.22,-.2).bo(.98,.42,.8,BL,0,.22,1.3).fo([[-.35,0],[.42,0],[.12,.46],[-.35,.46]],.96,BL,.48,.62,1.26,-1.57).bo(1.07,.16,2.95,R,0,.55,.22).bo(1.075,.05,2.95,"#1f6fd0",0,.44,.22).geo(new T.BoxGeometry(.84,.5,.03),VI1,0,.86,1.55,0,-.58).bo(.02,.3,.42,VI1,.49,.76,1.15).bo(.02,.3,.42,VI1,-.49,.76,1.15).bo(.02,.32,.8,"#9fb6d6",.53,.82,-.55).bo(.02,.32,.8,"#9fb6d6",-.53,.82,-.55);

@@ -18,6 +18,11 @@ export function foule(){const L=new Map;let F=[],frame=0;
     a.nx+=(dx/d-c*t)*u*wa;a.nz+=(dz/d+s*t)*u*wa;if(!b.fixe){b.nx-=(dx/d-c*t)*u*wb;b.nz-=(dz/d+s*t)*u*wb}
     /* celui qui suit ralentit derrière celui qui précède */
     if(!n&&!b.fixe&&Math.cos((a.r||0)-(b.r||0))>.6){const v=dx*s+dz*c;if(v<0&&b.mv)a.f=1;else if(v>0&&a.mv)b.f=1}}
-   const v=dt*1.8*Math.max(1,pas);for(const e of A){let l=Math.hypot(e.nx,e.nz);if(l>e.m){e.nx*=e.m/l;e.nz*=e.m/l}const dx=e.nx-e.ox,dz=e.nz-e.oz;l=Math.hypot(dx,dz);const k=l>v?v/l:1;const X=e.ox+dx*k,Z=e.oz+dz*k;if(libre(e.x,e.z,e.x+X,e.z+Z)){e.ox=X;e.oz=Z}else if(libre(e.x,e.z,e.x+X,e.z+e.oz))e.ox=X;else if(libre(e.x,e.z,e.x+e.ox,e.z+Z))e.oz=Z;else{e.ox*=.8;e.oz*=.8}}},
+   const v=dt*1.8*Math.max(1,pas);for(const e of A){let l=Math.hypot(e.nx,e.nz);if(l>e.m){e.nx*=e.m/l;e.nz*=e.m/l}const dx=e.nx-e.ox,dz=e.nz-e.oz;l=Math.hypot(dx,dz);const k=l>v?v/l:1;const X=e.ox+dx*k,Z=e.oz+dz*k;if(libre(e.x,e.z,e.x+X,e.z+Z)){e.ox=X;e.oz=Z}else if(libre(e.x,e.z,e.x+X,e.z+e.oz))e.ox=X;else if(libre(e.x,e.z,e.x+e.ox,e.z+Z))e.oz=Z;else{e.ox*=.8;e.oz*=.8}}
+   /* deux corps ne se traversent jamais : ce minimum-là se règle dans l'image même */
+   const bouge=(e,dx,dz)=>{const X=e.ox+dx,Z=e.oz+dz;if(Math.hypot(X,Z)>e.m+.35||!libre(e.x,e.z,e.x+X,e.z+Z))return 0;e.ox=X;e.oz=Z;return 1};
+   for(let n=0;n<4;n++)for(const[a,b]of paires){if(b.fixe)continue;let dx=a.x+a.ox-b.x-b.ox,dz=a.z+a.oz-b.z-b.oz,d=Math.hypot(dx,dz);const R=(a.ray+b.ray)*.62;if(d>=R)continue;if(d<.02){const w=a.r||0;dx=Math.cos(w);dz=-Math.sin(w);d=1}const u=(R-Math.min(d,R))/2+.002,x=dx/d*u,z=dz/d*u,p=bouge(a,x,z),q=bouge(b,-x,-z);
+    if(!p&&!q){bouge(a,-z*2,x*2)||bouge(b,z*2,-x*2)}else if(!p)bouge(b,-x,-z);else if(!q)bouge(a,x,z)}
+   for(const e of A){e.X=e.x+e.ox;e.Z=e.z+e.oz}},
   /* 1, ou moins si quelqu'un marche juste devant */
   frein:cle=>L.get(cle)?.f?.45:1,vide(){L.clear();F=[]}}}

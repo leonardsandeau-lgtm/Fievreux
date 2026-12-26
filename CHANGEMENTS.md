@@ -352,3 +352,13 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 - Façades : châssis, rideaux, stores, malades et plantes aux fenêtres, descentes d'eau, aérations. Toits : garde-corps, trappes, conduits, antennes. Portes : jardinières, vélos, bancs. Ces objets n'apparaissent qu'en approchant (zoom 1,2).
 - Enseignes au nom du service sur deux faces. Véhicules, maisons, rues de la ville et clinique redessinés.
 - `js/trois.js` : même version de three.js (180), avec CanvasTexture en plus.
+
+## 46. Surfaces superposées
+
+- Léonard : « collision de texture ». Les deux auvents de couleur et le grand auvent rouge des urgences avaient leur dessus à la même hauteur. La couleur se pose maintenant sur le bord du grand auvent.
+- Contrôle automatique des faces confondues sur tous les services, sept façades et trois niveaux : terrasses, panneaux de façade, stores, cages d'escalier, grues, bus et camions corrigés.
+- `js/foule.js` : deux personnes au même endroit se séparent aussi dans l'image en cours, recrues comprises.
+
+## 47. La prise en main
+
+- `js/tutoriel.js` : dix gestes, reconnus quand ils sont faits, chacun peut être passé. Une fiche en quatre dessins explique le parcours aux urgences. Relance depuis Menu. Aucune règle du jeu ne change.

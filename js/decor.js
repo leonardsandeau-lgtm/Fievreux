@@ -18,13 +18,13 @@ export function facade(f,b,S,{et,nf,w,h,c,pose,haut}){const m=S.motif,COUL=[R,J,
   if(m==0&&g%4==1){let[x,z]=P(0,.18);f.bo(.9*l,.05,.36,c,x,.9+e,z,ry);[x,z]=P(0,.35);f.bo(.9*l,.26,.04,c,x,.92+e,z,ry)}
   else if(m==2){const[x,z]=P(.5,.14);f.bo(.09,.86,.3,i%2?BOIS:CR,x,.92+e,z,ry)}
   else if(m==3&&(i+e)%2==0){let[x,z]=P(0,.24);f.bo(1*l,.07,.5,CR,x,.86+e,z,ry);[x,z]=P(0,.46);f.bo(1*l,.3,.05,c,x,.9+e,z,ry);if(g<5){[x,z]=P(.2,.3);f.bl(.15,V2,x,1.06+e,z,7)}}
-  else if(m==4){const[x,z]=P(0,.045);f.bo(.9*l,.2,.07,COUL[(i+e*2+k)%5],x,.68+e,z,ry)}
+  else if(m==4){const[x,z]=P(0,.045);f.bo(Math.min(.9,(w-.5)/nf-.05)*l,.2,.07,COUL[(i+e*2+k)%5],x,.68+e,z,ry)}
   else if(m==5&&g%3==0){const[x,z]=P(0,.1);for(const s of[-.42,.42]){const[u,v]=P(s*l,.09);f.bo(.16,.7,.06,c,u,.96+e,v,ry)}if(g==3)f.bo(.7*l,.14,.16,MA,x,.88+e,z,ry).bl(.12,[R,J,RO][e%3],x,1.06+e,z,6)}
   else if(m==6){const[x,z]=P(0,.12);f.bo(1.02*l,.05,.2,c,x,1.72+e,z,ry)}})));
  /* le bandeau de chaque étage */
  rep(et,e=>{const[L]=haut(e);f.bo(L+.14,.1,L+.14,m==1?c:CR,0,.82+e,0);if(m==1&&e%2)f.bo(L+.1,.06,L+.1,c,0,.66+e,0)})}
 /* la cage d'escalier dépasse à l'angle, carrée ou ronde ; ou bien une cheminée */
-export function tour(f,S,h,H,c){const x=h-.25,z=-h+.25;if(S.tour==1){f.bo(1.25,H+1.3,1.25,S.mur,x,0,z).bo(1.4,.16,1.4,CR,x,H+1.3,z);rep(Math.floor(H),e=>f.bo(.08,.6,.5,"#6f8bb5",x+.63,.9+e,z).bo(.5,.6,.08,"#6f8bb5",x,.9+e,z+.63))}
+export function tour(f,S,h,H,c){const x=h-.25,z=-h+.25;if(S.tour==1){f.bo(1.25,H+1.3,1.25,S.mur,x,0,z).bo(1.4,.16,1.4,CR,x,H+1.3,z);rep(Math.floor(H),e=>f.bo(.08,.6,.5,"#6f8bb5",x+.63,.9+e,z).bo(.48,.6,.08,"#6f8bb5",x,.9+e,z+.63))}
  else if(S.tour==2){f.cy(.78,H+1.1,c,x,0,z,.78,16).cy(.88,.16,CR,x,H+1.1,z,.88,16).cy(.8,.55,c,x,H+1.26,z,.02,16)}
  else if(S.tour==3){f.cy(.26,H+2.2,"#b5532f",-h+.55,0,z,.2,10).cy(.27,.2,BL,-h+.55,H+1.7,z,.27,10)}}
 /* ce qui se pose sur un toit, à côté du signe du service */
@@ -55,8 +55,8 @@ fac:(q,x,z)=>{terre(q,5.4,x,z);q.bo(5.4,2,2.6,"#f3f0e6",x,-.2,z-.8).bo(5.7,.2,2.
 ouvrages:(q,x,z)=>{rep(5,i=>terre(q,1.4+(i%3)*.8,x+Math.cos(i*1.3)*3.4,z+Math.sin(i*1.3)*3.2,"#7f9f5a","#6f7a5c"));rep(34,i=>{const a=i*2.4,d=1.4+(i%7)*.5;q.cy(.05,1+(i%4)*.3,"#8a9a4a",x+Math.cos(a)*d,-.4,z+Math.sin(a)*d,.03,5).cy(.09,.32,MA,x+Math.cos(a)*d,.55+(i%4)*.3,z+Math.sin(a)*d,.09,6)});q.bo(1.4,.12,5,BOIS,x,.02,z,.6)}};
 /* au bout du pont, Port-Clair : des maisons, une église, un marché */
 /* les rues : trottoirs, lampadaires, arbres, voitures garées, potagers */
-const rues=(q,x,z)=>{for(const s of[-1,1])q.bo(.7,.12,30,"#c9c7bf",x+s*3.55,-.12,z+15);rep(9,i=>q.bo(.12,.02,1.5,BL,x,-.035,z+2+i*3.3));for(const s of[-1,1])rep(5,i=>{const Z=z+3+i*6;q.cy(.05,2,FE,x+s*3.6,0,Z,.04,6).bo(.4,.08,.2,FE,x+s*3.4,2,Z).bl(.12,"#fff1c4",x+s*3.3,1.95,Z,8,1)});rep(26,i=>{const X=x-29+i*2.3;if(Math.abs(X-x)<4.4)return;q.cy(.09,.7,MA,X,-.2,z+11.1+(i%2)*3.7,.07,6).bl(.5+hach(i,31)*.25,[V,V2,"#6cc07a"][i%3],X,.95,z+11.1+(i%2)*3.7,9)});rep(7,i=>{const X=x-24+i*8;if(Math.abs(X-x)<5)return;q.bo(.8,.34,1.7,[R,CI,"#e9e8e4",J,B][i%5],X,.02,z+12.2,1.57).bo(.7,.3,.9,"#6f8bb5",X,.34,z+12.2,1.57)});rep(4,k=>{const X=x+[-28,-18,14,26][k],Z=z+26.5;rep(4,j=>{q.bo(2.6,.06,.4,"#8a6a45",X,-.13,Z-j*.7);rep(6,m=>q.bl(.12,j%2?V2:"#8ec76f",X-1.1+m*.44,.02,Z-j*.7,6))})})};
-export function bourg(q,x,z){rues(q,x,z);q.bo(64,1.3,30,"#a3a098",x,-1.6,z+15).bo(63.6,.2,29.6,"#93c070",x,-.32,z+15).bo(6.4,.08,30,"#77787c",x,-.12,z+15).bo(52,.08,3,"#77787c",x,-.13,z+13);
+const rues=(q,x,z)=>{for(const s of[-1,1])q.bo(.7,.12,29.94,"#c9c7bf",x+s*3.55,-.12,z+15);rep(9,i=>q.bo(.12,.02,1.5,BL,x,-.035,z+2+i*3.3));for(const s of[-1,1])rep(5,i=>{const Z=z+3+i*6;q.cy(.05,2,FE,x+s*3.6,0,Z,.04,6).bo(.4,.08,.2,FE,x+s*3.4,2,Z).bl(.12,"#fff1c4",x+s*3.3,1.95,Z,8,1)});rep(26,i=>{const X=x-29+i*2.3;if(Math.abs(X-x)<4.4)return;q.cy(.09,.7,MA,X,-.2,z+11.1+(i%2)*3.7,.07,6).bl(.5+hach(i,31)*.25,[V,V2,"#6cc07a"][i%3],X,.95,z+11.1+(i%2)*3.7,9)});rep(7,i=>{const X=x-24+i*8;if(Math.abs(X-x)<5)return;q.bo(.8,.34,1.7,[R,CI,"#e9e8e4",J,B][i%5],X,.02,z+12.2,1.57).bo(.7,.3,.9,"#6f8bb5",X,.34,z+12.2,1.57)});rep(4,k=>{const X=x+[-28,-18,14,26][k],Z=z+26.5;rep(4,j=>{q.bo(2.6,.06,.4,"#8a6a45",X,-.13,Z-j*.7);rep(6,m=>q.bl(.12,j%2?V2:"#8ec76f",X-1.1+m*.44,.02,Z-j*.7,6))})})};
+export function bourg(q,x,z){rues(q,x,z);q.bo(64,1.3,30,"#a3a098",x,-1.6,z+15).bo(63.6,.2,29.6,"#93c070",x,-.32,z+15).bo(6.4,.08,29.97,"#77787c",x,-.12,z+15).bo(52,.08,3,"#77787c",x,-.13,z+13);
  const MU=["#f3e6d0","#f1d5c6",BL,"#dfe7ea","#f0dc9a","#e6b8a2","#cfdcc4"],TO=[TUILE,"#8f3f26","#6f7f8c","#c9764f"];rep(40,i=>{const c=i%10,l=i/10|0,X=x+(c<5?-26+c*4.9:4.4+(c-5)*4.9)+hach(i,1)*.9,Z=z+3+[0,5.6,14,20][l]+hach(i,2)*1.1;if(i==14)return;if(hach(i,4)<.13){q.cy(.13,1.1,MA,X,-.2,Z,.1,6).bl(1,V,X,1.6,Z,9);return}maison(q,X,Z,2+hach(i,3)*1.1,1.5+hach(i,5)*1.7,2.4+hach(i,6)*1.2,MU[i%7],TO[(i*3)%4],hach(i,7)<.4?1.57:0)});
  q.bo(2.6,2.8,4.4,"#efe6d2",x-6.2,-.2,z+8.8).geo(pignon(2.9,1.5,4.6),"#6f7f8c",x-6.2,2.6,z+8.8).bo(1.7,5.4,1.7,"#efe6d2",x-6.2,-.2,z+11.6).geo(new T.ConeGeometry(1.25,2.6,4),"#6f7f8c",x-6.2,6.5,z+11.6,.785);
  rep(5,i=>q.bo(1.5,.08,1.1,[R,J,V2,CI,RO][i],x+4+i*2,1.05,z+10.6).cy(.05,1.2,FE,x+3.4+i*2,-.15,z+10.6,.05,5).cy(.05,1.2,FE,x+4.6+i*2,-.15,z+10.6,.05,5).bo(1.2,.4,.7,BOIS,x+4+i*2,-.15,z+10.6))}

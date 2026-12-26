@@ -41,8 +41,8 @@ export function plaque(t,c,l=2.6){const k=t+c;let e=ENS.get(k);if(!e){const a=do
 /* ---------- les façades de près : châssis, rideaux, stores, plantes, lampes de chevet, descentes d'eau, aérations */
 export function facadePres(f,b,{et,nf,w,h,pose,pris}){
  rep(4,k=>rep(et,e=>rep(nf,i=>{const P=pose(k,e,i),n=hach(b.id*7+e*3,i+k*11),[X,Z,ry,l]=P(0,.075),v=(da,d)=>P(da*1,d),y=1.32+e;
-  f.bo(.035,.62,.02,"#fbfaf6",X,y-.31,Z,ry).bo(.72*l,.03,.02,"#fbfaf6",X,y+.1,Z,ry);
-  if(n<.34){const h1=n<.12?.42:.2;f.bo(.7*l,h1,.012,"#e9e6dd",X,y+.31-h1,Z,ry);rep(h1>.3?5:2,j=>f.bo(.7*l,.012,.016,"#c9c5b8",X,y+.27-j*.08,Z,ry))}
+  f.bo(.035,.62,.036,"#fbfaf6",X,y-.31,Z,ry).bo(.72*l,.03,.02,"#fbfaf6",X,y+.1,Z,ry);
+  if(n<.34){const h1=n<.12?.42:.2;f.bo(.7*l,h1,.012,"#e9e6dd",X,y+.31-h1,Z,ry);rep(h1>.3?5:2,j=>f.bo(.7*l,.012,.024,"#c9c5b8",X,y+.27-j*.08,Z,ry))}
   else if(n<.62)for(const s of[-.3,.3]){const[x,z]=v(s,.07);f.bo(.15*l,.6,.012,["#f3d9c0","#cfe0ea","#e6d3ea","#d6e6cf"][b.id%4],x,y-.3,z,ry)}
   else if(n<.74){const[x,z]=v(.2,.075);f.bo(.12,.12,.012,"#8a4b12",x,y-.31,z,ry).bl(.1,V,x,y-.12,z,6)}
   else if(n<.86){const[x,z]=v(-.12,.07);f.bl(.075,PEAU[(n*100|0)%4],x,y-.02,z,8).bo(.2,.2,.012,["#8fd0c4",BL,"#7fb2d9"][(n*50|0)%3],x,y-.3,z,ry)}
@@ -53,7 +53,7 @@ export function facadePres(f,b,{et,nf,w,h,pose,pris}){
   if(k&&b.id%3!=k%3){const[u,v]=pt(h*.35,h+.2);f.bo(.62,.4,.3,"#e4e2db",u,.12,v,ry).bo(.34,.3,.02,"#8d8b85",u,.17,v+0,ry)}})}
 /* ---------- devant la porte : jardinières, vélos, cendrier, bancs, paillasson, interphone */
 export function parvis(f,b,h,t){const n=b.id%4;f.bo(1.1,.03,.45,"#55554f",0,.06,h+.28).bo(.12,.24,.05,"#c9c7bf",t*.62,.42,h+.03).bo(.06,.05,.06,R,t*.62,.55,h+.05);if(b.k=="urg"||b.k=="log")return;
- for(const s of[-1,1]){const x=s*(t*.5+.42);if(Math.abs(x)>h-.3)continue;f.bo(.5,.24,.3,CR,x,.04,h+.3).bl(.17,V2,x-.12,.36,h+.3,7).bl(.15,V,x+.12,.35,h+.3,7).bl(.05,[R,J,RO,BL][(b.id+s+4)%4],x,.5,h+.36,5)}
+ for(const s of[-1,1]){const x=s*(t*.5+.42);if(Math.abs(x)>h-.3||n==2&&t>2&&s<0)continue;f.bo(.5,.24,.3,CR,x,.04,h+.3).bl(.17,V2,x-.12,.36,h+.3,7).bl(.15,V,x+.12,.35,h+.3,7).bl(.05,[R,J,RO,BL][(b.id+s+4)%4],x,.5,h+.36,5)}
  if(n==1&&t>2)rep(3,i=>{const x=-h+.5+i*.34;f.to(.13,.015,FE,x,.17,h+.24,1.57).to(.13,.015,FE,x,.17,h+.56,1.57).bo(.025,.025,.34,[R,B,J][i],x,.3,h+.4).bo(.2,.025,.03,FE,x,.4,h+.55)});
  if(n==2&&t>2)f.bo(.9,.05,.26,"#c98d63",-h+.8,.2,h+.32).bo(.05,.2,.24,FE,-h+.45,0,h+.32).bo(.05,.2,.24,FE,-h+1.15,0,h+.32);
  if(n==3)f.cy(.09,.4,"#8d8b85",h-.5,.04,h+.3,.09,8).cy(.11,.04,FE,h-.5,.44,h+.3,.11,8)}
