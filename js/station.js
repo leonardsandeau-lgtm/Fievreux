@@ -5,6 +5,7 @@ export const st=E=>E.sta||null;
 const ligne=E=>VI.niv(E)>2||VI.travaux(E)?.n==3;
 export const manque=E=>st(E)?"La station est déjà placée.":ligne(E)?"":VI.taille(E)<3?`Le métro n'existe que dans une métropole, à partir de ${VI.seuil(E,3).toLocaleString("fr")} habitants.`:"Il faut d'abord la ligne de métro, dans l'écran Ville.";
 /* elle touche une allée, pour que les voyageurs aient un chemin */
+export const arrivee=E=>{const p=st(E),a=p?.ok&&allee(E,p.x,p.z);return a?a[1]*N+a[0]:null};
 const allee=(E,x,z)=>{for(let i=0;i<TS;i++)for(const[a,b]of[[x+i,z-1],[x+i,z+TS],[x-1,z+i],[x+TS,z+i]])if(M.caseA(E,a,b)===1)return[a,b];return null};
 export const libre=(E,x,z)=>!!TE.libre(E,x,z,TS)&&!!allee(E,x,z);
 export const coin=(E,c)=>{const X=c[0]-1,Z=c[1]-1;let b=[X,Z],m=9;for(let j=-2;j<3;j++)for(let i=-2;i<3;i++){const d=Math.hypot(i,j);if(d<m&&libre(E,X+i,Z+j)){m=d;b=[X+i,Z+j]}}return b};

@@ -47,10 +47,10 @@ export function peutPoser(E,k,x,z){const t=SERV[k].t;for(let j=0;j<t;j++)for(let
 const voisins=(E,b)=>{const t=SERV[b.k].t,L=[];for(let i=0;i<t;i++)for(const[x,z]of[[b.x+i,b.z-1],[b.x+i,b.z+t],[b.x-1,b.z+i],[b.x+t,b.z+i]])if(caseA(E,x,z)===1)L.push(ix(x,z));return L};
 /* les distances à pied : une carte par destination, refaite quand le plan change */
 function carte(E){const G=E.carte={d:{},sortie:null},R=E.vr||{};const vague=S=>{const d=new Int16Array(N*N).fill(-1),B=[[...S]];for(const c of S)d[c]=0;for(let h=0;h<B.length;h++)for(const c of B[h]||[]){if(d[c]!=h)continue;const x=c%N,z=c/N|0;for(const[a,b]of[[x+1,z],[x-1,z],[x,z+1],[x,z-1]])if(caseA(E,a,b)===1){const n=ix(a,b),w=h+(R[n]&&R[n]!="pat"?7:1);if(d[n]<0||w<d[n]){d[n]=w;(B[w]??=[]).push(n)}}}return d};
- G.sortie=vague([ix(pont(E),E.ile.z1)]);for(const b of E.bats)G.d[b.id]=vague(voisins(E,b));return G}
+ G.sortie=vague([ix(pont(E),E.ile.z1)]);const en=lien.entree(E);if(en!=null&&E.g[en]===1)G.so2=vague([en]);for(const b of E.bats)G.d[b.id]=vague(voisins(E,b));return G}
 const plan=E=>E.carte||carte(E);
 /* le réseau (reseau.js) branche ici le passage par le bas et le ralentissement des allées encombrées */
-export const lien={chemin:()=>null,frein:()=>0,issue:()=>0,sortie:()=>{}};
+export const lien={entree:()=>null,chemin:()=>null,frein:()=>0,issue:()=>0,sortie:()=>{}};
 export const relie=(E,b)=>{const d=plan(E).sortie;return voisins(E,b).some(c=>d[c]>=0)};
 export const porte=(E,b)=>{const d=plan(E).sortie,L=voisins(E,b).filter(c=>d[c]>=0).sort((a,c)=>d[a]-d[c]);return L[0]??null};
 export const distance=(E,a,b)=>{const p=porte(E,a);return p==null?-1:plan(E).d[b.id][p]};
@@ -159,10 +159,10 @@ const HEBERGE={ger:["med",1.35],med:["ger","chir",1.15],chir:["med",1.3]}; // li
 function vers(E,k,p){const b=choisit(E,k,p);if(b){const H=HEBERGE[k];if(H&&(E.fl?.heb??1)&&p.w>(E.fl?.heb==2?.02:E.m?.cellule?.08:.2)&&libres(E,b)<=0)for(const q of H){if(!q.at)break;const c=choisit(E,q,p);if(c&&c.id!=p.b&&libres(E,c)>(q==(E.preteur||"chir")?E.garde||0:0))return{b:c,f:H[H.length-1]*(E.m?.heb||1),hors:1}}return{b,f:1}}const r=REPLI[k];if(r){const c=choisit(E,r[0],p);if(c)return{b:c,f:r[1],hors:1}}return null}
 let cree=(E,k)=>{const P=PAT[k];return{id:E.nid++,k,i:-1,e:P.e.filter(z=>!(z[2]<1)||R()<z[2]),et:"",f:0,w:0,x:0,z:0,b:0,base:0,dest:0,t0:E.t}};
 const tech={ima:1,lab:1};
-function marche(E,p,b){p.et="marche";p.dest=b?b.id:0;p.but=b?porte(E,b):ix(pont(E),E.ile.z1);const ra=b&&p.i<0&&p.mo=="amb"&&b.k=="urg"?routeAmb(E):null;if(p.c==null)p.c=p.b?porte(E,de(E,p.b)):ra?.b2?ra.L[0]:ix(pont(E),E.ile.z1);p.pas=0;p.sort=!b;if(ra?.seule)p.g=ra.b2&&E.acc.p2.u=="deux"?1.35:1.6;const o=b&&p.i>=0&&p.h?.at(-1)?.[0];p.ss=o&&o!=b.id?lien.chemin(E,o,b.id):null}
+function marche(E,p,b){p.et="marche";/* venu sur rendez-vous : par l'embarcadère des consultations, s'il existe */if(b&&p.i<0&&p.c==null&&!p.b&&b.k!="urg"&&p.mo!="heli"){const e=lien.entree(E);if(e!=null&&plan(E).d[b.id]?.[e]>=0){p.c=e;p.po=1}}p.dest=b?b.id:0;p.but=b?porte(E,b):ix(pont(E),E.ile.z1);const ra=b&&p.i<0&&p.mo=="amb"&&b.k=="urg"?routeAmb(E):null;if(p.c==null)p.c=p.b?porte(E,de(E,p.b)):ra?.b2?ra.L[0]:ix(pont(E),E.ile.z1);p.pas=0;p.sort=!b;if(ra?.seule)p.g=ra.b2&&E.acc.p2.u=="deux"?1.35:1.6;const o=b&&p.i>=0&&p.h?.at(-1)?.[0];p.ss=o&&o!=b.id?lien.chemin(E,o,b.id):null}
 /* un décès : la place se libère, le parcours s'arrête. Rien ne marche vers le pont */
 export function deces(E,p,cause){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);else if(p.et=="file"){const f=p.dest&&de(E,p.dest);const i=f?f.file.indexOf(p):-1;if(i>=0)f.file.splice(i,1)}if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.b=0;p.mort=1;p.fin="décédé";E.an.deces=(E.an.deces||0)+1;(E.morts??=[]).push({t:E.t,k:p.k,b:b?.id||0,c:cause,...p.dcF});if(E.morts.length>900)E.morts.shift()}
-function sort(E,p,cas){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.c=b?porte(E,b)??p.c:p.c;p.b=0;p.fin=cas;marche(E,p,null)}
+function sort(E,p,cas){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.c=b?porte(E,b)??p.c:p.c;p.b=0;p.fin=cas;p.po=b&&plan(E).so2?.[p.c]>=0?1:0;marche(E,p,null)}
 function quitte(E,p,b){if(p.base==b.id)return;lache(b,p)}
 /* le séjour est fini : la recette tombe */
 function paie(E,p,cas){const P=PAT[p.k],dim=appui(E,"dim")?1.04:1,log=appui(E,"log")?.88:1;let r=0,v=0;
@@ -201,7 +201,7 @@ const pos=c=>[(c%N+.5)*T,((c/N|0)+.5)*T];export{pos};
 function passe(E,p,dt){const G=plan(E),b=p.dest&&de(E,p.dest);if(p.dest&&!b){sort(E,p,"transféré");return}let d=dt*VIT/T*(E.nuit?9:1)*(E.m?.pas||1)*(appui(E,"log")&&p.b!==0?1.15:1)*(p.g||1);
  /* par le niveau -1 : personne à croiser, un monte-charge à chaque bout */
  if(p.ss){p.pas+=d*1.25;if(p.pas>=p.ss.length+1){p.ss=null;p.pas=0;p.c=porte(E,b);if(p.c==null){sort(E,p,"transféré");return}entre(E,p,b)}return}
- const fr=lien.frein(E,p.c);if(fr)d/=fr;const D=p.sort?G.sortie:G.d[p.dest];
+ const fr=lien.frein(E,p.c);if(fr)d/=fr;const D=p.sort?p.po&&G.so2?.[p.c]>=0?G.so2:G.sortie:G.d[p.dest];
  while(d>0){if(D[p.c]<0){if(caseA(E,p.c%N,p.c/N|0)!==1){p.perdu=(p.perdu||0)+dt;if(p.perdu>1){if(b)b.res=Math.max(0,b.res-1);p.mort=1}return}p.perdu=(p.perdu||0)+dt;if(p.perdu>2){if(b&&!p.retour)b.res--;p.mort=1;if(p.retour&&b)lache(b,p)}return}
   if(D[p.c]==0){p.pas=0;if(p.sort){p.mort=1}else if(p.i<0)enFile(E,p,b);else entre(E,p,b);return}
   if(p.n==null||p.nd!==(p.sort?-1:p.dest)||D[p.n]<0||D[p.n]>=D[p.c]){const x=p.c%N,z=p.c/N|0,L=[[x+1,z],[x-1,z],[x,z+1],[x,z-1]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&D[ix(a,b)]>=0&&D[ix(a,b)]<D[p.c]);if(!L.length)return;const v=L[(p.id+x)%L.length];p.n=ix(...v);p.nd=p.sort?-1:p.dest}

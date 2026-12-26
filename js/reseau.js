@@ -58,6 +58,9 @@ export function creuse(E,x,z){const c=ix(x,z);if(!M.dansIle(E,x,z)||M.caseA(E,x,
 export function comble(E,x,z){const c=ix(x,z);if(!sous(E).g[c])return 0;delete E.ss.g[c];E.netV=(E.netV||0)+1;return 1}
 export function retire(E,id){const i=sous(E).r.findIndex(r=>r.id==id);if(i<0)return 0;const r=E.ss.r[i];E.ss.r.splice(i,1);E.netV=(E.netV||0)+1;M.mouv(E,Math.round(LOC[r.k].cout*.03)*10,"Local du niveau -1 repris");return 1}
 
+/* par quelle entrée arrive chaque flux : entrees.js remplit ces deux règles */
+export const acces={parts:()=>[["pont",1]],case:()=>null};
+export const dehors=p=>p=="pont"||p=="pont2"||p=="sta"||/^e:/.test(p);
 /* ---------- le calcul des trajets. Chaque trajet choisit le chemin le moins encombré, par parts successives */
 const POIDS={pat:2.6,soi:.22,pub:.42,logi:1.7},CAP=330;
 /* Dijkstra sur une petite grille : une file par seaux suffit */
@@ -68,17 +71,17 @@ export const cleNet=E=>[Math.floor(E.t/7),E.netV||0,E.ile.z1,E.ile.x0,E.ile.x1,E
 export function net(E){const k=cleNet(E);if(E.net&&E.net.k==k&&E.net.carte===E.carte&&E.carte)return E.net;if(!E.carte)M.porte(E,E.bats[0]);
  const F=regl(E),z0=rampe(E),{A,P,R}=etatSS(E),eau=noye(E),G=sous(E),pret=k=>!eau&&G.r.find(r=>r.k==k&&E.t>=r.f&&R[r.id]!=null),quai=pret("quai"),vet=pret("vet"),P2=eau?{}:P;
  const O=E.bats.filter(b=>b.ok&&b.k!="arb"&&!b.som&&M.relie(E,b)),log=O.find(b=>b.k=="log"),rh=O.find(b=>b.k=="rh"),D=[],met=(t,a,b,v,niv=0,x,r=t)=>{if(v>.05&&F.vus.includes(t))D.push({t,a,b,v,niv,x,r})};
- const PA=M.routeAmb(E),PL=PA?.b2&&E.acc.p2.u=="deux"?"pont2":"pont";const vol=VISITES[F.vis][1],liv=LIVR[F.liv][1],arm=ARM[F.arm][1];let S=0;
+ const PA=M.routeAmb(E),PL=PA?.b2&&E.acc.p2.u=="deux"?"pont2":"pont";const vient=(t,b,v)=>{for(const[p,q]of acces.parts(E,t,b))met(t,p,b.id,v*q)};const vol=VISITES[F.vis][1],liv=LIVR[F.liv][1],arm=ARM[F.arm][1];let S=0;
  for(const b of O){const s=b.s+b.m+(b.is||0),occ=b.occ+(b.ass||0),so=SERV[b.k].g=="soin",li=!!SERV[b.k].lits;S+=s;
-  met("soi",vet?"rampe":"pont",b.id,s*.55,vet&&P2[b.id]!=null?1:0);
+  if(vet)met("soi","rampe",b.id,s*.55,P2[b.id]!=null?1:0);else vient("soi",b,s*.55);
   if(log&&log!=b||!log)met("soi",log?log.id:"pont",b.id,s*.34*arm*(li?1:.4),vet&&P2[b.id]!=null?1:0,1);
   if(rh&&rh!=b&&s>6)met("soi",b.id,rh.id,s*.2);
-  if(so&&b.k!="urg")met("pub","pont",b.id,(b.k=="hdj"||b.k=="dia"?.35:.95)*occ*vol);if(b.k=="urg")met("pub","pont",b.id,occ*.7);
+  if(so&&b.k!="urg")vient("pub",b,(b.k=="hdj"||b.k=="dia"?.35:.95)*occ*vol);if(b.k=="urg")vient("pub",b,occ*.7);
   const g=li&&so?3+occ*.4:b.k=="bloc"?9:li?3:1.5,u=quai&&P2[b.id]!=null;met("logi",u?"q":log&&log!=b?log.id:PL,b.id,g,u?1:0)}
  if(log){const d=D.filter(z=>z.t=="logi"&&z.a==log.id).reduce((s,z)=>s+z.v,0);met("logi",quai&&P2[log.id]!=null?"q":PL,log.id,2+d*.35,quai&&P2[log.id]!=null?1:0)}
- for(const f in E.flux||{}){const[a,b]=f.split(">"),v=E.flux[f]*.035;if(v<.02)continue;const x=/^\d+$/;if(x.test(a)&&x.test(b)){if(O.some(z=>z.id==a)&&O.some(z=>z.id==b))met("pat",+a,+b,v,G.pat&&P2[a]!=null&&P2[b]!=null?1:0)}else if(x.test(b)&&a!="vh"&&O.some(z=>z.id==b))met("pat",a=="va"&&PA?.b2?"pont2":"pont",+b,v,0,0,a=="va"?"amb":"pat");else if(x.test(a)&&O.some(z=>z.id==a))met("pat",+a,"pont",v)}
+ for(const f in E.flux||{}){const[a,b]=f.split(">"),v=E.flux[f]*.035;if(v<.02)continue;const x=/^\d+$/;if(x.test(a)&&x.test(b)){if(O.some(z=>z.id==a)&&O.some(z=>z.id==b))met("pat",+a,+b,v,G.pat&&P2[a]!=null&&P2[b]!=null?1:0)}else if(x.test(b)&&a!="vh"&&O.some(z=>z.id==b))met("pat",a=="va"&&PA?.b2?"pont2":a=="va"?"pont":acces.parts(E,"pat",O.find(z=>z.id==b))[0][0],+b,v,0,0,a=="va"?"amb":"pat");else if(x.test(a)&&O.some(z=>z.id==a))met("pat",+a,acces.parts(E,"pat",O.find(z=>z.id==a),1)[0][0],v)}
  const Q=new Float32Array(N*N),Qs=new Float32Array(N*N),L={},Ls={};for(const t of K){L[t]=new Float32Array(N*N);Ls[t]=new Float32Array(N*N)}
- const dessus=c=>E.g[c]===1&&M.dansIle(E,c%N,c/N|0),dessous=c=>A.has(c),bout=(p,n)=>n?(p=="rampe"?[z0]:p=="q"?[R[quai.id]]:[P2[p]]):p=="pont"?[z0]:p=="pont2"?[PA.L[0]]:portes(E,O.find(b=>b.id==p)||{x:-9,z:-9,k:"arb"}),RT=[];
+ const dessus=c=>E.g[c]===1&&M.dansIle(E,c%N,c/N|0),dessous=c=>A.has(c),bout=(p,n)=>n?(p=="rampe"?[z0]:p=="q"?[R[quai.id]]:[P2[p]]):p=="pont"?[z0]:p=="pont2"?[PA.L[0]]:dehors(p)?[acces.case(E,p)]:portes(E,O.find(b=>b.id==p)||{x:-9,z:-9,k:"arb"}),RT=[];
  D.sort((a,b)=>b.v-a.v);for(const d of D){const parts=!d.niv&&d.v>8?2:1;for(let i=0;i<parts;i++){const c=chemin(bout(d.a,d.niv),new Set(bout(d.b,d.niv)),d.niv?dessous:dessus,d.niv?Qs:Q,d.niv?null:E.vr,d.r);if(!c)continue;const v=d.v/parts,q=d.niv?Qs:Q,l=d.niv?Ls:L,ar=d.t=="pat"?1:2,w=v*ar*POIDS[d.t]*(d.t=="logi"&&!d.niv?liv:1);for(const x of c){q[x]+=w;l[d.t][x]+=v*ar}RT.push({t:d.t,a:d.a,b:d.b,niv:d.niv,v,c})}}
  /* le pont et son parvis sont larges : l'encombrement se compte après */
  Q[z0]*=.45;const fr=new Float32Array(N*N);let nc=0;for(let c=0;c<N*N;c++)if(Q[c]>CAP){fr[c]=1+lim((Q[c]/CAP-1)*.28,0,.5);nc++}

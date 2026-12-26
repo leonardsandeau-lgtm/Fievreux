@@ -214,3 +214,4 @@ body.chez .crie{bottom:120px}
 .feu{background:#f0b91e;color:#262624;padding:6px 18px 14px;margin-bottom:12px}.feu p{font-size:17px;line-height:1.4;margin:0 0 10px}.co3[aria-pressed=true]{background:#262624;color:#fff}
 .g2.pf.tw{grid-template-columns:minmax(300px,1fr) minmax(0,2.3fr)}.tw .sg.six button{flex:1 0 0}.tw .tl{display:grid;grid-template-columns:minmax(120px,1fr) 1.9fr;gap:8px;align-items:center;margin-bottom:4px}.tw .tl>span{margin:0;line-height:1.2}.tw .feu{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}.tw .feu h3{grid-column:1/-1}.tw .feu p:nth-of-type(2){grid-column:2/-1}
 .tw .dt h2{font-size:18px!important}.tw .dt b{font-size:52px}.tw .dt>div{padding:14px}
+.en{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:12px 0;font-weight:700}.en>i{grid-column:1/-1;display:flex;height:22px}.en>i i{height:100%}

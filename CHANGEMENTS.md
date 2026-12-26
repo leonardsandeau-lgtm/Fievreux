@@ -551,3 +551,14 @@ Signalé en année 4 : le jeu avance par à-coups alors que la carte tourne sans
 - Si le réseau est encombré, le temps et les décisions passent d'abord ; l'image de l'autre hôpital attend le tour suivant.
 - Pendant un mini-jeu, chaque position reçue enregistrait toute la partie : 34 enregistrements en 10 secondes, contre 2 maintenant.
 - Les versions 6 et précédentes à carte commune ont la même règle d'avance : y revenir ne corrige rien.
+
+## 70. D'autres entrées que le pont
+
+Demande de Léonard : les flux se concentrent beaucoup à l'entrée. Mesuré sur sa partie de l'année 4 : 530 passages par jour au premier pont, dont environ 400 de visiteurs. Second pont, parc et niveau -1 n'y changeaient rien.
+
+- Trois embarcadères à placer sur la rive (js/entrees.js, outil dans Accès à l'île) : visiteurs, personnel, consultations et retours à domicile. Une navette y accoste. Les trajets, les patients dessinés et le calcul d'encombrement suivent la nouvelle entrée.
+- La station de métro reçoit 35 % des visiteurs et du personnel ; elle ne faisait jusqu'ici que décorer.
+- Flux montre la part de chaque entrée.
+- À deux, les embarcadères de l'autre se voient. Une rive perdue avec son terrain ferme l'embarcadère.
+- Parts, prix et effets : réglages du jeu.
+- L'attroupement à l'entrée venait aussi du dessin : à la vitesse 1, un jour dure douze secondes, et les patients sortis se freinaient entre eux sur le trottoir. Aux entrées d'un grand hôpital, une silhouette en vaut deux ou trois, et ceux qui partent ne se freinent plus. Sur la partie de Léonard : de 90 à 32 personnes au même endroit après 36 secondes, sans embarcadère. Volumes et encombrement calculés inchangés.

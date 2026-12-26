@@ -2,7 +2,7 @@
    L'argent, les coups préparés et la vigilance ne partent jamais : la liste ci-dessous dit tout ce qui se voit. */
 import*as M from"./moteur.js";
 const VU=["ile","mid","px","traits","g","vr","acc","ter","sta","par","rang","coop","et","fl","fx","flux","heli","eau","voisinFerme","ss","inc","pontF","grain"],TU=new Set(["file","fat","int","prio","pq","pqc","pqL","tw","wt"]);
-const GENS=["id","k","i","et","dest","b","c","mo","g","sort","fin","ss","pas","dc"];
+const GENS=["id","k","i","et","dest","b","c","mo","g","sort","fin","ss","pas","dc","po"];
 /* ce qui bouge sans cesse et ne change pas la forme des lieux : envoyé à part, sans redessiner l'hôpital */
 const VIF=["occ","res","c","ass","salles","sjM","sjA","att","ab","oc","rv"],ViF=new Set(VIF);
 const sans=(b,S)=>Object.fromEntries(Object.entries(b).filter(([k])=>!TU.has(k)&&!S.has(k)));
