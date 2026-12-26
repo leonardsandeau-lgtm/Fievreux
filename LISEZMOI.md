@@ -1,6 +1,6 @@
-# Année 1, l'hôpital en temps réel
+# Plan blanc, l'hôpital en temps réel
 
-Jeu de gestion hospitalière sur ordinateur. Le titre est provisoire.
+Jeu de gestion hospitalière sur ordinateur. Titre choisi le 26 décembre 2026, à la place d'« Année 1 ». Les noms des fichiers et des sauvegardes n'ont pas changé.
 
 ## Lancer
 Version à emporter : `node outils/paquet.mjs hopital.html` rassemble tout dans un fichier qui s'ouvre d'un double clic, sans connexion. Ce script demande esbuild (`npm i esbuild`).

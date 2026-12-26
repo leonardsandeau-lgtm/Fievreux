@@ -393,3 +393,8 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 - `js/nationale.js` : une grève nationale par an, annoncée dix jours avant, le même jour chez les deux. La participation additionne six causes tirées des chiffres de chacun, affichées à l'écran. L'hôpital le moins en grève prend 2 points.
 - Écart au classement : poids du volume de patients réduit, avance du perdant portée à 60 % de l'écart, 24 points au plus.
 - Corrigé : les courbes de plus de cent semaines s'arrêtaient en route, car la mise en forme des milliers touchait aussi leur tracé.
+
+## 52. Le titre : Plan blanc
+
+- Titre choisi par Léonard et son frère, sur l'accueil, dans l'onglet et dans le nom des parties enregistrées en fichier. Les sauvegardes du navigateur gardent leur emplacement : les anciennes parties s'ouvrent.
+- Dans les textes, « le plan blanc de l'hôpital » désigne le dispositif de crise ; « Plan blanc », avec une majuscule, le jeu.
