@@ -415,3 +415,9 @@ Les 1 000 k€ de chaque étape sont versés une fois, quel que soit l'ordre de 
 - Le compliment mensuel est supprimé (« je veux pas que ce soit humiliant »). Statue et banderole ne visent plus personne ; le nom farfelu est proposé d'avance.
 - `js/fetes.js` : cinq apparitions rares sur la carte, sans effet sur la partie. Rien pendant une tempête, un incendie, ou si le système demande moins d'animations.
 - Le tableau du budget était décalé (une règle de style du tutoriel le touchait) : corrigé dans les deux modes.
+
+## 56. Voir l'hôpital de l'autre, et des vitesses claires
+- `js/vitrine.js` : chacun envoie son plan (bâtiments, chantiers, allées, jardins, incendie) dès qu'il change, et ses patients quand on le regarde. L'argent, les coups et la vigilance ne partent pas.
+- L'îlot d'en face est le vrai hôpital de l'autre, avec les mêmes modèles. Un clic dessus ouvre son île en grand, en lecture seule, extérieur seulement (second rendu, un seul dessiné à la fois).
+- Vitesses : le prénom de l'autre est posé sur la vitesse qu'il a choisie ; une phrase dit laquelle s'applique, et un bouton propose la sienne.
+- Les parties à deux de la version précédente se reprennent. La sauvegarde est recopiée sous `hopital-a-deux-secours` à la première ouverture.

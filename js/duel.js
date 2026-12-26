@@ -1,17 +1,17 @@
 /* L'écran de la partie à deux : la connexion, l'état de l'autre, le tableau du rival. Les règles sont dans duo.js, la liaison dans lien.js. */
 /* PROTO change à chaque version du fichier : les deux ordinateurs doivent avoir le même */
-import{lien,adresses}from"./lien.js";import*as D from"./duo.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as M from"./moteur.js";import*as V from"./vie.js";import{SERV}from"./donnees.js";
+import{lien,adresses}from"./lien.js";import*as D from"./duo.js";import*as VT from"./vitrine.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as M from"./moteur.js";import*as V from"./vie.js";import{SERV}from"./donnees.js";
 const h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),propre=(s,n=16)=>String(s||"").replace(/[<>&"\\]/g,"").trim().slice(0,n),A="#23479a",B="#c22d25",min=t=>t.replace(/^./,c=>c.toLowerCase());
 const jrs=n=>{const j=Math.max(1,Math.ceil(n));return j+(j>1?" jours":" jour")};
 export const CLE2="hopital-a-deux",PROTO=typeof __VERSION__=="undefined"?"essai":__VERSION__;
 export const VITN=["en pause","normale","rapide","très rapide"];
 
 /* ---------- la session : elle relie deux parties. o.E() rend la partie, o.pret(E) la met en jeu */
-export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),hop=propre(lis("hopital-nom"),26),hote=0,neuve=0,autre=null,env=0,aR=0,micro=0,stop=null,code="",det="",vuLien=0,prop=null,offre=0,refus=0;
+export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),hop=propre(lis("hopital-nom"),26),hote=0,neuve=0,autre=null,env=0,aR=0,micro=0,stop=null,code="",det="",vuLien=0,prop=null,offre=0,refus=0,plS="",vu=0,fant=null,aW=0;
  function lis(k){try{return localStorage.getItem(k)||""}catch{return""}}
  const ancienne=()=>{const s=lis(CLE2);if(!s)return null;try{const E=M.rouvre(s);return E.duo?E:null}catch{return null}};
  const envoie=m=>L?.envoie(m);
- const ouvre=()=>{stop?.();stop=null;etat="ouvert";autre=null;env=0;const S=neuve?null:o.E().duo?o.E():ancienne();envoie({k:"salut",v:PROTO,nom:moi,hop,id:S?.duo.id||0,t:S?.t||0});o.change()};
+ const ouvre=()=>{stop?.();stop=null;etat="ouvert";autre=null;env=0;plS="";aW=0;fant=null;const S=neuve?null:o.E().duo?o.E():ancienne();envoie({k:"salut",v:PROTO,nom:moi,hop,id:S?.duo.id||0,t:S?.t||0});o.change()};
  function recu(m){const E=o.E();
   if(m.k=="salut"){if(m.v!=PROTO){etat="version";return o.change()}const nom=propre(m.nom)||"L'autre";if(!hote)return;const S=neuve?null:E.duo?E:ancienne();
    if(S&&S.duo.id==m.id){envoie({k:"reprend",id:m.id});vuLien=1;return o.pret(S,1)}
@@ -20,22 +20,25 @@ export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),
   if(m.k=="neuf"&&!hote){const N=M.rouvre(m.s),nom=propre(m.nom)||"L'autre";D.commence(N,{id:m.id,hote:0,moi,lui:nom==moi?nom+" 2":nom,hM:hop,hL:propre(m.hop,26)});vuLien=1;return o.pret(N,0)}
   if(m.k=="reprend"&&!hote){const S=E.duo?.id==m.id?E:ancienne();if(S?.duo.id==m.id){vuLien=1;return o.pret(S,1)}return}
   if(m.k=="prop"){if([1,2,3].includes(m.v))prop={v:m.v,t:Date.now()};return o.change()}if(m.k=="pnon"){refus=Date.now();offre=0;return o.change()}
-  if(m.k!="e"||!E.duo||m.id!=E.duo.id)return;autre={t:m.t,v:m.v,b:m.b};if(m.r)E.duo.R=m.r;D.accuse(E,m.a);let n=0;for(const x of m.o||[])n+=D.recoit(E,x.n,x.m);if(n)o.recu()}
- setInterval(()=>{const E=o.E();if(!L||etat!="ouvert"||!E.duo||!vuLien)return;const d=E.duo,O=d.out.filter(x=>x.n>env);if(O.length)env=O.at(-1).n;envoie({k:"e",id:d.id,t:E.t,v:E.vit,b:o.raison(),a:d.lu,o:O,r:aR++%4?0:D.resume(E)})},180);
+  if(m.k=="vu"){fant=VT.recoit(fant,m);if(fant&&autre)fant.t=autre.t;return}
+  if(m.k!="e"||!E.duo||m.id!=E.duo.id)return;autre={t:m.t,v:m.v,b:m.b};aW=m.w;if(fant)fant.t=m.t;if(m.r)E.duo.R=m.r;D.accuse(E,m.a);let n=0;for(const x of m.o||[])n+=D.recoit(E,x.n,x.m);if(n)o.recu()}
+ setInterval(()=>{const E=o.E();if(!L||etat!="ouvert"||!E.duo||!vuLien)return;const d=E.duo,O=d.out.filter(x=>x.n>env);if(O.length)env=O.at(-1).n;envoie({k:"e",id:d.id,t:E.t,v:E.vit,b:o.raison(),a:d.lu,o:O,r:aR++%4?0:D.resume(E),w:vu});const M1={k:"vu"};if(aR%5==1){const p=VT.plan(E);if(p!=plS){plS=p;M1.p=p}}if(aW)M1.h=VT.gens(E);if(M1.p||M1.h)envoie(M1)},180);
  const lance=async h1=>{hote=h1;L?.ferme();vuLien=0;etat="prepare";code="";det="";if(micro)try{stop=await adresses()}catch{}
-  L=lien({recu,etat(e){if(e=="ouvert")return etat=="coupe"&&vuLien?(etat="ouvert",env=0,o.change()):ouvre();if(e=="coupe"){if(vuLien||etat=="ouvert"){etat="coupe";o.change()}return}if(e=="echec")return L.detail().then(x=>{det=x;etat="echec";o.change()});if(e=="cherche"){etat="cherche";o.change()}}})};
+  L=lien({recu,etat(e){if(e=="ouvert")return etat=="coupe"&&vuLien?(etat="ouvert",env=0,plS="",o.change()):ouvre();if(e=="coupe"){if(vuLien||etat=="ouvert"){etat="coupe";o.change()}return}if(e=="echec")return L.detail().then(x=>{det=x;etat="echec";o.change()});if(e=="cherche"){etat="cherche";o.change()}}})};
  return{
   etat:()=>etat,autre:()=>autre,moi:()=>moi,detail:()=>det,code:()=>code,ancienne,hote:()=>hote,
   hop:()=>hop,nomme(n,o){moi=propre(n);hop=propre(o,26);try{localStorage.setItem("hopital-prenom",moi);localStorage.setItem("hopital-nom",hop)}catch{}},
   async cree(nv){neuve=nv;await lance(1);code=await L.invite();etat="attente";o.change()},
   async rejoint(c){neuve=0;await lance(0);try{code=await L.rejoint(c)}catch(e){etat="";throw e}etat="attente";o.change()},
-  accepte:c=>L.accepte(c),autrement(){micro=1},quitte(){L?.ferme();L=null;etat="";autre=null;vuLien=0},
+  accepte:c=>L.accepte(c),autrement(){micro=1},quitte(){L?.ferme();L=null;fant=null;vu=0;etat="";autre=null;vuLien=0},
   /* le temps avance si les deux sont là, à la vitesse du plus lent, et sans prendre d'avance */
   vitesse(E,v,VIT){if(etat!="ouvert"||!autre)return 0;if(!autre.v||!D.permis(E,autre))return 0;return Math.min(v,VIT[autre.v]||0)},
   /* un incendie avance aussi pendant que l'un des deux rattrape l'autre */
   marche:E=>etat=="ouvert"&&!!autre&&!!autre.v&&!!E.vit,
   /* une vitesse proposée à l'autre : elle s'éteint au bout de vingt secondes */
   propose(v){if(envoie({k:"prop",v}))offre=Date.now()},refuse(){prop=null;envoie({k:"pnon"})},accepteV(){const v=prop?.v;prop=null;return v},
+  /* l'hôpital de l'autre, tenu à jour. regarde(1) : ses patients arrivent aussi */
+  fant:()=>fant,regarde(v){vu=v},
   vL:()=>etat=="ouvert"&&autre?autre.v:-1,
   /* ce qu'il faut savoir du temps partagé : une phrase, et de quoi régler l'écart. Rend [phrase, [[bouton, geste]…]] */
   dit(E){const n=E.duo?.lui,v=E.vit;if(!E.duo)return["",[]];if(etat!="ouvert")return[etat=="coupe"?`Liaison perdue avec ${n}. Le temps est arrêté.`:`${n} n'est pas connecté. Le temps est arrêté.`,[["Se reconnecter",'data-duo="debut"']]];
@@ -67,7 +70,7 @@ export function salon(S,e={}){const a=S.ancienne(),st=S.etat(),er=e.er?`<p class
 const sg=v=>v>0?"+"+v:v<0?"−"+-v:"0",pc=(a,b)=>{const s=Math.max(.001,a+b);return[a/s*100,b/s*100]},duel=(t,a,b,ta,tb,inv)=>{const[x]=pc(a,b);return`<div class="dl"><b class="${(inv?a<b:a>b)?"g":""}">${ta}</b><span>${t}</span><b class="${(inv?b<a:b>a)?"g":""}">${tb}</b><i><i style="width:${x.toFixed(1)}%"></i></i></div>`};
 export function ecranDuo(E,on,S,eur,{quar,mise}){const d=E.duo,r=d.R,n=h(d.lui);if(!r)return`<section class="pan"><h2>${n}</h2><p>Les nouvelles de l'autre hôpital arriveront dans un instant.</p></section>`;
  const me=D.resume(E),[a,b]=D.scores(E),[t1,t2]=D.titres(E),esp=D.espionne(E),pat=D.partDe(E),mn=x=>x<1/24?`${Math.round(x*1440)} min`:`${(x*24).toLocaleString("fr",{maximumFractionDigits:1})} h`;
- const g=`<section class="pan du"><div class="dt"><div style="background:${A}"><h2>${h(d.hM)}<br>${h(d.moi)}</h2><b>${a.v}</b></div><div style="background:${B}"><h2>${h(d.hL)}<br>${n}</h2><b>${b.v}</b></div></div><p>Score de l'année ${M.annee(E)} si elle s'arrêtait aujourd'hui, sur 100.</p>${a.L.map(([t,m,v],i)=>duel(`${t}, sur ${m}`,v,b.L[i][2],Math.round(v),Math.round(b.L[i][2]))).join("")}${a.p||b.p?duel("Affaires, défis et paris",a.p+30,b.p+30,sg(a.p),sg(b.p)):""}${RV.aide(E)>.05?`<p><b>Vous êtes derrière, tout le monde vous aide.</b> Plus de candidats, équipes moins fatiguées, ${eur(1000*RV.aide(E))} par an, et des coups jusqu'à ${Math.round(40*RV.aide(E))} % moins chers.</p>`:RV.ecart(E)<-6?`<p><b>Vous êtes devant.</b> L'aide va maintenant à ${n}.</p>`:""}</section>
+ const g=`<section class="pan du"><div class="dt"><div style="background:${A}"><h2>${h(d.hM)}<br>${h(d.moi)}</h2><b>${a.v}</b></div><div style="background:${B}"><h2>${h(d.hL)}<br>${n}</h2><b>${b.v}</b></div></div><p>Score de l'année ${M.annee(E)} si elle s'arrêtait aujourd'hui, sur 100.</p><button class="bt" data-f="voisin">Aller voir ${h(d.hL)}</button>${a.L.map(([t,m,v],i)=>duel(`${t}, sur ${m}`,v,b.L[i][2],Math.round(v),Math.round(b.L[i][2]))).join("")}${a.p||b.p?duel("Affaires, défis et paris",a.p+30,b.p+30,sg(a.p),sg(b.p)):""}${RV.aide(E)>.05?`<p><b>Vous êtes derrière, tout le monde vous aide.</b> Plus de candidats, équipes moins fatiguées, ${eur(1000*RV.aide(E))} par an, et des coups jusqu'à ${Math.round(40*RV.aide(E))} % moins chers.</p>`:RV.ecart(E)<-6?`<p><b>Vous êtes devant.</b> L'aide va maintenant à ${n}.</p>`:""}</section>
  <section class="pan du"><h2>Face à face</h2>${duel("Habitants qui choisissent",pat,100-pat,pat+" %",100-pat+" %")}${duel("Attente aux urgences",me.X.at+.003,r.X.at+.003,mn(me.X.at),mn(r.X.at),1)}${duel("Confiance des habitants",me.usa,r.usa,Math.round(me.usa),Math.round(r.usa))}${duel("Confiance des soignants",me.soi,r.soi,Math.round(me.soi),Math.round(r.soi))}${duel("Confiance de l'ARS",me.tut,r.tut,Math.round(me.tut),Math.round(r.tut))}${duel("Lits ouverts",me.lits,r.lits,me.lits,r.lits)}${duel("Soignants et médecins",me.eff,r.eff,me.eff,r.eff)}${duel("Fatigue",me.fa,r.fa,Math.round(me.fa),Math.round(r.fa),1)}${esp?duel("Caisse",Math.max(0,me.z.ar),Math.max(0,r.z.ar),eur(me.z.ar),eur(r.z.ar)):""}
  ${esp?`<p><b>Votre espion :</b> ${min(D.VIG[r.z.vig][0])} chez lui. ${r.z.cp?`Il prépare un coup : ${min(D.COUPS[r.z.cp].t)}.`:"Il ne prépare aucun coup."}</p>`:""}${r.ch.length?`<p>En chantier chez lui : ${r.ch.map(k=>min(SERV[k]?.nom||"")).join(", ")}.</p>`:""}</section>${d.pal.length?`<section class="pan du"><h2>${t1} à ${t2}</h2>${d.pal.slice(-8).reverse().map(p=>duel(`Année ${p.an}`,p.moi,p.lui,p.moi,p.lui)).join("")}</section>`:""}`;
  const coup=([k,c])=>{const no=D.empeche(E,k),ch=D.chance(E,k);return`<button class="co3" data-du="lance:${k}" ${no?"disabled":""}><strong>${c.t}</strong><b>${eur(D.prix(E,k))}</b><span>${c.x}</span>${no&&!d.enC&&d.coT<=E.t?`<em>${no}</em>`:c.b?`<em>${Math.round(ch*100)} % de risque d'être pris, plus s'il surveille</em>`:""}</button>`},C=Object.entries(D.COUPS),ouv=d.af.filter(a=>!a.fin);
