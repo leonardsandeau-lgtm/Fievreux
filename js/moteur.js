@@ -96,9 +96,9 @@ function avanceEtape(E,p){const cur=p.b&&de(E,p.b);
   if(s[0]=="smr"&&p.w>10){p.i++;continue}
   if(cur&&tech[cur.k]&&p.base){cur.occ--;p.b=p.base;p.c=porte(E,de(E,p.base))??p.c;const z=de(E,p.base);p.retour=1;p.et="marche";p.dest=z.id;p.but=porte(E,z);p.c=porte(E,cur)??p.c;p.sort=0;p.b=0;return}
   if(!p.bl){p.bl=1;p.cause=V.b.id}p.et="bloque";p.cause=V.b.id;return}}
-function transfere(E,p,k){E.transf++;E.an.transf++;p.manq=k;paie(E,p,"transféré");E.conf.usa=lim(E.conf.usa-.05);sort(E,p,"transféré")}
+export function transfere(E,p,k){E.transf++;E.an.transf++;p.manq=k;paie(E,p,"transféré");E.conf.usa=lim(E.conf.usa-.05);sort(E,p,"transféré")}
 function entre(E,p,b){p.b=b.id;if(p.retour){p.retour=0;p.et="bloque";return}
- b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1)*(b.vit||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);p.att=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6)*(b.k=="urg"&&!PAT[p.k].g?E.m?.tri||1:1)*(b.k=="chir"?E.m?.ambu||1:1);
+ b.res--;b.occ++;const s=p.e[p.i],fat=(1+Math.max(0,b.fat-55)*.006)*(E.m?.los||1)*(b.vit||1)*(b.vn||1);p.et="soin";(p.h??=[]).push([b.id,Math.round(E.t*100)/100,Math.round((p.att||0)*100)/100,p.hors?1:0]);p.att=0;p.f=s[1]*(p.mul||1)*fat*(.7+R()*.6)*(b.k=="urg"&&!PAT[p.k].g?E.m?.tri||1:1)*(b.k=="chir"?E.m?.ambu||1:1);
  /* un événement indésirable allonge le séjour. Il arrive surtout aux équipes fatiguées, et ne se voit que s'il est déclaré */
  if(SERV[b.k].lits&&s[1]>1&&R()<(.015+Math.max(0,b.fat-35)*.0016)*(E.m?.ei||1)){p.f*=1.5;E.an.ei++;if(R()<(E.m?.decl||.12))E.an.decl++}if(!tech[b.k]&&b.k!="bloc"&&b.k!="smr")p.pay=b.id;if(court[b.k]){const n=Math.max(1,places(E,b)),F=(b.salles||[]).slice(0,n);while(F.length<n)F.push(0);const j=F.indexOf(Math.min(...F));F[j]=Math.max(E.t,F[j])+p.f;p.f=F[j]-E.t;b.salles=F}
  if(b.k=="smr"){const r=s[1]*SMR_R;b.c.rec+=r;b.c.vari+=r*.12;b.c.n++;E.an.rec+=r;E.an.med+=r*.12;E.argent+=r*.88}}

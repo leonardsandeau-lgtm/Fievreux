@@ -32,6 +32,7 @@ radio:{nom:"Entorse",p:26,urg:1,e:[["urg",.16],["ima",.06]],r:.24,cv:.04,col:"#f
 infection:{nom:"Infection",p:17,urg:1,e:[["urg",.26],["lab",.06],["med",6]],r:3.9,cv:.75,col:C.CI,g:1},
 chute:{nom:"Chute à domicile",p:11,urg:1,e:[["urg",.3],["ima",.06],["ger",9],["smr",20,.4]],r:5.3,cv:.8,col:C.J,g:1},
 fracture:{nom:"Fracture",p:6,urg:1,e:[["urg",.2],["ima",.06],["bloc",.16],["chir",5],["smr",20,.25]],r:5.3,cv:1.5,col:C.OR,g:1},
+peritonite:{nom:"Péritonite",p:0,urg:1,e:[["urg",.05],["bloc",.16],["chir",5]],r:4.6,cv:1.4,col:C.OR,g:2},
 coeur:{nom:"Infarctus",p:3,urg:1,e:[["urg",.1],["lab",.05],["rea",3],["med",5]],r:8.8,cv:2.3,col:C.R,g:2},
 hanche:{nom:"Prothèse de hanche",prog:1.5,e:[["bloc",.2],["chir",4],["smr",20,.3]],r:6.6,cv:2.4,col:C.V},
 cataracte:{nom:"Chirurgie d'un jour",prog:3.2,e:[["bloc",.07],["hdj",.3]],r:1.55,cv:.4,col:C.V2},

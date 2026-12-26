@@ -52,3 +52,9 @@
 - Chaque automne, trois chefs de service demandent des moyens, d'après l'état réel de leur service. Une seule demande est financée, et son effet reste inscrit sur la fiche du service.
 - Aux urgences, le jeu conseille des box dès 68 % d'occupation moyenne (réglage du jeu) : les arrivées viennent par vagues.
 - L'essai d'équilibre rejoue tous les projets (`PROJET=0`, `1` ou `2`) et peut garder une partie (`SAUVE=fichier`).
+
+## 9, nuit du 26 décembre
+- La seconde nuit de garde est différente : un car se renverse sur le pont, seize blessés arrivent d'un coup. Plan blanc, répartition avec le SAMU, accueil des familles.
+- Une chirurgie ouverte sans bloc reçoit la visite de l'ARS : une aide pour bâtir le bloc, ou la fermeture des lits.
+- Un délai demandé pour la mise aux normes ramène la commission l'année suivante.
+- Textes relus : des faits à la place des images.
