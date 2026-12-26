@@ -52,9 +52,9 @@ export function etatSS(E){const A=atteint(E),P={},R={};for(const b of E.bats)if(
 export const aLocal=(E,k)=>!noye(E)&&sous(E).r.some(r=>r.k==k&&E.t>=r.f&&(E.net||net(E)).R[r.id]!=null);
 export const relies=E=>Object.keys((E.net||net(E)).P2).length;
 export const permisSS=E=>{const n=relies(E);return Object.keys(LOC).filter(k=>n>=LOC[k].n||sous(E).r.some(r=>r.k==k))};
-export function peutLocal(E,k,x,z){const D=LOC[k],G=sous(E);for(let j=0;j<D.h;j++)for(let i=0;i<D.w;i++){if(!M.dansIle(E,x+i,z+j))return 0;const c=ix(x+i,z+j);if(c==rampe(E)||G.g[c]||localEn(E,c))return 0}return 1}
+export function peutLocal(E,k,x,z){const D=LOC[k],G=sous(E);for(let j=0;j<D.h;j++)for(let i=0;i<D.w;i++){if(!M.dansIle(E,x+i,z+j)||M.caseA(E,x+i,z+j)===5)return 0;const c=ix(x+i,z+j);if(c==rampe(E)||G.g[c]||localEn(E,c))return 0}return 1}
 export function poseLocal(E,k,x,z){const D=LOC[k];if(!peutLocal(E,k,x,z)||!M.peutPayer(E,D.cout))return null;const G=ss(E),r={id:G.id++,k,x,z,d:E.t,f:E.t+D.j};G.r.push(r);E.argent-=D.cout;E.netV=(E.netV||0)+1;return r}
-export function creuse(E,x,z){const c=ix(x,z);if(!M.dansIle(E,x,z)||galerieEn(E,c)||localEn(E,c)||E.argent<PRIXGAL||!VOIS(c).some(v=>galerieEn(E,v)))return 0;ss(E).g[c]=1;E.argent-=PRIXGAL;E.netV=(E.netV||0)+1;return 1}
+export function creuse(E,x,z){const c=ix(x,z);if(!M.dansIle(E,x,z)||M.caseA(E,x,z)===5||galerieEn(E,c)||localEn(E,c)||E.argent<PRIXGAL||!VOIS(c).some(v=>galerieEn(E,v)))return 0;ss(E).g[c]=1;E.argent-=PRIXGAL;E.netV=(E.netV||0)+1;return 1}
 export function comble(E,x,z){const c=ix(x,z);if(!sous(E).g[c])return 0;delete E.ss.g[c];E.netV=(E.netV||0)+1;return 1}
 export function retire(E,id){const i=sous(E).r.findIndex(r=>r.id==id);if(i<0)return 0;const r=E.ss.r[i];E.ss.r.splice(i,1);E.netV=(E.netV||0)+1;E.argent+=Math.round(LOC[r.k].cout*.03)*10;return 1}
 

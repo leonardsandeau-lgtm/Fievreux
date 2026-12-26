@@ -269,3 +269,11 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 ## 34. Descriptions en clair
 
 - Signalé par Léonard à propos du jardin de soins. Jardins, services et locaux du niveau -1 disent d'abord ce qu'est le lieu, puis « Dans le jeu » pour l'effet chiffré, qui n'est pas une donnée réelle.
+
+## 35. Vendre un terrain (26 décembre 2026)
+
+- Léonard : la vente existe, mais elle n'est pas une contrepartie de l'ARS. `terrains.js` en fait une décision de l'hôpital, dans « Recettes de la maison ».
+- Une parcelle de quatre cases sur quatre, choisie sur la carte, trois au plus. Trois acheteurs : promoteur, ville, clinique. Signature en dix semaines, renonciation possible jusque-là. L'acheteur bâtit ensuite sur la carte. Rien ne peut plus être construit ni creusé sur la parcelle.
+- L'avis du conseil de surveillance suit la relation avec le maire. Il ne bloque pas la vente, un avis défavorable coûte de la confiance.
+- La recette figure au titre 3 et ne compte pas dans l'objectif de résultat négocié avec l'ARS.
+- Droit vérifié dans le guide ANAP sur la valorisation du patrimoine (site de l'ARS Pays de la Loire) et sur Hopitalex : L. 6143-1, L. 6143-4, L. 6143-7 du code de la santé publique, L. 2141-1 du CG3P. Prix, délais et effets : réglages du jeu.

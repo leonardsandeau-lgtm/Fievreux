@@ -7,7 +7,7 @@ const AN=364,pc=v=>(v*100).toLocaleString("fr",{maximumFractionDigits:1}).replac
 export const OBJ={
 part:{t:"Départs sans être vu",sens:-1,bas:.02,v:A=>A.partis/tot(A),f:pc},
 transf:{t:"Transferts vers un autre hôpital",sens:-1,bas:.02,v:A=>A.transf/tot(A),f:pc},
-res:{t:"Résultat, en part des recettes",sens:1,v:A=>A.res/Math.max(1,A.rec+A.dot),f:pc},
+res:{t:"Résultat, en part des recettes",sens:1,/* une vente de terrain ne compte pas : elle ne revient pas l'an prochain */v:A=>(A.res-(A.ces||0))/Math.max(1,A.rec+A.dot-(A.ces||0)),f:pc},
 dep:{t:"Départs d'agents, sur cent",sens:-1,bas:8,v:A=>A.parS*100/Math.max(1,A.pers/60),f:ent},
 int:{t:"Intérim, en part du personnel",sens:-1,bas:.01,v:A=>A.int/Math.max(1,A.pers+A.int),f:pc},
 graves:{t:"Patients graves vus trop tard, sur mille",sens:-1,bas:2,v:A=>A.graves*1000/tot(A),f:ent},
