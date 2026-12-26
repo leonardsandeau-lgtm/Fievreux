@@ -421,3 +421,15 @@ Les 1 000 k€ de chaque étape sont versés une fois, quel que soit l'ordre de 
 - L'îlot d'en face est le vrai hôpital de l'autre, avec les mêmes modèles. Un clic dessus ouvre son île en grand, en lecture seule, extérieur seulement (second rendu, un seul dessiné à la fois).
 - Vitesses : le prénom de l'autre est posé sur la vitesse qu'il a choisie ; une phrase dit laquelle s'applique, et un bouton propose la sienne.
 - Les parties à deux de la version précédente se reprennent. La sauvegarde est recopiée sous `hopital-a-deux-secours` à la première ouverture.
+
+## 57. À deux, une seule carte
+Demande de Léonard, 26/12/2026 : un vrai temps réel, « partout si on réussit à prendre des terrains avant l'autre, mais nos deux hôpitaux restent éloignés ». Un terrain pris reste récupérable, cher et rarement.
+- Grille de 50 cases. L'hôpital de celui qui accueille est à l'ouest, l'autre 26 cases plus à l'est, chacun avec son pont vers la même ville. Mêmes coordonnées sur les deux ordinateurs. À un joueur, rien ne change.
+- `js/lots.js` : neuf terrains au milieu, 600 k€ le premier, 250 k€ de plus à chaque suivant, de proche en proche. Deux signatures au même instant : la date de jeu la plus basse l'emporte, celui qui accueille en cas d'égalité. Les deux ordinateurs calculent le même résultat, et le perdant est remboursé.
+- Reprise : une demande par an, sur un terrain sans bâtiment et sans couper l'autre de ses terres, à quatre fois le prix (trois avec trois quartiers). L'autre cède et reçoit la moitié, ou paie un quart pour garder. Un refus coûte un dixième.
+- La place du marché, au centre : 4 % de patients en plus pour qui la tient, 4 % en moins pour l'autre.
+- `js/appels.js` : un appel du SAMU tous les quatorze jours, au même endroit pour les deux. Le premier qui répond reçoit les blessés. Sans réponse, le SAMU choisit.
+- `js/monde.js` : l'hôpital de l'autre est dessiné par le même code, à taille réelle, dans la même scène, avec ses patients et ses ambulances. Le bâtiment qu'il est en train de placer se voit aussi.
+- Plan, patients et geste partent toutes les 180 millisecondes. Construction visible en face en 0,3 à 0,7 seconde (mesuré entre deux navigateurs sur un même serveur, avant : jusqu'à 1,1 seconde).
+- Les parties sur deux îles se reprennent. Le terrain gagné vers le milieu devient un ou plusieurs lots ; un second pont côté est de l'hôpital ouest est remboursé.
+- `js/cles.js` : cette version range ses parties à part et ne modifie jamais celles des fichiers précédents, qui restent jouables.

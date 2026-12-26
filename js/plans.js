@@ -1,5 +1,5 @@
 /* Les textes et les plans des quatre flux et du niveau -1. Aucune règle ici : tout vient de reseau.js. */
-import{SERV,N,PONT,C}from"./donnees.js";import*as M from"./moteur.js";import*as R from"./reseau.js";
+import{SERV,N,pont,C}from"./donnees.js";import*as M from"./moteur.js";import*as R from"./reseau.js";
 const nb=(n,m)=>`${n.toLocaleString("fr")} ${m}${n>1?"s":""}`,ln=v=>Math.round(v).toLocaleString("fr"),pc=v=>Math.round(v*100)+" %",clair=c=>c==C.J?"#262624":"#fff";
 const O={pat:-2.6,soi:2.6,pub:7.8,logi:-7.8};
 /* le plan de l'île, vu de dessus, avec les rubans d'un type ou de tous */
@@ -9,7 +9,7 @@ export function plan(E,type,niv=0){const n=R.net(E),i=E.ile,K=24,W=(i.x1-i.x0+1)
  for(const b of E.bats)if(b.k!="arb"){const t=SERV[b.k].t*K,X=(b.x-i.x0)*K,Y=(b.z-i.z0)*K,rel=!niv||n.P[b.id]!=null;s+=`<rect x="${X+1}" y="${Y+1}" width="${t-2}" height="${t-2}" fill="${SERV[b.k].c}" opacity="${niv?rel?.55:.18:.9}"><title>${SERV[b.k].nom}</title></rect>`}
  if(niv)for(const r of R.sous(E).r){const D=R.LOC[r.k];s+=`<rect x="${(r.x-i.x0)*K+2}" y="${(r.z-i.z0)*K+2}" width="${D.w*K-4}" height="${D.h*K-4}" fill="${D.c}"><title>${D.nom}</title></rect>`}
  const L=Object.values(A),mx=Math.max(20,...L.map(z=>z.v));for(const z of L){const w=1.5+5*Math.sqrt(z.v/mx),o=type?0:O[z.t]*.9;s+=`<path d="M${x(z.a)+o} ${y(z.a)+o}L${x(z.b)+o} ${y(z.b)+o}" stroke="${R.TYPES[z.t].c}" stroke-width="${w.toFixed(1)}" stroke-linecap="square"/>`}
- const bx=E.bats.filter(b=>b.k!="arb"),X0=Math.max(0,Math.min(PONT,...bx.map(b=>b.x))-i.x0-1)*K,X1=Math.min(W/K,Math.max(PONT,...bx.map(b=>b.x+SERV[b.k].t))-i.x0+1)*K,Y0=Math.max(0,Math.min(...bx.map(b=>b.z))-i.z0-1)*K;
+ const bx=E.bats.filter(b=>b.k!="arb"),X0=Math.max(0,Math.min(pont(E),...bx.map(b=>b.x))-i.x0-1)*K,X1=Math.min(W/K,Math.max(pont(E),...bx.map(b=>b.x+SERV[b.k].t))-i.x0+1)*K,Y0=Math.max(0,Math.min(...bx.map(b=>b.z))-i.z0-1)*K;
  return`<svg viewBox="${X0} ${Y0} ${X1-X0} ${H-Y0}" class="pln" style="background:${niv?"#b59a7c":"#cfe0b4"}" role="img" aria-label="Plan ${niv?"du niveau -1":"de l'île"}">${s}</svg>`}
 export const onglets=(E,cur)=>`<div class="sg fxo">${Object.entries(R.TYPES).map(([k,t])=>{const v=R.vu(E,k);return`<button data-fx="${k}" aria-pressed="${cur==k}" ${v?"":"disabled"} style="--c:${t.c};--i:${clair(t.c)}">${t.t}</button>`}).join("")}</div>`;
 export function ecranType(E,t,{eur,choix,jauge}){const n=R.net(E),s=n.st[t],F=R.regl(E),T=R.TYPES[t],bas=Object.keys(R.sous(E).g).length>0,m=Object.fromEntries(R.modifs(E).map(z=>[z.cle,z.v]));const D=(q,v,mal)=>`<dt>${q}</dt><dd class="${mal?"m":""}">${v}</dd>`;let ch="",re="",lev="";

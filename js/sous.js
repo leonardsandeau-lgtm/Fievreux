@@ -1,6 +1,6 @@
 /* Le niveau -1 : une coupe de l'île. On creuse les galeries dans la terre, les locaux s'y accrochent, les services descendent par un monte-charge. */
 import*as T from"./trois.js";
-import{rep,Lot,vide,groupe,auto,R,B,J,V,V2,BL,FE,OR,CI,VI,RO,MA}from"./formes.js";import{SERV,N,PONT}from"./donnees.js";import{T as P,dansIle}from"./moteur.js";import{net,sous,LOC,rampe,noye,localEn}from"./reseau.js";
+import{rep,Lot,vide,groupe,auto,R,B,J,V,V2,BL,FE,OR,CI,VI,RO,MA}from"./formes.js";import{SERV,N,pont}from"./donnees.js";import{T as P,dansIle}from"./moteur.js";import{net,sous,LOC,rampe,noye,localEn}from"./reseau.js";
 const H=.62,GRI="#9c9b95",GC="#dfe7ea",BOIS="#c98d63",h=(a,b)=>{const v=Math.sin(a*91.7+b*47.3)*4375.85;return v-Math.floor(v)};
 /* le mobilier d'un local : x, z au centre, w et d ses dimensions utiles */
 const MEUB={
@@ -28,7 +28,7 @@ export function souterrain(mat){const S=new T.Scene;S.background=new T.Color("#1
    else{const e=H+(b?.05:h(x,z)*.05);M4.makeScale(1,e+1.6,1).setPosition(X,e/2-.8,Z);terre.setMatrixAt(a,M4);col.set(h(x,z)>.5?"#a58365":"#9c7b5e");if(b)col.set(SERV[b.k].c).lerp(c2.set("#cbb79c"),n.P[b.id]!=null?.18:.62);terre.setColorAt(a++,col);if(!b&&h(z,x)<.16)q.bl(.12+h(x,z)*.14,h(x,z)>.5?"#c9b294":"#77614c",X+(h(x,1)-.5)*1.3,e,Z+(h(z,2)-.5)*1.3,5)}}
   terre.count=a;fond.count=f;for(const o of[terre,fond]){o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true}
   /* la rampe, depuis le pont */
-  const rx=(PONT+.5)*P,rz=(i0.z1+1)*P;q.geo(new T.BoxGeometry(P*1.7,.2,8.4),"#77787c",rx,1,rz+4,0,-.26).bo(.2,1.9,8.2,"#c9c7bf",rx-P*.95,-.1,rz+4.1).bo(.2,.9,8.2,"#c9c7bf",rx+P*.95,-.1,rz+4.1);rep(4,i=>q.bo(.14,.03,1,BL,rx,.34+i*.52,rz+1+i*1.9));
+  const rx=(pont(E)+.5)*P,rz=(i0.z1+1)*P;q.geo(new T.BoxGeometry(P*1.7,.2,8.4),"#77787c",rx,1,rz+4,0,-.26).bo(.2,1.9,8.2,"#c9c7bf",rx-P*.95,-.1,rz+4.1).bo(.2,.9,8.2,"#c9c7bf",rx+P*.95,-.1,rz+4.1);rep(4,i=>q.bo(.14,.03,1,BL,rx,.34+i*.52,rz+1+i*1.9));
   /* un monte-charge par service relié */
   for(const id in n.P){const c=n.P[id],b=E.bats.find(b=>b.id==id),X=(c%N+.5)*P+.62,Z=((c/N|0)+.5)*P-.62;q.bo(.78,2.5,.78,"#dfe7ea",X,0,Z).bo(.86,.16,.86,SERV[b.k].c,X,2.5,Z).bo(.52,1.35,.05,SERV[b.k].c,X,.02,Z+.4).bo(.04,1.3,.07,BL,X,.04,Z+.41).bo(.05,1.35,.52,SERV[b.k].c,X-.4,.02,Z)}
   for(const r of G.r){const D=LOC[r.k],X=(r.x+D.w/2)*P,Z=(r.z+D.h/2)*P,l=new Lot,w=D.w*P-.2,d=D.h*P-.2;if(E.t<r.f){rep(5,i=>l.bo(.55,.4+h(i,r.id)*.5,.55,[BOIS,GRI,J][i%3],(h(i,3)-.5)*w*.7,0,(h(i,4)-.5)*d*.6));l.bo(w,.1,.1,J,0,.7,d/2).bo(w,.1,.1,FE,0,.5,d/2)}else MEUB[r.k](l,w,d);const o=groupe(X,.0,Z,g);l.fin(o)}

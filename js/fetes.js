@@ -32,7 +32,7 @@ const mots=(E,n)=>{const D=E.duo;if(D){const L=[`${D.hL} salue ${D.hM}`,`${D.lui
 let nA=0,vise=[0,0];
 const lance=(k,t,E)=>{ev={k,t,x:Math.random(),c:vise};der=k;if(k=="avion")ecrit(mots(E,nA++))};
 /* op.vu : la carte est visible et rien ne la recouvre */
-function image(E,t,op){const c=(E.ile.x1+1)*P,z1=(E.ile.z1+1)*P,cx=(E.ile.x0+E.ile.x1+1)*P/2,cz=(E.ile.z0+E.ile.z1+1)*P/2,a=E.t/364|0;np=0;vise=op.c;
+function image(E,t,op){const c=E.mid&&!E.px?E.ile.x0*P-15:(E.ile.x1+1)*P,z1=(E.ile.z1+1)*P,cx=(E.ile.x0+E.ile.x1+1)*P/2,cz=(E.ile.z0+E.ile.z1+1)*P/2,a=E.t/364|0;np=0;vise=op.c;
  if(vu!=E){vu=E;an=a;pro=t+75;file=[];feuA=E.inc?.vrai&&!E.inc.fini?1:0}
  if(a>an){if(a==an+1&&!file.includes("feu"))file.unshift("feu");an=a}
  const f=E.inc?.vrai&&!E.inc.fini?1:0;if(feuA&&!f&&!E.duo?.gaM)file.push("pompe");feuA=f;
@@ -40,7 +40,7 @@ function image(E,t,op){const c=(E.ile.x1+1)*P,z1=(E.ile.z1+1)*P,cx=(E.ile.x0+E.i
  if(ok&&!ev){if(file.length)lance(file.shift(),t,E);else if(t>pro){pro=t+95+Math.random()*75;const L=["avion","baleine","pompe",...(E.bats.some(b=>b.k=="mat"&&b.ok)?["cigogne"]:[])].filter(k=>k!=der&&(k!="pompe"||!E.duo?.gaM));lance(L[Math.random()*L.length|0],t,E)}}
  const e=ev?.k,u=ev?t-ev.t:0,k=ev?u/DUR[e]:0;avion.visible=e=="avion";bal.visible=e=="baleine";pompe.visible=e=="pompe";cig.visible=e=="cigogne";nuit=e=="feu"?ease(lim(u/1.5))*(1-ease(lim((u-DUR.feu+2)/2))):0;
  if(e=="avion"){const d=-62+k*138;avion.position.set(ev.c[0]-3+d*.707,6+Math.sin(t*.8)*.5,ev.c[1]-3-d*.707);avion.rotation.set(Math.sin(t*.9)*.08,.785,0);helice.rotation.x=t*30;const p=bg.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(t*5+p.getX(i)*.7)*.16*(1-(p.getX(i)+9.5)/19));p.needsUpdate=true}
- if(e=="baleine"){const h=u<3?ease(u/3):u<10.5?1:1-ease(lim((u-10.5)/2.5)),X=cx-4+u*.5,Z=z1+15;bal.position.set(c+9-u*.6,-3.9+h*2.75+Math.sin(t*1.3)*.12*h,cz-8+u*.35);bal.rotation.set(0,2.6,u>10.5?-.5*ease(lim((u-10.5)/2)):.1*Math.sin(t*1.3));queue.rotation.z=u>10.5?.7*ease(lim((u-10.5)/1.5)):Math.sin(t*2)*.18;
+ if(e=="baleine"){const h=u<3?ease(u/3):u<10.5?1:1-ease(lim((u-10.5)/2.5)),X=cx-4+u*.5,Z=z1+15;bal.position.set((E.mid?26*P:c+9)-u*.6,-3.9+h*2.75+Math.sin(t*1.3)*.12*h,(E.mid?4:cz-8)+u*.35);bal.rotation.set(0,2.6,u>10.5?-.5*ease(lim((u-10.5)/2)):.1*Math.sin(t*1.3));queue.rotation.z=u>10.5?.7*ease(lim((u-10.5)/1.5)):Math.sin(t*2)*.18;
   for(const d of[3.6,7.4]){const s=u-d;if(s>0&&s<2.6)rep(34,i=>{const q=s-i*.022,A=i*2.4;if(q<0||q>1.7)return;const r=(.5+i%4*.22)*q;point(bal.position.x+Math.cos(A)*r,bal.position.y+1.3+5.2*q-3.4*q*q,bal.position.z+Math.sin(A)*r,BL,1-q*.4)})}}
  if(e=="pompe"){const d=-44+k*96,X=c+7,Z=cz+10-d;pompe.position.set(X,-1.35+Math.sin(t*1.2)*.1,Z);pompe.rotation.set(Math.sin(t)*.03,1.57,Math.sin(t*.8)*.02);if(u>3)for(const[b,s]of[[1.9,1],[-2.4,1]])rep(62,i=>{const q=((t*.9+i/62)%1)*1.75;point(X+2.6*q*s+Math.sin(i*7+t)*.12*q,.9+7.2*q-4.6*q*q,Z-b+Math.cos(i*5)*.22*q,i%3?BL:"#bfe0f2",.65+q*.3)})}
  if(e=="cigogne"){const m=E.bats.find(b=>b.k=="mat"&&b.ok);if(!m)ev=null;else{const mx=(m.x+1)*P,mz=(m.z+1)*P,d=(k-.5)*80,h=5.6+Math.abs(d)*.12+Math.sin(t*2)*.25;cig.position.set(mx+d*.707,h,mz-d*.707);cig.rotation.set(0,.785,0);cig.scale.setScalar(1.25);ai.forEach((o,i)=>{o.rotation.x=(i?-1:1)*Math.sin(t*6)*.6});cig.children[0].visible=true}}

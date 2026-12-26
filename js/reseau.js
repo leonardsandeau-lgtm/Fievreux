@@ -1,6 +1,6 @@
 /* Le réseau : quatre types de flux sur les mêmes allées, et le niveau -1 pour les séparer.
    Les trajets sont calculés sur le vrai plan de l'hôpital. Ce que l'on voit marcher est ce qui est compté. */
-import{SERV,N,PONT,C}from"./donnees.js";import*as M from"./moteur.js";import{conf,effet,apprends}from"./vie.js";
+import{SERV,N,pont,C}from"./donnees.js";import*as M from"./moteur.js";import{conf,effet,apprends}from"./vie.js";
 const AN=364,CELL=12,lim=(x,a,b)=>Math.max(a,Math.min(b,x)),ix=(x,z)=>z*N+x,nb=(n,m)=>`${n} ${m}${n>1?"s":""}`;
 const VOIS=c=>{const x=c%N,z=c/N|0,L=[];if(x<N-1)L.push(c+1);if(x)L.push(c-1);if(z<N-1)L.push(c+N);if(z)L.push(c-N);return L};
 
@@ -37,7 +37,7 @@ rob:{nom:"Base des robots de transport",court:"Robots",c:C.OR,w:2,h:1,cout:640,j
 export const PRIXGAL=45;
 const ss=E=>E.ss??={g:{},r:[],id:1,pat:0};
 export const sous=E=>E.ss||{g:{},r:[],id:1,pat:0};
-export const rampe=E=>ix(PONT,E.ile.z1);
+export const rampe=E=>ix(pont(E),E.ile.z1);
 /* il s'ouvre avec la logistique : pas de sous-sol sans rien à y faire passer */
 export const ouvertSS=E=>vu(E,"logi")||!!E.ss;
 const cles=r=>{const L=[],D=LOC[r.k];for(let j=0;j<D.h;j++)for(let i=0;i<D.w;i++)L.push(ix(r.x+i,r.z+j));return L};
@@ -47,14 +47,14 @@ export const galerieEn=(E,c)=>c==rampe(E)||!!sous(E).g[c];
 function atteint(E){const G=sous(E),vu=new Map([[rampe(E),-1]]),q=[rampe(E)];for(let h=0;h<q.length;h++)for(const v of VOIS(q[h]))if(!vu.has(v)&&G.g[v]&&M.dansIle(E,v%N,v/N|0)){vu.set(v,q[h]);q.push(v)}return vu}
 export const noye=E=>E.ss?.eau>E.t;
 /* l'arrivée d'un service : la première case de galerie sous le bâtiment, son monte-charge */
-function puits(E,A,b){const t=SERV[b.k].t;let m=null,d=1e9;for(let j=0;j<t;j++)for(let i=0;i<t;i++){const c=ix(b.x+i,b.z+j);if(A.has(c)){const e=Math.abs(c%N-PONT)+Math.abs((c/N|0)-E.ile.z1);if(e<d){d=e;m=c}}}return m}
+function puits(E,A,b){const t=SERV[b.k].t;let m=null,d=1e9;for(let j=0;j<t;j++)for(let i=0;i<t;i++){const c=ix(b.x+i,b.z+j);if(A.has(c)){const e=Math.abs(c%N-pont(E))+Math.abs((c/N|0)-E.ile.z1);if(e<d){d=e;m=c}}}return m}
 export function etatSS(E){const A=atteint(E),P={},R={};for(const b of E.bats)if(b.k!="arb"){const c=puits(E,A,b);if(c!=null)P[b.id]=c}for(const r of sous(E).r){let p=null;for(const c of cles(r))for(const v of VOIS(c))if(A.has(v))p??=v;R[r.id]=p}return{A,P,R}}
 export const aLocal=(E,k)=>!noye(E)&&sous(E).r.some(r=>r.k==k&&E.t>=r.f&&(E.net||net(E)).R[r.id]!=null);
 export const relies=E=>Object.keys((E.net||net(E)).P2).length;
 export const permisSS=E=>{const n=relies(E);return Object.keys(LOC).filter(k=>n>=LOC[k].n||sous(E).r.some(r=>r.k==k))};
-export function peutLocal(E,k,x,z){const D=LOC[k],G=sous(E);for(let j=0;j<D.h;j++)for(let i=0;i<D.w;i++){if(!M.dansIle(E,x+i,z+j)||M.caseA(E,x+i,z+j)===5)return 0;const c=ix(x+i,z+j);if(c==rampe(E)||G.g[c]||localEn(E,c))return 0}return 1}
+export function peutLocal(E,k,x,z){const D=LOC[k],G=sous(E);for(let j=0;j<D.h;j++)for(let i=0;i<D.w;i++){if(!M.dansIle(E,x+i,z+j)||M.caseA(E,x+i,z+j)>=5)return 0;const c=ix(x+i,z+j);if(c==rampe(E)||G.g[c]||localEn(E,c))return 0}return 1}
 export function poseLocal(E,k,x,z){const D=LOC[k];if(!peutLocal(E,k,x,z)||!M.peutPayer(E,D.cout))return null;const G=ss(E),r={id:G.id++,k,x,z,d:E.t,f:E.t+D.j};G.r.push(r);E.argent-=D.cout;E.netV=(E.netV||0)+1;return r}
-export function creuse(E,x,z){const c=ix(x,z);if(!M.dansIle(E,x,z)||M.caseA(E,x,z)===5||galerieEn(E,c)||localEn(E,c)||E.argent<PRIXGAL||!VOIS(c).some(v=>galerieEn(E,v)))return 0;ss(E).g[c]=1;E.argent-=PRIXGAL;E.netV=(E.netV||0)+1;return 1}
+export function creuse(E,x,z){const c=ix(x,z);if(!M.dansIle(E,x,z)||M.caseA(E,x,z)>=5||galerieEn(E,c)||localEn(E,c)||E.argent<PRIXGAL||!VOIS(c).some(v=>galerieEn(E,v)))return 0;ss(E).g[c]=1;E.argent-=PRIXGAL;E.netV=(E.netV||0)+1;return 1}
 export function comble(E,x,z){const c=ix(x,z);if(!sous(E).g[c])return 0;delete E.ss.g[c];E.netV=(E.netV||0)+1;return 1}
 export function retire(E,id){const i=sous(E).r.findIndex(r=>r.id==id);if(i<0)return 0;const r=E.ss.r[i];E.ss.r.splice(i,1);E.netV=(E.netV||0)+1;E.argent+=Math.round(LOC[r.k].cout*.03)*10;return 1}
 
