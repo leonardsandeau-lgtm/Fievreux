@@ -516,10 +516,27 @@ Demandes de Léonard après l'avis de Jules (répétitif à partir de l'année 3
 - **Transports et taille de la ville** (règle validée par Léonard) : bourg, route puis bus ; ville moyenne, bus puis tramway ; métropole seulement, métro et station. Le seuil du métro est la population de départ d'une métropole (150 000 habitants seul, 270 000 à deux). Une ville moyenne peut y parvenir après une dizaine d'années : les changements de rang et les tramways attirent des habitants. Une partie qui a déjà un métro le garde.
 - Le port d'un bourg est un port de pêche ; les portiques à conteneurs apparaissent à partir de la ville moyenne. Pas de grande roue à la campagne.
 
-## 66. Les scènes filmées (version 7, en cours)
+## 66. Les scènes filmées (version 7)
 
 - `js/films.js` : trente-huit scènes inventées et plausibles (accord de Léonard), dont douze entre pompiers, SAMU et urgences. Ajouter une scène : un objet dans FILMS, rien d'autre.
 - `js/cinema.js` : trois plans qui se suivent et un quatrième après la réponse. Visages, heure et météo tirés au sort par partie. Aucune scène ne revient dans une même partie. Une réplique qui commence par « ^ » sort de l'objet (le perroquet).
 - Les histoires continuent après l'année 5 quand on joue à deux ; une carte sur deux environ est maintenant une scène.
 - Mesure (`MESURE=1 node essais/duel.mjs`) : cartes jamais vues, 38, 30, 22, 20 puis 20 par an en années 1 à 5 (avant : 36, puis 17 en année 3).
 - Dénutrition : 30 % des personnes hospitalisées, ministère de la Santé, page de la semaine nationale de la dénutrition.
+
+## 67. Négocier, promettre, ruser (version 7)
+
+- `js/table.js` : la table de négociation. Chacun compose ce qu'il donne et ce qu'il demande (argent, prêt, soignants, équipe prêtée, quartier, terrain nu, oubli d'une preuve, fermeture d'une maternité, promesses, service dû), et l'autre signe, corrige la feuille ou refuse. « Dernière offre » ferme la table quarante jours en cas de refus.
+- Une promesse rompue coûte 200 000 €, des confiances et quatre points ; une promesse tenue rapporte un point. « Aucun coup » n'est rompue par un coup secret que s'il est découvert.
+- Celui qui donne un terrain décide seul du moment où il change de mains, l'autre le reçoit par message : les deux cartes restent d'accord.
+- `js/ruses.js` : quatre coups à plusieurs temps. Statue (se renvoie, de plus en plus cher), agent dormant (mûrit six mois ; parade : le grand ménage), faux dossier (piège le prochain coup secret), pari (l'autre peut le faire perdre en améliorant son attente).
+- `js/situations.js` : quatorze situations de plus, chacune filmée. Vingt-huit en tout : la première revient en année 5.
+
+## 68. Les naissances de la ville (version 7)
+
+- Idée de Léonard. `js/berceau.js` : naissances par an selon les logements des hauts, la proximité d'une maternité, les emplois, les transports, le territoire et la baisse nationale. L'installation des familles suit avec environ trois ans de retard.
+- L'effet direct d'une maternité (2 %) est un réglage, dit comme tel : aucune étude trouvée ne le prouve.
+- À deux : une maternité dans une ville moyenne compte environ 410 naissances par an, deux en comptent environ 260 chacune, sous le seuil de 300. L'ARS écrit, de plus en plus sèchement, et ne ferme jamais elle-même.
+- Fermeture : confiance en baisse, puis naissances en route. Seul, une maternité isolée garde son autorisation (R. 6123-50).
+- Aire de jeux puis écoles apparaissent dans la ville (js/cite.js).
+- Source : DREES, Études et Résultats n° 1201, 2021, reprise par Vie publique : 717 maternités en 2000, 496 en 2017.

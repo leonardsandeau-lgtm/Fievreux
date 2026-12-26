@@ -1,10 +1,11 @@
 /* La table de négociation : les deux joueurs composent eux-mêmes un accord, se répondent, promettent, empruntent, et tiennent parole ou non.
    Règles et écran. Une seule négociation à la fois. L'accord vaut dès que l'un accepte ce que l'autre a écrit. Montants, durées et effets : réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as LO from"./lots.js";import{QUARTIERS}from"./mairie.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as LO from"./lots.js";import*as BE from"./berceau.js";import*as VI from"./ville.js";import{QUARTIERS}from"./mairie.js";
 const D=E=>E.duo,min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`,lui=E=>D(E)?.lui||"L'autre hôpital",KQ=Object.keys(QUARTIERS);
 let O=null;export const relie=o=>O=o;
 const LONG=28,PERIME=45,REPOS=40,TAUX=.1,AMENDE=200;
 export const engs=E=>D(E).eng??=[];
+const matO=E=>E.bats.find(b=>b.k=="mat"&&b.ok&&!b.som&&!b.ch);
 const nus=E=>LO.LOTS.filter(l=>LO.cessible(E,l.id)).map(l=>l.id),siens=E=>LO.LOTS.filter(l=>LO.demandable(E,l.id)).map(l=>l.id),preuve=E=>D(E).af.find(a=>a.pr&&!a.fin);
 /* t : le titre. n : les choix. x : ce que l'on lit dans l'accord. ok : celui qui donne le peut-il ? don, prend : l'effet chez l'un et chez l'autre */
 export const CL={
@@ -15,6 +16,7 @@ ren:{t:"Une équipe prêtée",n:()=>[1],l:()=>"4 mois",x:()=>"une équipe prêt�
 qua:{t:"Le soutien d'un quartier",n:()=>KQ,l:k=>QUARTIERS[k].t,x:k=>`le soutien d'un quartier, ${min(QUARTIERS[k].t)}`,ok:()=>1,don:(E,k)=>{const q=D(E).q??={};q[k]=Math.max(-20,(q[k]||0)-10)},prend:(E,k)=>{const q=D(E).q??={};q[k]=Math.min(60,(q[k]||0)+14)},e:["Soutien −10","Soutien +14"]},
 ter:{t:"Un terrain nu",n:(E,moi)=>moi?nus(E):siens(E),l:i=>LO.LOTS[i].nom,x:i=>`un terrain : ${min(LO.LOTS[i].nom)}`,ok:(E,i)=>LO.cessible(E,+i),don:(E,i)=>LO.cede(E,+i),prend:()=>{}},
 sil:{t:"L'oubli d'une preuve",n:(E,moi)=>moi?preuve(E)?[1]:[]:D(E).vus||(D(E).pris||0)>E.t-364?[1]:[],l:()=>"Une affaire",x:()=>"l'oubli d'une affaire déjà prouvée",ok:E=>!!preuve(E),don:E=>{const a=preuve(E);if(a)a.fin="Oubliée, comme convenu."},prend:()=>{}},
+fer:{t:"Fermer sa maternité",n:(E,moi)=>(moi?matO(E):E.duo&&BE.ouverte(E,1-VI.site(E)))?[1]:[],l:()=>"Mise en sommeil",x:()=>"la fermeture de la maternité de celui qui donne",ok:E=>!!matO(E),don:E=>{const b=matO(E);if(b)M.dort(E,b)},prend:()=>{}},
 paix:{p:182,t:"Promettre : aucun coup",n:()=>[1],l:()=>"6 mois",x:()=>"la promesse de ne préparer aucun coup pendant six mois"},
 stop:{p:273,t:"Promettre : aucun terrain",n:()=>[1],l:()=>"9 mois",x:()=>"la promesse de n'acheter aucun terrain pendant neuf mois"},
 aide:{p:546,t:"Promettre : du renfort",n:()=>[1],l:()=>"Prochaine catastrophe",x:()=>"la promesse d'envoyer du renfort à la prochaine catastrophe commune"},
@@ -86,7 +88,7 @@ const col=(E,c,titre)=>`<div class="tb${c}"><h3>${titre}</h3>${Object.entries(CL
 const ENG={paix:"Aucun coup",stop:"Aucun terrain",aide:"Du renfort à la prochaine catastrophe",ser:"Un service",pret:"Un prêt"};
 export function ecran(E,n){const d=D(E),g=d.neg,no=empeche(E),L=engs(E),ser=L.find(e=>e.c=="ser"&&e.de=="l"&&!e.at);
  return`${g?.de=="l"?`<div class="feu"><h3>${n} propose</h3><p><b>Vous recevez</b><br>${dit(g.r)}</p><p><b>Vous donnez</b><br>${dit(g.g)}</p>${g.der?"<p><b>Dernière offre.</b></p>":""}<button class="bt" data-du="tb:ok" ${peut(E,g.g)?"":"disabled"}>Signer</button>${g.der?"":'<button class="bt" data-du="tb:corr">Modifier sa feuille</button>'}<button class="bt g" data-du="tb:non">Refuser</button></div>`:""}
- ${g?.de=="m"?`<p class="gr"><b>${n} lit votre proposition.</b> Vous donnez : ${dit(g.g)}. Vous recevez : ${dit(g.r)}.</p>`:ferme(E)?`<p class="gr">${no}</p>`:`<div class="tb">${col(E,"g","Je donne")}${col(E,"r","Je demande")}</div><button class="co3" data-du="tb:der" aria-pressed="${!!br.der}"><strong>Écrire « dernière offre »</strong><b>${br.der?"Oui":"Non"}</b><span>Il ne pourra plus négocier. S'il refuse, personne ne revient à table pendant ${REPOS} jours.</span></button><button class="bt" data-du="tb:env" ${no?"disabled":""}>Envoyer à ${n}<small>${no||`Vous donnez : ${dit(br.g)}. Vous demandez : ${dit(br.r)}.`}</small></button>`}
+ ${g?.de=="m"?`<p class="gr"><b>${n} lit votre proposition.</b> Vous donnez : ${dit(g.g)}. Vous recevez : ${dit(g.r)}.</p>`:ferme(E)?`<p class="gr">${no}</p>`:`<button class="bt" data-du="tb:env" ${no?"disabled":""}>Envoyer à ${n}<small>${no||`Vous donnez : ${dit(br.g)}. Vous demandez : ${dit(br.r)}.`}</small></button><div class="tb">${col(E,"g","Je donne")}${col(E,"r","Je demande")}</div><button class="co3" data-du="tb:der" aria-pressed="${!!br.der}"><strong>Écrire « dernière offre »</strong><b>${br.der?"Oui":"Non"}</b><span>Il ne pourra plus négocier. S'il refuse, personne ne revient à table pendant ${REPOS} jours.</span></button>`}
  ${L.length?`<h3>Paroles données</h3><dl class="cq">${L.map(e=>`<dt>${e.de=="m"?"Vous":n} : ${min(ENG[e.c])}${e.v?` de ${e0(e.v)}`:""}</dt><dd>${e.f>E.t?jrs(e.f-E.t):"échu"}</dd>${e.c=="pret"&&e.de=="l"?`<dt><button class="bt" data-du="tb:eff:${e.i}">Effacer sa dette<small>Confiance des habitants +4, un point au classement.</small></button></dt><dd></dd>`:""}`).join("")}</dl>`:""}
  ${ser?`<h3>Réclamer le service</h3>${Object.entries(SERVICE).map(([k,s])=>`<button class="bt" data-du="tb:app:${k}">${s[0]}</button>`).join("")}`:""}`}
 export function geste(E,s){const[,a,k,v]=s.split(":");if(a=="g"||a=="r"){choisit(a,k,v);return 0}if(a=="der"){br.der=br.der?0:1;return 0}if(a=="corr"){corrige(E);return 0}return(a=="env"?envoie(E):a=="ok"?accepte(E):a=="non"?refuse(E):a=="app"?reclame(E,k):a=="eff"?efface(E,k):null)||null}

@@ -1,6 +1,6 @@
 /* L'écran Politique : qui vous soutient, qui vous combat, ce qui se vote et ce qui se négocie.
    Il lit politique.js et transmet les gestes. Chaque bouton porte data-po="geste:argument". */
-import{SERV}from"./donnees.js";import*as P from"./politique.js";import*as R0 from"./rapport.js";import{SYND,GENS,LIENS,CAMPS,DOSSIERS,SERVICES,TRAITS_CHEF,PARTICIPATION,SOURCE_ELECTIONS,qui as leQui}from"./gens.js";
+import*as RV from"./rivaux.js";import{SERV}from"./donnees.js";import*as P from"./politique.js";import*as R0 from"./rapport.js";import{SYND,GENS,LIENS,CAMPS,DOSSIERS,SERVICES,TRAITS_CHEF,PARTICIPATION,SOURCE_ELECTIONS,qui as leQui}from"./gens.js";
 import{tetes,portrait,vignette,picto}from"./vignettes.js";import{estFilm,projette}from"./cinema.js";import{image}from"./histoires.js";
 const J="#f0b91e",R="#c22d25",VE="#197754",N="#152a63",GR="#8d8b85",cap=s=>s[0].toUpperCase()+s.slice(1),n1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
 const mot=r=>r>=72?"Allié":r>=60?"Bien disposé":r>28?r>=42?"Neutre":"Méfiant":"Adversaire",teint=r=>r>=60?VE:r>=42?GR:r>28?"#d06a12":R,hum=r=>r>=66?"gai":r<=28?"dur":r<42?"inquiet":"neutre";
@@ -76,7 +76,7 @@ function duo(E,b){if(SERV[b.k].g!="soin"||!b.ok||!SERV[b.k].M)return"";const{m,c
  return`<section class="duo"><h3>${e<35?"Ils ne se parlent plus":e>70?"Un duo solide":"Ceux qui dirigent"}</h3>${un(m,m.f?"Cheffe de service":"Chef de service")}${un(c,"Cadre de santé")}<p>${[b.chF?`Fatigue visée ${b.chF>0?"+":"−"}${n1(Math.abs(b.chF))}`:"",Math.abs((b.chL||1)-1)>.002?`séjours ${b.chL<1?"−":"+"}${n1(Math.abs(b.chL-1)*100)} %`:""].filter(Boolean).join(", ")||"Aucun effet particulier"}.</p>${e<70?bt("duo:"+b.id,"Les réunir, porte fermée",p.ag<1?"Votre agenda est plein.":"Une demi-journée.",p.ag>=1):""}${bt("chef:"+b.id,"Changer les responsables","40 000 €. L'équipe se fatigue le temps du tuilage.",E.argent>=40)}</section>`}
 
 /* ---------- l'image et le texte d'une décision */
-const imageDe=(E,c,fin)=>{if(estFilm(c.k))return projette(E,c.k,fin);const k=c.k.replace(/^h:/,""),i=c.k.startsWith("h:")?image(k):null;return vignette(k,i)};
+const imageDe=(E,c,fin)=>{if(c.k=="duo_sit"&&E.duo){const s="s:"+RV.sujet(E);if(estFilm(s))return projette(E,s,fin)}if(estFilm(c.k))return projette(E,c.k,fin);const k=c.k.replace(/^h:/,""),i=c.k.startsWith("h:")?image(k):null;return vignette(k,i)};
 
 /* ---------- les gestes. Rend le message à dire, ou "" */
 function geste(E,s){const[a,x,y]=s.split(":"),p=P.pol(E),b=()=>E.bats.find(z=>z.id==+x);switch(a){

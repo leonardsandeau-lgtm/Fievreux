@@ -1,6 +1,6 @@
 /* Le sel de la partie à deux : situations communes, défis, retournements, aide liée à l'écart, gages.
    Tout est inventé pour s'amuser. Aucun coup ne vise un patient. Une phrase dit ce qui arrive, une autre ce que l'on peut faire. */
-import*as M from"./moteur.js";import*as V from"./vie.js";
+import{nouvelles}from"./situations.js";import*as M from"./moteur.js";import*as V from"./vie.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`;
 let O=null;/* duo.js donne ici ses outils : envoi, dit, note, score */
 export const relie=o=>O=o;
@@ -72,6 +72,7 @@ coffre:{t:"Un coffre entre les deux îles",txt:E=>"Un pêcheur a vu un coffre au
 SIT.elec={hors:1,t:"Les élections municipales",txt:E=>"Trois candidats, et chacun vous a promis un hôpital plus beau. Votre soutien discret pèse lourd.",c:[
  ["Solange Kerbrat, « Tout pour le port »","Favorite. Si elle gagne avec vous : 200 000 €."],["Aimé Tromeur, « La santé d'abord »","Outsider. S'il gagne avec vous : 350 000 €."],["Le chat du port","Candidat sérieux selon les sondages. S'il gagne avec vous : 500 000 €, et 2 points au classement."]],
  res(E,a,b,A,B,g){const w=[4,2.6,1.2];for(const z of[a,b])if(z>=0)w[z]+=2.2;let r=g("el")*(w[0]+w[1]+w[2]),k=0;while(k<2&&(r-=w[k])>0)k++;const N=["Solange Kerbrat est élue","Aimé Tromeur est élu","Le chat du port est élu"][k],m=[200,350,500][k]/(a==b?2:1);if(a!=k)return`${N}.${b==k?` ${L(E)} avait misé dessus, et sourit beaucoup.`:" Personne ne l'avait vu venir."} Le nouveau conseil vous salue poliment.`;paye(E,-m);usa(E,2);if(k==2)points(E,a==b?1:2);return`${N}, avec votre soutien${a==b?`, et celui de ${L(E)}. La somme est partagée`:""} : ${e0(m)}.${k==2?" Son premier arrêté porte sur le saumon.":""}`}};
+Object.assign(SIT,nouvelles({paye,usa,soi,tut,fat,faute,points,prive,L,H,D,e0}));
 const CLES=Object.keys(SIT).filter(k=>!SIT[k].hors);
 /* l'ordre des situations est tiré une fois, le même pour les deux : aucune ne revient avant que toutes soient passées */
 const pioche=(E,n)=>{if(n%14==11)return"elec";const r=Math.floor(n/CLES.length),L=CLES.map((k,i)=>[V.de1(E,"st"+r+"_"+i),k]).sort((a,b)=>a[0]-b[0]);return L[n%CLES.length][1]};

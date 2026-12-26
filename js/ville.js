@@ -2,7 +2,7 @@
    Rien n'est tiré au hasard ici : la ville se recalcule entièrement à partir du territoire de départ, du grain de la partie et des décisions prises (E.vi.X).
    Deux ordinateurs qui ont les mêmes décisions voient donc la même ville, et une partie commencée avant cette règle retrouve la sienne.
    Populations, seuils, prix et effets : réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as BA from"./bassin.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as BA from"./bassin.js";import*as BE from"./berceau.js";
 const AN=364,lim=(x,a,b)=>Math.max(a,Math.min(b,x)),jour=E=>Math.floor(E.t),min=t=>t.replace(/^./,c=>c.toLowerCase());
 
 /* ---------- le territoire de départ. n : maisons déjà là, an : croissance par an, b : îlots bâtis par an, lv : transport au premier jour */
@@ -40,8 +40,9 @@ const CA=new WeakMap;
 /* une décision n'est inscrite qu'une fois, même si les deux ordinateurs l'envoient */
 const cle=x=>[x.k,x.s,x.k=="plan"?x.an:x.n].join(":");
 function inscrit(E,x){const L=vi(E).X;if(L.some(z=>cle(z)==cle(x)))return 0;L.push(x);L.sort((a,b)=>a.j-b.j||(cle(a)<cle(b)?-1:1));CA.delete(E);return 1}
+export const ajoute=inscrit;
 /* à deux, le résumé de l'autre apporte ses décisions ; elles n'agissent sur les îlots que dix jours plus tard */
-export function accorde(E,v){if(!v||!Array.isArray(v.X))return;for(const x of v.X)if(x&&["plan","ligne","rang"].includes(x.k)&&Number.isFinite(x.j))inscrit(E,x)}
+export function accorde(E,v){if(!v||!Array.isArray(v.X))return;for(const x of v.X)if(x&&["plan","ligne","rang","mat"].includes(x.k)&&Number.isFinite(x.j))inscrit(E,x)}
 const X=(E,k,j=1e9)=>etat0(E).X.filter(x=>x.k==k&&x.j<=j);
 
 /* ---------- les lignes */
@@ -75,7 +76,7 @@ export function ilots(E){const T=ter(E),pas=AN/T.b,j=jour(E),nR=X(E,"rang",j-12)
 export const compte=E=>{const c=Object.fromEntries(KQ.map(k=>[k,0]));for(const z of ilots(E))c[z.q]++;return c};
 
 /* ---------- les effets */
-export function modifs(E){const m=[...ter(E).m],L=LIGNES[niv(E)],c=compte(E);m.push(["rec",L.rec]);if(!E.duo)m.push(["vague",L.va],["prog",L.va],["vague",1+.01*X(E,"rang",E.t).length]);for(const k of KQ)if(c[k])m.push(...QU[k].m(Math.min(c[k],20)));return m.map(([cle,v])=>({cle,v}))}
+export function modifs(E){const m=[...ter(E).m],L=LIGNES[niv(E)],c=compte(E);m.push(["rec",L.rec]);if(!E.duo)m.push(["vague",L.va],["prog",L.va],["vague",1+.01*X(E,"rang",E.t).length]);for(const k of KQ)if(c[k])m.push(...QU[k].m(Math.min(c[k],20)));return[...m.map(([cle,v])=>({cle,v})),...BE.modifs(E)]}
 /* à deux, les habitants vont plus volontiers à l'hôpital le mieux desservi, et à celui qui est près de chez eux */
 export function envie(E,autre){const s=autre?1-site(E):site(E),c=compte(E),p=KQ.reduce((t,k)=>t+Math.min(c[k],20)*((s?1-QU[k].w:QU[k].w)-.5),0);return LIGNES[niv(E,s)].va**2*(1+lim(p*.012,-.12,.12))}
 export const voitures=E=>LIGNES[niv(E)].pk;
@@ -89,18 +90,18 @@ export const lignesDe=E=>X(E,"ligne");
 export function demande(E){const n=suivante(E);if(E.duo||!n||travaux(E)||manque(E))return null;M.investit(E,null,LIGNES[n].c,`Participation : ${LIGNES[n].u}`);ouvreLigne(E,0,jour(E));return`Le conseil municipal vote la ligne. ${LIGNES[n].t} arrivera dans ${Math.round(LIGNES[n].j/7)} semaines.`}
 
 /* ---------- une fois par jour */
-export function passe(E){vi(E);const j=jour(E),an=M.annee(E),q=j%AN,f=E.fait;
+export function passe(E){vi(E);BE.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,f=E.fait;
  if(q>=JP&&q<JP+20&&!f["vp"+an]&&!E.nuit&&!E.noir&&!E.inc&&!(E.termine&&!E.duo)){f["vp"+an]=1;V.pose(E,"vi_plan")}
  for(const s of[0,1]){if(s&&!E.duo)break;for(const x of X(E,"ligne"))if(x.s==s&&x.f<=j&&!f["vl"+s+x.n]){f["vl"+s+x.n]=1;const moi=s==site(E);E.ev.push(["dit",moi?`${LIGNES[x.n].t} s'arrête devant l'hôpital. ${gain(x.n)}`:`${LIGNES[x.n].t} s'arrête chez ${E.duo.lui}.`]);if(moi)V.apprends(E,"mobilite")}}
  /* l'hôpital change de rang : des familles s'installent près de lui */
  const r=E.rang||0;if(vi(E).r==null)vi(E).r=r;else if(r>vi(E).r){vi(E).r=r;inscrit(E,{k:"rang",s:site(E),n:r,j})}}
 export const gain=n=>n==1?"Les candidats viennent plus facilement.":`${Math.round((LIGNES[n].rec-1)*100)} % de candidats en plus, et moins de voitures à garer.`;
-export const CARTE={vi_plan:{t:"Où la ville doit-elle grandir ?",j:21,d:0,txt:E=>`${habitants(E).toLocaleString("fr")} habitants, et des logements à construire. La mairie demande l'avis de l'hôpital pour l'année qui vient.${E.duo?` ${E.duo.lui} répond aussi. En cas de désaccord, le quartier où l'hôpital est le mieux soutenu l'emporte.`:""}`,
+export const CARTE={...BE.CARTE,vi_plan:{t:"Où la ville doit-elle grandir ?",j:21,d:0,txt:E=>`${habitants(E).toLocaleString("fr")} habitants, et des logements à construire. La mairie demande l'avis de l'hôpital pour l'année qui vient.${E.duo?` ${E.duo.lui} répond aussi. En cas de désaccord, le quartier où l'hôpital est le mieux soutenu l'emporte.`:""}`,
  c:[0,1,2].map(i=>({t:E=>{const k=offre(E)[i];return`${QU[k].t} : ${min(QU[k].x)}`},e:E=>QU[offre(E)[i]].e,f:E=>{const an=M.annee(E),q=offre(E,an)[i];inscrit(E,{k:"plan",an,s:site(E),q,su:Math.round((E.duo?.q?.[q]||0)*10)/10,j:(an-1)*AN+JP});return E.duo?`Votre avis est transmis : ${min(QU[q].t)}. Les grues bougent dans quelques semaines.`:`Le plan est voté. Les nouveaux îlots se bâtiront surtout ici : ${min(QU[q].t)}.`}}))}};
-export const SAVOIR={mobilite:["Qui paie les transports en commun","Les employeurs publics et privés d'au moins 11 salariés paient le versement mobilité là où la collectivité l'a institué. Il finance les transports en commun. Un hôpital y contribue donc par les salaires qu'il verse. Dans le jeu, il ajoute une participation pour chaque ligne ; prix, délais et effets sont des réglages.","Ministère de l'Économie, Le versement mobilité, page du 22 juin 2026"]};
+export const SAVOIR={...BE.SAVOIR,mobilite:["Qui paie les transports en commun","Les employeurs publics et privés d'au moins 11 salariés paient le versement mobilité là où la collectivité l'a institué. Il finance les transports en commun. Un hôpital y contribue donc par les salaires qu'il verse. Dans le jeu, il ajoute une participation pour chaque ligne ; prix, délais et effets sont des réglages.","Ministère de l'Économie, Le versement mobilité, page du 22 juin 2026"]};
 
 /* ---------- ce que la carte dessine */
-export const vue=E=>{const c=compte(E),duo=!!E.mid,S=duo?[0,1]:[0];return{ter:etat0(E).ter,duo,c,neuf:ilots(E).filter(z=>z.j>E.t-21).map(z=>z.q),n:ter(E).n,g:E.grain||1,tv:taille(E),lv:S.map(s=>niv(E,s)),tr:S.map(s=>travaux(E,s)?.n||0),moi:site(E)}};
+export const vue=E=>{const c=compte(E),duo=!!E.mid,S=duo?[0,1]:[0];return{ter:etat0(E).ter,duo,c,neuf:ilots(E).filter(z=>z.j>E.t-21).map(z=>z.q),n:ter(E).n,g:E.grain||1,tv:taille(E),ec:BE.ecoles(E),lv:S.map(s=>niv(E,s)),tr:S.map(s=>travaux(E,s)?.n||0),moi:site(E)}};
 
 /* le choix du territoire, avant une nouvelle partie */
 export const choix=(k,t="Votre territoire")=>`<h2>${t}</h2><div class="sg te">${Object.entries(TER).map(([z,x])=>`<button data-te="${z}" aria-pressed="${z==k}">${x.t}</button>`).join("")}</div><p id="tex">${TER[k].x}</p>`;
@@ -113,5 +114,5 @@ function dessin(E){const c=compte(E),T=ter(E),S=E.duo?[0,1]:[0],px=s=>S.length>1
  ${S.map(s=>{const v=niv(E,s),tr=travaux(E,s),X=px(s),C=["#8d8b85","#f0b91e","#197754","#c22d25"];return`<path d="M${X} 146V74" stroke="${C[v]}" stroke-width="${v?14:6}" fill="none"/>${tr?`<path d="M${X+16} 146V74" stroke="${C[tr.n]}" stroke-width="8" stroke-dasharray="8 8" fill="none"/>`:""}<rect x="${X-125}" y="14" width="250" height="60" fill="${E.duo?s==site(E)?"#23479a":"#c22d25":"#152a63"}"/><text x="${X}" y="38" text-anchor="middle" fill="#fff" class="nn">${h(nom(E,s))}</text><text x="${X}" y="60" text-anchor="middle" fill="#fff">${LIGNES[v].t}</text>`}).join("")}</svg>`}
 export function ecran(E,eur,mairie=""){const n=suivante(E),L=n&&LIGNES[n],t=travaux(E),v=LIGNES[niv(E)],c=compte(E),an=M.annee(E),p=plan(E,E.t%AN>=EFF?an:an-1),neuf=KQ.filter(k=>c[k]).sort((a,b)=>c[b]-c[a]),sem=x=>{const s=Math.max(1,Math.ceil(x/7));return`${s} semaine${s>1?"s":""}`};
  return`<div class="g2 gf pf"><div><section class="pan"><h2>${habitants(E).toLocaleString("fr")} habitants dans la ville et les communes voisines</h2>${dessin(E)}<p>En jaune, les îlots bâtis depuis votre arrivée.${p?` La ville grandit surtout ici : <b>${min(QU[p].t)}</b>.`:""}</p></section>
- ${neuf.length?`<section class="pan"><h2>Ce que ces habitants changent pour vous</h2><dl class="cq">${neuf.map(k=>`<dt><b>${QU[k].t}</b>, ${c[k]} ${c[k]>1?"îlots":"îlot"}. ${QU[k].e}</dt><dd></dd>`).join("")}</dl></section>`:""}</div>
+ ${neuf.length?`<section class="pan"><h2>Ce que ces habitants changent pour vous</h2><dl class="cq">${neuf.map(k=>`<dt><b>${QU[k].t}</b>, ${c[k]} ${c[k]>1?"îlots":"îlot"}. ${QU[k].e}</dt><dd></dd>`).join("")}</dl></section>`:""}${BE.ecran(E)}</div>
  <section class="pan du"><h2>${v.t}</h2>${t?`<p class="gr"><b>${LIGNES[t.n].t} : travaux, encore ${sem(t.f-E.t)}.</b></p>`:!n?"<p>Votre hôpital a la meilleure desserte possible.</p>":`<div class="co3"><strong>Ensuite : ${min(L.t)}</strong>${E.duo?"":`<b>${eur(L.c)}</b>`}<span>${n==1?"Dans le jeu, 4 % de candidats en plus et moins de voitures à garer.":`Dans le jeu, ${Math.round((L.rec/v.rec-1)*100)} % de candidats en plus, ${E.duo?"des habitants qui vous choisissent plus souvent":`${Math.round((L.va/v.va-1)*100)} % de patients en plus`}, et moins de voitures à garer.`} ${Math.round(L.j/7)} semaines de travaux.</span>${manque(E)&&!(E.duo&&habitants(E)>=seuil(E,n))?`<em>${manque(E)}</em>`:""}</div>${E.duo?"":`<button class="bt" data-vi="ligne" ${manque(E)?"disabled":""}>Demander la ligne à la mairie</button>`}`}${mairie}</section></div>`}
