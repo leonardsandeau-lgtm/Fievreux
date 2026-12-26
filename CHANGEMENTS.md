@@ -181,3 +181,13 @@ joueur automatique attentif (graines 3, 7 et 9) toujours bénéficiaire en anné
 - Circuit assis : un box converti porte trois fauteuils, pour les niveaux 4 et 5 et une partie du niveau 3. Réglage dans l'écran Flux, visible dans la fiche et à l'intérieur des urgences.
 - Répartition obtenue après cinq ans simulés : environ 11 % de niveaux 1 et 2, 36 % de niveau 3, 53 % de niveaux 4 et 5 (DREES 2023 : 11, 38 et 51 %).
 - Cinq emplacements de sauvegarde nommés (`js/parties.js`, touche S), une partie automatique séparée, et la partie d'avant le dernier changement.
+
+## 24. Quatre flux et le niveau -1 (26 décembre 2026)
+
+- `reseau.js` calcule chaque semaine les trajets des patients, des soignants, du public et de la logistique sur le vrai plan. Un trajet évite les allées déjà pleines : une seconde allée en parallèle sert à quelque chose. Les passants de la carte suivent ces trajets.
+- Un type apparaît quand l'hôpital grandit (4, 6 et 7 services), à trois semaines d'écart au moins. Ses effets ne commencent qu'à ce moment.
+- Conséquences : allée pleine, tout le monde ralentit ; soignants, fatigue ; public, confiance des usagers ; logistique, durée des séjours et événements indésirables. Réglages : heures de visite, heures de livraison, armoires remplies.
+- Carte : vue « Flux », les bâtiments s'abaissent et les rubans apparaissent (`trafic.js`). Écran Flux : un onglet et un plan par type (`plans.js`).
+- Niveau -1 (`sous.js`, touche N) : galeries creusées case par case depuis la rampe, onze locaux, un monte-charge par service relié. Le quai fait descendre les chariots, les vestiaires font descendre les équipes, les brancards descendent si vous le décidez. Sans pompes, une tempête l'inonde.
+- `node essais/sousSol.mjs partie.json` compare un an avec et sans. Sur deux parties : fatigue en baisse de 5 points avec le quai et les vestiaires, plus aucune ou presque aucune allée pleine, travaux de 3 M€ environ.
+- Équilibre : joueur attentif, graines 3, 5, 7 et 9, bénéficiaire en année 5, 4 ou 5 points sur 5.

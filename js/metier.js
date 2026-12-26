@@ -1,7 +1,7 @@
 /* Le métier : les équipes, la qualité, les crises et les réglages durables. Tout part de l'état réel de l'hôpital.
    À 100 % et sans réglage, rien ne change : c'est le point neutre de l'équilibre. */
 import{SERV,SAL}from"./donnees.js";import*as M from"./moteur.js";
-import{effet,conf,pose,apprends,de1}from"./vie.js";
+import{effet,conf,pose,apprends,de1}from"./vie.js";import{aLocal}from"./reseau.js";
 const AN=364,lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,min=s=>s.replace(/^./,c=>c.toLowerCase());
 const B=(E,k)=>E.bats.filter(b=>b.k==k&&b.ok),soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok),lits=E=>soin(E).filter(b=>!["urg","hdj","dia"].includes(b.k));
 const masse=E=>E.bats.reduce((s,b)=>s+b.s*SAL.S+b.m*SAL.M,0);
@@ -122,7 +122,7 @@ tempete:{t:"La tempête ferme le pont",j:1,d:2,crise:1,avant:E=>{E.pontF=E.t+(ex
  {t:"Loger les équipes sur place et organiser des quarts",e:"60 000 €. Repas, lits de camp, repos compensateurs.",f:E=>{M.verse(E,-60);effet(E,"fat",5,8);conf(E,"soi",5);return"Le self reste ouvert la nuit. Quelqu'un a retrouvé une guitare."}},
  {t:"Faire venir la relève par bateau",e:"140 000 €. Équipes fraîches, et deux patients graves évacués.",f:E=>{M.verse(E,-140);effet(E,"fat",2,8);return"Trois rotations entre deux grains. Le capitaine n'en fera pas une quatrième."}},
  {t:"Demander à chacun de rester",e:"",f:E=>{effet(E,"fat",14,20);soin(E).forEach(b=>b.fat+=9);conf(E,"soi",-5);return"Tout le monde est resté. Certains ont travaillé trente heures."}}]},
-coupure:{t:"Plus d'électricité sur l'île",j:1,d:1,crise:1,avant:E=>{E.elec=E.t+3;for(const b of E.bats)if(["bloc","ima","lab","dia"].includes(b.k)&&b.ok&&!b.hs){b.hs=E.t+(exo(E,"elec")?1.5:3);b.hsT="sans courant"}},txt:E=>`Le câble sous le pont a lâché. Le groupe électrogène ${exo(E,"elec")?"démarre au premier essai":L(E,"et")<85?"tousse, puis tient à moitié":"démarre"}. Il ne peut pas tout alimenter.`,c:[
+coupure:{t:"Plus d'électricité sur l'île",j:1,d:1,crise:1,avant:E=>{E.elec=E.t+3;for(const b of E.bats)if(["bloc","ima","lab","dia"].includes(b.k)&&b.ok&&!b.hs){b.hs=E.t+(exo(E,"elec")?1.5:3)*(aLocal(E,"ele")?.5:1);b.hsT="sans courant"}},txt:E=>`Le câble sous le pont a lâché. Le groupe électrogène ${exo(E,"elec")?"démarre au premier essai":L(E,"et")<85?"tousse, puis tient à moitié":"démarre"}. Il ne peut pas tout alimenter.`,c:[
  {t:"Louer un second groupe",e:"110 000 €. Le plateau technique repart demain.",f:E=>{M.verse(E,-110);for(const b of E.bats)if(b.hsT=="sans courant")b.hs=E.t+1;return"Le camion est passé juste avant la nuit."}},
  {t:"Garder le courant pour les lits, arrêter le plateau",e:"Bloc, imagerie et laboratoire à moitié pendant trois jours.",f:E=>{if(B(E,"bloc").length)E.stopProg=E.t+4;return"Les opérations programmées sont reportées. Les respirateurs n'ont jamais cessé."}}]},
 epidemie:{t:"Sept malades au même étage",j:3,d:2,crise:1,avant:E=>{const b=[...lits(E)].filter(b=>M.actif(E,b)).sort((a,c)=>(c.oc||0)-(a.oc||0))[0];E.epB=b.id},txt:E=>{const b=E.bats.find(z=>z.id==E.epB);return`Vomissements ${b?SERV[b.k].de:""} depuis hier soir. Sept patients, deux aides-soignantes. L'équipe d'hygiène demande une décision avant midi.`},c:[
