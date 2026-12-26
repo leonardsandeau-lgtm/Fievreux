@@ -229,10 +229,14 @@ export const attrait=E=>.6+.8*E.conf.usa/100;
 export const part=E=>attrait(E)/1.75*(E.voisinFerme?1.14:1);
 /* la ville grandit et vieillit : réglage du jeu, qui oblige à revoir les capacités jusqu'au départ */
 export const croit=E=>1+.025*E.t/AN,vieillit=E=>1+.09*E.t/AN;
-export const demande=E=>25*E.pop*croit(E)*attrait(E)*(E.m?.ete&&[6,7].includes(mois(E))?E.m.ete:1)*SAISON[mois(E)]*(E.m?.vague||1);
+/* la demande d'un jour ordinaire, puis celle de la saison */
+export const demandeAn=E=>25*E.pop*croit(E)*attrait(E)*(E.m?.vague||1);
+export const demande=E=>demandeAn(E)*(E.m?.ete&&[6,7].includes(mois(E))?E.m.ete:1)*SAISON[mois(E)];
 /* un patient précis, au pont */
 export function arrive(E,k,mo){const b=E.bats.find(b=>b.k=="urg"&&actif(E,b));if(!b)return;const p=cree(E,k);p.c=null;voie(E,p);if(mo){p.mo=mo;p.g=2.2}E.pats.push(p);marche(E,p,b)}
-let tot=null;function tire(){if(!tot)tot=Object.entries(PAT).filter(z=>z[1].urg);const po=(E0,k,c)=>c.p*(E0.m?.["p:"+k]||1)*(k=="chute"?vieillit(E0):1),v=E0=>{let r=R()*tot.reduce((s,z)=>s+po(E0,z[0],z[1]),0);for(const[k,c]of tot)if((r-=po(E0,k,c))<0)return k;return"bobo"};return v}
+let tot=null;const po=(E0,k,c)=>c.p*(E0.m?.["p:"+k]||1)*(k=="chute"?vieillit(E0):1);
+export const melange=E=>Object.entries(PAT).filter(z=>z[1].urg).map(([k,c])=>[k,po(E,k,c)]);
+function tire(){if(!tot)tot=Object.entries(PAT).filter(z=>z[1].urg);const v=E0=>{let r=R()*tot.reduce((s,z)=>s+po(E0,z[0],z[1]),0);for(const[k,c]of tot)if((r-=po(E0,k,c))<0)return k;return"bobo"};return v}
 export function avance(E,dt){dt=Math.min(dt,.06);greve=E.gp||0;const j0=Math.floor(E.t);E.t+=dt;ici=E.t;
  const U=E.bats.filter(b=>b.k=="urg"&&actif(E,b));if(U.length){let n=E.pontF>E.t?0:ent(demande(E)*dt);while(n--){const k=tire()(E),p=cree(E,k),b=U.reduce((a,c)=>c.file.length+c.occ/Math.max(1,places(E,c))<a.file.length+a.occ/Math.max(1,places(E,a))?c:a);p.c=null;voie(E,p);const g=PAT[k].g||0;
    if(E.fl?.reg&&!g&&R()<.25){E.an.ori=(E.an.ori||0)+1;continue}

@@ -460,3 +460,10 @@ Partie de Léonard, année 2, semaine 16 : 206 lits ouverts, 95 occupés, 36 pat
 - Les parties commencées avant cette version reçoivent 400 000 € chacune, une fois, la même somme pour les deux.
 
 Vérifié sur sa sauvegarde, trois tirages, trente-six semaines : lits fermés, la caisse ne repasse pas sous zéro en fin de mois et dépasse 3 M€ ; lits gardés, elle reste proche de zéro pendant trois mois.
+
+## 61. Combien d'habitants, combien de lits
+
+- js/bassin.js calcule les lits occupés en moyenne dans chaque service, d'après la demande, les parcours et les durées de séjour du moteur. Écart avec la partie simulée sur un an, moyenne des quatre saisons : quelques lits ; l'été et l'hiver dépassent la moyenne d'environ un quart.
+- Écran Flux : habitants qui comptent sur l'hôpital, lits remplis en moyenne, lits prêts. Même chiffre dans la fiche de chaque service et avant de bâtir.
+- Conversion en habitants : 20,9 millions de passages aux urgences en France en 2023 (DREES, Études et résultats, décembre 2024) rapportés à environ 68 millions d'habitants.
+- Partie de Léonard, population relevée à 20 % : environ 30 lits de médecine, 30 de gériatrie, 27 de réadaptation. Avec un bloc et une chirurgie : 25 lits de chirurgie de plus, et deux fois plus de réadaptation.
