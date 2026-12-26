@@ -174,3 +174,10 @@ interne, instances, alliés, adversaires), les cas de patients et les encarts an
 
 Vérifié : 210 réponses sans erreur, trois anciennes parties rouvertes, cinq ans de clics au hasard sans erreur de page,
 joueur automatique attentif (graines 3, 7 et 9) toujours bénéficiaire en année 5.
+
+## 23. Tri des urgences et emplacements de sauvegarde (26 décembre 2026)
+
+- Tri sur cinq niveaux, d'après la grille FRENCH 1.1 de la SFMU. Le niveau décide de l'ordre de passage. Une équipe fatiguée se trompe plus souvent ; l'erreur peut être rattrapée en salle d'attente. Attendre trop longtemps allonge le séjour.
+- Circuit assis : un box converti porte trois fauteuils, pour les niveaux 4 et 5 et une partie du niveau 3. Réglage dans l'écran Flux, visible dans la fiche et à l'intérieur des urgences.
+- Répartition obtenue après cinq ans simulés : environ 11 % de niveaux 1 et 2, 36 % de niveau 3, 53 % de niveaux 4 et 5 (DREES 2023 : 11, 38 et 51 %).
+- Cinq emplacements de sauvegarde nommés (`js/parties.js`, touche S), une partie automatique séparée, et la partie d'avant le dernier changement.
