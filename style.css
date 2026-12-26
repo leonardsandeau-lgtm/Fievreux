@@ -52,3 +52,7 @@ body.outil .et.li{opacity:1}.et i.p{color:var(--v,#197754)}.et i.m{color:#262624
 #scene.acc{right:auto;width:min(620px,56vw);padding:40px 48px;justify-items:start}#scene.acc h1{font-size:52px}#but .lien{position:static;width:auto;height:auto;min-height:44px;font:800 17px Jost,sans-serif;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}#but p:has(.lien){margin:0}
 #bas.plein .gp{padding:8px;flex:0 0 132px;max-width:none;display:flex;align-items:center;justify-content:center;background:#e9e8e4;font:800 17px/1.15 Jost,sans-serif}#bas .gp[aria-pressed=true]{background:var(--n);color:#fff}#bas.plein button:not(.gp){flex:1 0 96px;max-width:132px;font-size:14px;padding:8px 6px 10px}#bas.plein button:not(.gp) svg{height:58px;width:74px}@media(max-height:760px){#bas.plein button:not(.gp) svg{height:42px}}
 body.outil #alertes{display:none}
+/* l'intérieur d'un service */
+.ent{display:block;width:100%;min-height:56px;padding:0 20px;text-align:left;background:var(--j);color:var(--e);font:800 20px Jost,sans-serif}.ent:hover{background:#ffcf3d}
+#dedans{position:fixed;left:0;top:64px;display:flex;flex-direction:column;background:var(--cl);width:230px}#dedans button{min-height:48px;padding:0 20px;text-align:left;font:800 18px Jost,sans-serif}#dedans button[aria-pressed=true]{background:var(--n);color:#fff}#dedans [data-sortir]{background:var(--j)}#dedans p{margin:0;padding:12px 20px 14px;font-size:15px;line-height:1.35}
+body.dedans #but,body.dedans #vues,body.dedans #conf{display:none}

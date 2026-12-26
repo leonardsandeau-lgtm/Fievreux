@@ -1,5 +1,5 @@
 /* Tout ce qui se règle : services, patients, étapes du mandat. Montants en milliers d'euros, durées en jours. */
-export const SEMAINE=40;          // secondes réelles pour une semaine de gestion, à la vitesse 1 : un cycle jour et nuit
+export const SEMAINE=84;          // secondes réelles pour une semaine de gestion, à la vitesse 1 : un cycle jour et nuit
 export const JOUR=SEMAINE/7;
 export const N=24;                // côté de la grille
 export const ILE0={x0:5,x1:18,z0:8,z1:21},PONT=12; // le pont arrive au milieu du bord z1
