@@ -1,6 +1,6 @@
 // Deux joueurs automatiques, deux hôpitaux, sans écran ni réseau. Usage : node essais/duel.mjs [stratégie A] [stratégie B] [années] [graine] [coups A] [coups B]
 // coups : 0 aucun, 1 de temps en temps, 2 dès que possible
-import*as M from"../js/moteur.js";import*as V from"../js/vie.js";import*as D from"../js/duo.js";import*as PO from"../js/politique.js";
+import*as M from"../js/moteur.js";import*as V from"../js/vie.js";import*as D from"../js/duo.js";import*as RV from"../js/rivaux.js";import*as MA from"../js/mairie.js";import*as PO from"../js/politique.js";
 const[,,qa="attentif",qb="attentif",ans=5,gr=5,ca=1,cb=1]=process.argv;
 const PLAN={attentif:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dim"],raisonnable:["med","ima","lab","smr","ger","dim","rh","chir","bloc","hdj","+med","log","mat","dia","+urg"],lent:["med","ima","lab","smr"]};
 M.graine(+gr);const depart=M.range(V.territoire(M.neuf(),gr*7919)),J=[["Ana",qa,+ca],["Bob",qb,+cb]].map(([nom,q,c],i)=>{const E=M.rouvre(depart);D.commence(E,{id:"x",hote:!i,moi:nom,lui:["Bob","Ana"][i]});return{E,q,c,i:0,m:-1,nom,log:[],n:0}});
@@ -8,6 +8,7 @@ let g=+gr*7+1;const A=()=>{g=g*16807%2147483647;return g/2147483647};
 function mois(P){const E=P.E;if(P.q=="attentif"){for(const k of["midi","pool","decl","tri"])if(!(E.regles||[]).some(r=>r.k==k))V.regle(E,k);if(E.t>330){const q=M.chaine(E,E.bats[0]).at(-1),b=q&&E.bats.find(z=>z.id==q.b);if(b){if(q.a=="dote")b.int=1;else if(q.a=="agrandir"&&P.i>=PLAN[P.q].length){const c=M.coutTotal(b.k,2);if(!M.peutPayer(E,c+300)&&M.capEmprunt(E)>=3000)M.emprunte(E,3000);M.agrandit(E,b)}}}}
  const d=E.duo;if(P.c&&E.t>120&&E.argent>400&&(P.c>1||A()<.4)){const L=Object.keys(D.COUPS).filter(k=>!D.empeche(E,k));if(L.length){D.lance(E,L[A()*L.length|0]);P.n++}}
  for(const a of d.af){if(a.pr&&!a.fin)D.punit(E,a.id,["plainte","presse","chantage"][A()*3|0]);else if(!a.q&&!a.fin&&A()<.5)D.enquete(E,a.id);else if(!a.fin&&A()<.08)D.accuseSans(E,a.id)}
+ if(d.gaD){const k=RV.choixGages(E);RV.gage(E,k[A()*3|0],"Hôpital des Regrets")}if(A()<.3)RV.propose(E,Object.keys(RV.DEFI)[A()*4|0],RV.MISES[A()*2|0]);for(let i=0;i<3;i++)if(A()<.5)MA.agit(E,Object.keys(MA.ACT)[A()*4|0],Object.keys(MA.QUARTIERS)[A()*5|0]);
  if(A()<.12)D.propose(E,Object.keys(D.PACTES)[A()*3|0]);if(A()<.04){const k=Object.keys(d.pac)[0];if(k)D.trahit(E,k)}}
 function pas(P){const E=P.E;M.avance(E,.05);V.vie(E);M.etape(E);if(E.nuit?.q)V.decideNuit(E,E.nuit.i==2?1:0);if(M.mois(E)!=P.m){P.m=M.mois(E);mois(P)}
  for(const c of[...E.cartes])if(E.t>c.t0+1){if(c.k=="conflit"){const G=E.pol.gr;if(!G)continue;for(const n of[1,2])for(const k of["repos","plan","heures","postes","prime"])if(PO.majorite(E)<50)G.d[k]=n;const{u}=PO.coutAccord(E);if(PO.majorite(E)>=50&&(E.argent>u+200||G.ph)){PO.signe(E);continue}if(G.ph)continue}const C=V.CARTES[c.k],i=c.k.startsWith("duo")?A()*C.c.length|0:c.k=="toit"?+(E.argent<1500):c.k=="arbitrage"?(E.argent<4000?2:0):0;V.repond(E,c,i,1)}

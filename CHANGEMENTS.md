@@ -373,3 +373,16 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 - **Durée** : pas de fin après cinq ans. La partie à deux a sa propre sauvegarde ; la partie à un joueur reste à part.
 - **Versions** : chaque fichier porte une empreinte. Deux fichiers différents refusent de jouer ensemble et le disent.
 - Moteur commun aux deux modes. Essais : `node essais/duel.mjs attentif attentif 6`.
+
+## 49. La durée de séjour
+
+- `js/duree.js` : durée mesurée par service, dont l'attente d'une place. Onze moyens de la raccourcir, surtout en réadaptation, chacun avec un prix. Une consigne de sortie gratuite, qui fait revenir des patients (2 000 € par retour, réglage du jeu). Tarif de réadaptation réduit sous une borne basse.
+- Réglage neutre : bilan identique au jeu précédent (`essais/equilibre.mjs`).
+
+## 50. Le jeu à deux : situations, ville, retournements, gages
+
+- `js/rivaux.js` : treize situations communes et des élections, où chacun répond sans voir l'autre ; défis de trente jours avec mise ; aide liée à l'écart ; points d'avance pour le perdant de l'année ; six gages.
+- Retournements annoncés par des indices : espion retourné, coup qui frappe son auteur, chirurgienne changeante, maire qui change de camp, ancien complice, pari de fin d'année.
+- `js/mairie.js` : cinq quartiers à convaincre, deux conseils municipaux par an, cinq drapeaux sur le pont.
+- Carte : l'hôpital d'en face grandit avec ses lits ; canard géant, statue, urgences roses et banderole visibles chez les deux.
+- Tout est inventé. Aucun coup ne vise un patient.

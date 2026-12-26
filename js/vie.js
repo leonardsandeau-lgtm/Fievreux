@@ -202,7 +202,7 @@ export function vie(E,dt){const j=Math.floor(E.t);E.cartes??=[];E.fait??={};if(j
  if(E.nuit)veille(E)}
 const calmeE=E=>E.argent>-1200;
 export function pose(E,k){if(E.duo&&DU.SANS.has(k))return;const c={id:E.nid++,k,t0:E.t,fin:E.t+CARTES[k].j};CARTES[k].avant?.(E);E.cartes.push(c);E.ev.push(["carte",c.id])}
-export function repond(E,c,i,oblige){const C=CARTES[c.k],o=C.c[i];if(!oblige&&o.si&&!o.si(E))return null;P.pol(E).ctx=C.t+" : "+texte(o.t,E).replace(/^./,z=>z.toLowerCase());E.cartes=E.cartes.filter(z=>z!=c);const r=o.f(E);P.pol(E).ctx="";calcule(E);apprends(E,c.k);(E.memo??=[]).push({t:E.t,k:c.k,i,r});E.ev.push(["reponse",C.t,r]);return r}
+export function repond(E,c,i,oblige){const C=CARTES[c.k],o=C.c[i];if(!oblige&&o.si&&!o.si(E))return null;P.pol(E).ctx=texte(C.t,E)+" : "+texte(o.t,E).replace(/^./,z=>z.toLowerCase());E.cartes=E.cartes.filter(z=>z!=c);const r=o.f(E);P.pol(E).ctx="";calcule(E);apprends(E,c.k);(E.memo??=[]).push({t:E.t,k:c.k,i,r});E.ev.push(["reponse",texte(C.t,E),r]);return r}
 
 /* ---------- la nuit sans lit : l'heure remplace la semaine, sur l'hôpital tel qu'il est bâti */
 export const heure=E=>17+(E.t-E.nuit.t0)*24;
