@@ -300,3 +300,16 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 - Nouvelle règle : huit services ouverts suffisent. L'hélicoptère emmène vers le CHU les malades graves transférés (un vol tous les deux jours et demi au plus, +0,2 point de confiance des usagers et des médecins par vol). Avec un bloc et des soins critiques en service, il amène aussi des blessés graves, comme avant.
 - Le jeu prévient une fois, dans les parties en cours aussi, quand l'héliport devient possible.
 - Source sur les transferts : IGA, IGAS, CGEFi et CGA, Les hélicoptères de service public, mai 2016, page 24. Seuil, prix et effets : réglages du jeu.
+
+## 38. Le bilan de départ (26 décembre 2026)
+
+- Léonard, après sa première partie entière : verdict « fragile » injuste, malgré des comptes excédentaires et de nets progrès. L'ancien verdict comptait quatre réponses oui ou non, toutes lues dans l'année sans joueur.
+- `js/depart.js` note cinq ou six critères : patients (30), équipes (20), comptes (20), chemin parcouru depuis la première année (20), un an sans vous (15), projet d'établissement (10). Chaque critère dit ce qui a manqué. Barème : réglage du jeu.
+- Contrôle sur deux graines : ne rien bâtir donne 43 à 45, une stratégie ordinaire 69 à 76, la meilleure 97 à 99.
+- Une partie déjà finie peut revoir son bilan depuis l'accueil.
+
+## 39. L'espacement, et des fiches pour tout le monde
+
+- `js/foule.js` : chacun tient sa place. Seul le dessin s'écarte, le trajet et les volumes ne changent pas. Personnes superposées à vitesse normale : de 18,5 à 2,1 en moyenne sur 65 personnes visibles (partie d'essai de deuxième année), de 7,6 à 3,2 en vitesse rapide.
+- `js/passant.js` : toute personne ou tout véhicule de la carte s'ouvre d'un clic, dedans, dehors et au niveau -1. Les visiteurs viennent pour un patient réellement hospitalisé.
+- Les douze personnes de l'écran Politique se promènent sur la carte, avec un repère violet. On peut les écouter sur place.

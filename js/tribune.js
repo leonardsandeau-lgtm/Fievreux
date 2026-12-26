@@ -72,4 +72,4 @@ function geste(E,s){const[a,x,y]=s.split(":"),p=P.pol(E),b=()=>E.bats.find(z=>z.
  case"voir":return P.rencontre(E,x);case"aide":return P.service(E,x);case"paix":return P.reconcilie(E,x,y);case"raison":return P.tranche(E,x,y);
  case"convainc":return P.convainc(E,x);case"concede":return P.concede(E);case"retire":return P.retire(E);case"essai":essai=essai==x?null:x;return"";case"ouvre":essai=null;return P.ouvre(E,x);
  case"offre":if(p.gr)p.gr.d[x]=+y;return"";case"assigne":P.assigne(E,+x);return"";case"signe":return P.signe(E);case"duo":return P.accorde(E,b());case"chef":return P.remplaceCadre(E,b())}return""}
-return{ecran,duo,geste,carteConflit,imageDe,choisit:k=>{qui=qui==k?null:k}}}
+return{ecran,duo,geste,carteConflit,imageDe,choisit:k=>{qui=qui==k?null:k},montre:k=>{qui=k}}}
