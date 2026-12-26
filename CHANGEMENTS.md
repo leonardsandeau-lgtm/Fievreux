@@ -115,3 +115,18 @@
 - La confiance des médecins varie de trois points par semaine au plus, hors décisions. Les fiches des soignants, des médecins et de l'ARS donnent les deux causes principales.
 - L'objectif « Ouvrir l'aval » attend que des patients guéris soient bloqués. Avant, il demande de suivre la file jusqu'à sa cause.
 - Attente en heures, trajet complet dans la fiche du patient, arbres d'hiver, photo de l'année plus nette.
+
+## 17, 26 décembre, premier avis de joueur
+Demandes de Léonard : bâtiments plus variés, patients moins rapides, écrans du budget et des flux, davantage de mécanismes d'équipes, de qualité et de crises, jeu téléchargeable sur Mac, entrée dans les bâtiments, carte dégagée et détails à la demande.
+
+- Une semaine dure 84 secondes à la vitesse 1. Les patients marchent à allure humaine, y compris quand le temps accélère.
+- Façades : sept dessins, tours, retraits, équipements de toit. Le bouton « Changer la façade » en propose d'autres. Ville au bout du pont, rives propres à chaque territoire.
+- Un double clic fait entrer dans un bâtiment. Un lit dessiné correspond à une place réelle, un repère jaune à un patient qui attend la place suivante.
+- Écran Flux (touche F) : le trajet de tous les patients sur une semaine, les passages bloqués, l'activité programmée, les lits gardés, les transferts, la réserve.
+- Écran Budget (touche B) : compte de l'année par ligne, prévision de caisse, quatre enveloppes, coût complet et marge par service, emprunts.
+- Écran Équipes (touche R) : postes, absences, fatigue, cycles de 7 h 30, de 12 heures ou de quatre jours, avec ou sans consultation.
+- Écran Qualité (touche Q) : événements déclarés, analyses, règles, score annuel, exercices de crise.
+- Six crises : incendie, tempête, coupure d'électricité, épidémie, pénurie de médicament, violence. Sept situations d'équipe ou de qualité. Une matinée dans un service révèle les événements non déclarés.
+- Le résultat prévu est la somme des lignes prévues, chacune au rythme des huit dernières semaines.
+- Version en un seul fichier, hors connexion. Une partie s'enregistre dans un fichier et s'ouvre dans une autre copie du jeu.
+- Joueurs automatiques, cinq ans : celui qui suit les conseils du jeu garde quatre ou cinq points sur cinq sur les cinq graines essayées (3, 5, 7, 9, 14). Celui qui agrandit l'hôpital de jour sans patients pour le remplir peut faire faillite, après plus d'un an de caisse négative.
