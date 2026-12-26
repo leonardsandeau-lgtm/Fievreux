@@ -183,3 +183,4 @@ body.ec:has(#lien:not([hidden])) #dit{top:auto;bottom:76px}
 #scene.cote{top:64px;right:auto;width:min(760px,58vw);padding:32px 40px;justify-items:start}#scene.cote h1{font-size:46px}#scene.cote .ph{height:18vh}#scene #aub{display:block}
 body:has(#scene.cote:not([hidden])) #onglets{visibility:hidden}body:has(#scene.cote:not([hidden])) #dit{left:auto;right:20px}
 #ecran #gl .ch{display:grid;gap:6px;margin-bottom:16px}#ecran #gl .ch button{background:var(--n);color:#fff;text-align:left;padding:12px 16px;min-height:54px;font-size:15px}#ecran #gl .ch strong{display:block;font:800 18px/1.2 Jost,sans-serif}
+#temps button{position:relative}#temps em{position:absolute;left:0;right:0;bottom:0;background:#c22d25;color:#fff;font:700 12px/17px "Nunito Sans",sans-serif;overflow:hidden;white-space:nowrap}#lien button{white-space:nowrap;align-self:stretch}#lien button+button{border-left:2px solid var(--e)}

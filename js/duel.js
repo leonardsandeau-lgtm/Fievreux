@@ -4,10 +4,10 @@ import{lien,adresses}from"./lien.js";import*as D from"./duo.js";import*as RV fro
 const h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),propre=(s,n=16)=>String(s||"").replace(/[<>&"\\]/g,"").trim().slice(0,n),A="#23479a",B="#c22d25",min=t=>t.replace(/^./,c=>c.toLowerCase());
 const jrs=n=>{const j=Math.max(1,Math.ceil(n));return j+(j>1?" jours":" jour")};
 export const CLE2="hopital-a-deux",PROTO=typeof __VERSION__=="undefined"?"essai":__VERSION__;
-export const VITN=["en pause","vitesse 1","vitesse 2","vitesse 3"];
+export const VITN=["en pause","normale","rapide","très rapide"];
 
 /* ---------- la session : elle relie deux parties. o.E() rend la partie, o.pret(E) la met en jeu */
-export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),hop=propre(lis("hopital-nom"),26),hote=0,neuve=0,autre=null,env=0,aR=0,micro=0,stop=null,code="",det="",vuLien=0;
+export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),hop=propre(lis("hopital-nom"),26),hote=0,neuve=0,autre=null,env=0,aR=0,micro=0,stop=null,code="",det="",vuLien=0,prop=null,offre=0,refus=0;
  function lis(k){try{return localStorage.getItem(k)||""}catch{return""}}
  const ancienne=()=>{const s=lis(CLE2);if(!s)return null;try{const E=M.rouvre(s);return E.duo?E:null}catch{return null}};
  const envoie=m=>L?.envoie(m);
@@ -19,6 +19,7 @@ export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),
    const id=Date.now().toString(36)+Math.floor(Math.random()*1e4),N=V.territoire(M.neuf()),s=M.range(N);envoie({k:"neuf",id,s,nom:moi,hop});D.commence(N,{id,hote:1,moi,lui:nom==moi?nom+" 2":nom,hM:hop,hL:propre(m.hop,26)});vuLien=1;return o.pret(N,0)}
   if(m.k=="neuf"&&!hote){const N=M.rouvre(m.s),nom=propre(m.nom)||"L'autre";D.commence(N,{id:m.id,hote:0,moi,lui:nom==moi?nom+" 2":nom,hM:hop,hL:propre(m.hop,26)});vuLien=1;return o.pret(N,0)}
   if(m.k=="reprend"&&!hote){const S=E.duo?.id==m.id?E:ancienne();if(S?.duo.id==m.id){vuLien=1;return o.pret(S,1)}return}
+  if(m.k=="prop"){if([1,2,3].includes(m.v))prop={v:m.v,t:Date.now()};return o.change()}if(m.k=="pnon"){refus=Date.now();offre=0;return o.change()}
   if(m.k!="e"||!E.duo||m.id!=E.duo.id)return;autre={t:m.t,v:m.v,b:m.b};if(m.r)E.duo.R=m.r;D.accuse(E,m.a);let n=0;for(const x of m.o||[])n+=D.recoit(E,x.n,x.m);if(n)o.recu()}
  setInterval(()=>{const E=o.E();if(!L||etat!="ouvert"||!E.duo||!vuLien)return;const d=E.duo,O=d.out.filter(x=>x.n>env);if(O.length)env=O.at(-1).n;envoie({k:"e",id:d.id,t:E.t,v:E.vit,b:o.raison(),a:d.lu,o:O,r:aR++%4?0:D.resume(E)})},180);
  const lance=async h1=>{hote=h1;L?.ferme();vuLien=0;etat="prepare";code="";det="";if(micro)try{stop=await adresses()}catch{}
@@ -33,7 +34,20 @@ export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),
   vitesse(E,v,VIT){if(etat!="ouvert"||!autre)return 0;if(!autre.v||!D.permis(E,autre))return 0;return Math.min(v,VIT[autre.v]||0)},
   /* un incendie avance aussi pendant que l'un des deux rattrape l'autre */
   marche:E=>etat=="ouvert"&&!!autre&&!!autre.v&&!!E.vit,
-  dit(E){const n=E.duo?.lui;if(!E.duo)return"";if(etat!="ouvert")return etat=="coupe"?`Liaison perdue avec ${n}. Le temps est arrêté.`:`${n} n'est pas connecté. Le temps est arrêté.`;if(!autre)return`${n} arrive.`;if(autre.b=="regles")return`${n} lit les règles. La partie commence ensemble.`;if(!autre.v&&E.vit)return`${n} a mis en pause.`;if(autre.v&&E.vit>autre.v)return`${n} joue en ${VITN[autre.v]}. Vous aussi.`;if(!D.permis(E,autre)&&E.t>autre.t+3)return`${n} rattrape ${Math.round(E.t-autre.t)} jours.`;return""},
+  /* une vitesse proposée à l'autre : elle s'éteint au bout de vingt secondes */
+  propose(v){if(envoie({k:"prop",v}))offre=Date.now()},refuse(){prop=null;envoie({k:"pnon"})},accepteV(){const v=prop?.v;prop=null;return v},
+  vL:()=>etat=="ouvert"&&autre?autre.v:-1,
+  /* ce qu'il faut savoir du temps partagé : une phrase, et de quoi régler l'écart. Rend [phrase, [[bouton, geste]…]] */
+  dit(E){const n=E.duo?.lui,v=E.vit;if(!E.duo)return["",[]];if(etat!="ouvert")return[etat=="coupe"?`Liaison perdue avec ${n}. Le temps est arrêté.`:`${n} n'est pas connecté. Le temps est arrêté.`,[["Se reconnecter",'data-duo="debut"']]];
+   if(!autre)return[`${n} arrive.`,[]];const a=autre.v,T=Date.now();if(autre.b=="regles")return[`${n} lit les règles. La partie commence ensemble.`,[]];
+   if(prop&&T-prop.t>2e4)prop=null;if(prop&&prop.v!=v)return[`${n} propose la vitesse ${VITN[prop.v]}.`,[["Accepter",'data-vp="oui"'],["Refuser",'data-vp="non"']]];
+   if(a==v)offre=0;const env1=T-offre<8e3,non=T-refus<6e3,offrir=t=>non?[]:env1?[]:[[t,`data-vp="${v}"`]],fin=non?` ${n} préfère garder sa vitesse.`:env1?` Proposition envoyée.`:"";
+   if(!a&&!v)return["Vous êtes tous les deux en pause.",[["Repartir",'data-vp="va"']]];
+   if(!v)return[`Vous avez mis en pause. ${n} vous attend.`,[["Repartir",'data-vp="va"']]];
+   if(!a)return[`${n} a mis en pause. Le temps est arrêté.${fin}`,offrir("Proposer de repartir")];
+   if(!D.permis(E,autre)&&E.t>autre.t+3)return[`${n} a ${Math.round(E.t-autre.t)} jours de retard. Le jeu l'attend.`,[]];
+   if(a!=v){const J=VITN[Math.min(a,v)];return[`Vous : ${VITN[v]}. ${n} : ${VITN[a]}. Le jeu avance en ${J}.${v>a?fin:""}`,v>a?[...offrir(`Proposer ${VITN[v]}`),[`Suivre ${n}`,`data-v="${a}"`]]:[[`Passer en ${VITN[a]}`,`data-v="${a}"`]]]}
+   return["",[]]},
   perdu:()=>etat!="ouvert"}}
 
 /* ---------- la connexion, étape par étape */
