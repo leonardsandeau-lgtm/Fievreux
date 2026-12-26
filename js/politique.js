@@ -4,8 +4,8 @@
    grève : préavis de cinq jours francs et négociation (C. trav., art. L. 2512-2) ; accord valable à 50 % des suffrages exprimés (CGFP, art. L. 223-1 ; fiche justice.fr). */
 import{SERV}from"./donnees.js";import*as M from"./moteur.js";
 import{effet,conf,pose,apprends,de1,CARTES}from"./vie.js";
-import{SYND,GENS,LIENS,CAMPS,RIVAL,TRAITS_CHEF,HEURTS,ACCORDS,PRENOMS,NOMS,DOSSIERS,SERVICES,SOURCE_ELECTIONS}from"./gens.js";
-import{RECITS,PATIENTS,EVENTS}from"./histoires.js";
+import{SYND,GENS,LIENS,CAMPS,RIVAL,TRAITS_CHEF,HEURTS,ACCORDS,PRENOMS,NOMS,DOSSIERS,SERVICES,SOURCE_ELECTIONS,qui as leQui}from"./gens.js";
+import{RECITS,PATIENTS,EVENTS,AGENTS}from"./histoires.js";import{apropos,existe}from"./propos.js";
 const AN=364,lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),min=s=>s.replace(/^./,c=>c.toLowerCase());
 const soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok);
 export const eurs=k=>Math.abs(k)>=1000?(Math.abs(k)/1000).toLocaleString("fr",{maximumFractionDigits:1})+"\u00a0M€":Math.round(Math.abs(k))+"\u00a0000\u00a0€";
@@ -32,8 +32,8 @@ export function echo(E,k,v){if(!E.pol||E.seul)return;for(const q in ECHO[k])boug
 
 /* ---------- votre agenda : trois demi-journées au plus, une nouvelle tous les quatorze jours */
 export const peutVoir=(E,k)=>pol(E).ag>=1&&!(E.t<(pol(E).g[k].vu??-99)+28);
-export function rencontre(E,k){if(!peutVoir(E,k))return null;const P=pol(E),g=P.g[k];P.ag--;g.vu=E.t;bouge(E,k,g.r>75?3:7,"Vous avez pris une demi-journée pour l'écouter");apprends(E,"allies");return`${GENS[k].n} : « ${GENS[k].dit[g.r>=45?0:1]} »`}
-export const pretService=(E,k)=>pol(E).g[k].r>=60&&!(E.t<(pol(E).sv[k]??-999)+AN);
+export function rencontre(E,k){if(!peutVoir(E,k))return null;const P=pol(E),g=P.g[k];P.ag--;g.vu=E.t;bouge(E,k,g.r>75?3:7,"Vous avez pris une demi-journée pour l'écouter");apprends(E,"allies");return`${GENS[k].n} : « ${leQui(E,k).dit[g.r>=45?0:1]} »`}
+export const pretService=(E,k)=>(k!="vauquelin"||existe(E,"bloc"))&&pol(E).g[k].r>=60&&!(E.t<(pol(E).sv[k]??-999)+AN);
 export function service(E,k){if(!pretService(E,k))return null;const P=pol(E);P.sv[k]=E.t;const baisse=v=>P.ten=lim(P.ten-v);
  ({nadia:()=>baisse(25),patrice:()=>{baisse(15);bouge(E,"nadia",-5,"Force majeure a signé sans la prévenir")},francoise:()=>baisse(18),thomas:()=>baisse(12),roche:()=>E.volantM=(E.volantM||0)+2,vauquelin:()=>effet(E,"ambu",.8,42),odile:()=>E.volantS=(E.volantS||0)+4,victor:()=>M.verse(E,300),castaing:()=>M.verse(E,500),maire:()=>effet(E,"usa",7,AN),kergoat:()=>effet(E,"los",.94,60),solene:()=>conf(E,"usa",6)})[k]();
  P.g[k].r=lim(P.g[k].r-18);P.g[k].m.unshift({t:E.t,v:-18,x:"Vous lui devez un service"});for(const[a,b]of LIENS){const o=a==k?b:b==k?a:null;if(o&&lien(E,a,b)<-20)bouge(E,o,-4,`Vous avez demandé un service à ${GENS[k].n}`)}return`${GENS[k].n} accepte. ${SERVICES[k][1]}`}
@@ -109,7 +109,7 @@ nadia:[[E=>{ten(E,8);return 1},["Un tract circule. Il ne contient qu'un nombre :
 patrice:[[E=>{ten(E,9);bouge(E,"nadia",-3);return 1},["Force majeure réclame le double de ce que demande la CGR. La CGR demande le triple.","Patrice Gomont a quitté la réunion avant son début. Il tenait à être le premier."]],[E=>{ten(E,-6);return 1},["Patrice Gomont a quitté la réunion en disant bonjour. L'huissier n'avait pas prévu ce cas.","Force majeure salue « une avancée arrachée à la direction ». C'est vous qui l'aviez proposée."]]],
 francoise:[[E=>{conf(E,"soi",-2);return 1},["La CFDR suspend sa participation au groupe de travail sur les groupes de travail.","La CFDR regrette. Elle regrette sur deux pages, avec un sommaire."]],[E=>{conf(E,"soi",2);return 1},["La CFDR propose un calendrier de négociation. Les dates tombent un jour ouvrable.","Françoise Abgrall a relu votre projet et corrigé le total. Il est désormais juste."]]],
 thomas:[[E=>{ten(E,10);return 1},["NORD convoque une assemblée générale. Ordre du jour : la suite de la précédente.","NORD occupe votre salle de réunion. Il a voté le renouvellement de l'occupation, puis l'ordre des siestes."]],[E=>{ten(E,-6);return 1},["NORD s'abstient. Ses propres élus ont demandé un recomptage.","Thomas Riva a déclaré que la situation était « moins pire ». Il a aussitôt convoqué une assemblée pour s'expliquer."]]]};
-function coup(E,j){const P=pol(E);if(j<(P.cT??90)||E.cartes?.length)return;P.cT=j+55+Math.floor(tire(E,"ct"+j)*45);P.cU??={};const L=[];for(const k in COUPS){const r=P.g[k].r,i=r<=28?0:r>=72?1:-1;if(i<0||P.cD==k)continue;COUPS[k][i][1].forEach((t,q)=>{if(!(j<(P.cU[k+i+q]??-999)+700))L.push([k,i,q,t])})}
+function coup(E,j){const P=pol(E);if(j<(P.cT??90)||E.cartes?.length)return;P.cT=j+55+Math.floor(tire(E,"ct"+j)*45);P.cU??={};const L=[];for(const k in COUPS){const r=P.g[k].r,i=r<=28?0:r>=72?1:-1;if(i<0||P.cD==k)continue;COUPS[k][i][1].forEach((t,q)=>{if(!(j<(P.cU[k+i+q]??-999)+700)&&apropos(E,t))L.push([k,i,q,t])})}
  if(!L.length)return;const[k,i,q,t]=L[Math.floor(tire(E,"cq"+j)*L.length)];if(!COUPS[k][i][0](E))return;P.cD=k;P.cU[k+i+q]=j;journal(E,t,i?"#197754":"#8f1f19");E.ev.push(["dit",t])}
 
 /* deux fois dans le mandat, le conflit vient d'ailleurs : une réforme nationale, un appel de tous les syndicats */
@@ -117,11 +117,12 @@ const APPELS=["Appel national à la grève contre la réforme des carrières. Vo
 function national(E,j){const P=pol(E);P.na??=0;const q=[AN+215,3*AN+95][P.na];if(q==null||j<q+Math.floor(tire(E,"na"+P.na)*60)||E.cartes?.some(c=>!c.p)||P.gr||E.nuit||E.noir||E.seul)return;const t=APPELS[P.na++];if(j>q+200)return;P.ten=lim(P.ten+32);journal(E,t,"#8f1f19");E.ev.push(["dit",t]);if(P.ten>=62)preavis(E)}
 
 /* ---------- les petites histoires : un patient, un agent, une surprise. Jamais deux à la fois, jamais pendant une crise */
+/* un texte qui parle du bloc, de la radio ou de la maternité attend qu'ils ouvrent */
 const lieu=(E,u)=>{const K={urg:["urg"],med:["med"],ger:["ger","smr","med"],blo:["chir","bloc","hdj"],mat:["mat"],ima:["ima"],dia:["dia"]}[u]||[u];for(const k of K){const b=E.bats.find(b=>b.k==k&&M.actif(E,b)&&!b.som);if(b)return b}return null};
 function raconte(E,j){const P=pol(E);if(j<P.hT||E.cartes?.length||P.gr||E.nuit||E.noir||E.seul||M.annee(E)>5||E.t%AN>352||E.argent<-1200)return;
- const s=P.suite.filter(z=>z.j<=j)[0];let k=null;
+ const s=P.suite.filter(z=>z.j<=j&&apropos(E,RECITS[z.k]))[0];let k=null;
  if(s){P.suite.splice(P.suite.indexOf(s),1);k=s.k}else{P.hN=(P.hN||0)+1;const type=["pa","ag","pa","ev"][P.hN%4],pas=z=>!P.vu.includes(z),choisit=(L)=>L.sort((a,b)=>tire(E,"h"+a)-tire(E,"h"+b))[0];
-  const L={pa:()=>choisit(Object.keys(PATIENTS).filter(z=>pas(z)&&lieu(E,PATIENTS[z].u)&&(!PATIENTS[z].si||PATIENTS[z].si(E)))),ev:()=>choisit(Object.keys(EVENTS).filter(z=>pas(z)&&(!EVENTS[z].si||EVENTS[z].si(E,P)))),ag:()=>P.suite.length>1?null:choisit(["gwen1","dylan1","fabrice1","gaspard1","hortense1","moussa1","yvette1","edmond1"].filter(z=>pas(z)&&lieu(E,RECITS[z].u)))};
+  const L={pa:()=>choisit(Object.keys(PATIENTS).filter(z=>pas(z)&&apropos(E,PATIENTS[z])&&lieu(E,PATIENTS[z].u)&&(!PATIENTS[z].si||PATIENTS[z].si(E)))),ev:()=>choisit(Object.keys(EVENTS).filter(z=>pas(z)&&apropos(E,EVENTS[z])&&(!EVENTS[z].si||EVENTS[z].si(E,P)))),ag:()=>P.suite.length>1?null:choisit(["gwen1","dylan1","fabrice1","gaspard1","hortense1","moussa1","yvette1","edmond1"].filter(z=>pas(z)&&apropos(E,[RECITS[z],AGENTS[RECITS[z].q]])&&lieu(E,RECITS[z].u)))};
   for(const t of[type,"pa","ev","ag"])if(k=L[t]())break}
  P.hT=j+(k?24:14)+Math.floor(tire(E,"ht"+j)*14);if(!k||!CARTES["h:"+k])return;P.vu.push(k);const u=(PATIENTS[k]||RECITS[k]||{}).u,b=u&&lieu(E,u);if((PATIENTS[k]||RECITS[k])&&!b)return;pose(E,"h:"+k);const c=E.cartes.at(-1);c.p=1;if(b)c.b=b.id;if(PATIENTS[k]&&b){const q=E.pats.find(p=>p.b==b.id&&p.et!="marche");if(q){q.nom=PATIENTS[k].n;c.pt=q.id}}}
 

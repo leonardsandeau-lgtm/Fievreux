@@ -3,11 +3,11 @@ import*as T from"./trois.js";
 import{rep,R,B,J,V,V2,BL,FE,OR,CI,VI,RO,MA}from"./formes.js";
 /* us : confiance des usagers. so : confiance des soignants. pres : gain en plus à trois cases d'un service de séjour */
 export const JARDINS={
-banc:{nom:"Square",us:1.2,so:0,quoi:"Un banc, un grand arbre, des massifs. Les patients patientent mieux autour."},
-soin:{nom:"Jardin de soins",us:1.2,so:0,pres:1.2,quoi:"Une boucle sans marche, une main courante, des bacs à hauteur de fauteuil. Il compte double à trois cases de la médecine, de la gériatrie ou de la réadaptation."},
-potager:{nom:"Potager",us:.6,so:.8,quoi:"Quatre carrés tenus par les équipes et les patients. L'épouvantail porte une blouse du docteur Roche."},
-terrasse:{nom:"Terrasse",us:.4,so:1,quoi:"Des tables au soleil pour la pause des équipes. Encore faut-il avoir une pause."},
-fumeurs:{nom:"Coin fumeurs",us:-.6,so:1,quoi:"Le panneau interdit de fumer. Le cendrier est juste dessous. Les équipes y règlent la moitié des problèmes de l'hôpital, les usagers le traversent en apnée."}};
+banc:{nom:"Square",us:1.2,so:0,quoi:"Un banc à l'ombre d'un arbre. Dans le jeu, les services voisins gagnent un peu de confiance des usagers."},
+soin:{nom:"Jardin de soins",us:1.2,so:0,pres:1.2,quoi:"Un chemin en boucle, sans escalier, avec une rampe pour se tenir. Les bacs de plantes sont surélevés : on jardine depuis un fauteuil roulant. Dans le jeu, son effet double à moins de quatre cases de la médecine, de la gériatrie ou de la réadaptation."},
+potager:{nom:"Potager",us:.6,so:.8,quoi:"Quatre carrés de légumes cultivés par les équipes et les patients. L'épouvantail porte une blouse du docteur Roche."},
+terrasse:{nom:"Terrasse",us:.4,so:1,quoi:"Des tables où les équipes prennent leur pause, les jours où elles en ont une."},
+fumeurs:{nom:"Coin fumeurs",us:-.6,so:1,quoi:"Un abri et un cendrier, sous un panneau qui interdit de fumer. Les équipes apprécient d'y discuter. Les usagers se plaignent de la fumée."}};
 export const MODJ=b=>JARDINS[b.mod]?b.mod:"banc";
 const SEJ=["med","ger","smr"];
 /* ce que les jardins ajoutent aux deux confiances */

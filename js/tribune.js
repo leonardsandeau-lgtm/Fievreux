@@ -1,6 +1,6 @@
 /* L'écran Politique : qui vous soutient, qui vous combat, ce qui se vote et ce qui se négocie.
    Il lit politique.js et transmet les gestes. Chaque bouton porte data-po="geste:argument". */
-import{SERV}from"./donnees.js";import*as P from"./politique.js";import{SYND,GENS,LIENS,CAMPS,DOSSIERS,SERVICES,TRAITS_CHEF,PARTICIPATION,SOURCE_ELECTIONS}from"./gens.js";
+import{SERV}from"./donnees.js";import*as P from"./politique.js";import{SYND,GENS,LIENS,CAMPS,DOSSIERS,SERVICES,TRAITS_CHEF,PARTICIPATION,SOURCE_ELECTIONS,qui as leQui}from"./gens.js";
 import{tetes,portrait,vignette,picto}from"./vignettes.js";import{image}from"./histoires.js";
 const J="#f0b91e",R="#c22d25",VE="#197754",N="#152a63",GR="#8d8b85",cap=s=>s[0].toUpperCase()+s.slice(1),n1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
 const mot=r=>r>=72?"Allié":r>=60?"Bien disposé":r>28?r>=42?"Neutre":"Méfiant":"Adversaire",teint=r=>r>=60?VE:r>=42?GR:r>28?"#d06a12":R,hum=r=>r>=66?"gai":r<=28?"dur":r<42?"inquiet":"neutre";
@@ -21,10 +21,10 @@ function cercle(E){const g=P.pol(E).g,el=(r,c)=>{const d=112+(100-r)*1.55;return
  <text x="18" y="30" class="cz2" fill="${R}">Adversaires, au bord</text><text x="982" y="30" class="cz2" fill="${VE}" text-anchor="end">Alliés, au centre</text></svg>`}
 
 /* ---------- une personne */
-function personne(E){const k=qui,G=GENS[k],p=P.pol(E),g=p.g[k],e=P.effetAmi(E,k),Lk=LIENS.filter(([a,b])=>a==k||b==k);
- return`<section class="pan"><div class="ph2" style="--c:${teint(g.r)}">${portrait(G.f,hum(g.r))}<div><h2>${G.n}</h2><p>${cap(G.m)}</p><b>${mot(g.r)}, ${Math.round(g.r)} sur 100</b></div></div><p class="gr"><b>Ce qui compte pour ${k=="odile"||k=="nadia"||k=="francoise"||k=="vauquelin"||k=="castaing"||k=="solene"?"elle":"lui"}.</b> ${G.veut}</p>${e?`<p><b>${g.r>50?"Vous y gagnez":"Vous le payez"} : ${RIEN[k][g.r>50?0:1]}.</b></p>`:`<p>Allié à partir de 72 : ${RIEN[k][0]}. Adversaire sous 28 : ${RIEN[k][1]}.</p>`}
+function personne(E){const k=qui,G=leQui(E,k),p=P.pol(E),att=k=="vauquelin"&&G.m!=GENS[k].m,g=p.g[k],e=P.effetAmi(E,k),Lk=LIENS.filter(([a,b])=>a==k||b==k);
+ return`<section class="pan"><div class="ph2" style="--c:${teint(g.r)}">${portrait(G.f,hum(g.r))}<div><h2>${G.n}</h2><p>${cap(G.m)}</p><b>${mot(g.r)}, ${Math.round(g.r)} sur 100</b></div></div><p class="gr"><b>Ce qui compte pour ${k=="odile"||k=="nadia"||k=="francoise"||k=="vauquelin"||k=="castaing"||k=="solene"?"elle":"lui"}.</b> ${G.veut}</p>${att?"<p>Son appui comptera quand le bloc ouvrira.</p>":e?`<p><b>${g.r>50?"Vous y gagnez":"Vous le payez"} : ${RIEN[k][g.r>50?0:1]}.</b></p>`:`<p>Allié à partir de 72 : ${RIEN[k][0]}. Adversaire sous 28 : ${RIEN[k][1]}.</p>`}
  ${bt("voir:"+k,"Prendre une demi-journée pour l'écouter",p.ag<1?"Votre agenda est plein.":E.t<(g.vu??-99)+28?"Vous venez de vous voir.":"La relation gagne 7 points.",P.peutVoir(E,k))}
- ${bt("aide:"+k,SERVICES[k][0],(p.sv[k]&&E.t<p.sv[k]+364?"Déjà demandé cette année. ":g.r<60?"Il faut une relation de 60. ":"")+SERVICES[k][1]+" La relation perd 18 points.",P.pretService(E,k))}
+ ${att?"":bt("aide:"+k,SERVICES[k][0],(p.sv[k]&&E.t<p.sv[k]+364?"Déjà demandé cette année. ":g.r<60?"Il faut une relation de 60. ":"")+SERVICES[k][1]+" La relation perd 18 points.",P.pretService(E,k))}
  ${p.dos?avisDe(E,k):""}
  ${g.m.length?`<h3>Ce dont ${G.n.split(" ")[0]=="Docteur"?"le docteur "+G.n.split(" ").pop():G.n.split(" ")[0]} se souvient</h3><ul class="mm">${g.m.map(m=>`<li><b style="color:${m.v>0?VE:R}">${m.v>0?"+":"−"}${Math.abs(m.v)}</b>${m.x}</li>`).join("")}</ul>`:""}
  <h3>Ses relations</h3>${Lk.map(([a,b,,x])=>{const o=a==k?b:a,v=P.lien(E,a,b);return`<div class="lk"><button class="ln" data-q="${o}">${GENS[o].n}</button><span style="color:${v<-20?R:v>10?VE:"inherit"}">${v<=-60?"En guerre":v<-20?"Se supportent mal":v>35?"Proches":v>10?"S'entendent":"Se croisent"}</span>${v<=-60&&x?`<p>${x}</p>`:""}${v<10?`<div class="sg"><button data-po="paix:${a}:${b}" ${p.ag<1?"disabled":""}>Les réunir, une demi-journée</button><button data-po="raison:${k}:${o}" ${E.t<(p.trT??-99)+28?"disabled":""}>Donner raison à ${G.n.split(" ").pop()}</button></div>`:""}</div>`}).join("")}</section>`}

@@ -250,3 +250,22 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 - `essais/incendie.mjs` : 300 feux par conduite. Bonne conduite, 0,1 à 0,2 mort en moyenne. Patients laissés en chambre sans fermer les portes, 7 à 10. Aucune consigne, 4 à 6.
 - Trois issues, d'après le cours de garde : feu circonscrit, perte de capacité, aggravation. Deux jours plus tard, les familles demandent à être reçues s'il y a eu un mort.
 - Sources : circulaire DHS n° 4 du 27 janvier 1994 (transfert horizontal, portes, ligne directe, exercices), code de la santé publique L. 1142-4 (information dans les quinze jours). Vitesses et probabilités : réglages du jeu.
+
+## 32. Le circuit du décès (26 décembre 2026)
+
+- `deces.js` : des patients meurent, même bien soignés. L'écran compare les décès observés à ceux que la gravité laissait prévoir. Il se trouve dans l'écran Qualité et sur la fiche de la chambre mortuaire.
+- Trois réglages : l'accompagnement des derniers jours, l'annonce aux proches, la relecture mensuelle des dossiers. La relecture montre les causes retrouvées (attente, hébergement, équipe épuisée, examen impossible).
+- Le corps reste au lit environ vingt heures sans chambre mortuaire, environ cinq heures si elle existe au niveau -1 et si le service est relié.
+- Au-delà de 200 décès par an en moyenne sur trois ans, l'ARS demande une chambre mortuaire. Une aide sans travaux est reprise l'année suivante.
+- Sources : circulaire DH/AF 1 n° 99-18 du 14 janvier 1999, DREES ER 1375. Risques par maladie, coûts et durées au lit : réglages du jeu.
+
+## 33. À propos (26 décembre 2026)
+
+- Signalé par Léonard : des histoires de bloc arrivaient sans bloc. `propos.js` lit les mots d'un texte (choix et réponses compris) et l'écarte tant que le service n'est pas ouvert. Il s'applique aux patients, agents, surprises, suites d'histoires et coups des alliés ou adversaires.
+- La docteure Vauquelin attend son bloc : fonction, attentes et répliques changent tant qu'il n'existe pas. Son service rendu est masqué.
+- Réécrits selon l'état de la partie : homonymes, coupure de courant, plan blanc, chirurgie de jour dans les règles et les conseils.
+- `essais/propos.mjs` joue vingt parties de cinq ans sur cinq plans sans tous les services et relit chaque texte. À relancer après tout nouveau texte : il doit finir à zéro.
+
+## 34. Descriptions en clair
+
+- Signalé par Léonard à propos du jardin de soins. Jardins, services et locaux du niveau -1 disent d'abord ce qu'est le lieu, puis « Dans le jeu » pour l'effet chiffré, qui n'est pas une donnée réelle.

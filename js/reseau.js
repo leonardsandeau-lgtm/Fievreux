@@ -24,16 +24,16 @@ export const VISITES=[["Toute la journée",1.5,3,-2],["De 13 h à 20 h",1,0,0],[
 /* ---------- le niveau -1 : des galeries, et des locaux posés dessus */
 export const LOC={
 quai:{nom:"Quai de livraison",court:"Quai de livraison",c:C.OR,w:3,h:2,cout:950,j:28,ch:60,n:0,quoi:"Les camions y livrent repas, linge et médicaments, et reprennent le linge sale. Les chariots passent par les galeries et libèrent les allées."},
-vet:{nom:"Vestiaires et distributeurs de tenues",court:"Vestiaires",c:C.V2,w:2,h:2,cout:620,j:21,ch:45,n:0,quoi:"Un badge, une taille, une tenue propre. Les équipes des services reliés arrivent par le bas : fatigue −3 si tous le sont, moins d'infections."},
-lin:{nom:"Lingerie",court:"Lingerie",c:C.CI,w:2,h:2,cout:480,j:21,ch:30,n:2,quoi:"Le linge est trié et préparé sur place. Le contrat de location baisse de 110 000 € par an."},
-dec:{nom:"Local des déchets",court:"Déchets",c:C.GR,w:2,h:1,cout:210,j:14,ch:15,n:2,quoi:"Le sale ne croise plus le propre. Moins d'infections : événements −5 %."},
-cui:{nom:"Cuisine relais",court:"Cuisine",c:C.R,w:2,h:2,cout:560,j:21,ch:70,n:3,quoi:"Les plateaux sont remis en température en bas et arrivent chauds. Confiance des usagers."},
-mort:{nom:"Chambre mortuaire",court:"Chambre mortuaire",c:C.VI,w:2,h:1,cout:260,j:21,ch:30,n:3,quoi:"Un lieu calme, un salon pour les familles, une sortie discrète. Les équipes y tiennent autant que les proches."},
-pom:{nom:"Pompes de relevage",court:"Pompes",c:C.B,w:1,h:1,cout:140,j:14,ch:10,n:3,quoi:"L'île est au ras de l'eau. Sans pompes, une tempête inonde le niveau -1."},
-ele:{nom:"Groupe électrogène de secours",court:"Groupe électrogène",c:C.J,w:2,h:1,cout:380,j:21,ch:20,n:4,quoi:"Une seconde source d'énergie. Une coupure immobilise le plateau technique deux fois moins longtemps."},
-ste:{nom:"Stérilisation",court:"Stérilisation",c:C.V,w:2,h:2,cout:720,j:28,ch:60,n:4,quoi:"Les boîtes d'instruments circulent sans remonter. Si le bloc est relié, chaque intervention dure 7 % de moins."},
-pne:{nom:"Réseau pneumatique",court:"Pneumatique",c:C.MA,w:1,h:1,cout:340,j:14,ch:15,n:5,quoi:"Les tubes partent des urgences et arrivent au laboratoire en une minute. Il faut que les deux soient reliés : analyses un quart plus rapides."},
-rob:{nom:"Base des robots tortues",court:"Robots",c:C.OR,w:2,h:1,cout:640,j:21,ch:40,n:5,quoi:"Ils passent sous les chariots et les tirent seuls. 170 000 € de portage en moins par an. Ils s'arrêtent poliment devant tout le monde."}};
+vet:{nom:"Vestiaires et distributeurs de tenues",court:"Vestiaires",c:C.V2,w:2,h:2,cout:620,j:21,ch:45,n:0,quoi:"L'agent passe son badge et l'armoire lui donne une tenue propre à sa taille. Les équipes des services reliés circulent par le niveau -1. Dans le jeu : fatigue −3 si tous les services sont reliés, événements −5 %."},
+lin:{nom:"Lingerie",court:"Lingerie",c:C.CI,w:2,h:2,cout:480,j:21,ch:30,n:2,quoi:"Le linge est trié et préparé sur place. Dans le jeu, le contrat de location baisse de 110 000 € par an."},
+dec:{nom:"Local des déchets",court:"Déchets",c:C.GR,w:2,h:1,cout:210,j:14,ch:15,n:2,quoi:"Les déchets ont leur propre trajet et ne croisent plus le linge ni les repas. Dans le jeu : événements indésirables −5 %."},
+cui:{nom:"Cuisine relais",court:"Cuisine",c:C.R,w:2,h:2,cout:560,j:21,ch:70,n:3,quoi:"Les repas y sont réchauffés avant d'être montés. Dans le jeu : confiance des usagers +3."},
+mort:{nom:"Chambre mortuaire",court:"Chambre mortuaire",c:C.VI,w:2,h:1,cout:260,j:21,ch:30,n:3,quoi:"Les défunts y sont conduits, et les familles reçues dans un salon à part. Le départ se fait hors de la vue du public. Dans le jeu : le corps reste moins longtemps dans la chambre."},
+pom:{nom:"Pompes de relevage",court:"Pompes",c:C.B,w:1,h:1,cout:140,j:14,ch:10,n:3,quoi:"L'île est basse. Pendant une tempête, elles évacuent l'eau du niveau -1. Sans elles, il est inondé."},
+ele:{nom:"Groupe électrogène de secours",court:"Groupe électrogène",c:C.J,w:2,h:1,cout:380,j:21,ch:20,n:4,quoi:"Il produit du courant quand le réseau s'arrête. Dans le jeu, le bloc, l'imagerie et le laboratoire repartent deux fois plus vite."},
+ste:{nom:"Stérilisation",court:"Stérilisation",c:C.V,w:2,h:2,cout:720,j:28,ch:60,n:4,quoi:"Les instruments du bloc y sont lavés et stérilisés. Dans le jeu, si le bloc est relié, chaque intervention dure 7 % de moins."},
+pne:{nom:"Réseau pneumatique",court:"Pneumatique",c:C.MA,w:1,h:1,cout:340,j:14,ch:15,n:5,quoi:"Des tuyaux à air comprimé envoient les tubes de sang des urgences au laboratoire. Dans le jeu, si les deux sont reliés : analyses un quart plus rapides."},
+rob:{nom:"Base des robots de transport",court:"Robots",c:C.OR,w:2,h:1,cout:640,j:21,ch:40,n:5,quoi:"De petits véhicules se glissent sous les chariots et les déplacent seuls. Dans le jeu : 170 000 € de transport en moins par an."}};
 export const PRIXGAL=45;
 const ss=E=>E.ss??={g:{},r:[],id:1,pat:0};
 export const sous=E=>E.ss||{g:{},r:[],id:1,pat:0};

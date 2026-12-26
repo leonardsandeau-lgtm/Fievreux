@@ -3,7 +3,7 @@
 import{N,ILE0,PONT,SAL,SERV,ALLEE,PAT,SMR_R,REPLI,ETAPES,AMBU}from"./donnees.js";import{effetsJ}from"./jardins.js";
 const lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),AN=364,VIT=38; // l'année compte 52 semaines ; VIT : distance parcourue en un jour
 export const T=2.2; // côté d'une case, en unités de la carte
-let R=Math.random;export const graine=g=>{R=()=>(g=g*16807%2147483647)/2147483647};
+let R=Math.random;export const graine=g=>{R=()=>(g=g*16807%2147483647)/2147483647};export const hasardR=()=>R();
 const ent=l=>(l|0)+(R()<l%1?1:0);
 const ix=(x,z)=>z*N+x;
 
@@ -47,7 +47,7 @@ function carte(E){const G=E.carte={d:{},sortie:null},R=E.vr||{};const vague=S=>{
  G.sortie=vague([ix(PONT,E.ile.z1)]);for(const b of E.bats)G.d[b.id]=vague(voisins(E,b));return G}
 const plan=E=>E.carte||carte(E);
 /* le réseau (reseau.js) branche ici le passage par le bas et le ralentissement des allées encombrées */
-export const lien={chemin:()=>null,frein:()=>0};
+export const lien={chemin:()=>null,frein:()=>0,issue:()=>0};
 export const relie=(E,b)=>{const d=plan(E).sortie;return voisins(E,b).some(c=>d[c]>=0)};
 export const porte=(E,b)=>{const d=plan(E).sortie,L=voisins(E,b).filter(c=>d[c]>=0).sort((a,c)=>d[a]-d[c]);return L[0]??null};
 export const distance=(E,a,b)=>{const p=porte(E,a);return p==null?-1:plan(E).d[b.id][p]};
@@ -152,7 +152,7 @@ let cree=(E,k)=>{const P=PAT[k];return{id:E.nid++,k,i:-1,e:P.e.filter(z=>!(z[2]<
 const tech={ima:1,lab:1};
 function marche(E,p,b){p.et="marche";p.dest=b?b.id:0;p.but=b?porte(E,b):ix(PONT,E.ile.z1);if(p.c==null)p.c=p.b?porte(E,de(E,p.b)):ix(PONT,E.ile.z1);p.pas=0;p.sort=!b;if(b&&p.i<0&&p.mo=="amb"&&b.k=="urg"&&routeAmb(E)?.seule)p.g=1.6;const o=b&&p.i>=0&&p.h?.at(-1)?.[0];p.ss=o&&o!=b.id?lien.chemin(E,o,b.id):null}
 /* un décès : la place se libère, le parcours s'arrête. Rien ne marche vers le pont */
-export function deces(E,p,cause){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);else if(p.et=="file"){const f=p.dest&&de(E,p.dest);const i=f?f.file.indexOf(p):-1;if(i>=0)f.file.splice(i,1)}if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.b=0;p.mort=1;p.fin="décédé";E.an.deces=(E.an.deces||0)+1;(E.morts??=[]).push({t:E.t,k:p.k,b:b?.id||0,c:cause});if(E.morts.length>400)E.morts.shift()}
+export function deces(E,p,cause){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);else if(p.et=="file"){const f=p.dest&&de(E,p.dest);const i=f?f.file.indexOf(p):-1;if(i>=0)f.file.splice(i,1)}if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.b=0;p.mort=1;p.fin="décédé";E.an.deces=(E.an.deces||0)+1;(E.morts??=[]).push({t:E.t,k:p.k,b:b?.id||0,c:cause,...p.dcF});if(E.morts.length>900)E.morts.shift()}
 function sort(E,p,cas){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.c=b?porte(E,b)??p.c:p.c;p.b=0;p.fin=cas;marche(E,p,null)}
 function quitte(E,p,b){if(p.base==b.id)return;lache(b,p)}
 /* le séjour est fini : la recette tombe */
@@ -162,6 +162,8 @@ function paie(E,p,cas){const P=PAT[p.k],dim=appui(E,"dim")?1.04:1,log=appui(E,"l
  if(b){b.c.rec+=r;b.c.vari+=v;b.c.n++}E.an.rec+=r;E.an.med+=v;E.argent+=r-v;if(r>1)E.ev.push(["sou",b&&b.id,r])}
 const compteFlux=(E,f)=>{(E.flux??={})[f]=(E.flux[f]||0)+1};
 function avanceEtape(E,p){const cur=p.b&&de(E,p.b);
+ /* le corps a quitté la chambre : la place est rendue. Le séjour est payé comme les autres */
+ if(p.dc)return deces(E,p,p.k);if(cur&&!tech[cur.k]&&p.b!=p.base){const d=lien.issue(E,p,cur);if(d){p.dc=1;p.et="soin";p.f=d;p.w=0;p.bl=0;paie(E,p,"guéri");if(!COURT.has(p.k))E.an.sej++;return}}
  for(;;){const s=p.e[p.i+1];if(!s){if(E.pontF>E.t){p.et="soin";p.f=.25;p.pontF=1;return}if(cur)compteFlux(E,cur.id+">d");paie(E,p,"guéri");E.sorties++;E.an.sorties++;if(!COURT.has(p.k)){E.an.sej++;if(JOURS.has(p.k))E.an.jour++}sort(E,p,"guéri");return}
   if(s[0]=="smr"&&place(E,"ville")&&!E.bats.some(z=>z.k=="smr"&&actif(E,z)&&places(E,z)>0&&libres(E,z)>0)){E.rel.ville.L.push(E.t+21);E.an.ville=(E.an.ville||0)+1;p.i++;continue}
   const V=vers(E,s[0],p);
