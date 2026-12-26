@@ -292,3 +292,11 @@ Demande de Léonard : pouvoir agrandir l'accès plus tard (second pont, parc de 
 - `mesure()` tient compte du sens des véhicules : deux ambulances qui se croisent dans une allée est-ouest comptaient à tort comme un contact.
 
 Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Sénat, texte adopté n° 56 du 17 décembre 2026. Prix, délais, capacités et effets sont des réglages du jeu.
+
+## 37. L'héliport, visible et à portée (26 décembre 2026)
+
+- Signalé par Léonard en année 5 : impossible de faire un héliport. Le bouton était caché en bas de la fiche des urgences et n'apparaissait qu'après cinq objectifs. Il exigeait un bloc et des soins critiques, dont l'accord ne se demande que deux fois par an.
+- Bouton « Héliport » dans « Examiner et soigner », dès six services. La fiche dit ce qui manque et mène à l'action.
+- Nouvelle règle : huit services ouverts suffisent. L'hélicoptère emmène vers le CHU les malades graves transférés (un vol tous les deux jours et demi au plus, +0,2 point de confiance des usagers et des médecins par vol). Avec un bloc et des soins critiques en service, il amène aussi des blessés graves, comme avant.
+- Le jeu prévient une fois, dans les parties en cours aussi, quand l'héliport devient possible.
+- Source sur les transferts : IGA, IGAS, CGEFi et CGA, Les hélicoptères de service public, mai 2016, page 24. Seuil, prix et effets : réglages du jeu.
