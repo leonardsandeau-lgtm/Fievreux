@@ -42,6 +42,8 @@ naissance:{nom:"Naissance",prog:1.9,e:[["mat",3.8]],r:3.3,cv:.45,col:C.RO},
 dialyse:{nom:"Séance de dialyse",prog:16,e:[["dia",.42]],r:.34,cv:.06,col:C.VI}};
 /* part des patients amenés en ambulance ou par les pompiers : un quart du total, comme aux urgences françaises en 2023 (DREES, Études et résultats 1334) */
 export const AMBU={bobo:.08,radio:.12,infection:.4,chute:.75,fracture:.6,coeur:.95,peritonite:1};
+/* le tri à l'accueil, d'après la grille FRENCH (Société française de médecine d'urgence, version 1.1). [couleur, nom, délai avant le médecin] */
+export const TRI=[null,[C.R,"Détresse vitale","tout de suite"],[C.OR,"Très urgent","20 min"],[C.J,"Peut s'aggraver","1 h 30"],[C.V2,"Stable, un acte à prévoir","2 h"],[C.CI,"Stable, sans acte","4 h"]];
 export const SMR_R=.205; // un jour de réadaptation
 /* quand un service n'existe pas : un autre l'accueille, moins bien, ou le patient est transféré (null) */
 export const REPLI={ger:["med",1.35],chir:["med",1.3],hdj:["chir",2.2],med:null,bloc:null,rea:null,smr:null,mat:null,dia:null,ima:null,lab:null,urg:null};

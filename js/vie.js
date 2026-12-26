@@ -21,7 +21,7 @@ const eur=k=>Math.abs(k)>=1000?(Math.abs(k)/1000).toLocaleString("fr",{maximumFr
 /* ---------- les règles de la maison : peu nombreuses, durables, chacune avec son prix. Quatre semaines avant d'agir */
 export const REGLES={
 midi:{t:"Sorties préparées avant midi",e:"Séjours plus courts de 5 %. Un effort de plus chaque matin.",m:()=>({los:.95,fat:3,dot:-60}),c:60},
-tri:{t:"Un médecin de tri à l'entrée",e:"Les petites blessures repartent un tiers plus vite.",m:()=>({tri:.67,dot:-260}),c:260},
+tri:{t:"Un médecin de tri à l'entrée",e:"Les petites blessures repartent un tiers plus vite, et les erreurs de tri diminuent.",m:()=>({tri:.67,trie:.4,dot:-260}),c:260},
 pool:{t:"Un pool de volontaires",e:"Plus de rappels subis. La fatigue baisse partout.",m:()=>({fat:-7,dot:-190}),c:190},
 decl:{t:"Déclarer sans sanctionner",e:"Le nombre d'événements déclarés va monter. Celui des accidents baissera, d'année en année.",m:(E,r)=>({decl:.58,ei:Math.max(.45,1-(E.t-r.t0)/364*.3),soi:4,dot:-40}),c:40},
 ambu:{t:"La chirurgie de jour d'abord",e:"Un cinquième de nuits en moins en chirurgie. Les chirurgiens doivent changer leurs habitudes.",m:()=>({ambu:.8,med:-5}),c:0},

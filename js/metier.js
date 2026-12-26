@@ -49,7 +49,7 @@ const exo=(E,k)=>E.t<(E.exo?.[k]??-999)+AN;
 
 /* ---------- les réglages des flux */
 export const HEB=["Jamais","Quand le service est plein","Dès l'arrivée"],TRF=[[.5,"12 heures"],[.8,"19 heures"],[1.4,"34 heures"]];
-export const flux=E=>E.fl??={prog:100,heb:1,tr:.8,res:0,reg:0,amb:0,hel:0};
+export const flux=E=>E.fl??={prog:100,heb:1,tr:.8,res:0,reg:0,amb:0,hel:0,assis:0};
 
 /* les effets durables, lus chaque jour par le calcul général */
 export function modifs(E){const m=[],p=(k,v)=>m.push({cle:k,v});const c=comp(E)-55;if(c){p("ei",Math.max(.5,1-c*.011));p("los",1-c*.0013)}const r=L(E,"re")-100;if(r){p("fat",-r*.1);p("soi",r*.05)}const h=L(E,"hy")-100;if(h)p("ei",1-h*.003);for(const[k,v]of Object.entries(CYCLES[E.cyc||"j"].m))p(k,v);const f=E.fl;if(f&&f.prog!=100)p("med",(f.prog-100)*.12);if(f&&f.heb==2)p("med",-4);return m}
@@ -139,6 +139,8 @@ violence:{t:"Une aide-soignante frappée à l'accueil",j:3,d:2,crise:1,txt:E=>`U
  {t:"Condamner l'acte dans un communiqué",e:"",f:E=>{conf(E,"soi",-7);B(E,"urg").forEach(b=>b.fat+=8);return"Le communiqué est affiché à l'accueil. Quelqu'un a écrit la date dessus."}}]}};
 
 export const SAVOIR={
+tri5:["Trier sur cinq niveaux","La grille FRENCH de la Société française de médecine d'urgence va de la détresse vitale, vue sans délai, au cas sans acte prévu, vu dans les quatre heures. Une infirmière ou un infirmier d'accueil attribue le niveau. En 2023, les passages se partageaient entre 11 % de cas graves, 38 % d'intermédiaires et 51 % de légers. Le tri fixe un ordre, il ne crée aucun lit.","SFMU, grille FRENCH 1.1 ; DREES, Études et résultats 1373"],
+assis:["Séparer les assis des couchés","En 2023, 58 % des services d'urgence avaient un circuit court pour les cas légers. Un quart des patients légers en bénéficiait. Le circuit raccourcit l'attente des plus valides. Les malades qui attendent un lit d'hospitalisation gardent leur box : pour eux, la solution est en aval. Le partage d'un box en trois fauteuils est un réglage du jeu.","DREES, Études et résultats 1373"],
 enveloppe:["La structure des dépenses","Dans un hôpital public, le personnel représente environ 61 % des charges, le médical 22 %, l'hôtelier et le général 10 %, les amortissements et la charge financière 7 %. Les enveloppes du jeu ne portent que sur la partie qui se décide sur place. Leurs effets sont des réglages.","UE 07.05"],
 cycle:["Combien d'agents pour un poste","Un poste tenu jour et nuit, toute l'année, demande 6,04 équivalents temps plein en 7 h 30, 5,83 en douze heures et 6,67 sur quatre jours. Les effets sur la fatigue sont des réglages du jeu.","UE 09.09"],
 instance:["Consulter avant de décider","Oublier une consultation obligatoire est un vice de procédure. Le délai moyen de jugement cité en cours est de neuf mois et dix-neuf jours en 2025.","UE 09.06 et 06.08"],

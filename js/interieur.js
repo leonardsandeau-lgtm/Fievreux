@@ -1,17 +1,21 @@
 /* L'intérieur d'un service : le toit s'ouvre, un étage à la fois. Chaque lit est un vrai lit, chaque patient un vrai patient. */
 import*as T from"./trois.js";
 import{R,B,J,V,V2,BL,FE,VI,OR,RO,CI,CR,MA,rep,Lot,vide,groupe}from"./formes.js";
-import{T as P,places,baties}from"./moteur.js";import{SERV}from"./donnees.js";import{allure}from"./decor.js";
+import{T as P,places,baties,convertis}from"./moteur.js";import{SERV}from"./donnees.js";import{allure}from"./decor.js";
 const BOIS="#c98d63",GRI="#9c9b95",SOLS={urg:"#f0d9d4",med:"#d9e3f0",ger:"#f3e4bd",chir:"#cfe3d8",bloc:"#cde8df",ima:"#d8e6f0",lab:"#ecd6e6",smr:"#f2dcc9",hdj:"#dbe8f2",mat:"#f6dde6",rea:"#ddd5ea",dia:"#f0d6d3",dim:"#e2dfd6",rh:"#f3e2b4",ifsi:"#d5deee",log:"#d9d6cc"};
 export const etagesDe=(b,et)=>et;
 /* les places d'un étage : même partage que les fenêtres de la façade */
 export const parEtage=(b,et)=>Math.max(1,Math.ceil(baties(b)/et));
 /* qui occupe quel lit : un patient garde le sien tant qu'il est là */
-const LITS=new Map;export function occupants(E,b){let L=LITS.get(b.id);if(!L)LITS.set(b.id,L=[]);const la=new Map;for(const p of E.pats)if(p.b==b.id&&(p.et=="soin"||p.et=="bloque")||p.base==b.id&&p.b!=b.id)la.set(p.id,p);for(let i=0;i<L.length;i++)if(L[i]&&!la.has(L[i]))L[i]=0;const pris=new Set(L);for(const id of la.keys())if(!pris.has(id)){let i=0;while(L[i])i++;L[i]=id}return Array.from({length:Math.max(baties(b),L.length)},(_,i)=>la.get(L[i])||null)}
+const LITS=new Map;export function occupants(E,b){let L=LITS.get(b.id);if(!L)LITS.set(b.id,L=[]);const la=new Map;for(const p of E.pats)if(p.b==b.id&&(p.et=="soin"||p.et=="bloque")||p.base==b.id&&p.b!=b.id)if(!(p.siege&&b.k=="urg"))la.set(p.id,p);for(let i=0;i<L.length;i++)if(L[i]&&!la.has(L[i]))L[i]=0;const pris=new Set(L);for(const id of la.keys())if(!pris.has(id)){let i=b.k=="urg"?convertis(E,b):0;while(L[i])i++;L[i]=id}return Array.from({length:Math.max(baties(b),L.length)},(_,i)=>la.get(L[i])||null)}
+
+/* les patients du circuit assis, trois fauteuils par box converti */
+const SIEGES=new Map;export function assises(E,b){if(b.k!="urg")return[];let L=SIEGES.get(b.id);if(!L)SIEGES.set(b.id,L=[]);const la=new Map;for(const p of E.pats)if(p.siege&&(p.b==b.id&&p.et!="file"&&p.et!="marche"||p.base==b.id))la.set(p.id,p);for(let i=0;i<L.length;i++)if(L[i]&&!la.has(L[i]))L[i]=0;const pris=new Set(L);for(const id of la.keys())if(!pris.has(id)){let i=0;while(L[i])i++;L[i]=id}return L.map(i=>la.get(i)||null)}
 
 export function interieur(S,{pousse,qui,M4,mat}){const g=groupe(0,0,0,S);g.visible=false;let cur=null,cle="",AG=[],PT=[];
  /* le mobilier d'une place, tête au mur. s : le sens (−1 au fond, 1 devant). etat : occupé, prêt, sans équipe, fermé */
- const place=(q,k,x,z,s,l,etat,n)=>{const ferme=etat=="f",nu=etat=="x",drap=ferme?"#8d8b85":nu?"#b9b6ae":BL,c=SERV[k].c,Z=d=>z+s*d;
+ const place=(q,k,x,z,s,l,etat,n)=>{if(etat=="a"){for(const a of[-1,0,1]){const u=x+a*l*.31;q.bo(.36,.26,.4,CI,u,.1,z).bo(.36,.5,.1,CI,u,.2,z+s*.24).bo(.05,.16,.4,FE,u-.2,.3,z).bo(.05,.16,.4,FE,u+.2,.3,z)}q.bo(.3,.4,.24,BOIS,x,0,z-s*.62).cy(.025,1.3,GRI,x+l*.44,0,z+s*.45,.025,5);return}
+  const ferme=etat=="f",nu=etat=="x",drap=ferme?"#8d8b85":nu?"#b9b6ae":BL,c=SERV[k].c,Z=d=>z+s*d;
   if(k=="bloc"){q.bo(.7,.12,1.7,"#55554f",x,.62,z).bo(.62,.1,1.6,drap,x,.74,z).cy(.14,.62,GRI,x,0,z).cy(.62,.12,nu||ferme?GRI:"#fff1c4",x,1.95,z,.5,18,nu||ferme?0:1).bo(.08,.9,.08,GRI,x+.9,1.2,Z(.7)).bo(.9,.08,.08,GRI,x+.5,2.05,Z(.35)).bo(.55,1.1,.45,"#dfe7ea",x+1.05,0,Z(.3)).bo(.4,.3,.06,V2,x+1.05,.75,Z(.05)).bo(1.1,.75,.5,"#dfe7ea",x-1.15,0,Z(.4));rep(5,i=>q.bo(.12,.05,.3,GRI,x-1.5+i*.18,.76,Z(.4)));return}
   if(k=="ima"){const m=n%3;if(m==0)q.to(.55,.2,BL,x,.8,Z(.2),0).bo(.42,.12,1.5,CI,x,.5,z).bo(.4,.5,.5,GRI,x,0,Z(-.3));else if(m==1)q.bo(.5,.5,1.4,"#dfe7ea",x,0,z).bo(.5,.06,1.4,drap,x,.5,z).bo(.1,1.7,.1,GRI,x+.4,0,z).bo(.8,.12,.12,GRI,x+.1,1.6,z).bo(.34,.25,.34,FE,x,1.38,z);else q.bo(.5,.45,1.2,drap,x-.15,.1,z).bo(.4,.95,.4,"#dfe7ea",x+.42,0,Z(.1)).bo(.36,.3,.05,"#0a1536",x+.42,.98,Z(.1),.4);return}
   if(k=="lab"){q.bo(l*.86,.62,.6,"#eceae3",x,0,Z(.25)).bo(l*.9,.06,.66,"#6f7f8c",x,.62,Z(.25)).bo(.4,.42,.34,BL,x-.22,.68,Z(.3)).bo(.28,.18,.04,nu?"#3b4252":V2,x-.22,.82,Z(.1)).cy(.07,.2,"#c2409a",x+.2,.68,Z(.2),.05,8).cy(.07,.26,J,x+.36,.68,Z(.3),.05,8).cy(.13,.4,GRI,x,0,Z(-.4));return}
@@ -38,7 +42,7 @@ export function interieur(S,{pousse,qui,M4,mat}){const g=groupe(0,0,0,S);g.visib
   q.bo(w+.3,.1,w+.3,"#8d8b85",0,-.06,0).bo(w,.04,w,sol,0,.03,0);if(b.k!="bloc"&&pf)q.bo(w,.02,w-3.5<.7?.7:w-3.5,CR,0,.065,0);
   /* les deux murs du fond restent hauts, ceux de devant s'abaissent. Q : le quart d'où l'on regarde */
   const hauts=[[0,-1],[0,1],[-1,0],[1,0]].map(([x,z])=>x*Q[0]+z*Q[1]>0?.22:1.5),mur=D.c;[[0,-h-.06,w+.24,.12],[0,h+.06,w+.24,.12],[-h-.06,0,.12,w+.24],[h+.06,0,.12,w+.24]].forEach(([x,z,a,c],i)=>{const H=hauts[i];q.bo(a,H,c,"#f3f0e6",x,.02,z).bo(a+.02,.08,c+.02,mur,x,H,z);if(H>1){const long=i<2;rep(cols>3?5:3,j=>{const u=-w/2+(j+.5)*w/(cols>3?5:3);q.bo(long?.62:.05,.55,long?.05:.62,"#bfe0f2",long?u:x+(x<0?.06:-.06),.72,long?z+(z<0?.06:-.06):u)})}});
-  let i=0,libre=places(E,b)-occ.filter(Boolean).length;const etats=occ.map(p=>p?(p.b==b.id?"o":"e"):libre-->0?"l":i++<Math.max(0,b.ouv-places(E,b))?"x":"f");
+  let i=0,libre=places(E,b)-occ.filter(Boolean).length;const cv=b.k=="urg"?convertis(E,b):0,etats=occ.map((p,j)=>!p&&j<cv?"a":p?(p.b==b.id?"o":"e"):libre-->0?"l":i++<Math.max(0,b.ouv-places(E,b))?"x":"f");
   if(pf){const tot=b.k=="bloc"?cols:cols*2;for(let s=0;s<tot;s++){const[x,z,o]=pl.pos(s),k=e*pf+s;if(s<pf&&k<n)place(q,b.k,x,z,o,l,etats[k]??"f",s);else annexe(q,b.k,x,z,o,l,s+e);
     /* une cloison par chambre de deux ; un rideau aux urgences */
     const c=s%cols;if(c&&(b.k=="bloc"||b.k=="urg"||b.k=="rea"||c%2==0||s>=pf)){const dev=o*Q[1]>0,H=dev?.3:b.k=="bloc"?1.1:.95;q.bo(.05,H,b.k=="bloc"?3:1.55,b.k=="urg"?[CI,V2][c%2]:"#f3f0e6",x-l/2,.03,b.k=="bloc"?z:o*(h-.78))}}
@@ -47,8 +51,9 @@ export function interieur(S,{pousse,qui,M4,mat}){const g=groupe(0,0,0,S);g.visib
   q.fin(g);PT=[];return pl}
  return{g,actif:()=>cur,ouvre(id,e=0){cur={id,e};cle="";AG=[];g.visible=true},etage(e){if(cur){cur.e=e;cle="";AG=[]}},ferme(){cur=null;g.visible=false;vide(g);PT=[]},
   /* appelé à chaque image, après les gens du dehors */
-  image(E,b,et,t,dt,vit,Q){if(!cur)return;const e=cur.e=Math.min(cur.e,et-1),occ=occupants(E,b),k=[b.id,e,et,b.niv,b.ouv,places(E,b),Q,occ.map(p=>p?p.b==b.id?1:2:0).join("")].join();if(k!=cle){cle=k;cur.pl=bati(E,b,e,et,Q,occ)}const pl=cur.pl,{x:X,z:Z}=g.position;PT=[];
+  image(E,b,et,t,dt,vit,Q){if(!cur)return;const e=cur.e=Math.min(cur.e,et-1),occ=occupants(E,b),k=[b.id,e,et,b.niv,b.ouv,places(E,b),b.k=="urg"?convertis(E,b):0,Q,occ.map(p=>p?p.b==b.id?1:2:0).join("")].join();if(k!=cle){cle=k;cur.pl=bati(E,b,e,et,Q,occ)}const pl=cur.pl,{x:X,z:Z}=g.position;PT=[];
    if(pl.pf){for(let s=0;s<pl.pf;s++){const p=occ[e*pl.pf+s];if(!p||p.b!=b.id)continue;const[x,z,o]=pl.pos(s),a=allure(p.id,p.k),assis=b.k=="dia"||b.k=="hdj";if(b.k=="lab"||b.k=="ima"&&s%3==9)continue;const y=.06+(b.k=="bloc"?.86:b.k=="ima"?.58:assis?.42:.46);pousse("dc",a.v=="#e9e4d6"?CI:SERV[b.k].c==J?a.v:SERV[b.k].c,X+x,y,Z+z,o<0?0:Math.PI);pousse("dt",a.t,X+x,y,Z+z,o<0?0:Math.PI);pousse("dh",a.c,X+x,y,Z+z,o<0?0:Math.PI);if(p.et=="bloque"||p.aval)pousse("dm",J,X+x,y+1.15+Math.sin(t*3+s)*.07,Z+z,t);PT.push([p.id,X+x,Z+z])}}
+   if(b.k=="urg"&&pl.pf){const cv=convertis(E,b),n=baties(b);if(cv)assises(E,b).forEach((p,i)=>{if(!p||p.b!=b.id)return;const k=i/3|0,s=k-e*pl.pf;if(s<0||s>=pl.pf||occ[k])return;const[x,z,o]=pl.pos(s),u=X+x+(i%3-1)*pl.l*.31,a=allure(p.id,p.k);qui(u,Z+z-o*.04,o<0?0:Math.PI,{...a,canne:0},-.04,.86,1);PT.push([p.id,u,Z+z])})}
    /* les équipes de service : une personne présente pour six agents, comme dans une vraie maquette sur vingt-quatre heures */
    const nt=Math.max(b.s?1:0,Math.round((b.s+(b.is||0))/6.05)),ns=nt<et?(e<nt?1:0):Math.floor(nt/et)+(e<nt%et?1:0),nm=e==0||b.m>5?Math.max(b.m?1:0,Math.round(b.m/4)):0;cur.nt=nt;while(AG.length<ns+nm)AG.push({x:(Math.random()-.5)*pl.w*.8,z:0,r:0,f:[],w:Math.random()*3,i:AG.length});AG.length=ns+nm;
    for(const a of AG){if(vit){if(a.w>0)a.w-=dt;else if(!a.f.length){const n=pl.pf&&b.k!="bloc"?Math.random()*pl.cols*2|0:-1;if(n>=0){const[x,z,o]=pl.pos(n);a.f=[[a.x,o*.38],[x+pl.l*.36,o*.38],[x+pl.l*.36,z-o*.3]].map(([u,v],i)=>i?[u,v]:[a.x,Math.sign(a.z||1)*.38]);a.f.splice(1,0,[a.x,o*.38]);a.v=o<0?Math.PI:0;a.pose=pl.pf?-Math.PI/2:0}else{const h=pl.h-.5;a.f=[[a.x,.35],[(Math.random()*2-1)*h,.35]];if(b.k=="bloc"){const[x,z]=pl.pos(a.i%pl.cols);a.f=[[a.x,1.6],[x+(a.i%2?.62:-.62),1.6],[x+(a.i%2?.62:-.62),z+(a.i%3-1)*.4]];a.pose=a.i%2?-Math.PI/2:Math.PI/2}else a.pose=Math.random()*6}}
