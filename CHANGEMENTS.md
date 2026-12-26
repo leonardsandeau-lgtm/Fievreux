@@ -225,3 +225,12 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 - Outil « Voie réservée », à partir du troisième bâtiment. Les types apparaissent avec les flux correspondants.
 - Anciennes parties : voie des ambulances ajoutée si le trajet libre fait moins de sept cases, sinon bouton payant dans la fiche des urgences.
 - Équilibre : joueur attentif, huit graines, toutes bénéficiaires en année 5.
+
+## 29. Objectifs avec l'ARS, conseils et années passées (26 décembre 2026)
+
+- `contrat.js` : chaque année, trois objectifs chiffrés à choisir parmi cinq, avec trois paliers (100, 250, 450 000 €). Un objectif manqué coûte un tiers de sa somme. Montants et paliers sont des réglages du jeu.
+- Les années passées sont affichées à côté de chaque choix et de chaque ligne de budget.
+- Conseils tirés de l'état de la partie, visibles au moment du choix puis toute l'année dans l'écran Budget, avec accès direct au service concerné.
+- Conseils vérifiés par simulation (une année, quatre tirages, avec et sans la mesure). Écartés car ils dégradaient les comptes : fermer la moitié du bloc ou de l'hôpital de jour, mettre en sommeil un service qui rapporte. Retenu en premier : agrandir le service presque toujours plein.
+- La prévision part du rythme des dernières semaines. Avant, elle partait de l'année écoulée et se trompait de 10 à 60 % quand l'hôpital grandissait. Le joueur ajoute les ouvertures qu'il prévoit.
+- Écran Budget : on ne propose plus de mettre en sommeil le bloc, l'imagerie ou le laboratoire.
