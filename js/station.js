@@ -3,7 +3,7 @@ import{N}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie
 export const TS=3,DUREE=70,PRES=8;
 export const st=E=>E.sta||null;
 const ligne=E=>VI.niv(E)>2||VI.travaux(E)?.n==3;
-export const manque=E=>st(E)?"La station est déjà placée.":ligne(E)?"":"Il faut d'abord la ligne de métro. Vous la demandez dans l'écran Ville.";
+export const manque=E=>st(E)?"La station est déjà placée.":ligne(E)?"":VI.taille(E)<3?`Le métro n'existe que dans une métropole, à partir de ${VI.seuil(E,3).toLocaleString("fr")} habitants.`:"Il faut d'abord la ligne de métro, dans l'écran Ville.";
 /* elle touche une allée, pour que les voyageurs aient un chemin */
 const allee=(E,x,z)=>{for(let i=0;i<TS;i++)for(const[a,b]of[[x+i,z-1],[x+i,z+TS],[x-1,z+i],[x+TS,z+i]])if(M.caseA(E,a,b)===1)return[a,b];return null};
 export const libre=(E,x,z)=>!!TE.libre(E,x,z,TS)&&!!allee(E,x,z);
@@ -11,7 +11,7 @@ export const coin=(E,c)=>{const X=c[0]-1,Z=c[1]-1;let b=[X,Z],m=9;for(let j=-2;j
 /* la distance aux urgences décide de ce que les habitants y gagnent */
 export const distance=(E,x,z)=>{const u=E.bats.find(b=>b.k=="urg");return u?Math.round(Math.abs(u.x-x)+Math.abs(u.z-z)):99};
 const gain=d=>d<=PRES?4:2;
-export function pose(E,x,z){if(manque(E)||!libre(E,x,z))return null;const t=VI.travaux(E),p=E.sta={x,z,t0:E.t,f:Math.max(E.t+DUREE,t?.n==3?t.f:0),g:TE.tailleVille(E),ok:0};for(let j=0;j<TS;j++)for(let i=0;i<TS;i++)E.g[(z+j)*N+x+i]=TE.VENDU;E.carte=null;E.netV=(E.netV||0)+1;return p}
+export function pose(E,x,z){if(manque(E)||!libre(E,x,z))return null;const t=VI.travaux(E),p=E.sta={x,z,t0:E.t,f:Math.max(E.t+DUREE,t?.n==3?t.f:0),g:VI.habitants(E)>=VI.seuil(E,3)*1.15?2:1,ok:0};for(let j=0;j<TS;j++)for(let i=0;i<TS;i++)E.g[(z+j)*N+x+i]=TE.VENDU;E.carte=null;E.netV=(E.netV||0)+1;return p}
 export const en=(E,x,z)=>{const p=st(E);return p&&x>=p.x&&x<p.x+TS&&z>=p.z&&z<p.z+TS?p:null};
 export function passe(E){const p=st(E);if(p&&!p.ok&&E.t>=p.f){p.ok=1;E.ev.push(["dit","La station de métro ouvre sur l'hôpital. Premier voyageur : un interne endormi, qui a raté son arrêt."])}if(!p&&ligne(E)&&!E.fait.sta){E.fait.sta=1;E.ev.push(["dit","Le métro arrive. Choisissez où sortira la station : Faire tourner, puis Station de métro."])}}
 export const modifs=E=>{const p=st(E);return p?.ok?[["rec",1.04],["usa",gain(distance(E,p.x,p.z))]].map(([cle,v])=>({cle,v})):[]};
@@ -19,7 +19,7 @@ export const voitures=E=>st(E)?.ok?.85:1;
 export function fiche(E,entete){const p=st(E),m=manque(E);return entete("Station de métro","#c22d25")+`<section>${p?p.ok?`<p>Le métro s'arrête dans l'hôpital. 4 % de candidats en plus, 15 % de voitures en moins à garer, confiance des usagers +${gain(distance(E,p.x,p.z))}.</p>`:`<p><b>Ouverture dans ${Math.max(1,Math.ceil((p.f-E.t)/7))} semaines.</b></p>`:`<p>Elle occupe ${TS} cases sur ${TS} et doit toucher une allée. La ville paie les travaux.</p><p>Dans le jeu : 4 % de candidats en plus et 15 % de voitures en moins à garer. La confiance des usagers gagne 4 points à moins de ${PRES} cases des urgences, 2 points plus loin.</p>${m?`<p><b>${m}</b></p>`:'<button class="bt j" data-sta>Choisir la place sur la carte</button>'}`}</section>`}
 export const ficheOutil=(E,entete)=>entete("Station de métro","#c22d25")+`<section><p><b>Cliquez sur la carte : il faut ${TS} cases sur ${TS}, au bord d'une allée.</b></p><p>À moins de ${PRES} cases des urgences, les habitants y gagnent davantage. La station ne se déplace plus ensuite.</p></section>`;
 
-/* ---------- le dessin. Une verrière en métropole, un kiosque de fer forgé ailleurs. Centre en 0, côté w */
+/* ---------- le dessin. Un kiosque de fer forgé, puis une verrière quand la métropole a grandi. Centre en 0, côté w */
 export function dessine(q,p,w){const h=w/2-.2,BL="#f6f5f0",FE="#262624",R="#c22d25",VR=p.g>1?FE:"#1b6147",VT="#9fd0e6";q.bo(w-.3,.08,w-.3,"#dcd6c8",0,0,0);
  if(!p.ok){q.bo(w-1.2,.05,w-1.6,"#8a6a45",0,.08,0);for(const s of[-1,1])q.bo(w-.4,.6,.08,s>0?R:BL,0,0,s*h).bo(.08,.6,w-.4,s>0?BL:R,s*h,0,0);q.cy(.14,4.4,"#f0b91e",h-.7,0,-h+.7,.14,5).bo(3.4,.2,.2,"#f0b91e",h-2.1,4.2,-h+.7).bo(.05,1.8,.05,FE,h-3.3,2.4,-h+.7);return}
  /* la trémie, ses escaliers mécaniques, les quais que l'on devine */

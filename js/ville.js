@@ -25,7 +25,8 @@ export const LIGNES=[
 {t:"Une route de campagne",u:"la route",va:.98,rec:.96,pk:1.1},
 {t:"Le bus",u:"le bus",p:50,c:180,j:90,va:1,rec:1,pk:1},
 {t:"Le tramway",u:"le tramway",p:65,c:480,j:210,va:1.03,rec:1.05,pk:.85},
-{t:"Le métro",u:"le métro",p:85,c:950,j:320,va:1.06,rec:1.1,pk:.7}];
+{t:"Le métro",u:"le métro",p:150,c:950,j:320,va:1.06,rec:1.1,pk:.7}];
+/* règle validée par Léonard : route puis bus dans un bourg, tramway à partir d'une ville moyenne, métro dans une métropole seulement. 150 est la population de départ d'une métropole */
 const DUO=1.8; // deux hôpitaux : la ville est plus peuplée, les seuils aussi
 
 const T0={ter:"ville",X:[]};
@@ -50,8 +51,11 @@ export const prevu=(E,s)=>Math.max(niv(E,s),travaux(E,s)?.n||0);
 export const suivante=(E,s=site(E))=>LIGNES[prevu(E,s)+1]?prevu(E,s)+1:0;
 export const seuil=(E,n)=>Math.round(LIGNES[n].p*(E.duo?DUO:1))*1000;
 
-/* ---------- les habitants. Ils arrivent peu à peu, plus vite quand l'hôpital change de rang */
-export function habitants(E){const T=ter(E),p=T.pop*(E.duo?DUO:1)*(1+T.an*Math.min(E.t/AN,8)+.01*X(E,"rang",E.t).length);return Math.round(E.duo?p:Math.max(p,BA.habitants(E)/1000*1.08))*1000}
+/* ---------- les habitants. Ils arrivent peu à peu, plus vite quand l'hôpital change de rang et quand un tramway ouvre : une ville moyenne peut ainsi devenir une métropole, après une dizaine d'années */
+export function habitants(E){const T=ter(E),p=T.pop*(E.duo?DUO:1)*(1+T.an*Math.min(E.t/AN,25)+.06*X(E,"rang",E.t).length+.1*X(E,"ligne",E.t).filter(x=>x.n>1&&x.f<=E.t).length);return Math.round(E.duo?p:Math.max(p,BA.habitants(E)/1000*1.08))*1000}
+/* 0 : bourg, 1 : ville moyenne, 2 : grande ville, 3 : métropole */
+export const taille=E=>{const h=habitants(E)/(E.duo?DUO*1000:1000);return h<58?0:h<80?1:h<150?2:3};
+export const TAILLE=["un bourg","une ville moyenne","une grande ville","une métropole"];
 export const peutLigne=(E,s=site(E))=>{const n=suivante(E,s);return n&&!travaux(E,s)&&habitants(E)>=seuil(E,n)?n:0};
 
 /* ---------- le plan d'urbanisme : à deux, la mairie tranche quand les réponses diffèrent */
@@ -79,7 +83,7 @@ export const voitures=E=>LIGNES[niv(E)].pk;
 /* ---------- une décision sur les lignes */
 export const PRIXCO=250;
 export function ouvreLigne(E,s,j,vo){const n=suivante(E,s);if(!n)return null;const x={k:"ligne",s,n,j,vo,f:j+LIGNES[n].j};return inscrit(E,x)?x:null}
-export const manque=E=>{const n=suivante(E);if(travaux(E))return"";if(!n)return"";if(habitants(E)<seuil(E,n))return`Il faut ${seuil(E,n).toLocaleString("fr")} habitants.`;if(E.conf.usa<50)return"Il faut une confiance des usagers de 50.";return M.peutPayer(E,LIGNES[n].c)?"":"La caisse ne le permet pas."};
+export const manque=E=>{const n=suivante(E);if(travaux(E))return"";if(!n)return"";if(habitants(E)<seuil(E,n))return`${n>2?"Seule une métropole a un métro : il":"Il"} faut ${seuil(E,n).toLocaleString("fr")} habitants.`;if(E.conf.usa<50)return"Il faut une confiance des usagers de 50.";return M.peutPayer(E,LIGNES[n].c)?"":"La caisse ne le permet pas."};
 export const lignesDe=E=>X(E,"ligne");
 /* seul, l'hôpital demande la ligne et paie sa part ; à deux, le conseil municipal choisit (mairie.js) */
 export function demande(E){const n=suivante(E);if(E.duo||!n||travaux(E)||manque(E))return null;M.investit(E,null,LIGNES[n].c,`Participation : ${LIGNES[n].u}`);ouvreLigne(E,0,jour(E));return`Le conseil municipal vote la ligne. ${LIGNES[n].t} arrivera dans ${Math.round(LIGNES[n].j/7)} semaines.`}
@@ -96,7 +100,7 @@ export const CARTE={vi_plan:{t:"Où la ville doit-elle grandir ?",j:21,d:0,txt:E
 export const SAVOIR={mobilite:["Qui paie les transports en commun","Les employeurs publics et privés d'au moins 11 salariés paient le versement mobilité là où la collectivité l'a institué. Il finance les transports en commun. Un hôpital y contribue donc par les salaires qu'il verse. Dans le jeu, il ajoute une participation pour chaque ligne ; prix, délais et effets sont des réglages.","Ministère de l'Économie, Le versement mobilité, page du 22 juin 2026"]};
 
 /* ---------- ce que la carte dessine */
-export const vue=E=>{const c=compte(E),duo=!!E.mid,S=duo?[0,1]:[0];return{ter:etat0(E).ter,duo,c,neuf:ilots(E).filter(z=>z.j>E.t-21).map(z=>z.q),n:ter(E).n,g:E.grain||1,lv:S.map(s=>niv(E,s)),tr:S.map(s=>travaux(E,s)?.n||0),moi:site(E)}};
+export const vue=E=>{const c=compte(E),duo=!!E.mid,S=duo?[0,1]:[0];return{ter:etat0(E).ter,duo,c,neuf:ilots(E).filter(z=>z.j>E.t-21).map(z=>z.q),n:ter(E).n,g:E.grain||1,tv:taille(E),lv:S.map(s=>niv(E,s)),tr:S.map(s=>travaux(E,s)?.n||0),moi:site(E)}};
 
 /* le choix du territoire, avant une nouvelle partie */
 export const choix=(k,t="Votre territoire")=>`<h2>${t}</h2><div class="sg te">${Object.entries(TER).map(([z,x])=>`<button data-te="${z}" aria-pressed="${z==k}">${x.t}</button>`).join("")}</div><p id="tex">${TER[k].x}</p>`;

@@ -18,9 +18,7 @@ bail:{t:"Bail de longue durée",k:.3,x:"Le terrain reste à l'hôpital. Un tiers
 export const cote=p=>p.n||T,contrat=p=>CTR[p.ct]?p.ct:"libre";
 export const prix=(a,n,ct)=>Math.round(ACH[a].p*(n*n/16)**.92*CTR[ct].k/10)*10;
 export const loyer=(a,n)=>Math.round(ACH[a].p*n*n/16*.09);
-/* 0 : bourg, 1 : ville moyenne, 2 : grande ville, 3 : métropole */
-export const tailleVille=E=>{const h=VI.habitants(E)/(E.duo?1800:1000);return h<58?0:h<80?1:h<125?2:3};
-export const VILLE=["un bourg","une ville moyenne","une grande ville","une métropole"];
+export const tailleVille=VI.taille,VILLE=VI.TAILLE;
 /* le nombre d'étages : la ville, puis le contrat, puis la place */
 export const etages=(a,n,ct,g)=>Math.max(1,(a=="clin"?[1,2,3,4]:a=="ville"?[2,3,4,5]:[2,4,6,9])[g]+(n>4&&ct=="libre"?1:0)-(ct=="charte"?g>1?2:1:0)-(ct=="bail"?g>2?4:g:0));
 const effets=(a,n,ct)=>{const s=n*n/16;return ACH[a].m.map(([k,v])=>k=="rec"?[k,Math.round((1+(v-1)*s)*100)/100]:[k,v<0?-Math.max(1,Math.round(-v*s*(ct=="libre"?1:.5))):Math.max(1,Math.round(v*s))])};
