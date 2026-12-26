@@ -23,7 +23,7 @@ export const VISITES=[["Toute la journée",1.5,3,-2],["De 13 h à 20 h",1,0,0],[
 
 /* ---------- le niveau -1 : des galeries, et des locaux posés dessus */
 export const LOC={
-quai:{nom:"Quai de livraison et réserves",court:"Quai",c:C.OR,w:3,h:2,cout:950,j:28,ch:60,n:0,quoi:"Les camions descendent par la rampe. Repas, linge et médicaments partent d'ici, sous les services reliés."},
+quai:{nom:"Quai de livraison",court:"Quai de livraison",c:C.OR,w:3,h:2,cout:950,j:28,ch:60,n:0,quoi:"Les camions y livrent repas, linge et médicaments, et reprennent le linge sale. Les chariots passent par les galeries et libèrent les allées."},
 vet:{nom:"Vestiaires et distributeurs de tenues",court:"Vestiaires",c:C.V2,w:2,h:2,cout:620,j:21,ch:45,n:0,quoi:"Un badge, une taille, une tenue propre. Les équipes des services reliés arrivent par le bas : fatigue −3 si tous le sont, moins d'infections."},
 lin:{nom:"Lingerie",court:"Lingerie",c:C.CI,w:2,h:2,cout:480,j:21,ch:30,n:2,quoi:"Le linge est trié et préparé sur place. Le contrat de location baisse de 110 000 € par an."},
 dec:{nom:"Local des déchets",court:"Déchets",c:C.GR,w:2,h:1,cout:210,j:14,ch:15,n:2,quoi:"Le sale ne croise plus le propre. Moins d'infections : événements −5 %."},

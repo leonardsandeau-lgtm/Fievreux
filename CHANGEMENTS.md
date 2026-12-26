@@ -188,6 +188,6 @@ joueur automatique attentif (graines 3, 7 et 9) toujours bénéficiaire en anné
 - Un type apparaît quand l'hôpital grandit (4, 6 et 7 services), à trois semaines d'écart au moins. Ses effets ne commencent qu'à ce moment.
 - Conséquences : allée pleine, tout le monde ralentit ; soignants, fatigue ; public, confiance des usagers ; logistique, durée des séjours et événements indésirables. Réglages : heures de visite, heures de livraison, armoires remplies.
 - Carte : vue « Flux », les bâtiments s'abaissent et les rubans apparaissent (`trafic.js`). Écran Flux : un onglet et un plan par type (`plans.js`).
-- Niveau -1 (`sous.js`, touche N) : galeries creusées case par case depuis la rampe, onze locaux, un monte-charge par service relié. Le quai fait descendre les chariots, les vestiaires font descendre les équipes, les brancards descendent si vous le décidez. Sans pompes, une tempête l'inonde.
-- `node essais/sousSol.mjs partie.json` compare un an avec et sans. Sur deux parties : fatigue en baisse de 5 points avec le quai et les vestiaires, plus aucune ou presque aucune allée pleine, travaux de 3 M€ environ.
+- Niveau -1 (`sous.js`, touche N) : galeries creusées case par case depuis la rampe, onze locaux, un monte-charge par service relié. Le quai de livraison fait descendre les chariots, les vestiaires font descendre les équipes, les brancards descendent si vous le décidez. Sans pompes, une tempête l'inonde.
+- `node essais/sousSol.mjs partie.json` compare un an avec et sans. Sur deux parties : fatigue en baisse de 5 points avec le quai de livraison et les vestiaires, plus aucune ou presque aucune allée pleine, travaux de 3 M€ environ.
 - Équilibre : joueur attentif, graines 3, 5, 7 et 9, bénéficiaire en année 5, 4 ou 5 points sur 5.
