@@ -12,7 +12,10 @@ export function neuf(){
   conf:{soi:55,med:55,usa:55,tut:60},cand:{S:0,M:0},an:compte(),passe:[],sem:[],sorties:0,partis:0,transf:0,graves:0,pop:1,vus:{},cles:{},attU:.05,tuto:0};
  for(const[k,c]of Object.entries(PAT))if(c.prog)E.liste[k]=0;
  for(let z=12;z<=ILE0.z1;z++)E.g[ix(PONT,z)]=1;for(let x=8;x<=16;x++)E.g[ix(x,15)]=1;
- const u=poseLibre(E,"urg",13,16);u.s=20;u.m=7;return E}
+ parvis(E);const u=poseLibre(E,"urg",13,16);u.s=20;u.m=7;return E}
+/* le parvis : trois cases de large devant le pont. Il ne se démolit pas et ne coûte rien */
+const auParvis=(E,x,z)=>Math.abs(x-PONT)<2&&z==E.ile.z1;
+export function parvis(E){for(let z=E.ile.z1;z<=E.ile.z1;z++)for(let x=PONT-1;x<=PONT+1;x++)if(!E.g[ix(x,z)])E.g[ix(x,z)]=1;E.carte=null}
 /* les compteurs d'une année */
 const compte=()=>({rec:0,dot:0,pers:0,int:0,med:0,ch:0,fin:0,am:0,sorties:0,partis:0,transf:0,graves:0,entS:0,parS:0,ei:0,decl:0,sej:0,jour:0}),COURT=new Set(["bobo","radio","dialyse"]),JOURS=new Set(["cataracte","chimio"]);
 function poseLibre(E,k,x,z){const D=SERV[k],b={id:E.nid++,cy:E.cyF||1,st:E.fac=(E.fac??Math.abs((E.grain||0)%7))+1,k,x,z,niv:1,ok:1,s:0,m:0,ouv:D.lits||0,occ:0,res:0,file:[],fat:30,int:0,prio:0,c:{rec:0,vari:0,n:0,pers:0,jl:0},c0:null,att:0,bl:0,ch:null,ars:null};
@@ -78,7 +81,7 @@ export function trace(E,k,x,z){const t=SERV[k].t,dans=(a,b)=>a>=x&&a<x+t&&b>=z&&
  for(let h=0;h<q.length;h++){const[a,b]=q[h],c=ix(a,b);if(E.g[c]===1){const L=[];let k=c;while(k>=0){if(E.g[k]!==1)L.push(k);k=av.get(k)}return L}for(const[u,v]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])met(u,v,c)}return null}
 export function agrandit(E,b){oublie(E);const D=SERV[b.k],c=coutTotal(b.k,2);if(!b.ok||b.ch||b.niv>=D.nivs||!peutBatir(E,c))return 0;E.argent-=acompte(c);b.du={t:E.t+D.j*.3,m:c-acompte(c)};b.val=(b.val||0)+c;b.ch={d:E.t,f:E.t+D.j*.6,niv:b.niv+1};return 1}
 export function allee(E,x,z){if(caseA(E,x,z)!==0||E.argent<ALLEE)return 0;E.g[ix(x,z)]=1;E.argent-=ALLEE;E.carte=null;return 1}
-export function enleve(E,x,z){const v=caseA(E,x,z);if(v===1){if(x==PONT&&z==E.ile.z1)return 0;E.g[ix(x,z)]=0;E.carte=null;return 1}return 0}
+export function enleve(E,x,z){const v=caseA(E,x,z);if(v===1){if(auParvis(E,x,z))return 0;E.g[ix(x,z)]=0;E.carte=null;return 1}return 0}
 export function ferme(E,b){oublie(E);if(E.pats.some(p=>p.b==b.id||p.base==b.id||p.dest==b.id))return 0;for(let i=0;i<E.g.length;i++)if(E.g[i]==-b.id)E.g[i]=0;E.bats.splice(E.bats.indexOf(b),1);E.volantS=(E.volantS||0)+b.s;E.volantM=(E.volantM||0)+b.m;E.carte=null;return 1}
 /* ---------- se corriger : mettre un service en sommeil, le rouvrir, le reconvertir, le céder */
 const chB=b=>SERV[b.k].ch*b.niv*(b.som==2?.2:1);
@@ -312,7 +315,7 @@ export function prete(E,b){const z=versQui(E,b);if(!z)return null;const n=Math.m
 export function investit(E,b,m){E.argent-=m;if(b)b.val=(b.val||3000)+m}
 export function verse(E,m){E.argent+=m;E.an.exc=(E.an.exc||0)+m;const x=m<0?"exM":"exP";E.an[x]=(E.an[x]||0)+Math.abs(m);if(m<0)E.an.ch-=m;else E.an.dot+=m}
 export const range=E=>JSON.stringify({...E,carte:null,net:null,ev:[],bats:E.bats.map(b=>({...b,file:b.file.map(p=>p.id)}))});
-export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];
+export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];parvis(E);
  /* parties d'avant : les entrées n'étaient pas distinguées selon la façon d'arriver */
  for(const f in E.flux||{})if(f.startsWith("v>")){const i=f.slice(2),v=E.flux[f];delete E.flux[f];if(E.bats.find(b=>b.id==i)?.k=="urg"){E.flux["vp>"+i]=v*.72;E.flux["va>"+i]=v*.28}else E.flux["vg>"+i]=v}return E}
 /* ---------- les étapes du mandat */

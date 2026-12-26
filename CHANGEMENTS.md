@@ -191,3 +191,15 @@ joueur automatique attentif (graines 3, 7 et 9) toujours bénéficiaire en anné
 - Niveau -1 (`sous.js`, touche N) : galeries creusées case par case depuis la rampe, onze locaux, un monte-charge par service relié. Le quai de livraison fait descendre les chariots, les vestiaires font descendre les équipes, les brancards descendent si vous le décidez. Sans pompes, une tempête l'inonde.
 - `node essais/sousSol.mjs partie.json` compare un an avec et sans. Sur deux parties : fatigue en baisse de 5 points avec le quai de livraison et les vestiaires, plus aucune ou presque aucune allée pleine, travaux de 3 M€ environ.
 - Équilibre : joueur attentif, graines 3, 5, 7 et 9, bénéficiaire en année 5, 4 ou 5 points sur 5.
+
+## 25. L'entrée de l'île redimensionnée (26 décembre 2026)
+
+Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neuve : la salle d'attente du moteur était vide ou presque, l'embouteillage venait du dessin. Des voitures se bloquaient au demi-tour et s'empilaient (jusqu'à 49 paires de véhicules superposés à la vitesse 3), et des ambulances encore sur le pont déposaient leur patient sur la chaussée.
+
+- Pont : deux voies pour les voitures, une voie bleue réservée aux ambulances de chaque côté, trottoirs d'arrivée à droite et de départ à gauche.
+- Île : un parvis de trois cases devant le pont, gratuit et permanent, ajouté aussi aux anciennes parties quand la place est libre.
+- Les gens sont un quart plus petits dehors et marchent à droite. La file s'aligne le long du mur du service.
+- Une ambulance ne libère son patient qu'une fois arrivée. Trois au plus à l'aller. Aucune ne double.
+- Deux voitures au premier jour, puis une de plus par service, jusqu'à sept. On n'entame un demi-tour que si la place est libre.
+- `mesure()` dans `monde.js` compte les gens sur la chaussée et les véhicules superposés.
+- Équilibre : joueur attentif, huit graines, toutes bénéficiaires en année 5.
