@@ -32,7 +32,7 @@ export const prixR=E=>prix(E)*(O.quartiers(E)>=3?3:4);
 
 /* ---------- prendre */
 export const empeche=(E,id)=>qui(E,id)?"Ce terrain est pris.":!touche(E,id)?"Prenez d'abord un terrain qui touche les vôtres.":!M.peutPayer(E,prix(E))?"La caisse ne le permet pas.":"";
-export function prend(E,id){if(empeche(E,id))return 0;const p=prix(E);M.investit(E,null,p,`Terrain acheté : ${LOTS[id].nom}`);L(E)[id]={o:"m",v:0,t:E.t,p};O.envoi(E,{k:"lot",l:id,t:E.t});return 1}
+export function prend(E,id){if(empeche(E,id))return 0;const p=prix(E);M.investit(E,null,p,`Terrain acheté : ${LOTS[id].nom}`);L(E)[id]={o:"m",v:0,t:E.t,p};O.envoi(E,{k:"lot",l:id,t:E.t});O.viole(E,"stop");return 1}
 const perd=(E,id,t)=>{const c=L(E)[id];rend(E,c.p||0);L(E)[id]={o:"l",v:1,t};O.dit(E,`${LOTS[id].nom} : ${D(E).lui} a signé juste avant vous. Vous êtes remboursé.`)};
 
 /* ---------- reprendre : une fois par an, sur un terrain nu, sans couper en deux les terres de l'autre. bat : ce que l'on voit du terrain d'en face */
@@ -50,6 +50,13 @@ const part=E=>Math.round((D(E).repL?.p||0)/2),garde=E=>Math.round((D(E).repL?.p|
 export const CARTE={duo_terrain:{t:"On veut votre terrain",j:7,d:1,txt:E=>`${D(E)?.lui||"L'autre hôpital"} demande à reprendre ${bas(D(E)?.repL?.l??MILIEU)}. La ville a accepté d'examiner la demande, parce que rien n'y est construit. Le céder vous rapporte ${eur(part(E))}. Le garder vous coûte ${eur(garde(E))}.`,c:[
  {t:"Céder le terrain",e:"Les allées et les galeries de ce terrain sont perdues.",f:E=>{const p=part(E),id=D(E).repL?.l;if(id==null)return"La demande a été retirée.";if(bati(E,id)){repond(E,0,1);return"Un chantier y a commencé entre-temps. La demande tombe."}rend(E,p);repond(E,1);return`Vous recevez ${eur(p)}. Les piquets changent de couleur.`}},
  {t:"Le garder",e:"Le terrain reste à vous. Construire dessus le protège ensuite.",f:E=>{const p=garde(E),id=D(E).repL?.l;if(id==null)return"La demande a été retirée.";if(bati(E,id)){repond(E,0,1);return"Un chantier y a commencé entre-temps. Vous n'avez rien à payer."}M.investit(E,null,p,"Terrain défendu");repond(E,0);return`Vous payez ${eur(p)}. Le terrain reste à vous. Construire dessus le protégerait pour de bon.`}}]}};
+
+/* ---------- céder un terrain nu par un accord : seul celui qui le tient décide du moment, l'autre le reçoit par message */
+const tient=(T,c,id)=>{const R=T.filter(i=>i!=id),vu=R.filter(i=>LOTS[i].c==c);for(let k=0;k<vu.length;k++)for(const i of R)if(!vu.includes(i)&&voisins(LOTS[i],LOTS[vu[k]]))vu.push(i);return vu.length==R.length};
+export const cessible=(E,id)=>!!E.mid&&qui(E,id)=="m"&&sur(E,id)&&!bati(E,id)&&!D(E).repL&&touche(E,id,siens(E),1)&&tient(miens(E),cote(E),id);
+export const demandable=(E,id)=>!!E.mid&&qui(E,id)=="l"&&!D(E).rep&&touche(E,id)&&relies(E,id);
+export function cede(E,id){if(!cessible(E,id)){M.verse(E,-600,"Terrain promis, non livré");O.envoi(E,{k:"tb",a:"terx",v:600});return}quitte(E,id);L(E)[id]={o:"l",v:1,t:E.t};O.envoi(E,{k:"tb",a:"ter",l:id})}
+export function recoitDe(E,id){L(E)[id]={o:"m",v:1,t:E.t};ouvre(E,id)}
 
 /* ---------- la place du marché : les habitants passent devant l'hôpital de celui qui la tient */
 export const modifs=E=>{if(!D(E)?.lots)return[];const q=qui(E,MILIEU),v=q=="m"&&sur(E,MILIEU)?1.04:q=="l"?.96:0;return v?[{cle:"vague",v},{cle:"prog",v}]:[]};

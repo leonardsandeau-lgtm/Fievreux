@@ -208,3 +208,7 @@ body.chez .crie{bottom:120px}
 /* les scènes filmées : les plans se suivent sans fondu */
 .film .pl{opacity:1}.film .pl.n3{opacity:0;animation:plan3 10.2s steps(1) infinite}@keyframes plan3{0%{opacity:1}33.4%,100%{opacity:0}}.film .n3:first-child{opacity:1}
 .film .zo{transform-origin:240px 150px;animation:zo 10.2s ease-in-out infinite}@keyframes zo{50%{transform:scale(1.045)}}
+
+/* la table de négociation */
+.tb{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px}.tb>div{padding:4px 12px 12px;color:#fff}.tbg{background:#23479a}.tbr{background:#a3241d}#ecran .tb h3{margin:8px 0 10px}.tl{margin-bottom:10px}.tl>span{display:block;font-weight:700;font-size:15px;margin-bottom:4px}.tl>div{display:flex;flex-wrap:wrap;gap:2px}.tl button{flex:1 0 auto;min-height:44px;padding:4px 9px;background:rgba(255,255,255,.9);color:#262624;font-weight:700;font-size:14px}.tl button:hover{background:#fff}.tl button[aria-pressed=true]{background:#f0b91e}
+.feu{background:#f0b91e;color:#262624;padding:6px 18px 14px;margin-bottom:12px}.feu p{font-size:17px;line-height:1.4;margin:0 0 10px}.co3[aria-pressed=true]{background:#262624;color:#fff}
