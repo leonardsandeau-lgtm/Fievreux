@@ -2,7 +2,7 @@
    Reprises du premier « Année 1 ». Ton : satire assumée, situations plausibles. Aucune personne réelle.
    Une réponse : [texte, demi-journées, effets, suite, histoire suivante, mois d'attente, ce qu'est devenue la personne]. */
 /* vie.js se charge toujours en premier : ce module et politique.js en dépendent */
-import*as M from"./moteur.js";import{SERV}from"./donnees.js";
+import{EVFILMS}from"./films.js";import*as M from"./moteur.js";import{SERV}from"./donnees.js";
 import{effet,conf}from"./vie.js";import{pol,bouge,courant,journal}from"./politique.js";import{GENS,CAMPS}from"./gens.js";
 
 /* [nom, métier, service, visage] */
@@ -133,6 +133,7 @@ function applique(E,s){const e=POIDS(s);for(const k of["usa","soi","tut","med"])
  if(e.dot)effet(E,"dot",e.dot);if(e.urg)effet(E,"p:bobo",1+e.urg*.03,120);if(e.blo)effet(E,"los",1-e.blo*.004,90);if(e.lit)effet(E,"los",1-e.lit*.008,28);if(e.toit){const b=E.bats.filter(b=>b.et!=null).sort((x,y)=>x.et-y.et)[0];if(b)b.et=Math.min(100,b.et+20)}}
 
 const carte=(k,H,titre,j,plus)=>({t:titre,j,d:H.c.reduce((s,z,i)=>z[1]?s:i,0),p:1,h:k,txt:()=>H.t,c:H.c.map(([t,n,s,r,...z],i)=>({t,e:prix(s,n),si:n?E=>pol(E).ag>=1:s.includes("K-")?E=>E.argent>-900:undefined,f:E=>{if(n)pol(E).ag--;applique(E,s);plus?.(E,z,i);return r+(H.l?`<em>${H.l}</em>`:"")}}))});
+Object.assign(EVENTS,EVFILMS);
 export const HIST={};
 for(const k in PATIENTS){const p=PATIENTS[k];HIST["h:"+k]=carte(k,p,`${p.n}, ${p.a} ans`,16)}
 for(const k in EVENTS){const e=EVENTS[k];HIST["h:"+k]=carte(k,e,e.n||"",20,e.g?(E,[v])=>{const P=pol(E);courant(E,e.g,v);(P.dem??={})[e.g]=E.t}:null)}

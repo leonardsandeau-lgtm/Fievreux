@@ -515,3 +515,11 @@ Demandes de Léonard après l'avis de Jules (répétitif à partir de l'année 3
 - Essais : reprise d'une partie de la version 5 entre deux navigateurs, soixante-dix secondes en charge sans erreur, `propos` à zéro, équilibre et duel relancés. Fluidité non mesurée sur un vrai Mac.
 - **Transports et taille de la ville** (règle validée par Léonard) : bourg, route puis bus ; ville moyenne, bus puis tramway ; métropole seulement, métro et station. Le seuil du métro est la population de départ d'une métropole (150 000 habitants seul, 270 000 à deux). Une ville moyenne peut y parvenir après une dizaine d'années : les changements de rang et les tramways attirent des habitants. Une partie qui a déjà un métro le garde.
 - Le port d'un bourg est un port de pêche ; les portiques à conteneurs apparaissent à partir de la ville moyenne. Pas de grande roue à la campagne.
+
+## 66. Les scènes filmées (version 7, en cours)
+
+- `js/films.js` : trente-huit scènes inventées et plausibles (accord de Léonard), dont douze entre pompiers, SAMU et urgences. Ajouter une scène : un objet dans FILMS, rien d'autre.
+- `js/cinema.js` : trois plans qui se suivent et un quatrième après la réponse. Visages, heure et météo tirés au sort par partie. Aucune scène ne revient dans une même partie. Une réplique qui commence par « ^ » sort de l'objet (le perroquet).
+- Les histoires continuent après l'année 5 quand on joue à deux ; une carte sur deux environ est maintenant une scène.
+- Mesure (`MESURE=1 node essais/duel.mjs`) : cartes jamais vues, 38, 30, 22, 20 puis 20 par an en années 1 à 5 (avant : 36, puis 17 en année 3).
+- Dénutrition : 30 % des personnes hospitalisées, ministère de la Santé, page de la semaine nationale de la dénutrition.
