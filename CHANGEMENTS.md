@@ -71,3 +71,14 @@
 - Tout se joue aussi au clavier : flèches et Entrée posent un bâtiment ou une allée, espace active le bouton choisi.
 - Quand une carte ralentit le temps, la vitesse revient après la réponse.
 - Durée d'une partie de cinq ans, sans les pauses : 2 h 53 en vitesse 1, 58 minutes en vitesse 2, 22 minutes en vitesse 3.
+
+## 12, nuit du 26 décembre, après un essai à regard neuf
+- La nuit de garde se joue même sans chirurgie : la gériatrie prête des lits, ou des chambres de médecine sont doublées. À 1 h, les lits gardés à 21 h servent vraiment.
+- Garder des lits prêts avant la grippe les laisse vides sur la carte, jusqu'à 10, puis les ouvre le soir de la garde.
+- Chaque partie tire deux traits du territoire parmi six, et décale les dates de plusieurs événements (réglage du jeu).
+- Les objectifs, à partir du quatrième, décrivent un problème mesuré. Une fiche montre la place qui manquait aux patients transférés.
+- Un chantier se paie en deux fois : la moitié à la signature, le reste en cours de chantier. Trois soignants peuvent être prêtés au service qui en manque le plus.
+- Trois cartes sans vrai choix sont retirées. L'ordre des réponses change d'une carte à l'autre.
+- Le budget part d'une année pleine, et l'ARS compare trois lignes à 10 % près (réglage du jeu).
+- La confiance des usagers varie de trois points par semaine au plus, hors décisions, et la fiche dit ce qui pèse.
+- L'île reste visible à l'accueil, la barre commence avec deux boutons, une alerte attend deux jours avant de paraître, et tout s'arrête en pause.

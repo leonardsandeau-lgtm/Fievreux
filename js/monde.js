@@ -142,11 +142,11 @@ let larg=1,haut=1,der=0,T0=0;const VV=new T.Vector3;let but=null;
 const taille=(w,h)=>{larg=w;haut=h;W.setSize(w,h,false);const D=20,a=w/h,k=a>1.5?1:1.5/a*.9;C.top=D*k;C.bottom=-D*k;C.left=-D*a*k;C.right=D*a*k;C.updateProjectionMatrix()};
 const ecran=(x,y,z)=>{VV.set(x,y,z).project(C);return[(VV.x+1)/2*larg,(1-VV.y)/2*haut]};
 const cpt={n:0,t:0,e:0};function regle(ms){cpt.n++;if(!cpt.t){cpt.t=ms;return}const d=ms-cpt.t;if(d<2000)return;const f=cpt.n*1000/d;cpt.n=0;cpt.t=ms;if(d<5000&&f<40&&net>1&&cpt.e<3){cpt.e++;net=Math.max(1,net-.35);W.setPixelRatio(net);W.setSize(larg,haut,false)}}
-function image(E,ms,op={}){const t=T0=ms/1000,dt=lim(t-der,0,.08);der=t;ile(E);sol(E);batiments(E,op.vue);
+let tv=0;function image(E,ms,op={}){const t=T0=ms/1000,dt=lim(t-der,0,.08);der=t;ile(E);sol(E);batiments(E,op.vue);
  nv+=(((op.nuit??(calme?0:nuitDe(E))))-nv)*Math.min(1,dt*3);lumiere();gens(E,t,dt,op.vit||0);
- for(const a of AMB){if(a.k<1){a.k+=dt/3.4;const z1=(E.ile.z1+1)*P;a.o.visible=true;a.o.position.set(CO+.8*(a.k<.55||op.car?-1:1),-.02,a.k<.55?z1+2+44*(1-a.k/.55):z1+2+44*((a.k-.55)/.45));a.o.rotation.y=a.k<.55?Math.PI:0;a.g.material.color.set(Math.sin(t*14)>0?"#3d8bff":"#d6e8ff")}else a.o.visible=false}
- for(const v of VOI){const k=(t*.03+v.d)%1,z1=(E.ile.z1+1)*P+7;v.o.position.set(CO+(v.s?.8:-.8),-.02,z1+(v.s?k:1-k)*46);v.o.rotation.y=v.s?0:Math.PI}
- for(const[,o]of BAT){if(o.grue)o.grue.userData.t.rotation.y=Math.sin(t*.35+o.g.position.x)*1.2+2.4;const k=lim((t-o.nait)*3),e=k<1?1+Math.sin(k*3.14)*.12:1;o.g.scale.set(1,k<1?Math.max(.05,k)*e:1,1)}
+ if(op.anime)tv+=dt;for(const a of AMB){if(a.k<1){if(op.anime)a.k+=dt/3.4;const z1=(E.ile.z1+1)*P;a.o.visible=true;a.o.position.set(CO+(op.car?-.8:a.k<.55?-.45:.45),-.02,a.k<.55?z1+2+44*(1-a.k/.55):z1+2+44*((a.k-.55)/.45));a.o.rotation.y=a.k<.55?Math.PI:0;a.g.material.color.set(Math.sin(t*14)>0?"#3d8bff":"#d6e8ff")}else a.o.visible=false}
+ for(const v of VOI){const k=(tv*.03+v.d)%1,z1=(E.ile.z1+1)*P+7;v.x=(v.x??.8)+((AMB.some(a=>a.k<1)?1.45:.8)-(v.x??.8))*Math.min(1,dt*5);v.o.position.set(CO+(v.s?v.x:-v.x),-.02,z1+(v.s?k:1-k)*46);v.o.rotation.y=v.s?0:Math.PI}
+ for(const[,o]of BAT){if(o.grue)o.grue.userData.t.rotation.y=Math.sin(tv*.35+o.g.position.x)*1.2+2.4;const k=lim((t-o.nait)*3),e=k<1?1+Math.sin(k*3.14)*.12:1;o.g.scale.set(1,k<1?Math.max(.05,k)*e:1,1)}
  BATO.forEach((o,i)=>{o.position.y=-1.12+Math.sin(t*1.1+i)*.12;o.rotation.z=Math.sin(t*.9+i)*.05});
  ec.forEach(([x,z,d],i)=>{M4.makeScale(Math.max(.01,Math.sin(t*.7+d)),1,1).setPosition(x+Math.sin(t*.2+d),-1.27,z);ecume.setMatrixAt(i,M4)});ecume.instanceMatrix.needsUpdate=true;
  rep(7,i=>{const a=t*.16+i*.14,r=22+i%3*1.5;M4.compose(VA.set(CX.x+Math.cos(a)*r,13+Math.sin(t*.6+i)*.5,CX.z+Math.sin(a)*r),QA.setFromAxisAngle(HAUT,-a),SA.set(1,1+Math.sin(t*9+i)*.9,1));oi.setMatrixAt(i,M4)});oi.instanceMatrix.needsUpdate=true;

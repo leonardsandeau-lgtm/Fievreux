@@ -14,7 +14,7 @@ chir:{ars:45,nom:"Chirurgie",de:"en chirurgie",c:C.V,t:3,lits:20,S:19,M:3,cout:5
 bloc:{ars:45,nom:"Bloc opératoire",de:"au bloc",c:C.V2,t:3,lits:2,S:14,M:6,cout:7800,j:100,ch:700,nivs:3,quoi:"La salle d'opération est la ressource la plus chère de l'hôpital. Elle doit tourner.",unite:"salles",g:"tech"},
 ima:{nom:"Imagerie",de:"en imagerie",c:C.CI,t:2,lits:5,S:7,M:2,cout:2600,j:45,ch:260,nivs:3,quoi:"Radio et scanner. Placez-la près des urgences : chaque aller-retour occupe un box.",unite:"créneaux",g:"tech"},
 lab:{nom:"Laboratoire",de:"au laboratoire",c:C.MA,t:2,lits:6,S:6,M:1,cout:1500,j:35,ch:180,nivs:2,quoi:"Pas de résultat, pas de décision. Le patient attend dans son box.",unite:"paillasses",g:"tech"},
-smr:{ars:45,nom:"Soins de suite",de:"en soins de suite",c:C.OR,t:3,lits:30,S:22,M:2,cout:4400,j:65,ch:220,nivs:3,quoi:"La rééducation après l'hôpital. C'est l'aval : il libère les lits de médecine et de gériatrie.",unite:"lits",g:"soin"},
+smr:{ars:45,nom:"Soins de suite",de:"en soins de suite",c:C.OR,t:3,lits:30,S:22,M:2,cout:4400,j:65,ch:220,nivs:3,quoi:"La rééducation après l'hôpital. C'est l'aval : il libère les lits de gériatrie et de chirurgie.",unite:"lits",g:"soin"},
 hdj:{nom:"Hôpital de jour",de:"en hôpital de jour",c:C.CI,t:2,lits:10,S:8,M:2,cout:2200,j:40,ch:120,nivs:3,quoi:"Entré le matin, sorti le soir. Une place sert plusieurs fois par semaine.",unite:"places",g:"soin"},
 mat:{ars:60,nom:"Maternité",de:"à la maternité",c:C.RO,t:2,lits:14,S:18,M:5,cout:4300,j:70,ch:260,nivs:2,quoi:"Des naissances, jour et nuit. Sous 300 par an, l'autorisation peut être retirée.",unite:"lits",g:"soin"},
 rea:{nom:"Soins critiques",de:"en soins critiques",c:C.VI,t:2,lits:8,S:31,M:6,ars:75,cout:5600,j:90,ch:420,nivs:2,quoi:"Pour les patients instables. Peu de lits, beaucoup de soignants.",unite:"lits",g:"soin"},
@@ -47,7 +47,7 @@ export const ETAPES=[
 {t:"Ouvrir des lits de médecine",d:"Les urgences soignent, puis transfèrent tout le monde. Sans lits derrière, un hôpital est une salle d'attente.",ok:["med"],ouvre:["med","arb"],prime:0},
 {t:"Donner aux urgences de quoi décider",d:"Une radio, une prise de sang : il faut une imagerie et un laboratoire, tout près des urgences.",ok:["ima","lab"],ouvre:["ima","lab"],prime:800},
 {t:"Ouvrir l'aval",d:"Des patients guéris restent au lit, faute de place ailleurs. Il faut des soins de suite.",ok:["smr"],ouvre:["smr","ger","rh"],prime:1000},
-{t:"Accueillir les personnes âgées dans leur service",d:"En médecine, elles restent un tiers de temps en plus. Ouvrez une gériatrie.",ok:["ger"],ouvre:["dim","log"],prime:1000},
-{t:"Opérer",d:"Un bloc, et des lits de chirurgie pour ceux qui en sortent. L'un sans l'autre bloque tout l'hôpital.",ok:["bloc","chir"],ouvre:["bloc","chir"],prime:2500},
-{t:"Soigner sans garder",d:"L'hôpital de jour libère des lits et des nuits.",ok:["hdj"],ouvre:["hdj","ifsi"],prime:1500},
-{t:"Devenir l'hôpital du territoire",d:"Maternité, dialyse, soins critiques : ouvrez-en deux sur trois.",ok:["mat","dia","rea"],n:2,ouvre:["mat","dia","rea"],prime:3000}];
+{t:"Raccourcir les séjours trop longs",d:"Des personnes âgées sont hospitalisées en médecine. Elles y restent un tiers de temps de plus que dans un service fait pour elles.",ok:["ger"],ouvre:["dim","log"],prime:1000},
+{t:"Garder les blessés à Port-Clair",d:"Les fractures et les ventres aigus repartent par le pont. Il leur faut une équipe qui opère, et un lit au réveil.",ok:["bloc","chir"],ouvre:["bloc","chir"],prime:2500},
+{t:"Rendre des nuits aux malades",d:"Certains dorment ici pour un soin qui tient en une journée. D'autres, faute de solution, vont ailleurs.",ok:["hdj"],ouvre:["hdj","ifsi"],prime:1500},
+{t:"Répondre aux derniers départs",d:"Une partie du territoire traverse encore le pont pour se soigner. Deux activités nouvelles suffiraient à presque tous.",ok:["mat","dia","rea"],n:2,ouvre:["mat","dia","rea"],prime:3000}];

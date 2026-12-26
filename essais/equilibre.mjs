@@ -17,7 +17,7 @@ interim:{plan:["med","ima","lab","smr","ger","dim","rh","+med","chir","bloc","hd
 rienBatir:{plan:["med"]},
 urgencesSeules:{plan:["med","ima","lab","+urg","+urg"]}};
 function joue2(nom,g){return joue(nom,g,5)}
-function joue(nom,g,ans2=ans){M.graine(g);const E=M.neuf(),St=S[nom];let i=0,m=-1;const log=[];
+function joue(nom,g,ans2=ans){M.graine(g);const E=process.env.TRAITS?V.territoire(M.neuf(),g*7919):M.neuf(),St=S[nom];let i=0,m=-1;const log=[];
  while(E.t<364*ans2&&!E.fini){M.avance(E,.05);V.vie(E);M.etape(E);if(E.nuit?.q)V.decideNuit(E,E.nuit.i==2?1:0);if(M.mois(E)!=m){m=M.mois(E);St.mois?.(E,i>=St.plan.length)}
   const o=St.plan[i];for(const c of[...E.cartes])if(E.t>c.t0+2)V.repond(E,c,c.k=="projet"?+(process.env.PROJET||0):0);if(o&&Math.floor(E.t)%7==0&&E.t>(i<3?i*6:i*28)){const k=o.replace("+",""),b0=o[0]=="+"&&E.bats.find(b=>b.k==k);if(o[0]!="+"&&!M.permis(E).has(k)){if(E.t>i*28+200)i++;continue}
    const c=M.coutTotal(k,b0?2:1);if(!M.peutPayer(E,c+800)&&M.capEmprunt(E)>=2000)M.emprunte(E,Math.min(5000,M.capEmprunt(E)));

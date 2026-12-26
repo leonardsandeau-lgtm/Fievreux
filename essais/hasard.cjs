@@ -1,5 +1,5 @@
 // Appuie au hasard sur tous les boutons pendant cinq ans de jeu, et rend les erreurs de page
-const{ouvre}=require("./outil.cjs");(async()=>{const o=await ouvre({W:1300,H:800}),g=+process.argv[2]||1;await o.g.click("[data-s=neuf]");
+const{ouvre}=require("./outil.cjs");(async()=>{const o=await ouvre({W:1300,H:800}),g=+process.argv[2]||1;await o.g.click("[data-s=debut]");
 const r=await o.g.evaluate(async g=>{const J=__jeu,A=()=>{g=g*16807%2147483647;return g/2147483647};let n=0,err=[];const T0=performance.now(),vus={};
  while(performance.now()-T0<42000&&!J.E.termine){const E=J.E;try{for(let q=0;q<50&&!E.nuit?.q&&document.querySelector("#scene").hidden;q++){J.M.avance(E,E.nuit?.t0?.01:.05);J.V.vie(E);if(E.ev.some(e=>["annee","nuit","matin","visite","garde"].includes(e[0])))break}J.nouvelles();if(E.fini){err.push("fin caisse an "+J.M.annee(E));break}
   if(A()<.12){const P=[...J.M.permis(E)],k=P[A()*P.length|0],x=E.ile.x0+A()*12|0,z=E.ile.z0+A()*12|0;if(E.argent>3000)J.M.construit(E,k,x,z)}
