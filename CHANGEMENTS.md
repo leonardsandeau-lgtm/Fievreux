@@ -210,3 +210,9 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 - `jardins.js` : cinq modèles (square, jardin de soins, potager, terrasse, coin fumeurs), quatre orientations. Touche T pour pivoter, Suppr pour enlever. Un clic sur un jardin planté l'ouvre, même avec l'outil Jardin en main : avant, ce clic en plantait un autre à côté.
 - Effets légers et plafonnés sur la confiance des usagers et des soignants. Ce sont des réglages du jeu.
 - Les palettes d'eau ne se posent plus sur un jardin.
+
+## 27. Le panneau d'objectif (26 décembre 2026)
+
+- Il montre ce qui reste à faire, service par service : à bâtir, en chantier, sans allée, accord de l'ARS attendu, manque de personnel.
+- Un service compte dès sa première place ouverte avec une équipe, et pour de bon. Avant, il fallait 40 % des places dotées dans tous les services demandés au même moment.
+- Une croix ferme le panneau jusqu'à l'étape suivante. Il se rouvre depuis Menu, « Objectif en cours ».

@@ -324,4 +324,8 @@ export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.f
 /* poser le premier mur suffit pour préparer la suite ; le crédit, lui, attend l'ouverture */
 export const permis=E=>{const S=new Set(["urg"]);let i=E.etape||0;const la=e=>e.ok.filter(k=>E.bats.some(b=>b.k==k)).length>=(e.n||e.ok.length);while(ETAPES[i]&&la(ETAPES[i]))i++;ETAPES.slice(0,i+1).forEach(e=>e.ouvre.forEach(k=>S.add(k)));return S};
 export const permisLa=(E,k)=>E.bats.some(b=>(b.k==k||REPLI[k]&&b.k==REPLI[k][0])&&actif(E,b));
-export function etape(E){const e=ETAPES[E.etape||0];if(!e)return null;const n=e.ok.filter(k=>E.bats.some(b=>b.k==k&&actif(E,b)&&(!SERV[k].lits||dotees(b)>=SERV[k].lits*.4))).length;if(n>=(e.n||e.ok.length)){E.etape=(E.etape||0)+1;E.argent+=e.prime;return e}return null}
+/* un service compte dès qu'il a ouvert avec une équipe, et il compte pour de bon : une panne ou un départ ne défait pas l'étape */
+const compteE=(E,k)=>!!E.acquis?.[k]||E.bats.some(b=>b.k==k&&actif(E,b)&&(SERV[k].lits?dotees(b)>0:b.s>0||!SERV[k].S))&&!!((E.acquis??={})[k]=1);
+/* ce qui reste à faire pour l'étape, service par service */
+export function reste1(E,k){if(compteE(E,k))return"fait";const L=E.bats.filter(b=>b.k==k),b=L.find(b=>b.ok)||L[0];if(!b)return"à bâtir";if(!relie(E,b))return"sans allée jusqu'au pont";if(!b.ok)return`en chantier, encore ${Math.max(1,Math.ceil((b.ch.f-E.t)/7))} sem.`;if(b.ars>E.t)return`accord de l'ARS dans ${Math.ceil((b.ars-E.t)/7)} sem.`;if(b.som)return"en sommeil";if(!b.ouv&&SERV[k].lits)return"aucune place ouverte";return`il manque ${Math.max(0,cible(b,"S")-b.s)>0?"des soignants":"un médecin"}`}
+export function etape(E){const e=ETAPES[E.etape||0];if(!e)return null;const n=e.ok.filter(k=>compteE(E,k)).length;if(n>=(e.n||e.ok.length)){E.etape=(E.etape||0)+1;E.argent+=e.prime;return e}return null}
