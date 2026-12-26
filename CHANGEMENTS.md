@@ -82,3 +82,11 @@
 - Le budget part d'une année pleine, et l'ARS compare trois lignes à 10 % près (réglage du jeu).
 - La confiance des usagers varie de trois points par semaine au plus, hors décisions, et la fiche dit ce qui pèse.
 - L'île reste visible à l'accueil, la barre commence avec deux boutons, une alerte attend deux jours avant de paraître, et tout s'arrête en pause.
+
+## 13, nuit du 26 décembre
+- La faillite s'annonce : une alerte donne le mois où la caisse sera vide, puis celui de l'administration provisoire, d'après les huit dernières semaines. Une fois par an au plus, le jeu ralentit et ouvre la caisse.
+- La caisse liste ce qui pèse et se corrige : lits fermés d'un service plein, équipes payées pour des places vides.
+- Une équipe en sureffectif rejoint les postes vides, un agent par jour. Auparavant, fermer des lits ne libérait personne.
+- Avant de bâtir, la fiche annonce la caisse une fois tout versé, si elle passe sous zéro.
+- Au-delà de neuf choix, la barre se range en trois familles.
+- Deux parties perdues ont été rejouées depuis le gel des chantiers : l'une tient en rouvrant la chirurgie, l'autre en empruntant (`CAISSE=1` montre la caisse de chaque mois).
