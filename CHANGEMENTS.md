@@ -150,3 +150,10 @@ Demandes de Léonard : bâtiments plus variés, patients moins rapides, écrans 
 - L'écran Budget signale les services payés mais peu utilisés.
 - Céder ou reconvertir demande une confirmation. Une cession s'annule pendant quatorze jours de jeu si l'emplacement est resté libre et contre remboursement du prix reçu.
 - `essais/rattrapage.mjs` compare trois réactions à une partie mal engagée. Graine 5 : 1 728 patients soignés sans réagir, 6 782 avec mise en sommeil, 6 927 avec des places louées en plus.
+
+## 21. Le pont
+
+Signalé par Léonard, capture à l'appui : les ambulances passaient au travers du parapet et se mêlaient aux piétons.
+Le pont est élargi : une chaussée à deux voies, un trottoir de chaque côté, un parapet plus haut. Les véhicules
+circulent à droite, gardent leurs distances et font demi-tour devant l'île. Les piétons descendent aux abribus et
+restent sur les trottoirs. Vérifié par captures aux trois vitesses, avec un afflux d'ambulances provoqué.
