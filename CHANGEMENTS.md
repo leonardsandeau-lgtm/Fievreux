@@ -130,3 +130,9 @@ Demandes de Léonard : bâtiments plus variés, patients moins rapides, écrans 
 - Le résultat prévu est la somme des lignes prévues, chacune au rythme des huit dernières semaines.
 - Version en un seul fichier, hors connexion. Une partie s'enregistre dans un fichier et s'ouvre dans une autre copie du jeu.
 - Joueurs automatiques, cinq ans : celui qui suit les conseils du jeu garde quatre ou cinq points sur cinq sur les cinq graines essayées (3, 5, 7, 9, 14). Celui qui agrandit l'hôpital de jour sans patients pour le remplir peut faire faillite, après plus d'un an de caisse négative.
+
+## 18, 26 décembre, recettes et dépenses
+- L'écran Budget s'ouvre sur deux barres à la même échelle, recettes et dépenses, puis sur le résultat prévu. Dessous, les deux colonnes se font face, avec les titres du cadre de l'EPRD (arrêté publié au Journal officiel du 31 décembre 2024) : à ce jour, fin d'année, l'an dernier ou prévision transmise.
+- La part des patients et des complémentaires, 7 % des séjours, et les moyennes nationales viennent de la DREES (Les établissements de santé, édition 2026, fiche 25, comptes 2024).
+- Le titre 3 des recettes, « Autres produits », n'apparaît pas : aucun mécanisme du jeu n'en produit.
+- La prévision transmise regroupe les titres 2 et 3 des dépenses. L'écran les partage comme l'an dernier.
