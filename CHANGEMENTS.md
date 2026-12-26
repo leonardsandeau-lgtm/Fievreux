@@ -90,3 +90,13 @@
 - Avant de bâtir, la fiche annonce la caisse une fois tout versé, si elle passe sous zéro.
 - Au-delà de neuf choix, la barre se range en trois familles.
 - Deux parties perdues ont été rejouées depuis le gel des chantiers : l'une tient en rouvrant la chirurgie, l'autre en empruntant (`CAISSE=1` montre la caisse de chaque mois).
+
+## 14, nuit du 26 décembre, relecture avec les cours
+- La cible du projet d'établissement ne compte que si 15 % des patients au plus repartent sans soins ou transférés (réglage du jeu). Le bilan dit quand ce seuil l'a fait perdre.
+- Les travaux et le robot se paient en caisse tout de suite, et pèsent sur le résultat par l'amortissement.
+- Au-delà de 30 % des recettes, emprunter demande la confiance de l'ARS, à 40 au moins, et aucun plan de redressement. Le droit retient trois critères, dont deux dépassés (code de la santé publique, D. 6145-70).
+- Une prévision ne rapporte plus rien le jour où elle est déposée. Un plan de redressement limite l'emprunt.
+- Lors de l'afflux, les médecins et le SAMU orientent les blessés. Garder tout le monde ne plaît plus aux médecins.
+- Un seul pool de volontaires à la fois. L'intérim médical pèse sur la confiance des soignants.
+- Faits rectifiés : tarifs de 2026, seuil de 300 naissances et son exception, accord exprès sous plan de redressement, administration provisoire, réadaptation (SMR), gériatrie, étude de 1996, enlèvement d'un véhicule, quatre décisions de certification.
+- Sources du carnet corrigées, et une fiche ajoutée : trois cents naissances.

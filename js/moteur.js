@@ -75,7 +75,7 @@ export function ferme(E,b){if(E.pats.some(p=>p.b==b.id||p.base==b.id||p.dest==b.
 export const prixIle=E=>1500+900*(E.vus.ile||0);
 export function etend(E,c){const i=E.ile,p=prixIle(E);if(!peutPayer(E,p))return 0;if(c=="o"&&i.x0>0)i.x0=Math.max(0,i.x0-3);else if(c=="e"&&i.x1<N-1)i.x1=Math.min(N-1,i.x1+3);else if(c=="n"&&i.z0>0)i.z0=Math.max(0,i.z0-4);else return 0;E.argent-=p;E.vus.ile=(E.vus.ile||0)+1;E.carte=null;return 1}
 export const annuite=(m,n=20,r=.035)=>m*r/(1-(1+r)**-n);
-export const capEmprunt=E=>Math.max(0,Math.min(15000,Math.round((recettesAn(E)*.9-E.dette.reduce((s,d)=>s+d.reste,0))/500)*500));
+export const capEmprunt=E=>Math.max(0,Math.min(15000,Math.round((recettesAn(E)*(E.conf.tut>=40&&!E.redress?.9:.3)-E.dette.reduce((s,d)=>s+d.reste,0))/500)*500));
 export function emprunte(E,m){if(m>capEmprunt(E))return 0;E.argent+=m;E.dette.push({m,reste:m,an:annuite(m)});return 1}
 export function regleLits(E,b,n){b.ouv=lim(n,0,baties(b))}
 
@@ -172,7 +172,7 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
  /* les transferts de chaque jour, lissés : un hôpital qui envoie ses patients ailleurs perd l'ARS et les usagers */
  E.trj=(E.trj||0)*.97+.03*(E.transf-(E.tr0||0));E.tr0=E.transf;
  const va=(k,c)=>E.conf[k]+=(lim(c,3,97)-E.conf[k])*.012,jar=E.bats.filter(b=>b.k=="arb"&&b.ok).length;
- va("soi",(E.m?.soi||0)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*1.6-blo*.45-E.attU*50-Math.min(50,E.trj*3.6)+Math.min(8,jar*1.2));va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.min(45,E.trj*3.2)-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
+ va("soi",(E.m?.soi||0)-Math.min(6,E.bats.filter(b=>b.im>0).length*1.5)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*1.6-blo*.45-E.attU*50-Math.min(50,E.trj*3.6)+Math.min(8,jar*1.2));va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.min(45,E.trj*3.2)-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
  /* la réputation bouge lentement : trois points par semaine au plus, hors décisions du joueur */
  if(E.usaH!=null)E.conf.usa=lim(E.conf.usa,E.usaH-.43,E.usaH+.43);E.usaH=E.conf.usa;
  E.cu=[["L'attente devant les urgences",fi*1.6+E.attU*50],["Les patients bloqués dans un service",blo*.45],["Les transferts vers d'autres hôpitaux",Math.min(50,E.trj*3.6)]].sort((a,b)=>b[1]-a[1]);
@@ -192,7 +192,7 @@ export function pourquoi(E,b,vu=[]){if(!b||vu.includes(b.id))return[];vu.push(b.
  const at=E.pats.filter(p=>p.et=="bloque"&&(p.b==b.id)),n=b.file.length;
  if(m=="allee")return[{b:b.id,t:"Aucune allée ne mène au pont.",a:"allee"}];if(m=="ars")return[{b:b.id,t:`Autorisation de l'ARS attendue dans ${Math.ceil((b.ars-E.t)/7)} semaines.`}];
  if(pl&&b.occ>=pl*.95||n){if(at.length>=Math.max(2,pl*.12)){const c={};at.forEach(p=>c[p.cause]=(c[p.cause]||0)+1);const[id,v]=Object.entries(c).sort((a,b)=>b[1]-a[1])[0],d=E.bats.find(z=>z.id==id);L.push({b:b.id,t:`${at.length} patients ont fini ici et attendent une place${d?" "+SERV[d.k].de:""}.`});if(d)L.push(...pourquoi(E,d,vu));return L}
-  const av=E.pats.filter(p=>p.b==b.id&&p.aval).length;if(av>=2){L.push({b:b.id,t:`${av} patients guéris restent au lit, faute de soins de suite.`,a:"smr"});return L}
+  const av=E.pats.filter(p=>p.b==b.id&&p.aval).length;if(av>=2){L.push({b:b.id,t:`${av} patients guéris restent au lit, faute de place en réadaptation.`,a:"smr"});return L}
   if(m=="dote"){L.push({b:b.id,t:`${pl} ${SERV[b.k].unite} sur ${baties(b)} : ${vides(b)}.`,a:"dote"});return L}
   if(m=="ouvert")L.push({b:b.id,t:`${baties(b)-b.ouv} ${SERV[b.k].unite} sont fermés par votre décision.`,a:"ouvrir"});else if(pl&&b.occ>=pl*.95)L.push((b.oc??1)>SEUIL(b)?{b:b.id,t:b.k=="urg"?`Les ${pl} box sont pleins. En moyenne, ${Math.round((b.oc??1)*100)} % servent : c'est déjà trop, car les patients arrivent par vagues. Il faut plus de box.`:`Les ${pl} ${SERV[b.k].unite} sont pleins, et le sont presque toujours. La demande dépasse la capacité bâtie.`,a:"agrandir"}:{b:b.id,t:`Les ${pl} ${SERV[b.k].unite} sont pleins en ce moment. En moyenne, ${Math.round(b.oc*100)} % servent : un niveau de plus resterait vide le reste de l'année.`,a:"pic"})}
  else if(m=="dote")L.push({b:b.id,t:`${pl} ${SERV[b.k].unite||"poste"} sur ${baties(b)||1} : ${vides(b)}.`,a:"dote"});
@@ -205,7 +205,7 @@ export function rythme(E){const S=E.sem,l=S.at(-1);if(!l||E.t<84)return 0;const 
 /* les jours qui restent avant qu'un niveau de caisse soit atteint, à ce rythme */
 export const avant=(E,niveau)=>{const r=rythme(E),a=E.argent-reste(E);return a<=niveau?0:r<-.5?(a-niveau)/-r:1/0};
 /* ce qui pèse sur les comptes et se corrige : lits fermés d'un service plein, équipes payées pour des places vides */
-export function leviers(E){const L=[];for(const b of E.bats){const D=SERV[b.k];if(!b.ok||b.ars||D.g!="soin"||E.t<(b.dates||[0]).at(-1)+90)continue;const oc=b.oc??1,f=baties(b)-b.ouv;if(f>0&&oc>.8)L.push([f*D.S/D.lits*SAL.S*1.5,b,`${f} ${D.unite} fermés par votre décision, alors que le service est plein.`]);else if(oc<.55&&b.k!="urg"){const v=Math.round(places(E,b)*(.85-oc));if(v>1)L.push([v/baties(b)*(D.S*SAL.S+D.M*SAL.M)*b.niv,b,`En moyenne, ${Math.round(oc*places(E,b))} ${D.unite} sur ${places(E,b)} servent. L'équipe est payée pour toutes.`])}}return L.sort((a,b)=>b[0]-a[0]).slice(0,3)}
+export function leviers(E){const L=[];for(const b of E.bats){const D=SERV[b.k];if(!b.ok||b.ars||D.g!="soin"||E.t<(b.dates||[0]).at(-1)+90)continue;const oc=b.oc??1,f=baties(b)-b.ouv;if(f>0&&oc>.8)L.push([f*D.S/D.lits*SAL.S*1.5,b,`${f} ${D.unite} fermés par votre décision, alors que le service est plein.`]);else if(oc<.55&&!["urg","rea","mat"].includes(b.k)){const v=Math.round(places(E,b)*(.85-oc));if(v>1)L.push([v/baties(b)*(D.S*SAL.S+D.M*SAL.M)*b.niv,b,`En moyenne, ${Math.round(oc*places(E,b))} ${D.unite} sur ${places(E,b)} servent. L'équipe est payée pour toutes.`])}}return L.sort((a,b)=>b[0]-a[0]).slice(0,3)}
 /* deux lectures d'un même service : la marge directe, puis le coût complet */
 export function comptesDe(E,b){const c=b.c,j=E.t%AN||1,f=AN/j,A=E.an,D=SERV[b.k],rec=c.rec*f,dir=(c.vari+c.pers)*f+D.ch*b.niv;const tr=E.bats.filter(z=>SERV[z.k].g!="soin").reduce((s,z)=>s+z.c.pers*f+(z.ok?SERV[z.k].ch*z.niv:0),0)+STRUCT(E)+(A.am+A.fin)*f-DOT(E),poids={rec:z=>z.c.rec,surf:z=>SERV[z.k].t**2*z.niv,eff:z=>z.s+z.m}[E.cle||"rec"],RT=E.bats.reduce((s,z)=>s+(SERV[z.k].g=="soin"&&z.ok?poids(z):0),0)||1;return{rec,dir,marge:rec-dir,complet:rec-dir-tr*poids(b)/RT}}
 /* sauvegarde : tout est du JSON, sauf les files et la carte */
@@ -213,6 +213,8 @@ export function comptesDe(E,b){const c=b.c,j=E.t%AN||1,f=AN/j,A=E.an,D=SERV[b.k]
 export function versQui(E,b){const L=E.bats.filter(z=>z!=b&&z.ok&&SERV[z.k].S&&cible(z,"S")-z.s>0).sort((a,c)=>cible(c,"S")-c.s-cible(a,"S")+a.s);return b.ok&&b.s>5?L[0]||null:null}
 export function prete(E,b){const z=versQui(E,b);if(!z)return null;const n=Math.min(3,cible(z,"S")-z.s);b.s-=n;z.s+=n;b.fat+=6;z.fat+=4;return{z,n}}
 /* une dépense ou une recette hors du courant */
+/* des travaux ou une machine : la caisse paie tout de suite, le résultat au fil de l'amortissement */
+export function investit(E,b,m){E.argent-=m;if(b)b.val=(b.val||3000)+m}
 export function verse(E,m){E.argent+=m;E.an.exc=(E.an.exc||0)+m;if(m<0)E.an.ch-=m;else E.an.dot+=m}
 export const range=E=>JSON.stringify({...E,carte:null,ev:[],bats:E.bats.map(b=>({...b,file:b.file.map(p=>p.id)}))});
 export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];return E}
