@@ -1,7 +1,7 @@
 /* L'hôpital de l'autre, tel qu'il est en ce moment. Chacun envoie son plan quand il change, et ses patients cinq fois par seconde.
    L'argent, les coups préparés et la vigilance ne partent jamais : la liste ci-dessous dit tout ce qui se voit. */
 import*as M from"./moteur.js";
-const VU=["ile","mid","px","traits","g","vr","acc","ter","par","rang","coop","et","fl","fx","flux","heli","eau","voisinFerme","ss","inc","pontF","grain"],TU=new Set(["file","fat","int","prio","pq","pqc","pqL","tw","wt"]);
+const VU=["ile","mid","px","traits","g","vr","acc","ter","sta","par","rang","coop","et","fl","fx","flux","heli","eau","voisinFerme","ss","inc","pontF","grain"],TU=new Set(["file","fat","int","prio","pq","pqc","pqL","tw","wt"]);
 const GENS=["id","k","i","et","dest","b","c","mo","g","sort","fin","ss","pas","dc"];
 export const plan=E=>{const p={};for(const k of VU)if(E[k]!=null)p[k]=E[k];p.bats=E.bats.map(b=>Object.fromEntries(Object.entries(b).filter(([k])=>!TU.has(k))));p.pi=E.pol?.gr?.ph||E.nat?.f>E.t?1:0;return JSON.stringify(p)};
 export const gens=E=>E.pats.map(p=>GENS.map(k=>p[k]??0));
