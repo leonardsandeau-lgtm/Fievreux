@@ -59,7 +59,7 @@ export function essai(E,k,x,z,tr){const t=SERV[k].t,G=plan(E),L=[];const bord=[]
 /* un chantier se paie en deux fois : la moitié à la signature, l'autre à mi-parcours */
 export const acompte=c=>Math.round(c/2);
 export const reste=E=>E.bats.reduce((s,b)=>s+(b.du?.m||0),0);
-export const manque2=(E,c)=>E.gel?1e9:Math.max(0,acompte(c)-400-E.argent,c-400-E.argent+reste(E)-recettesAn(E)*.12);
+export const manque2=(E,c)=>E.gel?1e9:Math.max(0,acompte(c)-400-E.argent,c-400-E.argent+reste(E));
 export const peutBatir=(E,c)=>!E.gel&&manque2(E,c)<=0;
 export function construit(E,k,x,z){const c=coutTotal(k);if(!peutBatir(E,c)||!peutPoser(E,k,x,z))return null;const D=SERV[k],L=D.g=="appui"&&k=="arb"?[]:trace(E,k,x,z)||[],b=poseLibre(E,k,x,z);for(const c of L)E.g[c]=1;E.argent-=acompte(c)+L.length*ALLEE;b.du={t:E.t+D.j/2,m:c-acompte(c)};b.ok=0;b.ch={d:E.t,f:E.t+D.j,niv:1};if(D.ars){const j=accord(E,k);b.ars=j>E.t?j:null;if(AFENETRE.has(k))(E.dos??={})[k]=j}b.val=c;return b}
 /* un bâtiment offert : ni prix ni chantier */
@@ -164,7 +164,9 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
  /* recrutement : les candidats viennent si la maison a bonne réputation */
  const at=(.55+E.conf.soi/110)*(rh?1.35:1),B=E.bats.filter(b=>b.ok||b.ch&&b.ch.f-E.t<21),mq=q=>B.map(b=>({b,v:b.ok&&!b.ch?cible(b,q)-b[q.toLowerCase()]:(b.ch?.niv==1?SERV[b.k][q]:cible(b,q))-b[q.toLowerCase()]})).filter(z=>z.v>0).sort((a,c)=>c.b.prio-a.b.prio||c.v/besoin(c.b,q)-a.v/besoin(a.b,q));
  /* mobilité interne : un service en sureffectif cède un agent par jour au service qui en manque */
- for(const[Q,q2]of[["S","s"],["M","m"]]){const z=E.bats.find(b=>b.ok&&b[q2]>cible(b,Q));if(z&&mq(Q).length&&!(E["volant"+Q]>0)){z[q2]--;E["volant"+Q]=(E["volant"+Q]||0)+1}}
+ for(const[Q,q2]of[["S","s"],["M","m"]]){const z=E.bats.find(b=>b.ok&&b[q2]>cible(b,Q));if(z&&mq(Q).length&&!(E["volant"+Q]>0)){z[q2]--;E["volant"+Q]=(E["volant"+Q]||0)+1}
+  /* sans poste vide, les agents en trop partent vers d'autres hôpitaux : un par semaine, trois pendant un plan de redressement */
+  else if(!mq(Q).length&&(Math.floor(E.t)%7==0||E.planFin>E.t&&Math.floor(E.t)%7<3)){if(E["volant"+Q]>0){E["volant"+Q]--;A.mob=(A.mob||0)+1}else if(z){z[q2]--;A.mob=(A.mob||0)+1}}}
  for(const[Q,q2,r]of[["S","s",.95*at],["M","m",.17*(.4+E.conf.med/75)]]){const vol="volant"+Q;while(E[vol]>0){const L=mq(Q);if(!L.length)break;L[0].b[q2]++;E[vol]--}let L=mq(Q);if(L.length)E.cand[Q]=Math.min(8,E.cand[Q]+r*(E.m?.rec||1)*Math.min(1.8,.6+L.reduce((s,z)=>s+z.v,0)/25)*(E.gelE?.0:1));while(E.cand[Q]>=1&&L.length){L[0].b[q2]++;E.cand[Q]--;A.entS++;E.ev.push(["recrue",L[0].b.id,Q]);L=mq(Q)}}
  if(E.t%AN>AN/2&&E.vus.promo!=annee(E)&&appui(E,"ifsi")){E.vus.promo=annee(E);E.cand.S+=18;E.ev.push(["promo"])}
  /* la confiance suit les flux, elle ne s'achète pas */

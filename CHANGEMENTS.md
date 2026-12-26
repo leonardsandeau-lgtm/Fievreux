@@ -100,3 +100,10 @@
 - Un seul pool de volontaires à la fois. L'intérim médical pèse sur la confiance des soignants.
 - Faits rectifiés : tarifs de 2026, seuil de 300 naissances et son exception, accord exprès sous plan de redressement, administration provisoire, réadaptation (SMR), gériatrie, étude de 1996, enlèvement d'un véhicule, quatre décisions de certification.
 - Sources du carnet corrigées, et une fiche ajoutée : trois cents naissances.
+
+## 15, nuit du 26 décembre, sévérité
+- Un chantier ne peut plus être signé si ses versements, ajoutés à ceux en cours, mènent la caisse sous −400 000 €.
+- Au premier gel des chantiers, l'ARS propose une aide de 4 M€, une seule fois, contre un plan de redressement (réglage du jeu). Le plan s'appuie sur l'article L. 6143-3 du code de la santé publique.
+- Un sureffectif se résorbe : un agent par semaine rejoint un autre hôpital, trois pendant le plan. Fermer des lits finit donc par réduire la dépense.
+- L'alerte d'administration provisoire paraît dix mois avant la date prévue, au rythme du moment.
+- Une première année a été jouée à la souris, dans un navigateur neuf : cinq bâtiments, déficit de 1,4 %, 3,5 M€ en caisse, aucune erreur.
