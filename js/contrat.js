@@ -1,7 +1,7 @@
 /* Les objectifs passés avec l'ARS : trois par an, chiffrés, chacun avec ses années passées et des conseils tirés de la partie.
    Dans la réalité, le contrat pluriannuel d'objectifs et de moyens dure cinq ans au plus, et ses pénalités sont proportionnées au manquement (guide CPOM, ARS Île-de-France, 2019).
    Le nombre d'objectifs, les montants et les paliers sont des réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as Q from"./metier.js";import{SERV,SAL}from"./donnees.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import{SERV,SAL}from"./donnees.js";
 const AN=364,pc=v=>(v*100).toLocaleString("fr",{maximumFractionDigits:1}).replace("-","−")+" %",ent=v=>v.toLocaleString("fr",{maximumFractionDigits:v<10?1:0}),tot=A=>Math.max(1,A.sorties+A.partis+A.transf),min=s=>s[0].toLowerCase()+s.slice(1);
 /* sens : -1, plus bas est mieux. bas : en dessous, il n'y a plus grand-chose à gagner */
 export const OBJ={

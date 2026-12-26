@@ -234,3 +234,10 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 - Conseils vérifiés par simulation (une année, quatre tirages, avec et sans la mesure). Écartés car ils dégradaient les comptes : fermer la moitié du bloc ou de l'hôpital de jour, mettre en sommeil un service qui rapporte. Retenu en premier : agrandir le service presque toujours plein.
 - La prévision part du rythme des dernières semaines. Avant, elle partait de l'année écoulée et se trompait de 10 à 60 % quand l'hôpital grandissait. Le joueur ajoute les ouvertures qu'il prévoit.
 - Écran Budget : on ne propose plus de mettre en sommeil le bloc, l'imagerie ou le laboratoire.
+
+## 30. Trouver des moyens (26 décembre 2026)
+
+- `leviers.js`, écran Budget, bloc « Trouver des moyens », replié par défaut. Le rythme de la caisse ne change pas pour qui n'y touche pas.
+- Six conventions avec l'ARS, deux au plus en même temps, chacune avec une contrepartie mesurée depuis la signature. 60 % versés à la signature, le solde si l'engagement est tenu. Sinon l'acompte est repris et la confiance de l'ARS baisse.
+- Recettes de la maison : chambres particulières, stationnement, examens pour la clinique, collecte annuelle. Chacune rapporte peu et déplaît à quelqu'un.
+- Droit vérifié : reprise des sommes du fonds d'intervention régional (CSP, R. 1435-33, circulaire SG/DGOS/2014/96), aide à l'investissement conditionnée à l'efficience et à la mutualisation des fonctions support (instruction du 11 mai 2026, résumée par la FHF). Montants, seuils et délais sont des réglages du jeu.
