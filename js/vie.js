@@ -280,8 +280,3 @@ export function explique(E,n){const x=E.passe[n-1],y=E.passe[n-2];if(!y)return[]
 /* ---------- la fin : un an sans vous. Personne ne répond aux cartes, personne ne règle rien */
 export function sansVous(E){const av=E.passe.at(-1);E.seul=1;E.cartes=[];if(!E.relais){effet(E,"soi",-10,364);effet(E,"med",-10,364)}const fin=E.t+363.9;return{av,pas:(n)=>{while(n-->0&&E.t<fin+.2){M.avance(E,.05);E.jv!=Math.floor(E.t)&&(E.jv=Math.floor(E.t),calcule(E))}return E.t>=fin+.15},frac:()=>1-(fin-E.t)/364}}
 const ailleursPart=A=>(A.partis+A.transf)/Math.max(1,A.sorties+A.partis+A.transf);
-export function verdict(E,av){const p=E.passe.at(-1),pr=p.rec+p.dot;return[
- ["Les patients",p.partis<av.partis*1.15+20&&ailleursPart(p)<.2,`${p.sorties.toLocaleString("fr")} soignés ici. ${pct(ailleursPart(p))} sont repartis sans être vus ou ont été transférés, contre ${pct(ailleursPart(av))} avec vous`],
- ["Les équipes",p.conf.soi>=45,`Confiance à ${Math.round(p.conf.soi)}, ${nb(p.parS,"départ")} dans l'année, contre ${av.parS}`],
- ["Les comptes",p.res>-pr*.03&&p.argent>-1000,`Résultat de ${p.res<0?"−":"+"}${eur(p.res)}, contre ${av.res<0?"−":"+"}${eur(av.res)}`],
- ["La maison",p.res>=av.res-pr*.03&&p.conf.med>=av.conf.med-10,p.res>=av.res-pr*.03?"Elle a tenu sans vous":"Elle reposait sur vous"],...(E.projet?[[PROJETS[E.projet.k].t,tenu(PROJETS[E.projet.k],p,5),`${pct(PROJETS[E.projet.k].v(p))} ${PROJETS[E.projet.k].nom}, cible de ${pct(cible(PROJETS[E.projet.k],5))}. Tenu ${E.projet.ok} ${E.projet.ok>1?"années":"année"} sur ${E.projet.n} avec vous`]]:[])]}

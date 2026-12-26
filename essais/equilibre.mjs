@@ -1,7 +1,7 @@
 // Des joueurs automatiques, sans écran. Usage : node essais/equilibre.mjs [stratégie|toutes] [années] [graine]
 // CAISSE=1 ajoute la caisse de chaque mois.
 // SAUVE=fichier garde la partie au dernier jour joué, pour la rouvrir dans le jeu
-import*as M from"../js/moteur.js";import*as V from"../js/vie.js";import{SERV}from"../js/donnees.js";import*as PO from"../js/politique.js";
+import*as M from"../js/moteur.js";import*as V from"../js/vie.js";import{SERV}from"../js/donnees.js";import*as PO from"../js/politique.js";import*as DP from"../js/depart.js";
 const[,,qui="raisonnable",ans=5,gr=5]=process.argv;
 /* une stratégie : ce qu'elle bâtit, dans l'ordre (+k agrandit), et ce qu'elle fait chaque mois */
 const S={
@@ -27,7 +27,7 @@ function joue(nom,g,ans2=ans){M.graine(g);const E=process.env.TRAITS?V.territoir
  if(E.fini)log.push(`FAILLITE, jour ${E.t|0}`);for(const b of E.bats){const v=E.pats.filter(p=>p.b==b.id&&p.et!="file"||p.base==b.id&&p.b!=b.id).length;if(v!=b.occ+(b.ass||0)||b.res<0)log.push(`INCOHÉRENT ${b.k} ${v} ${b.occ} ${b.res}`)}
  return{E,log}}
 /* un an sans personne, puis les points du départ */
-function depart(E){if(E.fini)return"ruine";const Z=V.sansVous(E);while(!Z.pas(400))E.ev=[];const L=V.verdict(E,Z.av);return L.filter(z=>z[1]).length+"/"+L.length+" "+L.filter(z=>!z[1]).map(z=>z[0]).join(", ")}
+function depart(E){if(E.fini)return"ruine";const Z=V.sansVous(E);while(!Z.pas(400))E.ev=[];const p=E.projet,P=p&&V.PROJETS[p.k],J=DP.juge(E,P?[P.t,P.v(E.passe[4]),V.cible(P,5),P.nom,p.ok,p.n]:null);return J.note+" "+J.rang[1]+" "+J.L.map(z=>z.n+"/"+z.max).join(" ")}
 if(qui=="departs"){const n=ans=="5"?"attentif":ans,{E,log}=joue2(n,+gr);if(process.env.TRI)console.log("tri",JSON.stringify(E.passe.map(p=>p.tri)),E.passe.map(p=>[p.agg,p.rev]));console.log(n,gr,"projet",process.env.PROJET||0,"|",log.at(-1)?.slice(0,175),"|",depart(E))}
 else if(qui=="toutes")for(const n in S){const{E,log}=joue(n,+gr);console.log(n.padEnd(18),E.fini?"TRÉSOR an "+M.annee(E):"tient",log.filter(l=>l.startsWith("INCO")).join(),"\n  ",log.filter(l=>l.startsWith("an")).at(-1))}
 else{const{E,log}=joue(qui,+gr);if(process.env.SAUVE)(await import("node:fs")).writeFileSync(process.env.SAUVE,M.range(E));console.log(log.join("\n"));for(const b of E.bats){const c=M.comptesDe(E,{...b,c:b.c0||b.c});console.log(b.k.padEnd(5),"pl",M.places(E,b)+"/"+M.baties(b),"occ",b.occ,"file",b.file.length,"S",b.s,"M",b.m,"fat",b.fat|0,"n",(b.c0||b.c).n,"rec",(b.c0||b.c).rec|0)}console.log(M.pourquoi(E,E.bats[0]).map(z=>z.t).join(" > "))}
