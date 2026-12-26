@@ -141,3 +141,12 @@ Demandes de Léonard : bâtiments plus variés, patients moins rapides, écrans 
 - Pendant la tempête, le pont se vide en une seconde environ et reste vide : ni piéton, ni ambulance, ni recrue. Aucun transfert ne part, le patient garde sa place et attend la réouverture.
 - À la réouverture, les arrivées augmentent de 45 % pendant trois jours (réglage du jeu, déjà en place).
 - La marche suit la vitesse choisie : 2,4 fois plus rapide en vitesse 2, 4,5 fois en vitesse 3. Elle reste sous l'accélération du temps, qui est de 3 et de 8 fois, pour que l'on distingue encore les patients.
+
+## 20. Arrivées aux urgences et moyens de se corriger
+
+- Les urgences reçoivent des patients à pied, en ambulance et, quand l'hôpital a un bloc, une réanimation et un héliport, des blessés graves par hélicoptère. L'accueil se règle dans l'écran Flux.
+- Un service peut être mis en sommeil (20 % des charges fixes, équipe reversée aux postes vides), réduit ou reconverti. Une autorisation non exercée pendant six mois devient caduque (CSP, art. L. 6122-11). Les examens d'un plateau en sommeil sont confiés à la clinique, 270 € ou 300 € l'acte.
+- Des places d'aval se louent sans bâtir : hospitalisation à domicile et lits de réadaptation en ville.
+- L'écran Budget signale les services payés mais peu utilisés.
+- Céder ou reconvertir demande une confirmation. Une cession s'annule pendant quatorze jours de jeu si l'emplacement est resté libre et contre remboursement du prix reçu.
+- `essais/rattrapage.mjs` compare trois réactions à une partie mal engagée. Graine 5 : 1 728 patients soignés sans réagir, 6 782 avec mise en sommeil, 6 927 avec des places louées en plus.

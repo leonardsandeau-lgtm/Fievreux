@@ -49,7 +49,7 @@ const exo=(E,k)=>E.t<(E.exo?.[k]??-999)+AN;
 
 /* ---------- les réglages des flux */
 export const HEB=["Jamais","Quand le service est plein","Dès l'arrivée"],TRF=[[.5,"12 heures"],[.8,"19 heures"],[1.4,"34 heures"]];
-export const flux=E=>E.fl??={prog:100,heb:1,tr:.8,res:0};
+export const flux=E=>E.fl??={prog:100,heb:1,tr:.8,res:0,reg:0,amb:0,hel:0};
 
 /* les effets durables, lus chaque jour par le calcul général */
 export function modifs(E){const m=[],p=(k,v)=>m.push({cle:k,v});const c=comp(E)-55;if(c){p("ei",Math.max(.5,1-c*.011));p("los",1-c*.0013)}const r=L(E,"re")-100;if(r){p("fat",-r*.1);p("soi",r*.05)}const h=L(E,"hy")-100;if(h)p("ei",1-h*.003);for(const[k,v]of Object.entries(CYCLES[E.cyc||"j"].m))p(k,v);const f=E.fl;if(f&&f.prog!=100)p("med",(f.prog-100)*.12);if(f&&f.heb==2)p("med",-4);return m}

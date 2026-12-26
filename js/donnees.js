@@ -34,11 +34,14 @@ chute:{nom:"Chute à domicile",p:11,urg:1,e:[["urg",.3],["ima",.06],["ger",9],["
 fracture:{nom:"Fracture",p:6,urg:1,e:[["urg",.2],["ima",.06],["bloc",.16],["chir",5],["smr",20,.25]],r:5.3,cv:1.5,col:C.OR,g:1},
 peritonite:{nom:"Péritonite",p:0,urg:1,e:[["urg",.05],["bloc",.16],["chir",5]],r:4.6,cv:1.4,col:C.OR,g:2},
 coeur:{nom:"Infarctus",p:3,urg:1,e:[["urg",.1],["lab",.05],["rea",3],["med",5]],r:8.8,cv:2.3,col:C.R,g:2},
+poly:{nom:"Blessé grave de la route",p:0,urg:1,e:[["urg",.04],["ima",.04],["bloc",.22],["rea",5],["chir",7],["smr",24,.6]],r:17,cv:5,col:C.VI,g:3},
 hanche:{nom:"Prothèse de hanche",prog:1.5,e:[["bloc",.2],["chir",4],["smr",20,.3]],r:6.6,cv:2.4,col:C.V},
 cataracte:{nom:"Chirurgie d'un jour",prog:3.2,e:[["bloc",.07],["hdj",.3]],r:1.55,cv:.4,col:C.V2},
 chimio:{nom:"Séance de chimiothérapie",prog:4,e:[["hdj",.35]],r:.62,cv:.12,col:C.MA},
 naissance:{nom:"Naissance",prog:1.9,e:[["mat",3.8]],r:3.3,cv:.45,col:C.RO},
 dialyse:{nom:"Séance de dialyse",prog:16,e:[["dia",.42]],r:.34,cv:.06,col:C.VI}};
+/* part des patients amenés en ambulance ou par les pompiers : un quart du total, comme aux urgences françaises en 2023 (DREES, Études et résultats 1334) */
+export const AMBU={bobo:.08,radio:.12,infection:.4,chute:.75,fracture:.6,coeur:.95,peritonite:1};
 export const SMR_R=.205; // un jour de réadaptation
 /* quand un service n'existe pas : un autre l'accueille, moins bien, ou le patient est transféré (null) */
 export const REPLI={ger:["med",1.35],chir:["med",1.3],hdj:["chir",2.2],med:null,bloc:null,rea:null,smr:null,mat:null,dia:null,ima:null,lab:null,urg:null};
