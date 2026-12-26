@@ -241,3 +241,12 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 - Six conventions avec l'ARS, deux au plus en même temps, chacune avec une contrepartie mesurée depuis la signature. 60 % versés à la signature, le solde si l'engagement est tenu. Sinon l'acompte est repris et la confiance de l'ARS baisse.
 - Recettes de la maison : chambres particulières, stationnement, examens pour la clinique, collecte annuelle. Chacune rapporte peu et déplaît à quelqu'un.
 - Droit vérifié : reprise des sommes du fonds d'intervention régional (CSP, R. 1435-33, circulaire SG/DGOS/2014/96), aide à l'investissement conditionnée à l'efficience et à la mutualisation des fonctions support (instruction du 11 mai 2026, résumée par la FHF). Montants, seuils et délais sont des réglages du jeu.
+
+## 31. L'incendie, minute par minute (26 décembre 2026)
+
+- `incendie.js` remplace la carte à deux choix. Le temps de l'hôpital s'arrête, une seconde vaut une minute (deux ou quatre selon la vitesse). Le directeur ordonne : deux files, sécurité et téléphone, une tâche à la fois dans chacune, plus la destination des patients et les renforts.
+- Un quart des alarmes est faux. Le départ et la vitesse du feu varient. Les pompiers mettent plus longtemps si les ambulances n'ont pas leur voie, ou si le pont est fermé.
+- Des patients peuvent mourir. Les victimes sont de vrais patients de la partie : leur lit se libère, `M.deces` et `E.morts` les enregistrent.
+- `essais/incendie.mjs` : 300 feux par conduite. Bonne conduite, 0,1 à 0,2 mort en moyenne. Patients laissés en chambre sans fermer les portes, 7 à 10. Aucune consigne, 4 à 6.
+- Trois issues, d'après le cours de garde : feu circonscrit, perte de capacité, aggravation. Deux jours plus tard, les familles demandent à être reçues s'il y a eu un mort.
+- Sources : circulaire DHS n° 4 du 27 janvier 1994 (transfert horizontal, portes, ligne directe, exercices), code de la santé publique L. 1142-4 (information dans les quinze jours). Vitesses et probabilités : réglages du jeu.

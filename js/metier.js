@@ -1,7 +1,7 @@
 /* Le métier : les équipes, la qualité, les crises et les réglages durables. Tout part de l'état réel de l'hôpital.
    À 100 % et sans réglage, rien ne change : c'est le point neutre de l'équilibre. */
 import{SERV,SAL}from"./donnees.js";import*as M from"./moteur.js";
-import{effet,conf,pose,apprends,de1}from"./vie.js";import{aLocal}from"./reseau.js";
+import{effet,conf,pose,apprends,de1}from"./vie.js";import{aLocal}from"./reseau.js";import*as INC from"./incendie.js";
 const AN=364,lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,min=s=>s.replace(/^./,c=>c.toLowerCase());
 const B=(E,k)=>E.bats.filter(b=>b.k==k&&b.ok),soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok),lits=E=>soin(E).filter(b=>!["urg","hdj","dia"].includes(b.k));
 const masse=E=>E.bats.reduce((s,b)=>s+b.s*SAL.S+b.m*SAL.M,0);
@@ -44,6 +44,7 @@ export function analyse(E,k){const D=dossiers(E,k);if(D.length<SEUILA||(E.ana||[
 export const score=E=>Math.round(lim(28+Object.values(E.proto||{}).reduce((s,v)=>s+v,0)*3.4+(comp(E)-55)*.7+(L(E,"hy")-100)*.2+Math.min(14,(E.an.decl||0)/Math.max(6,E.an.ei||0)*20)-Math.max(0,(E.fm||30)-45)*.6+(E.exo?Object.values(E.exo).filter(t=>E.t<t+AN).length*3:0)));
 /* s'exercer : chaque exercice réduit de moitié les dégâts de la crise qu'il prépare, pendant un an */
 export const EXOS={feu:["Évacuer un étage","L'incendie"],elec:["Une nuit sur groupe électrogène","La coupure"],pont:["Vivre deux jours sans le pont","La tempête"]};
+export const exoFait=(E,k)=>exo(E,k);
 export function exerce(E,k){if(E.t<(E.exo?.[k]??-999)+AN||E.t<(E.exo0??-99)+56||E.argent<45)return null;(E.exo??={})[k]=E.t;E.exo0=E.t;M.verse(E,-45);soin(E).forEach(b=>b.fat+=2);apprends(E,"exercice");return"L'exercice est fait. Les équipes ont trouvé une porte bloquée et deux numéros périmés."}
 const exo=(E,k)=>E.t<(E.exo?.[k]??-999)+AN;
 
@@ -69,15 +70,13 @@ export function jour(E,j){const d=j%AN,an=M.annee(E),q=1/AN;E.envL??={et:100,fo:
  if(d==330&&an<6){const s=score(E),v=Math.max(0,s-35)*9;if(v>20){M.verse(E,Math.round(v));E.ifaq={an,s,v:Math.round(v)};apprends(E,"ifaq");E.ev.push(["dit",`Incitation à la qualité : score de ${s} sur 100, ${Math.round(v)} 000 € versés.`])}}
  for(const b of E.bats){if(b.hs&&E.t>=b.hs){b.hs=0;b.hsT="";E.ev.push(["dit",`${SERV[b.k].nom} : tout fonctionne à nouveau.`])}if(b.clos&&E.t>=b.clos){b.clos=0;E.ev.push(["dit",`${SERV[b.k].nom} : les admissions reprennent.`])}}
  if(E.pontF&&E.t>=E.pontF){E.pontF=0;effet(E,"vague",1.45,3);E.ev.push(["dit","Le pont rouvre. Ceux qui attendaient de l'autre côté arrivent ensemble."])}
- if(E.feu&&E.t>=E.feu.t){const f=E.feu;E.feu=null;if(E.bats.some(b=>b.id==f.b&&b.hs)){E.feuB=f.b;pose(E,"feu2")}}
+ if(E.inc&&(E.seul||E.t>E.inc.t0+.9))INC.auto(E);INC.suites(E);
  if(E.seul||E.nuit||E.noir||E.cartes?.some(c=>CART[c.k]?.crise)||an>5||E.argent<-1200)return;
  /* une panne de machine : d'autant plus fréquente que l'entretien baisse */
  if(j>150&&E.t>(E.panT||0)+90&&hasard(E,"pan"+j)<.0032*2.6**((100-L(E,"et"))/50)){const T=E.bats.filter(b=>["ima","bloc","lab","dia"].includes(b.k)&&b.ok&&!b.hs&&M.actif(E,b));if(T.length){E.panT=E.t;E.panB=T[hasard(E,"pb"+j)*T.length|0].id;pose(E,"machine")}}
  /* une crise à la fois, jamais deux en quatre mois. L'état de l'hôpital dit laquelle */
- if(j>240&&E.t>(E.criT??120)+125&&!(d>335||d<45)&&!E.cartes?.some(c=>!c.p)&&hasard(E,"cri"+j)<.012){const l=CRISES.filter(([k,si])=>!E.fait?.["cr"+k]&&si(E)).sort((a,b)=>b[2](E)*(.5+de1(E,b[0]))-a[2](E)*(.5+de1(E,a[0])))[0];if(l){E.criT=E.t;(E.fait??={})["cr"+l[0]]=1;pose(E,l[0])}}}
+ if(j>240&&E.t>(E.criT??120)+125&&!(d>335||d<45)&&!E.cartes?.some(c=>!c.p)&&hasard(E,"cri"+j)<.012){const l=CRISES.filter(([k,si])=>!E.fait?.["cr"+k]&&si(E)).sort((a,b)=>b[2](E)*(.5+de1(E,b[0]))-a[2](E)*(.5+de1(E,a[0])))[0];if(l){E.criT=E.t;(E.fait??={})["cr"+l[0]]=1;if(l[0]=="feu")INC.commence(E);else pose(E,l[0])}}}
 const hasard=(E,s)=>E.grain?de1(E,s):Math.abs(Math.sin(E.t*12.9898+s.length*7.1)*43758.5453)%1;
-/* la décision est prise : le feu s'éteint dans les heures qui suivent, et le service passe en travaux */
-const eteint=E=>{const b=E.bats.find(z=>z.id==E.feu?.b);if(E.feu)E.feu.t=E.t+.25;if(b)b.hsT="en travaux";return b};
 const plein=E=>lits(E).filter(b=>M.actif(E,b)).sort((a,b)=>b.occ-a.occ)[0];
 const CRISES=[["feu",E=>lits(E).length>1,E=>2-L(E,"et")/100],["tempete",E=>[0,1,2,8,9,10].includes(M.mois(E))&&soin(E).length>2,()=>1.1],["coupure",E=>E.bats.length>5,E=>1.9-L(E,"et")/100],["epidemie",E=>lits(E).some(b=>b.oc>.7),E=>1.9-L(E,"hy")/100],["penurie",E=>soin(E).length>2,E=>B(E,"log").length?.5:.9],["violence",E=>soin(E).length>1,E=>.5+Math.min(1,E.attU*6)]];
 
@@ -114,9 +113,10 @@ vacataires:{t:"Les intérimaires connaissent mieux le service que les titulaires
 machine:{t:"La machine s'est arrêtée",j:3,d:1,avant:E=>{const b=E.bats.find(z=>z.id==E.panB);if(b){b.hs=E.t+11;b.hsT="en panne"}},txt:E=>{const b=E.bats.find(z=>z.id==E.panB);return b?`${SERV[b.k].nom} : la moitié de l'équipement ne répond plus. La pièce est attendue dans onze jours.`:"Une machine est arrêtée."},c:[
  {t:"Payer la livraison en urgence",e:"85 000 €. Réparé en deux jours.",f:E=>{M.verse(E,-85);const b=E.bats.find(z=>z.id==E.panB);if(b)b.hs=E.t+2;return"Le technicien est arrivé par le dernier bateau."}},
  {t:"Attendre la pièce",e:"Onze jours à moitié capacité.",f:()=>"Les rendez-vous sont reportés un par un, au téléphone."}]},
-feu:{t:"Un incendie dans les étages",j:1,d:1,crise:1,avant:E=>{const b=plein(E);E.feu={b:b.id,t:E.t+5};b.hs=E.t+60;b.hsT="incendie"},txt:E=>{const b=E.bats.find(z=>z.id==E.feu?.b);return`Un local technique brûle ${b?SERV[b.k].de:""}. ${b?nb(b.occ,"patient"):""} dans le bâtiment. Les portes coupe-feu ${exo(E,"feu")?"se sont fermées comme à l'exercice":"se ferment, sauf une"}.`},c:[
- {t:"Déplacer les patients derrière les portes coupe-feu, au même étage",e:"Rapide, sans escalier. Les pompiers entrent par l'autre côté.",f:E=>{const b=eteint(E);if(b)b.hs=E.t+(exo(E,"feu")?14:28);conf(E,"soi",4);return"Dix minutes, aucun blessé. L'ARS et la préfecture sont prévenues. Rien n'est déplacé avant le passage des experts."}},
- {t:"Évacuer tout le bâtiment",e:"Tout le monde dehors, y compris les patients qui ne marchent pas.",f:E=>{const b=eteint(E);let n=0;if(b){for(const p of E.pats.filter(p=>p.b==b.id&&p.et=="soin"&&!p.base).slice(0,6)){M.transfere(E,p);n++}b.fat+=14;b.hs=E.t+35}conf(E,"soi",-2);return`Tout le monde est dehors en quarante minutes. ${nb(n,"patient")} ${n>1?"sont transférés":"est transféré"}, le froid a fait le reste.`}}]},
+feu3:{t:"Les familles des victimes demandent à vous voir",j:5,d:2,txt:()=>"Elles attendent dans le hall. Elles veulent savoir ce qui s'est passé, et qui était là.",c:[
+ {t:"Les recevoir vous-même, avec le médecin et la cadre",e:"Une demi-journée, plusieurs heures difficiles. Vous dites ce qui est établi, et ce qui ne l'est pas encore.",f:E=>{conf(E,"usa",7);conf(E,"soi",3);apprends(E,"annonce");return"L'entretien a duré trois heures. Une date a été fixée pour leur remettre les conclusions de l'enquête."}},
+ {t:"Ouvrir un soutien psychologique pour les familles et l'équipe",e:"40 000 €. L'équipe du bâtiment récupère plus vite.",f:E=>{M.verse(E,-40);const b=E.bats.find(z=>z.id==E.feuB);if(b)b.fat=Math.max(20,b.fat-12);conf(E,"usa",3);conf(E,"soi",5);apprends(E,"annonce");return"Une salle calme est ouverte jour et nuit pendant deux semaines."}},
+ {t:"Envoyer un courrier signé",e:"Aucune rencontre.",f:E=>{conf(E,"usa",-8);conf(E,"soi",-3);return"Les familles lisent le courrier devant les caméras."}}]},
 feu2:{t:"Rouvrir après l'incendie",j:7,d:0,txt:E=>{const b=E.bats.find(z=>z.id==E.feuB);return`La moitié des lits ${b?SERV[b.k].de+" ":""}sent encore la fumée. L'assurance attend une date.`},c:[
  {t:"Attendre la fin des travaux",e:"Gratuit. La capacité reste réduite quelques semaines.",f:()=>"Les cloisons sont remplacées une par une."},
  {t:"Payer une entreprise de nuit",e:"280 000 €. Réouverture dans une semaine.",f:E=>{M.verse(E,-280);const b=E.bats.find(z=>z.id==E.feuB);if(b)b.hs=E.t+7;return"Les lits reviennent sept jours plus tard. La peinture est encore fraîche."}}]},
@@ -153,6 +153,7 @@ ifaq:["L'incitation à la qualité","En 2026, elle représente 700 M€ au nivea
 exercice:["S'exercer chaque année","Un exercice annuel est prévu pour les plans de crise. Il trouve ce qu'un classeur ne montre pas.","UE 14.01"],
 absents:["L'absence parle du travail","Un absentéisme élevé dans une seule unité signale d'abord un problème d'organisation.","UE 30.01"],
 erreur:["Déclarer sans craindre","Sanctionner celui qui déclare fait baisser le compteur, et prive l'hôpital de ce qu'il aurait appris.","UE 26.02"],
+annonce:["Dire la vérité, sans attendre","Après un dommage lié aux soins, la personne ou ses proches sont informés au plus tard dans les quinze jours, lors d'un entretien. Ici, le jeu applique la même exigence à l'incendie.","code de la santé publique, L. 1142-4"],
 feu:["L'incendie, trois scénarios","Feu circonscrit, perte de capacité, aggravation. On prévient la direction, l'ARS, le SAMU et la police. Rien n'est déplacé après l'extinction, pour les experts.","Garde de direction"],
 tempete:["Mobiliser, puis tenir","Le plan de mobilisation interne vient d'abord, le plan blanc ensuite. Le directeur le déclenche et informe l'ARS sans délai. La mesure reste proportionnée.","UE 14.01 et garde de direction"],
 coupure:["Qualifier, sécuriser, alerter, tracer","Quatre verbes pour toute crise. Les priorités cliniques reviennent aux médecins, les moyens au directeur.","UE 06.11 et garde de direction"],

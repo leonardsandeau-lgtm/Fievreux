@@ -151,6 +151,8 @@ function vers(E,k,p){const b=choisit(E,k,p);if(b){const H=HEBERGE[k];if(H&&(E.fl
 let cree=(E,k)=>{const P=PAT[k];return{id:E.nid++,k,i:-1,e:P.e.filter(z=>!(z[2]<1)||R()<z[2]),et:"",f:0,w:0,x:0,z:0,b:0,base:0,dest:0,t0:E.t}};
 const tech={ima:1,lab:1};
 function marche(E,p,b){p.et="marche";p.dest=b?b.id:0;p.but=b?porte(E,b):ix(PONT,E.ile.z1);if(p.c==null)p.c=p.b?porte(E,de(E,p.b)):ix(PONT,E.ile.z1);p.pas=0;p.sort=!b;if(b&&p.i<0&&p.mo=="amb"&&b.k=="urg"&&routeAmb(E)?.seule)p.g=1.6;const o=b&&p.i>=0&&p.h?.at(-1)?.[0];p.ss=o&&o!=b.id?lien.chemin(E,o,b.id):null}
+/* un décès : la place se libère, le parcours s'arrête. Rien ne marche vers le pont */
+export function deces(E,p,cause){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);else if(p.et=="file"){const f=p.dest&&de(E,p.dest);const i=f?f.file.indexOf(p):-1;if(i>=0)f.file.splice(i,1)}if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.b=0;p.mort=1;p.fin="décédé";E.an.deces=(E.an.deces||0)+1;(E.morts??=[]).push({t:E.t,k:p.k,b:b?.id||0,c:cause});if(E.morts.length>400)E.morts.shift()}
 function sort(E,p,cas){const b=p.b&&de(E,p.b);if(b)quitte(E,p,b);if(p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.c=b?porte(E,b)??p.c:p.c;p.b=0;p.fin=cas;marche(E,p,null)}
 function quitte(E,p,b){if(p.base==b.id)return;lache(b,p)}
 /* le séjour est fini : la recette tombe */
@@ -332,8 +334,8 @@ export function investit(E,b,m){E.argent-=m;if(b)b.val=(b.val||3000)+m}
 export function verse(E,m){E.argent+=m;E.an.exc=(E.an.exc||0)+m;const x=m<0?"exM":"exP";E.an[x]=(E.an[x]||0)+Math.abs(m);if(m<0)E.an.ch-=m;else E.an.dot+=m}
 export const range=E=>JSON.stringify({...E,carte:null,net:null,ev:[],bats:E.bats.map(b=>({...b,file:b.file.map(p=>p.id)}))});
 export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];parvis(E);if(voieAmb(E,1)?.length<7)voieAmb(E);
- /* parties d'avant : un feu déjà traité brûlait encore cinq jours, et le service restait marqué « incendie » pendant tous les travaux */
- if(!(E.cartes||[]).some(c=>c.k=="feu")){if(E.feu)E.feu.t=E.t;for(const b of E.bats)if(b.hsT=="incendie")b.hsT="en travaux"}
+ /* parties d'avant : l'incendie se jouait sur une carte */
+ E.feu=null;for(const b of E.bats)if(b.hsT=="incendie")b.hsT="en travaux";
  /* parties d'avant : les entrées n'étaient pas distinguées selon la façon d'arriver */
  for(const f in E.flux||{})if(f.startsWith("v>")){const i=f.slice(2),v=E.flux[f];delete E.flux[f];if(E.bats.find(b=>b.id==i)?.k=="urg"){E.flux["vp>"+i]=v*.72;E.flux["va>"+i]=v*.28}else E.flux["vg>"+i]=v}return E}
 /* ---------- les étapes du mandat */
