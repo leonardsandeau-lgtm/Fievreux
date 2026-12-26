@@ -1,7 +1,7 @@
 /* L'accès à l'île, agrandi par le joueur : un second pont pour les ambulances, et un parc de stationnement sur l'eau.
    Séparer l'accès des piétons et celui des véhicules : recommandations de la SFMU sur l'architecture des structures de médecine d'urgence, 2024.
    Prix, délais, capacités et effets : réglages du jeu. */
-import{N,ILE0,pont,SERV,ALLEE}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RS from"./reseau.js";
+import{N,ILE0,pont,SERV,ALLEE}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RS from"./reseau.js";import*as VI from"./ville.js";
 export const PRIX2=1200,DUR2=112,CH2=30,SEUIL=6;
 export const PRIXP=380,DURP=56,PLACES=60,CHP=[0,25,42,56],MAXP=3;
 export const acc=E=>E.acc??={};
@@ -27,7 +27,7 @@ function ouvre2(E){const p=E.acc.p2;p.ok=1;const R=E.vr??={};/* l'ancienne voie 
 export const usage=(E,u)=>{if(!E.acc?.p2)return;E.acc.p2.u=u;E.netV=(E.netV||0)+1};
 
 /* ---------- le parc de stationnement : trois niveaux de soixante places */
-export const demande=E=>{const n=RS.net(E),S=E.bats.reduce((s,b)=>s+b.s+b.m,0);return Math.round(S*.3+(n.st.pub.v||0)/2*.25+(n.st.pat.v||0)*.15)};
+export const demande=E=>{const n=RS.net(E),S=E.bats.reduce((s,b)=>s+b.s+b.m,0);return Math.round((S*.3+(n.st.pub.v||0)/2*.25+(n.st.pat.v||0)*.15)*VI.voitures(E))};
 export const places=E=>etages(E)*PLACES;
 export const couvre=E=>etages(E)?lim(places(E)/Math.max(1,demande(E)),0,1):0;
 export function batitP(E){const k=acc(E).pk??={n:0,f:0};if(k.f||k.n>=MAXP||!M.peutPayer(E,PRIXP))return 0;M.investit(E,null,PRIXP,"Parc de stationnement");k.f=E.t+DURP;return 1}

@@ -196,3 +196,5 @@ body.chez :is(#etiq,#but,#rang,#conf,#vues,#cle,#bas,#dedans){visibility:hidden}
 .g2.ff:has(.vc){gap:12px 44px}
 
 #panne{position:fixed;z-index:90;left:50%;bottom:0;transform:translateX(-50%);width:min(760px,96vw);background:var(--r);color:#fff;padding:24px 28px}#panne[hidden]{display:none}#panne h2{font:800 28px/1.1 Jost,sans-serif;margin:0 0 8px}#panne p{margin:0 0 12px}#panne pre{margin:0 0 14px;max-height:84px;overflow:auto;white-space:pre-wrap;font-size:14px}#panne div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#panne button{min-height:52px;font:800 17px Jost,sans-serif;background:#fff;color:#262624;border:0}#panne button:focus-visible{outline:4px solid #f0b91e;outline-offset:2px}
+#scene .te{margin:0 0 10px}#scene .te button{color:var(--e);background:#fff;font-size:17px;min-height:50px}#scene .te button[aria-pressed=true]{background:var(--j);color:var(--e)}#scene .te button:hover:not([aria-pressed=true]){background:#e9e8e4}
+@media(max-width:1560px){#onglets:has(.riv) button{padding-left:8px;padding-right:8px;font-size:15.5px}#onglets:has(.riv) .jc{gap:4px}#onglets:has(.riv) .jc>i{width:10px}}

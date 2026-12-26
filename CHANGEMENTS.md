@@ -476,3 +476,19 @@ Vérifié sur sa sauvegarde, trois tirages, trente-six semaines : lits fermés, 
 - Mesure sur la partie de Léonard, un an, deux tirages : de 38 à 67 patients par jour avant, de 47 à 57 après (neuf jours sur dix), même moyenne (51). Lits occupés : de 81 à 125 avant, de 92 à 117 après.
 - Joueur automatique, cinq ans, quatre graines : caisse finale 5,3 M€ en moyenne, contre 3,8 M€ avant. Le jeu est un peu plus facile.
 - Appel du SAMU : six jours au lieu de quatre, étiquette jaune, son.
+
+## 63. La ville grandit, avec ses transports
+
+Demande de Léonard, 26/12/2026 : « mais la ville elle grandit avec nous ? avec ses transports et tout ? »
+
+- js/ville.js (règles) et js/cite.js (dessin). La ville se recalcule entièrement à partir du territoire, du grain de la partie et des décisions (`E.vi.X`). Deux ordinateurs qui ont les mêmes décisions voient la même ville. Le résumé envoyé à l'autre contient ces décisions, et chacun complète sa liste.
+- Une partie déjà commencée devient une « ville moyenne » et retrouve aussitôt les îlots bâtis depuis son premier jour.
+- Territoire de départ : campagne, ville moyenne (l'équilibre d'avant), métropole. À deux, celui qui ouvre la partie choisit.
+- Îlots : huit ou neuf par an, en chantier trois semaines, puis maisons, immeubles, tours. Chaque quartier attire un public : port (entorses, fractures), vieille ville (chutes), halles (12 000 € par an et par îlot), campus (candidats), hauts (soins programmés).
+- Chaque mois de février, la mairie demande où construire. À deux, en cas de désaccord, le quartier où l'hôpital est le mieux soutenu l'emporte. Un hôpital qui change de rang attire un îlot de plus.
+- Transports : route, bus, tramway, métro, avec un seuil d'habitants. Effets : candidats (−4 % à +10 %), patients (−2 % à +6 % seul ; à deux, part des habitants), voitures à garer (+10 % à −30 %).
+- Seul, l'hôpital demande la ligne et paie sa part. À deux, un vote du conseil municipal sur deux attribue la ligne ; cofinancer (250 000 €, rendus en cas d'échec) compte comme un quartier ; l'hôpital le moins bien desservi part avec un quartier d'avance.
+- Écran « Ville » (touche V, ou clic sur la ville).
+- Source affichée dans le jeu : versement mobilité, employeurs publics et privés d'au moins 11 salariés (ministère de l'Économie, page du 22 juin 2026). Populations, seuils, prix et effets sont des réglages.
+
+Mesures : joueur automatique « attentif », cinq ans, quatre graines, caisse finale moyenne 4,5 M€ avant, 4,0 en ville moyenne, 5,9 en campagne, 3,2 en métropole. Cet écart est du même ordre que celui d'une graine à l'autre. Six duels de cinq ans : même ville des deux côtés à chaque fois. Dessin : 17 appels et 28 000 triangles de plus sur la partie de Léonard, 94 ms par image contre 87 en rendu logiciel. Non mesuré sur un vrai Mac.

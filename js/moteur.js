@@ -302,7 +302,7 @@ function jour(E){lisse(E);const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.vo
  if(!E.avalVu&&E.pats.filter(p=>p.aval).length>=2)E.avalVu=1;
  E.cu=[["L'attente devant les urgences",fi*1.6+E.attU*50],["Les patients bloqués dans un service",blo*.45],["Les transferts vers d'autres hôpitaux",Math.min(50,E.trj*3.6)]].sort((a,b)=>b[1]-a[1]);
  for(const f in E.flux)if((E.flux[f]*=.965)<.05)delete E.flux[f];
- E.fm=fm;E.pop+=.08/AN;
+ E.fm=fm;E.pop+=(E.crV??.08)/AN;
  if(Math.floor(E.t)%7==0){E.sem.push({t:Math.floor(E.t),ar:Math.round(E.argent),fi,blo,occ:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?b.occ:0),0),lits:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?places(E,b):0),0),...E.conf,r:Math.round(resultat(E)-(A.exc||0))});if(E.sem.length>520)E.sem.shift();const G=E.lig=E.lig||[];G.push({t:Math.floor(E.t),v:lignes(A)});if(G.length>10)G.shift();E.ev.push(["semaine"])}
  E.gel=E.argent<-1500;if(E.argent<-4500)E.fini="tresor";
  if(Math.floor(E.t)%AN==0){E.passe.push({...A,tarif:E.tarif||1,pop:E.pop,fat:fm,res:resultat(E),argent:E.argent,conf:{...E.conf}});for(const b of E.bats){b.c0=b.c;b.c={rec:0,vari:0,n:0,pers:0,jl:0}}E.ev.push(["annee",annee(E)-1]);E.an=compte()}}

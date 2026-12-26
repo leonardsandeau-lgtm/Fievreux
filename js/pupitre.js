@@ -2,7 +2,7 @@
 import*as BA from"./bassin.js";import{SERV,PAT,SAL,TRI}from"./donnees.js";import*as M from"./moteur.js";import*as SJ from"./duree.js";import*as V from"./vie.js";import*as Q from"./metier.js";import*as FX from"./plans.js";import*as RS from"./reseau.js";import*as CT from"./contrat.js";import*as LV from"./leviers.js";import*as TE from"./terrains.js";
 const AN=364,min=s=>s.replace(/^./,c=>c.toLowerCase()),pc=(v,d=0)=>(v*100).toLocaleString("fr",{maximumFractionDigits:d})+" %",ln=v=>Math.round(v).toLocaleString("fr");
 const J="#f0b91e",R="#c22d25",VE="#197754",N="#152a63",GR="#d2d1cc";
-export const ECRANS={flux:["Flux","F"],budget:["Budget","B"],equipes:["Équipes","R"],qualite:["Qualité","Q"],politique:["Politique","P"]};
+export const ECRANS={flux:["Flux","F"],budget:["Budget","B"],equipes:["Équipes","R"],qualite:["Qualité","Q"],ville:["Ville","V"],politique:["Politique","P"]};
 export function pupitre({eur,nb,duree,projection,ident,graphe,conseil}){
 let foc=null,typeF="pat";
 const barre=(v,c=N,m=1)=>`<i class="jg"><i style="width:${Math.max(0,Math.min(100,v/m*100)).toFixed(1)}%;background:${c}"></i></i>`,etat=(v,a,b)=>v>=b?R:v>=a?J:VE;
