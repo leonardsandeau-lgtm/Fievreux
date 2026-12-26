@@ -203,3 +203,10 @@ Retour de joueur : embouteillage dès le premier jour. Mesure sur une partie neu
 - Deux voitures au premier jour, puis une de plus par service, jusqu'à sept. On n'entame un demi-tour que si la place est libre.
 - `mesure()` dans `monde.js` compte les gens sur la chaussée et les véhicules superposés.
 - Équilibre : joueur attentif, huit graines, toutes bénéficiaires en année 5.
+
+## 26. Feu éteint, jardins à orienter (26 décembre 2026)
+
+- Le feu brûlait cinq jours de jeu quelle que soit la décision, et le service restait marqué « incendie » pendant tous les travaux. Il s'éteint maintenant quelques heures après la décision, et l'étiquette devient « en travaux ». Les parties enregistrées sont corrigées à l'ouverture.
+- `jardins.js` : cinq modèles (square, jardin de soins, potager, terrasse, coin fumeurs), quatre orientations. Touche T pour pivoter, Suppr pour enlever. Un clic sur un jardin planté l'ouvre, même avec l'outil Jardin en main : avant, ce clic en plantait un autre à côté.
+- Effets légers et plafonnés sur la confiance des usagers et des soignants. Ce sont des réglages du jeu.
+- Les palettes d'eau ne se posent plus sur un jardin.

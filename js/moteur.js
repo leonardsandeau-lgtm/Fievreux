@@ -1,6 +1,6 @@
 /* Le moteur : il fait vivre l'hôpital, sans rien dessiner. Une seule règle au centre :
    un patient occupe une place tant que la suivante n'est pas libre. Un lit ne sert que s'il est bâti, autorisé, doté et financé. */
-import{N,ILE0,PONT,SAL,SERV,ALLEE,PAT,SMR_R,REPLI,ETAPES,AMBU}from"./donnees.js";
+import{N,ILE0,PONT,SAL,SERV,ALLEE,PAT,SMR_R,REPLI,ETAPES,AMBU}from"./donnees.js";import{effetsJ}from"./jardins.js";
 const lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),AN=364,VIT=38; // l'année compte 52 semaines ; VIT : distance parcourue en un jour
 export const T=2.2; // côté d'une case, en unités de la carte
 let R=Math.random;export const graine=g=>{R=()=>(g=g*16807%2147483647)/2147483647};
@@ -247,8 +247,8 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
  const fm=ns?usure/ns:30,vac=B.reduce((s,b)=>s+Math.max(0,cible(b,"S")-b.s),0)/Math.max(20,ns),blo=E.pats.filter(p=>p.et=="bloque").length,ur=E.bats.filter(b=>b.k=="urg"),fi=ur.reduce((s,b)=>s+b.file.length,0);
  /* les transferts de chaque jour, lissés : un hôpital qui envoie ses patients ailleurs perd l'ARS et les usagers */
  E.trj=(E.trj||0)*.97+.03*(E.transf-(E.tr0||0));E.tr0=E.transf;
- const va=(k,c)=>E.conf[k]+=(lim(c,3,97)-E.conf[k])*.012,jar=E.bats.filter(b=>b.k=="arb"&&b.ok).length;
- va("soi",(E.m?.soi||0)-Math.min(6,E.bats.filter(b=>b.im>0).length*1.5)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*1.6-blo*.45-E.attU*50-Math.min(50,E.trj*3.6)+Math.min(8,jar*1.2));va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.min(45,E.trj*3.2)-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
+ const va=(k,c)=>E.conf[k]+=(lim(c,3,97)-E.conf[k])*.012,JA=effetsJ(E,SERV);
+ va("soi",(E.m?.soi||0)+JA.so-Math.min(6,E.bats.filter(b=>b.im>0).length*1.5)+94-fm*.95-vac*55+(rh?8:0));va("med",(E.m?.med||0)+70-blo*1.1-fi*.7-(fm-45)*.4+(E.bats.some(b=>b.k=="bloc"&&actif(E,b))?6:0));va("usa",(E.m?.usa||0)+88-fi*1.6-blo*.45-E.attU*50-Math.min(50,E.trj*3.6)+JA.us);va("tut",58+lim(E.argent/110,-40,22)+(resultat(E)>0?8:-6)-fi*.6-Math.min(45,E.trj*3.2)-Math.max(0,50-E.conf.usa)*.5+(E.m?.tut||0));
  /* un corps médical ne change pas d'avis en huit jours non plus */
  if(E.medH!=null)E.conf.med=lim(E.conf.med,E.medH-.43,E.medH+.43);E.medH=E.conf.med;
  /* la réputation bouge lentement : trois points par semaine au plus, hors décisions du joueur */
@@ -316,6 +316,8 @@ export function investit(E,b,m){E.argent-=m;if(b)b.val=(b.val||3000)+m}
 export function verse(E,m){E.argent+=m;E.an.exc=(E.an.exc||0)+m;const x=m<0?"exM":"exP";E.an[x]=(E.an[x]||0)+Math.abs(m);if(m<0)E.an.ch-=m;else E.an.dot+=m}
 export const range=E=>JSON.stringify({...E,carte:null,net:null,ev:[],bats:E.bats.map(b=>({...b,file:b.file.map(p=>p.id)}))});
 export function rouvre(s){const E=JSON.parse(s);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];parvis(E);
+ /* parties d'avant : un feu déjà traité brûlait encore cinq jours, et le service restait marqué « incendie » pendant tous les travaux */
+ if(!(E.cartes||[]).some(c=>c.k=="feu")){if(E.feu)E.feu.t=E.t;for(const b of E.bats)if(b.hsT=="incendie")b.hsT="en travaux"}
  /* parties d'avant : les entrées n'étaient pas distinguées selon la façon d'arriver */
  for(const f in E.flux||{})if(f.startsWith("v>")){const i=f.slice(2),v=E.flux[f];delete E.flux[f];if(E.bats.find(b=>b.id==i)?.k=="urg"){E.flux["vp>"+i]=v*.72;E.flux["va>"+i]=v*.28}else E.flux["vg>"+i]=v}return E}
 /* ---------- les étapes du mandat */

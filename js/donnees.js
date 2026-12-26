@@ -23,7 +23,7 @@ dim:{nom:"Information médicale",de:"au DIM",c:C.GR,t:2,S:4,M:1,cout:900,j:30,ch
 rh:{nom:"Maison des équipes",de:"à la maison des équipes",c:C.J,t:2,S:3,M:0,cout:1300,j:35,ch:140,nivs:1,quoi:"Crèche, repos, self de nuit. La fatigue baisse partout, les candidats arrivent plus vite.",g:"appui"},
 ifsi:{nom:"École d'infirmiers",de:"à l'école",c:C.B,t:2,S:6,M:0,cout:2400,j:60,ch:200,nivs:1,quoi:"Une promotion par an, en juillet. Les diplômés restent s'ils connaissent la maison. Dans le jeu, la première promotion est déjà en formation.",g:"appui"},
 log:{nom:"Pharmacie et logistique",de:"à la logistique",c:C.V,t:2,S:9,M:1,cout:1900,j:40,ch:120,nivs:1,quoi:"Achats groupés, stocks, brancardage. Médicaments −12 %, transferts plus rapides.",g:"appui"},
-arb:{nom:"Jardin",de:"au jardin",c:C.V2,t:1,S:0,M:0,cout:40,j:4,ch:2,nivs:1,quoi:"Une case d'arbres et un banc. Les patients patientent mieux autour.",g:"appui"}};
+arb:{nom:"Jardin",de:"au jardin",c:C.V2,t:1,S:0,M:0,cout:40,j:4,ch:2,nivs:1,quoi:"Cinq modèles d'une case, à orienter. Les patients ou les équipes s'y trouvent mieux.",g:"appui"}};
 export const ALLEE=12; // une case d'allée
 /* étapes : [service, durée]. un ? marque la suite facultative et sa probabilité */
 export const PAT={
