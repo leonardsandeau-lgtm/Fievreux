@@ -19,11 +19,11 @@ export const diff=(E,k)=>(Q(E)[k]||0)-(lui(E)[k]||0),SEUIL=8,tenus=(E,s=1)=>Obje
 export const etat=E=>Object.fromEntries(Object.entries(Q(E)).map(([k,v])=>[k,Math.round(v*10)/10]));
 export function modifs(E){if(!D(E).R)return[];return tenus(E).flatMap(k=>QUARTIERS[k].m.map(([cle,v])=>({cle,v})))}
 export const attend=E=>Math.max(0,Math.ceil((D(E).qT||0)-E.t));
-export function agit(E,a,k){const A=ACT[a],d=D(E);if(!A||!QUARTIERS[k]||attend(E)||!M.peutPayer(E,A.c))return null;if(a=="promet"&&(d.pro||[]).some(z=>z.k==k))return null;M.verse(E,-A.c);d.qT=E.t+8;const n=QUARTIERS[k].t;
+export function agit(E,a,k){const A=ACT[a],d=D(E);if(!A||!QUARTIERS[k]||attend(E)||!M.peutPayer(E,A.c))return null;if(a=="promet"&&(d.pro||[]).some(z=>z.k==k))return null;M.verse(E,-A.c,`Ville : ${A.t.replace(/^./,c=>c.toLowerCase())}`);d.qT=E.t+8;const n=QUARTIERS[k].t;
  if(a=="chuchote"){O.envoi(E,{k:"mur",q:k});if(V.de1(E,d.hote+"mu"+jour(E))<.3){d.pen=(d.pen||0)+1;V.conf(E,"usa",-1);return`${n} : on a reconnu votre voix. Il ne fallait pas commander un café à votre nom.`}return`${n} : la rumeur fait le tour du marché avant vous.`}
  Q(E)[k]=Math.min(60,Q(E)[k]+A.v);if(a=="gestes")V.effet(E,"fat",1,14);if(a=="promet")(d.pro??=[]).push({k,t:E.t+120});
  return{perm:`${n} : quarante personnes, et trois cahiers de doléances. Soutien en hausse.`,gestes:`${n} : cent habitants savent masser un mannequin. Les pompiers ont applaudi.`,promet:`${n} : l'arrêt de bus est promis. Quelqu'un l'a écrit, avec la date.`}[a]}
-const PRIX=[["la ligne de bus directe",E=>{V.effet(E,"usa",4,300);V.effet(E,"vague",1.03,300)},"Les habitants descendent devant votre porte."],["la subvention annuelle",E=>M.verse(E,400),"400 000 € pour la maison choisie."],["la vente d'un terrain communal, au profit de la santé",E=>M.verse(E,380),"380 000 € vont à la maison choisie."]];
+const PRIX=[["la ligne de bus directe",E=>{V.effet(E,"usa",4,300);V.effet(E,"vague",1.03,300)},"Les habitants descendent devant votre porte."],["la subvention annuelle",E=>M.verse(E,400,"Subvention de la ville"),"400 000 € pour la maison choisie."],["la vente d'un terrain communal, au profit de la santé",E=>M.verse(E,380,"Vente d'un terrain communal"),"380 000 € vont à la maison choisie."]];
 function vote(E){const d=D(E),v=d.vo,y=d.voL?.[v.n];if(!y)return;d.voL={};d.vo=0;let a=0,b=0;for(const k in QUARTIERS){const g=(v.s[k]||0)-(y.s[k]||0);if(g>=SEUIL)a++;if(-g>=SEUIL)b++}
  /* à égalité, le maire tranche pour l'hôpital le plus en retard */
  const P=PRIX[v.n%PRIX.length],moi=a!=b?a>b:v.e!=y.e?v.e>y.e:!!d.hote;if(moi)P[1](E);const eg=a==b?`Égalité des quartiers. Le maire tranche pour l'hôpital en retard : `:"";

@@ -60,23 +60,23 @@ const gauche=E=>{const a=D(E).pal.at(-1);return a&&a.moi<a.lui&&a.an==M.annee(E)
 export const prix=(E,k)=>{const d=D(E),C=COUPS[k];return Math.round(C.c*(C.b?PRUD[d.prud][1]:1)*Math.min(gauche(E)?.7:1,1-.4*RV.aide(E))*(d.rem>E.t?.5:1))};
 export const empeche=(E,k)=>{const d=D(E),C=COUPS[k];if(d.enC)return"Un coup est déjà en préparation.";if(d.coT>E.t)return`Prochain coup dans ${nb(Math.ceil(d.coT-E.t),"jour")}.`;if((d.fait[k]||-999)>E.t-150)return`Encore ${nb(Math.ceil(d.fait[k]+150-E.t),"jour")} avant de recommencer celui-ci.`;if(C.si&&!C.si(E))return C.no;if(!M.peutPayer(E,prix(E,k)))return"La caisse ne le permet pas.";return""};
 export const chance=(E,k)=>{const d=D(E),C=COUPS[k];return C.b?lim(C.d*PRUD[d.prud][3]*(1+.12*Math.min(4,d.vus||0))*(d.rem>E.t?.4:1),0,.95):0};
-export function lance(E,k){if(empeche(E,k))return null;const d=D(E),C=COUPS[k];M.verse(E,-prix(E,k));d.enC={c:k,f:E.t+Math.max(1,C.j*(C.b?PRUD[d.prud][2]:1)),ch:chance(E,k)};d.fait[k]=E.t;note(E,`Vous préparez : ${C.t.replace(/^./,c=>c.toLowerCase())}.`);return C.b?"C'est lancé. Personne ne sait rien, pour l'instant.":"C'est lancé. Celui-ci portera votre nom."}
+export function lance(E,k){if(empeche(E,k))return null;const d=D(E),C=COUPS[k];M.verse(E,-prix(E,k),`Coup préparé : ${C.t.replace(/^./,c=>c.toLowerCase())}`);d.enC={c:k,f:E.t+Math.max(1,C.j*(C.b?PRUD[d.prud][2]:1)),ch:chance(E,k)};d.fait[k]=E.t;note(E,`Vous préparez : ${C.t.replace(/^./,c=>c.toLowerCase())}.`);return C.b?"C'est lancé. Personne ne sait rien, pour l'instant.":"C'est lancé. Celui-ci portera votre nom."}
 const PIOCHE=(E,s)=>V.de1(E,D(E).hote+s+jour(E));
 
 /* ---------- les affaires : ce que la victime voit, cherche et prouve */
 const affaire=(E,c,vrai,ch,x)=>{const d=D(E),a={id:++d.n+"a",c,vrai,ch,x,t:E.t,ind:0,q:0};d.af.unshift(a);if(d.af.length>8)d.af.pop();return a};
-export const enquete=(E,id)=>{const d=D(E),a=d.af.find(z=>z.id==id);if(!a||a.q||a.fin||a.pr||!M.peutPayer(E,30))return null;M.verse(E,-30);a.q=E.t+8;return"L'enquête commence. Réponse dans huit jours."};
+export const enquete=(E,id)=>{const d=D(E),a=d.af.find(z=>z.id==id);if(!a||a.q||a.fin||a.pr||!M.peutPayer(E,30))return null;M.verse(E,-30,"Enquête");a.q=E.t+8;return"L'enquête commence. Réponse dans huit jours."};
 function cherche(E,a){const d=D(E);a.q=0;a.ind++;const v=[1,1.5,2][d.vig],r=PIOCHE(E,"q"+a.id);
  if(a.vrai&&r<lim(a.ch*v*1.2+.18*a.ind,0,.92)){a.pr=1;dit(E,`L'enquête a trouvé ${COUPS[a.c].vu.replace("{L}",d.lui)}. C'est signé ${d.lui}, de ${d.hL}.`)}
  else if(!a.vrai&&a.ind>1){a.fin="Un simple hasard. L'enquête est close.";dit(E,"L'enquête conclut à un simple hasard. Vous étiez prêt à parier l'inverse.")}
  else if(a.ind>2){a.fin="L'enquête n'a rien prouvé.";dit(E,"L'enquête s'arrête, faute de preuve.")}else dit(E,["Un témoin a vu quelqu'un. Il portait un chapeau.","Une empreinte, un ticket de caisse, et beaucoup de théories."][a.ind-1]||"Un nouvel indice, sans plus.")}
 export function accuseSans(E,id){const d=D(E),a=d.af.find(z=>z.id==id);if(!a||a.fin||a.pr)return null;a.fin="Vous avez accusé sans preuve.";if(a.vrai&&PIOCHE(E,"ac"+id)<.6){envoi(E,{k:"peine",p:"soupcon",c:a.c});return`${d.lui} rougit devant la presse. L'accusation a porté.`}V.conf(E,"usa",-4);V.conf(E,"tut",-3);envoi(E,{k:"faux",c:a.c});return`Rien ne tient. ${d.lui} pose en victime, et la ville le croit.`}
 export const PEINES={plainte:{t:"Porter plainte",e:"Il paie 250 000 €, dont 150 000 € pour vous. L'ARS lui en tient rigueur."},presse:{t:"Tout raconter au journal",e:"Les habitants perdent confiance en lui pendant six mois."},chantage:{t:"Garder la preuve, et négocier",e:"300 000 € contre votre silence. S'il refuse, le journal saura tout."}};
-export function punit(E,id,p){const d=D(E),a=d.af.find(z=>z.id==id);if(!a||!a.pr||a.fin)return null;a.fin={plainte:"Plainte déposée.",presse:"Affaire publiée.",chantage:"Votre silence est à vendre."}[p];envoi(E,{k:"peine",p,c:a.c});if(p=="plainte"){M.verse(E,150);return"Le tribunal a tranché vite, pour une fois. Vous recevez 150 000 €."}if(p=="presse"){V.conf(E,"usa",3);return"L'affaire fait la une. On vous plaint au marché."}return`${d.lui} a dix jours pour répondre.`}
+export function punit(E,id,p){const d=D(E),a=d.af.find(z=>z.id==id);if(!a||!a.pr||a.fin)return null;a.fin={plainte:"Plainte déposée.",presse:"Affaire publiée.",chantage:"Votre silence est à vendre."}[p];envoi(E,{k:"peine",p,c:a.c});if(p=="plainte"){M.verse(E,150,"Dommages et intérêts");return"Le tribunal a tranché vite, pour une fois. Vous recevez 150 000 €."}if(p=="presse"){V.conf(E,"usa",3);return"L'affaire fait la une. On vous plaint au marché."}return`${d.lui} a dix jours pour répondre.`}
 
 /* ---------- les alliances : bonnes pour les deux, tentantes à trahir */
 export const PACTES={
-achats:{t:"Acheter ensemble",x:"Médicaments et matériel, 6 % de moins pour chacun.",m:[["cv",.94]],tr:"Revendre les prix négociés",tx:"250 000 € pour vous tout de suite. Ses achats coûtent 7 % de plus pendant quatre mois.",moi:E=>M.verse(E,250),lui:E=>V.effet(E,"cv",1.07,120)},
+achats:{t:"Acheter ensemble",x:"Médicaments et matériel, 6 % de moins pour chacun.",m:[["cv",.94]],tr:"Revendre les prix négociés",tx:"250 000 € pour vous tout de suite. Ses achats coûtent 7 % de plus pendant quatre mois.",moi:E=>M.verse(E,250,"Prix négociés, revendus"),lui:E=>V.effet(E,"cv",1.07,120)},
 pool:{t:"Partager une équipe de remplaçants",x:"Fatigue −4 et 8 % de candidats en plus pour chacun.",m:[["fat",-4],["rec",1.08]],tr:"Garder tous les remplaçants",tx:"Fatigue −8 chez vous pendant deux mois, +7 chez lui.",moi:E=>V.effet(E,"fat",-8,60),lui:E=>V.effet(E,"fat",7,60)},
 vitrine:{t:"Une campagne santé commune",x:"Confiance des habitants +4 pour chacun.",m:[["usa",4]],tr:"Signer seul la campagne",tx:"Confiance des habitants +7 pour vous et −6 pour lui, pendant quatre mois.",moi:E=>V.effet(E,"usa",7,120),lui:E=>V.effet(E,"usa",-6,120)}};
 export const propose=(E,k)=>{const d=D(E);if(d.pac[k]||(d.dem?.[k]||-99)>E.t-30)return null;(d.dem??={})[k]=E.t;envoi(E,{k:"pacte",p:k});return`La proposition est chez ${d.lui}.`};
@@ -89,7 +89,7 @@ export const appel=E=>APPELS[Math.floor(V.de1(E,"ap"+(D(E).ap||0))*APPELS.length
 const qualite=E=>score(mesures(E),D(E).R?.X||mesures(E)).L[1][2];
 const depose=(E,ef)=>{const d=D(E),v=ef<0?-1:Math.round(E.conf.tut*.4+qualite(E)+ef+PIOCHE(E,"ap")*14);d.off={n:d.ap,v};envoi(E,{k:"offre",n:d.ap,v});return v};
 function juge(E){const d=D(E),a=d.off?.n==d.ap?d.off.v:-1,b=d.offL?.n==d.ap?d.offL.v:-1,p=appel(E);d.apT=0;if(a<0&&b<0)return dit(E,`Personne n'a présenté de dossier pour ${p[0]}. L'ARS garde son argent.`);
- if(a>b||a==b&&d.hote){M.verse(E,p[1]);V.conf(E,p[2],3);d.gag=(d.gag||0)+1;dit(E,`L'ARS choisit ${d.hM} pour ${p[0]} : ${eur(p[1])}.${b>=0?` ${a} points, contre ${b} pour ${d.hL}.`:` ${d.hL} n'avait pas de dossier.`}`)}
+ if(a>b||a==b&&d.hote){M.verse(E,p[1],"Appel à projets de l'ARS");V.conf(E,p[2],3);d.gag=(d.gag||0)+1;dit(E,`L'ARS choisit ${d.hM} pour ${p[0]} : ${eur(p[1])}.${b>=0?` ${a} points, contre ${b} pour ${d.hL}.`:` ${d.hL} n'avait pas de dossier.`}`)}
  else dit(E,`L'ARS choisit ${d.hL} pour ${p[0]}.${a>=0?` ${b} points, contre ${a} pour vous.`:""}`)}
 
 /* ---------- la crise commune : s'aider, ou se laisser seul */
@@ -110,10 +110,10 @@ coup(E,m){const d=D(E),C=COUPS[m.c];
  if(pris){a.pr=1;a.vu=1;note(E,x);dit(E,`${x} Votre surveillance a trouvé ${d.lui}, de ${d.hL}, derrière tout cela.`);envoi(E,{k:"pris",c:m.c})}else dit(E,x)},
 pris(E,m){const d=D(E);d.sec=Math.max(0,(d.sec||0)-1);d.vus=(d.vus||0)+1;d.pen=(d.pen||0)+2;dit(E,`Vous êtes pris : ${COUPS[m.c].t.replace(/^./,c=>c.toLowerCase())}. ${d.lui} a la preuve et choisit la suite.`)},
 faux(E,m){V.conf(E,"usa",3);dit(E,`${D(E).lui} vous accuse sans preuve à la radio. La ville vous plaint.`)},
-peine(E,m){const d=D(E);d.vus=(d.vus||0)+1;if(m.p=="plainte"){M.verse(E,-250);V.conf(E,"tut",-8);d.pen=(d.pen||0)+4;dit(E,`Condamné pour « ${COUPS[m.c].t.replace(/^./,c=>c.toLowerCase())} » : 250 000 €. L'ARS a demandé à vous voir.`)}else if(m.p=="presse")une(E,m.c);else if(m.p=="soupcon"){V.conf(E,"usa",-5);d.pen=(d.pen||0)+2;dit(E,`${d.lui} vous accuse à la radio. Votre démenti était trop long pour être cru.`)}else{d.chC=m.c;V.pose(E,"duo_chantage")}},
+peine(E,m){const d=D(E);d.vus=(d.vus||0)+1;if(m.p=="plainte"){M.verse(E,-250,"Condamnation après une plainte");V.conf(E,"tut",-8);d.pen=(d.pen||0)+4;dit(E,`Condamné pour « ${COUPS[m.c].t.replace(/^./,c=>c.toLowerCase())} » : 250 000 €. L'ARS a demandé à vous voir.`)}else if(m.p=="presse")une(E,m.c);else if(m.p=="soupcon"){V.conf(E,"usa",-5);d.pen=(d.pen||0)+2;dit(E,`${d.lui} vous accuse à la radio. Votre démenti était trop long pour être cru.`)}else{d.chC=m.c;V.pose(E,"duo_chantage")}},
 retour(E,m){const d=D(E);if(m.c=="debauche"){if(m.r=="part"){E.volantS=(E.volantS||0)+3;dit(E,`Trois soignants quittent ${d.hL} pour ${d.hM}.`)}else dit(E,`${d.lui} a retenu son équipe. L'offre n'aura servi qu'à lui donner des idées.`)}
  if(m.c=="affiches"&&m.r=="chiffres"){V.effet(E,"usa",-4,120);dit(E,`${d.lui} publie ses délais d'attente à côté de vos affiches. Les siens sont meilleurs.`)}if(m.c=="recours")dit(E,m.r=="defend"?`${d.lui} a pris un avocat. Son chantier perd une semaine.`:`Le chantier de ${d.lui} perd quatre semaines.`);
- if(m.c=="chantage"){if(m.r=="paie"){M.verse(E,300);dit(E,`${d.lui} paie votre silence : 300 000 €.`)}else{V.conf(E,"usa",2);dit(E,`${d.lui} refuse de payer. Le journal reçoit la preuve.`)}}},
+ if(m.c=="chantage"){if(m.r=="paie"){M.verse(E,300,`${d.lui} paie votre silence`);dit(E,`${d.lui} paie votre silence : 300 000 €.`)}else{V.conf(E,"usa",2);dit(E,`${d.lui} refuse de payer. Le journal reçoit la preuve.`)}}},
 pacte(E,m){const d=D(E);d.pq=m.p;V.pose(E,"duo_pacte")},
 oui(E,m){const d=D(E);d.pac[m.p]=1;dit(E,`${d.lui} accepte : ${PACTES[m.p].t.replace(/^./,c=>c.toLowerCase())}.`)},non(E,m){dit(E,`${D(E).lui} refuse l'alliance : ${PACTES[m.p].t.replace(/^./,c=>c.toLowerCase())}.`)},
 finp(E,m){delete D(E).pac[m.p];dit(E,`${D(E).lui} met fin à une alliance : ${PACTES[m.p].t.replace(/^./,c=>c.toLowerCase())}.`)},
@@ -127,7 +127,7 @@ export const MOTS=["Bien dormi ? Votre salle d'attente, non.","Si vous cherchez 
 export const parle=(E,i)=>{const d=D(E);if((d.motT||-9)>E.t-2)return 0;d.motT=E.t;envoi(E,{k:"mot",i});return 1};
 
 /* ---------- le classement de chaque année */
-function classe(E){const d=D(E);for(const an in d.anM||{})if(d.anL?.[an]&&!d.pal.some(p=>p.an==an)){const a=score(d.anM[an],d.anL[an]),b=score(d.anL[an],d.anM[an]);d.pal.push({an:+an,moi:a.v,lui:b.v,a,b});if(a.v<b.v){M.verse(E,300);note(E,"L'ARS verse 300 000 € à l'hôpital en retard, pour l'équilibre du territoire. Vos coups coûtent 30 % de moins cette année.")}RV.nouvelAn(E,d.pal.at(-1));E.ev.push(["duo","an",+an]);delete d.anM[an];delete d.anL[an]}}
+function classe(E){const d=D(E);for(const an in d.anM||{})if(d.anL?.[an]&&!d.pal.some(p=>p.an==an)){const a=score(d.anM[an],d.anL[an]),b=score(d.anL[an],d.anM[an]);d.pal.push({an:+an,moi:a.v,lui:b.v,a,b});if(a.v<b.v){M.verse(E,300,"Aide de l'ARS à l'hôpital en retard");note(E,"L'ARS verse 300 000 € à l'hôpital en retard, pour l'équilibre du territoire. Vos coups coûtent 30 % de moins cette année.")}RV.nouvelAn(E,d.pal.at(-1));E.ev.push(["duo","an",+an]);delete d.anM[an];delete d.anL[an]}}
 export const titres=E=>D(E).pal.reduce((s,p)=>[s[0]+(p.moi>p.lui),s[1]+(p.lui>p.moi)],[0,0]);
 
 /* ---------- une fois par jour */
@@ -142,7 +142,7 @@ export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.p
  if([70,190,300].includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+30;V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
  const jc=110+Math.floor(V.de1(E,"cj"+an)*150);if(q==jc&&d.cr?.an!=an&&j>90){d.cr={an};V.pose(E,"duo_crise")}if(d.cr&&!d.cr.fini){d.cr.lui??=d.crL?.[d.cr.an];if(d.cr.moi&&(d.cr.lui||q>jc+30)&&(d.cr.pm||q>jc+58))denoue(E)}
  /* une caisse vide ne finit pas la partie : l'ARS reprend la main, et cela se paie au classement */
- if(E.fini){E.fini=0;M.verse(E,900-E.argent);d.tut=an;V.conf(E,"tut",-15);E.cartes=E.cartes.filter(c=>c.k!="plan");envoi(E,{k:"tut"});dit(E,"Administration provisoire : l'ARS remplit votre caisse, et vous retire quinze points au classement de l'année.")}
+ if(E.fini){E.fini=0;M.verse(E,900-E.argent,"Reprise en main par l'ARS");d.tut=an;V.conf(E,"tut",-15);E.cartes=E.cartes.filter(c=>c.k!="plan");envoi(E,{k:"tut"});dit(E,"Administration provisoire : l'ARS remplit votre caisse, et vous retire quinze points au classement de l'année.")}
  if(q==0&&j>0&&d.anJ!=j){d.anJ=j;const A=E.passe.at(-1);if(A){(d.anM??={})[an-1]={...mesures(E,A),ma:A.res/Math.max(1,A.rec+A.dot),tu:d.tut==an-1?1:0,pe:d.pen||0,bo:d.bo||0};d.pen=0;d.bo=0;d.sec=0;envoi(E,{k:"an",an:an-1,X:d.anM[an-1]});classe(E)}}}
 
 /* ---------- les cartes. Le ton dépasse volontairement le plausible, sauf pour les malades */

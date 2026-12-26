@@ -33,7 +33,7 @@ export const moyenne=E=>{const P=(E.passe||[]).slice(-3).map(p=>p.deces||0);retu
 /* ---------- chaque jour : la charge des équipes, et quelques situations */
 export function passe(E){const R=(E.morts||[]).filter(m=>m.t>E.t-7&&m.b),S=dc(E);const c={};for(const m of R)c[m.b]=(c[m.b]||0)+1;
  for(const id in c)if(c[id]>=4&&!(E.t<(S.fa?.[id]||0))){const b=E.bats.find(z=>z.id==id);if(!b)continue;(S.fa??={})[id]=E.t+14;b.fat=Math.min(96,b.fat+(S.pal?1:3));if(!E.fait?.dequipe&&libre(E)){S.b=+id;pose(E,"dequipe");return}}
- if(Math.floor(E.t)%AN==21&&E.passe?.length>2&&moyenne(E)>=200&&!aLocal(E,"mort")&&libre(E)){if(S.aide){S.aide=0;M.verse(E,-120);V.conf(E,"tut",-6);E.ev.push(["dit","La chambre mortuaire n'est pas construite. L'ARS reprend son aide de 120 000 €."])}else pose(E,"dseuil");return}
+ if(Math.floor(E.t)%AN==21&&E.passe?.length>2&&moyenne(E)>=200&&!aLocal(E,"mort")&&libre(E)){if(S.aide){S.aide=0;M.verse(E,-120,"Aide de l'ARS reprise : chambre mortuaire non construite");V.conf(E,"tut",-6);E.ev.push(["dit","La chambre mortuaire n'est pas construite. L'ARS reprend son aide de 120 000 €."])}else pose(E,"dseuil");return}
  if(!libre(E)||(E.morts||[]).length<6||E.t<(S.ct||0))return;const h=V.de1(E,"dc"+Math.floor(E.t));if(h>.012)return;
  const L=["dvoir","dcourrier","dchambre"].filter(k=>!E.fait?.[k]&&(k!="dchambre"||!aLocal(E,"mort")));if(L.length)pose(E,L[Math.floor(h/.012*L.length)])}
 const libre=E=>!(E.seul||E.nuit||E.noir||E.inc||E.cartes?.length>1||E.cartes?.some(c=>c.k[0]=="d"&&CARTES[c.k]));

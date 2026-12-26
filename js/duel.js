@@ -1,36 +1,41 @@
 /* L'écran de la partie à deux : la connexion, l'état de l'autre, le tableau du rival. Les règles sont dans duo.js, la liaison dans lien.js. */
 /* PROTO change à chaque version du fichier : les deux ordinateurs doivent avoir le même */
-import{lien,adresses}from"./lien.js";import{litDuo}from"./cles.js";import*as D from"./duo.js";import*as VT from"./vitrine.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as LO from"./lots.js";import*as M from"./moteur.js";import*as V from"./vie.js";import{SERV}from"./donnees.js";
+import{lien,adresses}from"./lien.js";import{litDuo}from"./cles.js";import{W,facteur,suite}from"./wifi.js";import*as D from"./duo.js";import*as VT from"./vitrine.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as LO from"./lots.js";import*as M from"./moteur.js";import*as V from"./vie.js";import{SERV}from"./donnees.js";
 const h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),propre=(s,n=16)=>String(s||"").replace(/[<>&"\\]/g,"").trim().slice(0,n),A="#23479a",B="#c22d25",min=t=>t.replace(/^./,c=>c.toLowerCase());
 const jrs=n=>{const j=Math.max(1,Math.ceil(n));return j+(j>1?" jours":" jour")};
 export const CLE2="hopital-a-deux",PROTO=typeof __VERSION__=="undefined"?"essai":__VERSION__;
 export const VITN=["en pause","normale","rapide","très rapide"];
 
 /* ---------- la session : elle relie deux parties. o.E() rend la partie, o.pret(E) la met en jeu */
-export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),hop=propre(lis("hopital-nom"),26),hote=0,neuve=0,autre=null,env=0,aR=0,micro=0,stop=null,code="",det="",vuLien=0,prop=null,offre=0,refus=0,plS="",fant=null,geS="",main=0;
+export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),hop=propre(lis("hopital-nom"),26),hote=0,neuve=0,autre=null,env=0,aR=0,micro=0,stop=null,code="",det="",vuLien=0,prop=null,offre=0,refus=0,plS="",fant=null,geS="",main=0,F=null,I={serveur:1},jeu=0;
  function lis(k){try{return localStorage.getItem(k)||""}catch{return""}}
  const ancienne=()=>{const s=litDuo(CLE2);if(!s)return null;try{const E=M.rouvre(s);return E.duo?LO.commun(E):null}catch{return null}};
  const envoie=m=>L?.envoie(m);
  const ouvre=()=>{stop?.();stop=null;etat="ouvert";autre=null;env=0;plS="";geS="";main=0;fant=null;const S=neuve?null:o.E().duo?o.E():ancienne();envoie({k:"salut",v:PROTO,nom:moi,hop,id:S?.duo.id||0,t:S?.t||0});o.change()};
  function recu(m){const E=o.E();
   if(m.k=="salut"){if(m.v!=PROTO){etat="version";return o.change()}const nom=propre(m.nom)||"L'autre";if(!hote)return;const S=neuve?null:E.duo?E:ancienne();
-   if(S&&S.duo.id==m.id){envoie({k:"reprend",id:m.id});vuLien=1;return o.pret(S,1)}
+   if(S&&S.duo.id==m.id){envoie({k:"reprend",id:m.id});vuLien=1;jeu=1;return o.pret(S,1)}
    if(S&&!neuve){etat="perdue";return o.change()}
-   const id=Date.now().toString(36)+Math.floor(Math.random()*1e4),N=V.territoire(M.neuf()),s=M.range(N);envoie({k:"neuf",id,s,nom:moi,hop});D.commence(N,{id,hote:1,moi,lui:nom==moi?nom+" 2":nom,hM:hop,hL:propre(m.hop,26)});vuLien=1;return o.pret(N,0)}
-  if(m.k=="neuf"&&!hote){const N=M.rouvre(m.s),nom=propre(m.nom)||"L'autre";D.commence(N,{id:m.id,hote:0,moi,lui:nom==moi?nom+" 2":nom,hM:hop,hL:propre(m.hop,26)});vuLien=1;return o.pret(N,0)}
-  if(m.k=="reprend"&&!hote){const S=E.duo?.id==m.id?E:ancienne();if(S?.duo.id==m.id){vuLien=1;return o.pret(S,1)}return}
+   const id=Date.now().toString(36)+Math.floor(Math.random()*1e4),N=V.territoire(M.neuf()),s=M.range(N);envoie({k:"neuf",id,s,nom:moi,hop});D.commence(N,{id,hote:1,moi,lui:nom==moi?nom+" 2":nom,hM:hop,hL:propre(m.hop,26)});vuLien=1;jeu=1;neuve=0;return o.pret(N,0)}
+  if(m.k=="neuf"&&!hote){const N=M.rouvre(m.s),nom=propre(m.nom)||"L'autre";D.commence(N,{id:m.id,hote:0,moi,lui:nom==moi?nom+" 2":nom,hM:hop,hL:propre(m.hop,26)});vuLien=1;jeu=1;return o.pret(N,0)}
+  if(m.k=="reprend"&&!hote){const S=E.duo?.id==m.id?E:ancienne();if(S?.duo.id==m.id){vuLien=1;jeu=1;return o.pret(S,1)}return}
   if(m.k=="prop"){if([1,2,3].includes(m.v))prop={v:m.v,t:Date.now()};return o.change()}if(m.k=="pnon"){refus=Date.now();offre=0;return o.change()}
   if(m.k=="vu"){fant=VT.recoit(fant,m);if(fant&&autre)fant.t=autre.t;if(m.f!==undefined)main=m.f;return}
   if(m.k!="e"||!E.duo||m.id!=E.duo.id)return;autre={t:m.t,v:m.v,b:m.b};if(fant)fant.t=m.t;if(m.r)E.duo.R=m.r;D.accuse(E,m.a);let n=0;for(const x of m.o||[])n+=D.recoit(E,x.n,x.m);if(m.r)LO.accorde(E,m.r.lo);if(n)o.recu()}
  setInterval(()=>{const E=o.E();if(!L||etat!="ouvert"||!E.duo||!vuLien)return;const d=E.duo,O=d.out.filter(x=>x.n>env);if(O.length)env=O.at(-1).n;envoie({k:"e",id:d.id,t:E.t,v:E.vit,b:o.raison(),a:d.lu,o:O,r:aR++%4?0:D.resume(E)});const M1={k:"vu",h:VT.gens(E)},p=VT.plan(E),g=o.geste?.()||0,gS=JSON.stringify(g);if(p!=plS){plS=p;M1.p=p}if(gS!=geS){geS=gS;M1.f=g}envoie(M1)},180);
- const lance=async h1=>{hote=h1;L?.ferme();vuLien=0;etat="prepare";code="";det="";if(micro)try{stop=await adresses()}catch{}
-  L=lien({recu,etat(e){if(e=="ouvert")return etat=="coupe"&&vuLien?(etat="ouvert",env=0,plS=geS="",o.change()):ouvre();if(e=="coupe"){if(vuLien||etat=="ouvert"){etat="coupe";o.change()}return}if(e=="echec")return L.detail().then(x=>{det=x;etat="echec";o.change()});if(e=="cherche"){etat="cherche";o.change()}}})};
+ const lance=async h1=>{hote=h1;L?.ferme();vuLien=0;etat=F?jeu?"coupe":"wattente":"prepare";code="";det="";if(micro)try{stop=await adresses()}catch{}
+  L=lien({recu,etat(e){if(e=="ouvert")return etat=="coupe"&&vuLien?(etat="ouvert",env=0,plS=geS="",o.change()):ouvre();if(e=="coupe"){if(vuLien||etat=="ouvert"){etat="coupe";o.change()}return}if(F&&(e=="echec"||e=="cherche"))return;if(e=="echec")return L.detail().then(x=>{det=x;etat="echec";o.change()});if(e=="cherche"){etat="cherche";o.change()}}})};
  return{
   etat:()=>etat,autre:()=>autre,moi:()=>moi,detail:()=>det,code:()=>code,ancienne,hote:()=>hote,
   hop:()=>hop,nomme(n,o){moi=propre(n);hop=propre(o,26);try{localStorage.setItem("hopital-prenom",moi);localStorage.setItem("hopital-nom",hop)}catch{}},
+  /* sans code : le lanceur transmet, et chaque coupure relance la liaison toute seule */
+  auto(nv){if(F&&nv){neuve=nv;L?.ferme();L=null;jeu=0;etat="wattente";return o.change()}F?.fin();neuve=nv;jeu=0;etat="wattente";suite(1);let vu="";
+   F=facteur({pret:()=>1,ouvert:()=>!!L?.ouvert(),info(x){I=x;const s=JSON.stringify(x);if(s!=vu){vu=s;if(etat!="ouvert")o.change()}},
+    async offre(){await lance(1);return L.invite()},async repond(c){await lance(0);return L.rejoint(c)},accepte:c=>L.accepte(c)});o.change()},
+  info:()=>I,auto1:()=>!!F,
   async cree(nv){neuve=nv;await lance(1);code=await L.invite();etat="attente";o.change()},
   async rejoint(c){neuve=0;await lance(0);try{code=await L.rejoint(c)}catch(e){etat="";throw e}etat="attente";o.change()},
-  accepte:c=>L.accepte(c),autrement(){micro=1},quitte(){L?.ferme();L=null;fant=null;main=0;etat="";autre=null;vuLien=0},
+  coupe:()=>L?.ferme(),accepte:c=>L.accepte(c),autrement(){micro=1},quitte(){F?.fin();F=null;jeu=0;suite(0);L?.ferme();L=null;fant=null;main=0;etat="";autre=null;vuLien=0},
   /* le temps avance si les deux sont là, à la vitesse du plus lent, et sans prendre d'avance */
   vitesse(E,v,VIT){if(etat!="ouvert"||!autre)return 0;if(!autre.v||!D.permis(E,autre))return 0;return Math.min(v,VIT[autre.v]||0)},
   /* un incendie avance aussi pendant que l'un des deux rattrape l'autre */
@@ -41,7 +46,7 @@ export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),
   fant:()=>fant,main:()=>etat=="ouvert"&&main||null,
   vL:()=>etat=="ouvert"&&autre?autre.v:-1,
   /* ce qu'il faut savoir du temps partagé : une phrase, et de quoi régler l'écart. Rend [phrase, [[bouton, geste]…]] */
-  dit(E){const n=E.duo?.lui,v=E.vit;if(!E.duo)return["",[]];if(etat!="ouvert")return[etat=="coupe"?`Liaison perdue avec ${n}. Le temps est arrêté.`:`${n} n'est pas connecté. Le temps est arrêté.`,[["Se reconnecter",'data-duo="debut"']]];
+  dit(E){const n=E.duo?.lui,v=E.vit;if(!E.duo)return["",[]];if(etat!="ouvert"&&F)return[I.occupe?"Le jeu est ouvert dans un autre onglet. Fermez celui-ci.":I.serveur?`Liaison perdue avec ${n}. Le temps est arrêté, la reconnexion se fait toute seule.`:"Le lanceur ne répond plus. Le temps est arrêté. Sur le Mac qui a lancé le jeu, ouvrez de nouveau le lanceur.",[]];if(etat!="ouvert")return[etat=="coupe"?`Liaison perdue avec ${n}. Le temps est arrêté.`:`${n} n'est pas connecté. Le temps est arrêté.`,[["Se reconnecter",'data-duo="debut"']]];
    if(!autre)return[`${n} arrive.`,[]];const a=autre.v,T=Date.now();if(autre.b=="regles")return[`${n} lit les règles. La partie commence ensemble.`,[]];
    if(prop&&T-prop.t>2e4)prop=null;if(prop&&prop.v!=v)return[`${n} propose la vitesse ${VITN[prop.v]}.`,[["Accepter",'data-vp="oui"'],["Refuser",'data-vp="non"']]];
    if(a==v)offre=0;const env1=T-offre<8e3,non=T-refus<6e3,offrir=t=>non?[]:env1?[]:[[t,`data-vp="${v}"`]],fin=non?` ${n} préfère garder sa vitesse.`:env1?` Proposition envoyée.`:"";
@@ -53,9 +58,22 @@ export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),
    return["",[]]},
   perdu:()=>etat!="ouvert"}}
 
+/* ---------- la connexion par le lanceur : une adresse à ouvrir, puis un bouton */
+const adresse=()=>`<h2>Sur l'autre Mac, ouvrez cette adresse dans Chrome</h2><input id="dadr" readonly aria-label="Adresse à ouvrir sur l'autre Mac" value="${h(W.adr)}"><div class="ch"><button class="s" data-duo="adresse"><strong>Copier l'adresse</strong></button></div>`;
+function salonW(S,e,a,st,er,fin){const I=S.info(),H=W.de=="h",aide=W.ip?`<p>Si elle ne s'ouvre pas, essayez ${h(W.ip)}, et gardez ensuite toujours la même.</p>`:"";
+ if(st=="perdue")return`<h1>Partie introuvable en face</h1><p>L'autre ordinateur n'a pas cette partie à cette adresse. Si elle a été jouée avec l'ancien fichier, il doit d'abord la faire passer : sur son écran, « Annuler », puis « Récupérer notre partie ».</p><div class="ch"><button data-duo="wr"><strong>Réessayer</strong></button><button class="s" data-duo="wn"><strong>Nouvelle partie à deux</strong></button></div>`;
+ if(st=="version")return`<h1>Page à recharger</h1><p>L'un des deux écrans vient d'une version plus ancienne. Rechargez la page sur les deux Mac.</p>`;
+ if(S.auto1()){const non='<div class="ch"><button class="s" data-duo="debut"><strong>Annuler</strong></button></div>';
+  if(I.occupe)return`<h1>Place déjà prise</h1><p>Le jeu est ouvert dans un autre onglet ou sur un autre ordinateur. Fermez-le, puis recommencez.</p>${non}`;
+  if(!I.serveur)return`<h1>Le lanceur ne répond pas</h1><p>${H?"Double-cliquez de nouveau sur le lanceur, dans votre dossier.":"Sur l'autre Mac, le lanceur doit rester ouvert. Vérifiez aussi que vous êtes sur le même Wi-Fi."} La connexion reprendra toute seule.</p>${non}`;
+  if(I.rate>2)return`<h1>Les deux Mac ne se trouvent pas</h1><p>Sur chaque Mac : menu Pomme, Réglages Système, Confidentialité et sécurité, Réseau local. Activez Google Chrome. Coupez aussi un éventuel VPN. Les essais continuent tout seuls.</p>${non}`;
+  if(I.pret)return`<h1>Connexion en cours…</h1>${non}`;
+  return`<h1>En attente de l'autre joueur</h1>${H?I.la?"<p>Son ordinateur est là. Il doit encore appuyer sur « Jouer ».</p>":adresse()+aide:"<p>La partie commencera dès que l'autre Mac aura choisi « Reprendre » ou « Nouvelle partie ».</p>"}${non}`}
+ return`<h1>Deux hôpitaux, un seul territoire</h1>${H?adresse():""}<div class="noms"><p><label for="dnom">Votre prénom</label><input id="dnom" maxlength="16" value="${h(S.moi())}"></p><p><label for="dhop">Le nom de votre hôpital</label><input id="dhop" maxlength="26" value="${h(S.hop())}"></p></div>${er}<div class="ch">${H?`${a?`<button data-duo="wr"><strong>Reprendre avec ${h(a.duo.lui)}</strong>Année ${M.annee(a)}</button>`:""}<button ${a?'class="s"':""} data-duo="wn"><strong>Nouvelle partie</strong></button>`:'<button data-duo="wr"><strong>Jouer</strong></button>'}<button class="s" data-duo="passage"><strong>Récupérer notre partie</strong>jouée avec l'ancien fichier</button></div><div class="ch"><button class="s" data-duo="codes"><strong>Utiliser les codes</strong></button>${fin}</div>${e.pa?`<p class="der">${H?"La page « Passer la partie » s'ouvre dans Chrome.":"Un fichier vient d'être téléchargé. Glissez-le dans une fenêtre de Chrome."}</p>`:""}`}
+
 /* ---------- la connexion, étape par étape */
 const zone=(id,v)=>`<textarea id="${id}" ${v?"readonly":""} spellcheck="false" aria-label="${v?"Votre code":"Code reçu"}">${v||""}</textarea>`;
-export function salon(S,e={}){const a=S.ancienne(),st=S.etat(),er=e.er?`<p class="der">${e.er}</p>`:"",fin='<button class="s" data-duo="sort"><strong>Revenir</strong>à la partie à un joueur</button>';
+export function salon(S,e={}){const a=S.ancienne(),st=S.etat(),er=e.er?`<p class="der">${e.er}</p>`:"",fin='<button class="s" data-duo="sort"><strong>Revenir</strong>à la partie à un joueur</button>';if(W&&!e.codes)return salonW(S,e,a,st,er,fin);
  if(st=="version")return`<h1>Deux versions du jeu</h1><p>Les deux ordinateurs n'ont pas le même fichier. Renvoyez-lui le vôtre par AirDrop, puis recommencez.</p><div class="ch"><button data-duo="debut"><strong>Recommencer</strong></button>${fin}</div>`;
  if(st=="perdue")return`<h1>Partie introuvable en face</h1><p>L'autre ordinateur n'a pas gardé cette partie à deux. Vous pouvez en commencer une nouvelle. La vôtre reste enregistrée tant que la nouvelle n'a pas commencé.</p><div class="ch"><button data-duo="neuve"><strong>Nouvelle partie à deux</strong></button>${fin}</div>`;
  if(st=="cherche")return"<h1>Recherche de l'autre ordinateur…</h1><p>Trente secondes au plus. Si un Mac demande l'accès au réseau local pour Chrome, cliquez sur Autoriser.</p>";

@@ -31,7 +31,7 @@ camp:{t:"Campagne de recrutement",x:"90 000 €. Un tiers de candidats en plus p
 promo:{t:"Envoyer quatre agents en formation",x:"160 000 €. Quatre postes vides pendant neuf mois, puis des agents qualifiés et une compétence plus haute.",c:160,rep:252,f:E=>{let n=0;for(const b of[...soin(E)].sort((a,c)=>c.s-a.s).slice(0,4))if(b.s>6){b.s--;n++}(E.form??=[]).push({t:E.t+252,n});conf(E,"soi",3);return`${nb(n,"agent")} ${n>1?"partent":"part"} en formation. Retour dans neuf mois.`}},
 med:{t:"Contrats pour les spécialités en tension",x:"180 000 € par an. Moitié plus de candidatures de médecins. L'ARS doit être d'accord : confiance de 45.",c:0,uni:1,si:E=>E.conf.tut>=45,f:E=>{effet(E,"recM",1.5);effet(E,"dot",-180);conf(E,"med",2);conf(E,"soi",-2);apprends(E,"motif2");return"L'ARS donne son accord. Les postes vacants sont publiés au tarif majoré."}}};
 export const pret=(E,k)=>{const A=ACTES[k],t=E.acte?.[k];return A.uni?t==null:!(E.t<t+A.rep)};
-export function agit(E,k){const A=ACTES[k];if(!pret(E,k)||A.si&&!A.si(E)||E.argent<A.c)return null;(E.acte??={})[k]=E.t;if(A.c)M.verse(E,-A.c);return A.f(E)}
+export function agit(E,k){const A=ACTES[k];if(!pret(E,k)||A.si&&!A.si(E)||E.argent<A.c)return null;(E.acte??={})[k]=E.t;if(A.c)M.verse(E,-A.c,A.t);return A.f(E)}
 /* une matinée de terrain : elle montre ce que les tableaux ne disent pas */
 export function matinee(E,b){if(E.t<(E.mat0??-99)+28)return null;E.mat0=E.t;conf(E,"soi",1.5);b.vuT=E.t;const v=b.eiA||0,d=b.deA||0;apprends(E,"terrain");return v<2?`${SERV[b.k].nom} : l'équipe vous montre ses relèves. Rien n'a été passé sous silence.`:`${SERV[b.k].nom} : ${v} événements depuis le 1er janvier, selon les soignants. Le tableau en compte ${d}.`}
 
@@ -45,7 +45,7 @@ export const score=E=>Math.round(lim(28+Object.values(E.proto||{}).reduce((s,v)=
 /* s'exercer : chaque exercice réduit de moitié les dégâts de la crise qu'il prépare, pendant un an */
 export const EXOS={feu:["Évacuer un étage","L'incendie"],elec:["Une nuit sur groupe électrogène","La coupure"],pont:["Vivre deux jours sans le pont","La tempête"]};
 export const exoFait=(E,k)=>exo(E,k);
-export function exerce(E,k){if(E.t<(E.exo?.[k]??-999)+AN||E.t<(E.exo0??-99)+56||E.argent<45)return null;(E.exo??={})[k]=E.t;E.exo0=E.t;M.verse(E,-45);soin(E).forEach(b=>b.fat+=2);apprends(E,"exercice");return"L'exercice est fait. Les équipes ont trouvé une porte bloquée et deux numéros périmés."}
+export function exerce(E,k){if(E.t<(E.exo?.[k]??-999)+AN||E.t<(E.exo0??-99)+56||E.argent<45)return null;(E.exo??={})[k]=E.t;E.exo0=E.t;M.verse(E,-45,"Exercice de crise");soin(E).forEach(b=>b.fat+=2);apprends(E,"exercice");return"L'exercice est fait. Les équipes ont trouvé une porte bloquée et deux numéros périmés."}
 const exo=(E,k)=>E.t<(E.exo?.[k]??-999)+AN;
 
 /* ---------- les réglages des flux */
@@ -61,13 +61,13 @@ export function jour(E,j){const d=j%AN,an=M.annee(E),q=1/AN;E.envL??={et:100,fo:
  const tours=(E.an.parS||0)/Math.max(30,d)*AN/Math.max(20,E.bats.reduce((s,b)=>s+b.s,0)),vise=lim(55+(L(E,"fo")-100)*.5-Math.max(0,tours-.22)*60+(E.compP||0),10,95);E.comp=comp(E)+(vise-comp(E))*.006;
  for(const b of E.bats){if(!b.ok||!b.s)continue;const v=.07+Math.max(0,b.fat-48)*.0024+Math.max(0,45-E.conf.soi)*.001-(L(E,"re")-100)*.0003+(b.orga?.05:0);b.ab=(b.ab??.07)+(Math.max(.03,v)-(b.ab??.07))*.05}
  if(E.cycP&&E.t>=E.cycP.t){cy(E,E.cycP.k);const t=CYCLES[E.cycP.k].t;E.cycP=null;E.ev.push(["dit",`Nouveau cycle de travail : ${min(t)}.`])}
- if(E.cycV&&E.t>=E.cycV.t){const v=E.cycV;E.cycV=null;if(de1(E,"trib"+v.n)<.6&&!E.cycP){cy(E,v.k);conf(E,"soi",-5);M.verse(E,-150);apprends(E,"instance");E.ev.push(["dit","Le tribunal annule le cycle de travail : le comité social n'avait pas été consulté. L'ancien revient, et 150 000 € de frais."])}else E.ev.push(["dit","Le tribunal rejette le recours contre le cycle de travail."])}
+ if(E.cycV&&E.t>=E.cycV.t){const v=E.cycV;E.cycV=null;if(de1(E,"trib"+v.n)<.6&&!E.cycP){cy(E,v.k);conf(E,"soi",-5);M.verse(E,-150,"Condamnation au tribunal administratif");apprends(E,"instance");E.ev.push(["dit","Le tribunal annule le cycle de travail : le comité social n'avait pas été consulté. L'ancien revient, et 150 000 € de frais."])}else E.ev.push(["dit","Le tribunal rejette le recours contre le cycle de travail."])}
  for(const f of[...(E.form||[])])if(E.t>=f.t){E.form.splice(E.form.indexOf(f),1);E.volantS=(E.volantS||0)+f.n;E.compP=(E.compP||0)+4;E.comp=comp(E)+2;E.ev.push(["dit",`${nb(f.n,"agent")} ${f.n>1?"reviennent":"revient"} de formation.`])}
  for(const a of[...(E.ana||[])])if(E.t>=a.fin){E.ana.splice(E.ana.indexOf(a),1);(E.proto??={})[a.k]=(E.proto[a.k]||0)+1;conf(E,"soi",1);E.ev.push(["dit",`Analyse terminée. ${TYPES[a.k].c} Nouvelle règle : ${min(TYPES[a.k].p)}.`])}
  /* un dossier oublié trois mois décourage le suivant */
  if(E.dq?.length){const n=E.dq.length;E.dq=E.dq.filter(z=>E.t-z.t<150);const p=n-E.dq.length;if(p){E.an.perdu=(E.an.perdu||0)+p;conf(E,"soi",-.15*p)}}
  if(d==0){for(const b of E.bats)b.eiA=b.deA=0}
- if(d==330&&an<6){const s=score(E),v=Math.max(0,s-35)*9;if(v>20){M.verse(E,Math.round(v));E.ifaq={an,s,v:Math.round(v)};apprends(E,"ifaq");E.ev.push(["dit",`Incitation à la qualité : score de ${s} sur 100, ${Math.round(v)} 000 € versés.`])}}
+ if(d==330&&an<6){const s=score(E),v=Math.max(0,s-35)*9;if(v>20){M.verse(E,Math.round(v),"Prime à la qualité");E.ifaq={an,s,v:Math.round(v)};apprends(E,"ifaq");E.ev.push(["dit",`Incitation à la qualité : score de ${s} sur 100, ${Math.round(v)} 000 € versés.`])}}
  for(const b of E.bats){if(b.hs&&E.t>=b.hs){b.hs=0;b.hsT="";E.ev.push(["dit",`${SERV[b.k].nom} : tout fonctionne à nouveau.`])}if(b.clos&&E.t>=b.clos){b.clos=0;E.ev.push(["dit",`${SERV[b.k].nom} : les admissions reprennent.`])}}
  if(E.pontF&&E.t>=E.pontF){E.pontF=0;effet(E,"vague",1.45,3);E.ev.push(["dit","Le pont rouvre. Ceux qui attendaient de l'autre côté arrivent ensemble."])}
  if(E.inc&&(E.seul||!E.duo&&E.t>E.inc.t0+.9))INC.auto(E);INC.suites(E);

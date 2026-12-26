@@ -433,3 +433,14 @@ Demande de Léonard, 26/12/2026 : un vrai temps réel, « partout si on réussit
 - Plan, patients et geste partent toutes les 180 millisecondes. Construction visible en face en 0,3 à 0,7 seconde (mesuré entre deux navigateurs sur un même serveur, avant : jusqu'à 1,1 seconde).
 - Les parties sur deux îles se reprennent. Le terrain gagné vers le milieu devient un ou plusieurs lots ; un second pont côté est de l'hôpital ouest est remboursé.
 - `js/cles.js` : cette version range ses parties à part et ne modifie jamais celles des fichiers précédents, qui restent jouables.
+
+## 58. À deux sans codes, et une caisse qui s'explique
+Demandes de Léonard, 26/12/2026 : « une technique plus simple [...] le truc d'envoi de code », puis « des grosses baisses de caisse [...] vraiment incompréhensible ».
+- `outils/lanceur.pl` : un programme Perl, fourni avec macOS, qui contient le jeu (construit par `outils/paquet.mjs`, second argument). Il sert la page à la même adresse à chaque fois (port 8321) et ne donne aucun autre fichier. Il refuse les adresses hors réseau local et les noms d'hôte inconnus. Il s'arrête avec sa fenêtre, ou après une heure sans joueur.
+- `js/wifi.js` : l'invité demande, l'hôte propose, l'invité répond, sans intervention. Une coupure ou une page rechargée relance la liaison. Les codes restent disponibles.
+- Le navigateur range les parties par adresse : « Récupérer notre partie » copie celle jouée en ouvrant le fichier, sans rien effacer dans l'ancien.
+- Caisse : aucun prélèvement caché. Contrôle jour par jour sur dix parties simulées, à un et à deux joueurs, achats et reprises de terrains compris : tout écart entre le résultat et la caisse a une cause.
+- `moteur.js` : relevé des mouvements (`E.jn`), passage du résultat à la caisse (`passage`), versements à venir (`dus`). Les chantiers d'avant le relevé sont retrouvés à partir des dates des bâtiments.
+- Le second versement est annoncé avant la signature, avec la caisse prévue ce jour-là, et signalé quand il tombe.
+- `rythme` : le rythme de la caisse se calcule sur les huit dernières semaines, même à cheval sur deux années. Il mélangeait l'an dernier et l'année en cours, et sous-estimait un hôpital qui grandit.
+- Menu à deux : « Enregistrer un fichier ».

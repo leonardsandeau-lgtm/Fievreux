@@ -22,7 +22,7 @@ export const prix2=(E,L)=>PRIX2+L.length*M.MARQUE+L.filter(c=>E.g[c]===0).length
 /* la case de rive visée, ou la plus proche qui convient */
 export function vise(E,[x,z]){const L=[],i=E.ile;for(let a=i.x0;a<=i.x1;a++)L.push([a,i.z1]);for(let b=i.z0;b<i.z1;b++)L.push([i.x1,b]);const d=([a,b])=>Math.hypot(a-x,b-z);for(const[a,b]of L.sort((p,q)=>d(p)-d(q)))if(d([a,b])<9&&trace(E,ix(a,b)))return ix(a,b);return null}
 /* seules les cases neuves sont réservées : une allée existante reste commune à tous */
-export function batit2(E,c){const L=!E.acc?.p2&&trace(E,c);if(!L)return null;const p=prix2(E,L);if(!M.peutPayer(E,p))return null;const v=L.filter(c=>E.g[c]===0||E.vr?.[c]=="amb");for(const c of L)E.g[c]=1;M.investit(E,null,p);acc(E).p2={c,e:rive(E,c)-1,t0:E.t,f:E.t+DUR2,ok:0,u:"amb",v};E.carte=null;E.netV=(E.netV||0)+1;return acc(E).p2}
+export function batit2(E,c){const L=!E.acc?.p2&&trace(E,c);if(!L)return null;const p=prix2(E,L);if(!M.peutPayer(E,p))return null;const v=L.filter(c=>E.g[c]===0||E.vr?.[c]=="amb");for(const c of L)E.g[c]=1;M.investit(E,null,p,"Second pont");acc(E).p2={c,e:rive(E,c)-1,t0:E.t,f:E.t+DUR2,ok:0,u:"amb",v};E.carte=null;E.netV=(E.netV||0)+1;return acc(E).p2}
 function ouvre2(E){const p=E.acc.p2;p.ok=1;const R=E.vr??={};/* l'ancienne voie des ambulances redevient commune : elles n'y passent plus */for(const c in R)if(R[c]=="amb"&&!p.v.includes(+c))delete R[c];for(const c of p.v)if(E.g[c]===1)R[c]="amb";E.carte=null;E.netV=(E.netV||0)+1;V.apprends(E,"pont2");const r=M.routeAmb(E);E.ev.push(["dit",r?.b2?r.seule?"Le second pont ouvre. Les ambulances vont jusqu'aux urgences sans croiser personne.":"Le second pont ouvre. Les ambulances partagent encore une allée avec les piétons.":"Le second pont ouvre, mais aucune allée ne le relie aux urgences."])}
 export const usage=(E,u)=>{if(!E.acc?.p2)return;E.acc.p2.u=u;E.netV=(E.netV||0)+1};
 
@@ -30,7 +30,7 @@ export const usage=(E,u)=>{if(!E.acc?.p2)return;E.acc.p2.u=u;E.netV=(E.netV||0)+
 export const demande=E=>{const n=RS.net(E),S=E.bats.reduce((s,b)=>s+b.s+b.m,0);return Math.round(S*.3+(n.st.pub.v||0)/2*.25+(n.st.pat.v||0)*.15)};
 export const places=E=>etages(E)*PLACES;
 export const couvre=E=>etages(E)?lim(places(E)/Math.max(1,demande(E)),0,1):0;
-export function batitP(E){const k=acc(E).pk??={n:0,f:0};if(k.f||k.n>=MAXP||!M.peutPayer(E,PRIXP))return 0;M.investit(E,null,PRIXP);k.f=E.t+DURP;return 1}
+export function batitP(E){const k=acc(E).pk??={n:0,f:0};if(k.f||k.n>=MAXP||!M.peutPayer(E,PRIXP))return 0;M.investit(E,null,PRIXP,"Parc de stationnement");k.f=E.t+DURP;return 1}
 
 export function passe(E){if(!E.heli&&!E.helD&&M.peutHel(E)&&E.t>30){E.helD=1;E.ev.push(["dit","L'hôpital est assez grand pour un héliport. Il se construit depuis « Examiner et soigner »."])}if(E.an.dragon)V.apprends(E,"dragon");const A=E.acc;if(!A)return;if(A.p2&&!A.p2.ok&&E.t>=A.p2.f)ouvre2(E);if(A.pk?.f&&E.t>=A.pk.f){A.pk.f=0;A.pk.n++;V.apprends(E,"stationner");E.ev.push(["dit",`${A.pk.n==1?"Le parc de stationnement ouvre":"Un niveau de plus au parc de stationnement"} : ${places(E)} places, pour ${demande(E)} véhicules aux heures pleines.`])}}
 export function modifs(E){const A=E.acc,m=[],p=(cle,v)=>m.push({cle,v});if(!A)return m;if(A.p2?.ok){p("dot",-CH2);if(M.routeAmb(E)?.b2)p("ei",A.p2.u=="amb"?.96:.98)}const n=etages(E);if(n){const c=couvre(E);p("dot",-CHP[n]);p("usa",3*c);p("soi",2*c);p("rec",1+.05*c)}return m}

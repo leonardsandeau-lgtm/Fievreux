@@ -81,7 +81,7 @@ export const peutPayer=(E,c)=>E.argent-c>-400&&!E.gel;
 export const FENETRES=[[56,126],[238,308]],AFENETRE=new Set(["mat","dia","rea"]),INSTR=84;
 export const fenetre=E=>{const d=E.t%AN,a=E.t-d;for(const[x,y]of FENETRES)if(d<y)return{ouverte:d>=x,de:a+x,a:a+y};return{ouverte:false,de:a+AN+FENETRES[0][0],a:a+AN+FENETRES[0][1]}};
 export const accord=(E,k)=>{const D=SERV[k],l=E.conf.tut<40?1.7:1;if(!D.ars)return 0;if(!AFENETRE.has(k))return E.t+D.ars*l;return E.dos?.[k]??Math.max(E.t,fenetre(E).de)+INSTR*l};
-export function deposeDossier(E,k){if(!AFENETRE.has(k)||E.dos?.[k]!=null||!fenetre(E).ouverte||E.argent<60)return 0;E.argent-=60;(E.dos??={})[k]=accord(E,k);return E.dos[k]}
+export function deposeDossier(E,k){if(!AFENETRE.has(k)||E.dos?.[k]!=null||!fenetre(E).ouverte||E.argent<60)return 0;mouv(E,-60,`${SERV[k].nom} : dossier pour l'ARS`);(E.dos??={})[k]=accord(E,k);return E.dos[k]}
 /* avec qui un service échange ses patients : les étapes qui se suivent dans les trajets, les plus fréquentes d'abord. Un examen se fait en aller-retour */
 export const LIENS=(()=>{const L={},met=(a,b,v)=>{L[a]??={};L[a][b]=(L[a][b]||0)+v};for(const P of Object.values(PAT)){let de=P.e[0][0];for(const[k,,part=1]of P.e.slice(1)){const v=(P.p??P.prog*7)*part;if(v){met(de,k,v);met(k,de,v)}if(k!="ima"&&k!="lab")de=k}}return Object.fromEntries(Object.entries(L).map(([k,o])=>[k,Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(z=>z[0])]))})();
 /* la distance, en cases d'allée, entre un emplacement à l'essai et les services avec lesquels il travaillera */
@@ -93,15 +93,15 @@ export const acompte=c=>Math.round(c/2);
 export const reste=E=>E.bats.reduce((s,b)=>s+(b.du?.m||0),0);
 export const manque2=(E,c)=>E.gel?1e9:Math.max(0,acompte(c)-400-E.argent,c-400-E.argent+reste(E));
 export const peutBatir=(E,c)=>!E.gel&&manque2(E,c)<=0;
-export function construit(E,k,x,z){const c=coutTotal(k);if(!peutBatir(E,c)||!peutPoser(E,k,x,z))return null;const D=SERV[k],L=D.g=="appui"&&k=="arb"?[]:trace(E,k,x,z)||[],b=poseLibre(E,k,x,z);for(const c of L)E.g[c]=1;E.argent-=acompte(c)+L.length*ALLEE;b.du={t:E.t+D.j/2,m:c-acompte(c)};b.ok=0;b.ch={d:E.t,f:E.t+D.j,niv:1};if(D.ars){const j=accord(E,k);b.ars=j>E.t?j:null;if(AFENETRE.has(k))(E.dos??={})[k]=j}b.val=c;return b}
+export function construit(E,k,x,z){const c=coutTotal(k);if(!peutBatir(E,c)||!peutPoser(E,k,x,z))return null;const D=SERV[k],L=D.g=="appui"&&k=="arb"?[]:trace(E,k,x,z)||[],b=poseLibre(E,k,x,z);for(const c of L)E.g[c]=1;mouv(E,-acompte(c)-L.length*ALLEE,`${D.nom} : début du chantier`);b.du={t:E.t+D.j/2,m:c-acompte(c)};b.ok=0;b.ch={d:E.t,f:E.t+D.j,niv:1};if(D.ars){const j=accord(E,k);b.ars=j>E.t?j:null;if(AFENETRE.has(k))(E.dos??={})[k]=j}b.val=c;return b}
 /* un bâtiment offert : ni prix ni chantier */
 export function offre(E,k,x,z){if(!peutPoser(E,k,x,z))return null;const b=poseLibre(E,k,x,z);b.val=1;return b}
 /* l'allée la plus courte entre un bâtiment, réel ou envisagé, et le réseau : les cases à tracer, ou null */
 export function trace(E,k,x,z){const t=SERV[k].t,dans=(a,b)=>a>=x&&a<x+t&&b>=z&&b<z+t,d=plan(E).sortie,av=new Map,q=[];const met=(a,b,de)=>{if(dans(a,b)||av.has(ix(a,b)))return;const v=caseA(E,a,b);if(v===0||v===1&&d[ix(a,b)]>=0){av.set(ix(a,b),de);q.push([a,b])}};
  for(let i=0;i<t;i++)for(const[a,b]of[[x+i,z+t],[x+i,z-1],[x-1,z+i],[x+t,z+i]])met(a,b,-1);
  for(let h=0;h<q.length;h++){const[a,b]=q[h],c=ix(a,b);if(E.g[c]===1&&!(E.vr?.[c]&&E.vr[c]!="pat")){const L=[];let k=c;while(k>=0){if(E.g[k]!==1)L.push(k);k=av.get(k)}return L}for(const[u,v]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]])met(u,v,c)}return null}
-export function agrandit(E,b){oublie(E);const D=SERV[b.k],c=coutTotal(b.k,2);if(!b.ok||b.ch||b.niv>=D.nivs||!peutBatir(E,c))return 0;E.argent-=acompte(c);b.du={t:E.t+D.j*.3,m:c-acompte(c)};b.val=(b.val||0)+c;b.ch={d:E.t,f:E.t+D.j*.6,niv:b.niv+1};return 1}
-export function allee(E,x,z){if(caseA(E,x,z)!==0||E.argent<ALLEE)return 0;E.g[ix(x,z)]=1;E.argent-=ALLEE;E.carte=null;return 1}
+export function agrandit(E,b){oublie(E);const D=SERV[b.k],c=coutTotal(b.k,2);if(!b.ok||b.ch||b.niv>=D.nivs||!peutBatir(E,c))return 0;mouv(E,-acompte(c),`${D.nom} : début de l'agrandissement`);b.du={t:E.t+D.j*.3,m:c-acompte(c)};b.val=(b.val||0)+c;b.ch={d:E.t,f:E.t+D.j*.6,niv:b.niv+1};return 1}
+export function allee(E,x,z){if(caseA(E,x,z)!==0||E.argent<ALLEE)return 0;E.g[ix(x,z)]=1;mouv(E,-ALLEE,"Allées");E.carte=null;return 1}
 export function enleve(E,x,z){const v=caseA(E,x,z);if(v===1){if(auParvis(E,x,z)||E.acc?.p2?.c===ix(x,z))return 0;E.g[ix(x,z)]=0;if(E.vr)delete E.vr[ix(x,z)];fini(E);return 1}return 0}
 export function ferme(E,b){oublie(E);if(E.pats.some(p=>p.b==b.id||p.base==b.id||p.dest==b.id))return 0;for(let i=0;i<E.g.length;i++)if(E.g[i]==-b.id)E.g[i]=0;E.bats.splice(E.bats.indexOf(b),1);E.volantS=(E.volantS||0)+b.s;E.volantM=(E.volantM||0)+b.m;E.carte=null;return 1}
 /* ---------- se corriger : mettre un service en sommeil, le rouvrir, le reconvertir, le céder */
@@ -115,14 +115,14 @@ export const possibles=(E,b)=>{const S=permis(E);return Object.keys(SERV).filter
 export const prixConv=(b,k)=>Math.round(SERV[k].cout*.045*(1+.5*(Math.min(b.niv,SERV[k].nivs)-1)))*10;
 export function convertit(E,b,k){const c=prixConv(b,k),D=SERV[k],n=Math.min(b.niv,D.nivs);if(b.k=="urg"||b.ch||!vide(E,b)||!possibles(E,b).includes(k)||!peutBatir(E,c))return null;oublie(E);rend(E,b);const id=E.nid++;for(let i=0;i<E.g.length;i++)if(E.g[i]==-b.id)E.g[i]=-id;
  Object.assign(b,{id,k,niv:n,ok:0,som:0,cad:0,ars:null,int:0,prio:0,occ:0,ass:0,res:0,file:[],salles:null,acc:null,oc:null,hs:0,clos:0,ouv:(D.lits||0)*(n-1),val:(b.val||3000)+c,c:{rec:0,vari:0,n:0,pers:0,jl:0},c0:null,ch:{d:E.t,f:E.t+D.j*.5,niv:n}});
- E.argent-=acompte(c);b.du={t:E.t+D.j*.25,m:c-acompte(c)};if(D.ars){b.ars=accord(E,k);if(!(b.ars>E.t))b.ars=null;if(AFENETRE.has(k))(E.dos??={})[k]=b.ars??E.t}E.carte=null;return b}
+ mouv(E,-acompte(c),`${D.nom} : début de la reconversion`);b.du={t:E.t+D.j*.25,m:c-acompte(c)};if(D.ars){b.ars=accord(E,k);if(!(b.ars>E.t))b.ars=null;if(AFENETRE.has(k))(E.dos??={})[k]=b.ars??E.t}E.carte=null;return b}
 export const reprise=b=>b.ok&&b.k!="arb"?Math.round((b.val>1?b.val:SERV[b.k].cout)*.025)*10:0;
-export function cede(E,b){const v=reprise(b),g=[],s=b.s,m=b.m;E.g.forEach((c,i)=>{if(c==-b.id)g.push(i)});if(!ferme(E,b))return null;E.argent+=v;if(b.k!="arb")E.cede={b,g,s,m,v,t:E.t};return v}
+export function cede(E,b){const v=reprise(b),g=[],s=b.s,m=b.m;E.g.forEach((c,i)=>{if(c==-b.id)g.push(i)});if(!ferme(E,b))return null;mouv(E,v,`${SERV[b.k].nom} : bâtiment cédé`);if(b.k!="arb")E.cede={b,g,s,m,v,t:E.t};return v}
 /* un bâtiment cédé peut être repris pendant deux semaines, si personne n'a bâti à sa place */
 export const DEDIT=14;
 export const ACTE={ima:.27,lab:.3}; // le prix d'un examen confié à la clinique : un service bien rempli revient moins cher
 export const regret=E=>{const c=E.cede;return c&&E.t-c.t<DEDIT&&c.g.every(i=>E.g[i]===0&&caseA(E,i%N,i/N|0)===0)?c:null};
-export function annule(E){const c=regret(E);if(!c)return null;const b=c.b;E.argent-=c.v;for(const i of c.g)E.g[i]=-b.id;b.file=[];b.occ=b.ass=b.res=0;b.s=Math.min(c.s,E.volantS||0);b.m=Math.min(c.m,E.volantM||0);E.volantS=(E.volantS||0)-b.s;E.volantM=(E.volantM||0)-b.m;E.bats.push(b);E.cede=null;E.carte=null;return b}
+export function annule(E){const c=regret(E);if(!c)return null;const b=c.b;mouv(E,-c.v,`${SERV[b.k].nom} : bâtiment repris`);for(const i of c.g)E.g[i]=-b.id;b.file=[];b.occ=b.ass=b.res=0;b.s=Math.min(c.s,E.volantS||0);b.m=Math.min(c.m,E.volantM||0);E.volantS=(E.volantS||0)-b.s;E.volantM=(E.volantM||0)-b.m;E.bats.push(b);E.cede=null;E.carte=null;return b}
 /* des places d'aval sans bâtir : elles se louent à l'année et ouvrent après quelques semaines */
 export const RELAIS={had:{n:[0,8,16],an:12,del:28},ville:{n:[0,6,12],an:38,del:21}};
 export function relais(E,k,n){const r=(E.rel??={})[k]??={n:0,t:0,L:[]};if(n>r.n)r.t=E.t+RELAIS[k].del;r.n=n}
@@ -132,17 +132,17 @@ const place=(E,k)=>{const r=E.rel?.[k];return r&&r.n&&E.t>=r.t&&prises(E,k)<r.n}
 export const PRIXHEL=950,SEUILHEL=8,ouvertsH=E=>E.bats.filter(b=>b.ok&&b.k!="arb").length,peutHel=E=>ouvertsH(E)>=SEUILHEL,recoitHel=E=>["bloc","rea"].every(k=>E.bats.some(b=>b.k==k&&actif(E,b)));
 /* un transfert grave part par les airs, un tous les deux jours et demi au plus. Pas de vol pendant la tempête */
 function envol(E,p,b){if(!(E.heli&&E.t>=E.heli)||E.pontF>E.t||E.nuit||(PAT[p.k].g||0)<2||E.t-(E.volT??-9)<2.5)return 0;E.volT=E.t;E.an.dragonT=(E.an.dragonT||0)+1;E.conf.usa=lim(E.conf.usa+.2);E.conf.med=lim(E.conf.med+.2);const u=E.bats.find(z=>z.k=="urg");if(u)E.ev.push(["heli",u.id]);return 1}
-export function heliport(E){const u=E.bats.find(b=>b.k=="urg");if(E.heli||!u||!peutHel(E)||!peutPayer(E,PRIXHEL))return 0;investit(E,u,PRIXHEL);E.heli=E.t+56;return 1}
+export function heliport(E){const u=E.bats.find(b=>b.k=="urg");if(E.heli||!u||!peutHel(E)||!peutPayer(E,PRIXHEL))return 0;investit(E,u,PRIXHEL,"Hélistation");E.heli=E.t+56;return 1}
 const libreRea=E=>E.bats.some(b=>b.k=="rea"&&actif(E,b)&&libres(E,b)>0)&&E.bats.some(b=>b.k=="bloc"&&actif(E,b)&&places(E,b)>0);
 /* comment un patient arrive : à pied, en ambulance, par les airs */
 function voie(E,p){const h=E.heli&&E.t>=E.heli;p.mo=p.k=="poly"||h&&p.k=="coeur"&&R()<.2?"heli":R()<(AMBU[p.k]||0)?"amb":"pied";if(p.mo=="amb")p.g=2.2}
 /* la mer ne recule pas sans fin : cinq cases au plus de chaque côté */
 export const RIVE=E=>E.px?N-1:23;
 export const prixIle=E=>1500+900*(E.vus.ile||0);
-export function etend(E,c){const i=E.ile,p=prixIle(E);if(!peutPayer(E,p))return 0;if(E.mid&&c==(E.px?"o":"e"))return 0;if(c=="o"&&i.x0>0)i.x0=Math.max(0,i.x0-3);else if(c=="e"&&i.x1<RIVE(E)){const a=i.x1,q=E.acc?.p2;i.x1=Math.min(RIVE(E),a+3);/* un pont sur la rive est : sa voie traverse le terrain gagné */if(q?.e)for(let x=a+1;x<=i.x1;x++){q.c=ix(x,q.c/N|0);E.g[q.c]=1;q.v.push(q.c);if(q.ok)(E.vr??={})[q.c]="amb"}}else if(c=="n"&&i.z0>0)i.z0=Math.max(0,i.z0-4);else return 0;E.argent-=p;E.vus.ile=(E.vus.ile||0)+1;E.carte=null;return 1}
+export function etend(E,c){const i=E.ile,p=prixIle(E);if(!peutPayer(E,p))return 0;if(E.mid&&c==(E.px?"o":"e"))return 0;if(c=="o"&&i.x0>0)i.x0=Math.max(0,i.x0-3);else if(c=="e"&&i.x1<RIVE(E)){const a=i.x1,q=E.acc?.p2;i.x1=Math.min(RIVE(E),a+3);/* un pont sur la rive est : sa voie traverse le terrain gagné */if(q?.e)for(let x=a+1;x<=i.x1;x++){q.c=ix(x,q.c/N|0);E.g[q.c]=1;q.v.push(q.c);if(q.ok)(E.vr??={})[q.c]="amb"}}else if(c=="n"&&i.z0>0)i.z0=Math.max(0,i.z0-4);else return 0;mouv(E,-p,"Terrain gagné sur la mer");E.vus.ile=(E.vus.ile||0)+1;E.carte=null;return 1}
 export const annuite=(m,n=20,r=.035)=>m*r/(1-(1+r)**-n);
 export const capEmprunt=E=>Math.max(0,Math.min(15000,Math.round((recettesAn(E)*(E.conf.tut>=40&&!E.redress?.9:.3)-E.dette.reduce((s,d)=>s+d.reste,0))/500)*500));
-export function emprunte(E,m){if(m>capEmprunt(E))return 0;E.argent+=m;E.dette.push({m,reste:m,an:annuite(m)});return 1}
+export function emprunte(E,m){if(m>capEmprunt(E))return 0;mouv(E,m,"Emprunt reçu");E.dette.push({m,reste:m,an:annuite(m),t:E.t});return 1}
 export function regleLits(E,b,n){oublie(E);b.ouv=lim(n,0,baties(b))}
 
 /* ---------- la vie d'un patient */
@@ -242,7 +242,7 @@ export function avance(E,dt){dt=Math.min(dt,.06);greve=E.gp||0;const j0=Math.flo
  for(const k in E.liste){const s=PAT[k].e[0][0],B=E.bats.filter(b=>b.k==s&&actif(E,b));if(!B.length){E.liste[k]=0;continue}const n2=PAT[k].e[1]?.[0];if(n2&&!E.bats.some(b=>(b.k==n2||REPLI[n2]&&b.k==REPLI[n2][0])&&actif(E,b)&&places(E,b)>0))continue;
   E.liste[k]=Math.min(PAT[k].prog*40,E.liste[k]+PAT[k].prog*(E.pontF>E.t?0:(E.fl?.prog??100)/100)*(JOURS.has(k)?E.m?.jour||1:1)*(E.m?.prog||1)*E.pop*(.5+E.conf.med/100)*dt);
   if(E.liste[k]>=1&&R()<dt*30){const b=B.find(b=>(s=="bloc"?places(E,b)-b.occ-b.res:libres(E,b))>0);const suite=!n2||E.bats.some(c=>(c.k==n2||REPLI[n2]&&c.k==REPLI[n2][0])&&libres(E,c)>1+(E.fl?.res||0));if(b&&suite&&!(E.pontF>E.t)&&!E.stopProg){E.liste[k]--;const p=cree(E,k);p.c=null;p.i=0;b.res++;p.mul=1;E.pats.push(p);marche(E,p,b)}}}
- for(const b of E.bats){if(b.du&&E.t>=b.du.t){E.argent-=b.du.m;b.du=null}if(b.ch&&E.t>=b.ch.f){const n=b.ch.niv;b.ouv=n>1?b.ouv+(SERV[b.k].lits||0):SERV[b.k].lits||0;b.niv=n;b.ok=1;(b.dates??=[]).push(Math.floor(E.t));b.ch=null;E.carte=null;E.ev.push(["ouvre",b.id])}if(b.ars&&b.ars<=E.t){b.ars=null;E.ev.push(["ars",b.id])}appelle(E,b)}
+ for(const b of E.bats){if(b.du&&E.t>=b.du.t){tourne(()=>mouv(E,-b.du.m,`${SERV[b.k].nom} : second versement du chantier`));b.du=null}if(b.ch&&E.t>=b.ch.f){const n=b.ch.niv;b.ouv=n>1?b.ouv+(SERV[b.k].lits||0):SERV[b.k].lits||0;b.niv=n;b.ok=1;(b.dates??=[]).push(Math.floor(E.t));b.ch=null;E.carte=null;E.ev.push(["ouvre",b.id])}if(b.ars&&b.ars<=E.t){b.ars=null;E.ev.push(["ars",b.id])}appelle(E,b)}
  for(const p of E.pats){if(p.et=="marche")passe(E,p,dt);else if(p.et=="soin"){p.f-=dt;if(p.f<=0){if(p.aval){p.aval=0;p.i++}p.w=0;avanceEtape(E,p)}}else if(p.et=="bloque"){p.w+=dt;p.att=(p.att||0)+dt;const ur=p.b&&de(E,p.b)?.k=="urg";if(ur&&p.w>(E.fl?.tr??.8)&&!(E.pontF>E.t))transfere(E,p,p.e[p.i+1]?.[0]);else if(R()<dt*24)avanceEtape(E,p)}
   else if(p.et=="file"){p.w+=dt;const g=PAT[p.k].g||0,b=de(E,p.dest);if(!g&&p.w>.42&&!(E.pontF>E.t)){compteFlux(E,b.id+">p");b.file.splice(b.file.indexOf(p),1);E.partis++;E.an.partis++;E.conf.usa=lim(E.conf.usa-.04);p.b=0;p.c=porte(E,b);p.fin="parti";marche(E,p,null)}else if(g&&p.w>.55&&!p.grave){p.grave=1;E.graves++;E.an.graves++;E.conf.usa=lim(E.conf.usa-.3);E.conf.med=lim(E.conf.med-.2);E.ev.push(["grave",b.id])}if(g&&p.w>1.1&&!(E.pontF>E.t)){compteFlux(E,b.id+">t");b.file.splice(b.file.indexOf(p),1);E.transf++;E.an.transf++;envol(E,p);p.b=0;p.c=porte(E,b);p.fin="transféré";marche(E,p,null)}}}
  if(E.pats.some(p=>p.mort))E.pats=E.pats.filter(p=>!p.mort);
@@ -318,7 +318,9 @@ export function pourquoi(E,b,vu=[]){if(!b||vu.includes(b.id))return[];vu.push(b.
  if(!L.length&&vu.length>1)L.push((b.oc??1)<.8&&!court[b.k]?{b:b.id,t:`Un pic passager : en moyenne, ${Math.round(b.oc*100)} % des ${SERV[b.k].unite} servent.`,a:"pic"}:{b:b.id,t:court[b.k]?"Les salles s'enchaînent sans pause. Un niveau de plus, ou des trajets plus courts.":"Les dernières places viennent d'être prises.",a:"agrandir"});
  return L}
 /* ce que la caisse gagne ou perd par jour, au rythme des huit dernières semaines, hors emprunts et chantiers */
-export function rythme(E){const S=E.sem,l=S.at(-1);if(!l||E.t<84)return 0;const p=[...S].reverse().find(s=>l.t-s.t>=56),an=Math.floor(l.t/AN),d0=p.t>an*AN?p:{t:an*AN,r:0},d=l.t%AN?d0:{t:l.t,r:l.r},j=l.t-d.t,ex=E.passe.at(-1),re=ex?(ex.res-(ex.exc||0))/AN:0,ry=!ex?(l.r-d.r)/Math.max(1,j):re+((l.r-d.r)/Math.max(1,j)-re)*Math.min(1,j/56);
+export function rythme(E){const S=E.sem,l=S.at(-1);if(!l||E.t<84)return 0;const p=[...S].reverse().find(s=>l.t-s.t>=56),ex=E.passe.at(-1),an=t=>Math.floor((t-1)/AN);
+ /* le relevé repart de zéro au 1er janvier : à cheval sur deux années, on ajoute la fin de la précédente */
+ const ry=(l.r-p.r+(an(l.t)>an(p.t)&&ex?ex.res-(ex.exc||0):0))/Math.max(1,l.t-p.t);
  const am=E.bats.reduce((s,b)=>s+(b.val||3000)/28,0)/AN,cap=E.dette.reduce((s,x)=>s+x.an-x.reste*.035,0)/AN;return ry+am-cap}
 /* les jours qui restent avant qu'un niveau de caisse soit atteint, à ce rythme */
 export const avant=(E,niveau)=>{const r=rythme(E),D=E.bats.filter(b=>b.du).map(b=>b.du).sort((x,y)=>x.t-y.t);let a=E.argent,j=0;if(a<=niveau)return 0;
@@ -342,8 +344,28 @@ export function versQui(E,b){const L=E.bats.filter(z=>z!=b&&z.ok&&SERV[z.k].S&&c
 export function prete(E,b){const z=versQui(E,b);if(!z)return null;const n=Math.min(3,cible(z,"S")-z.s);b.s-=n;z.s+=n;b.fat+=6;z.fat+=4;return{z,n}}
 /* une dépense ou une recette hors du courant */
 /* des travaux ou une machine : la caisse paie tout de suite, le résultat au fil de l'amortissement */
-export function investit(E,b,m){E.argent-=m;if(b)b.val=(b.val||3000)+m}
-export function verse(E,m){E.argent+=m;E.an.exc=(E.an.exc||0)+m;const x=m<0?"exM":"exP";E.an[x]=(E.an[x]||0)+Math.abs(m);if(m<0)E.an.ch-=m;else E.an.dot+=m}
+/* le relevé de la caisse : chaque mouvement hors du courant, avec sa cause. Un mouvement que personne ne vient de décider s'affiche aussi à l'écran */
+let seul=0;export const tourne=f=>{seul++;try{return f()}finally{seul--}};
+export function marque(E,m,x){const J=E.jn??=[],d=J.at(-1);if(!m)return;x=x||E.pol?.ctx||"Dépense exceptionnelle";if(m>0&&x=="Dépense exceptionnelle")x="Recette exceptionnelle";if(d&&d.x==x&&Math.abs(m)<50&&E.t-d.t<3)d.m+=m;else J.push({t:E.t,m,x});if(J.length>40)J.shift();if(seul&&m<=-100)E.ev.push(["sortie",m,x])}
+export function mouv(E,m,x){E.argent+=m;marque(E,m,x)}
+/* du résultat à la caisse, depuis le 1er janvier. Tout se déduit des comptes : les parties d'avant le relevé s'expliquent aussi */
+export function passage(E){const an=annee(E),j=Math.max(0,Math.floor(E.t)%AN),A=E.an,ini=E.passe.length?E.passe.at(-1).argent:15000,q=1/AN;let cap=0,emp=0;
+ for(const d of E.dette){let r=d.reste,neuf=0;for(let i=0;i<j;i++){const p=(r+d.an*q)/(1+.035*q);if(p>d.m+.01){neuf=1;break}cap+=p-r;r=p}/* un emprunt d'avant le relevé n'a pas de date : revenu à son montant avant le 1er janvier, il est de cette année */
+  if(d.t==null?neuf:d.t>=(an-1)*AN)emp+=d.m}
+ const res=resultat(E);return{ini,res,am:A.am,emp,cap:-cap,inv:E.argent-ini-res-A.am-emp+cap,fin:E.argent}}
+/* les versements à venir, et la caisse à une date donnée, au rythme actuel */
+export const dus=E=>E.bats.filter(b=>b.du).map(b=>({t:b.du.t,m:b.du.m,b})).sort((a,b)=>a.t-b.t);
+export const caisseLe=(E,t,plus=0)=>E.t<84?null:E.argent+plus+rythme(E)*(t-E.t)-dus(E).filter(d=>d.t<=t).reduce((s,d)=>s+d.m,0);
+const MO=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+export const dateDe=(E,t)=>{const d=Math.floor(t)%AN,m=Math.floor(d/AN*12),j=Math.min([31,28,31,30,31,30,31,31,30,31,30,31][m],1+Math.floor(d-m*AN/12)),a=1+Math.floor(t/AN);return`${j==1?"1er":j} ${MO[m]}${a!=annee(E)?`, année ${a}`:""}`};
+/* un chantier à l'étude : le second versement, sa date, et la caisse ce jour-là. d : jours entre la signature et ce versement */
+export function second(E,c,d){const t=E.t+d;return{m:c-acompte(c),le:dateDe(E,t),ca:caisseLe(E,t,-c)}}
+/* les chantiers des parties commencées avant le relevé */
+export function releve0(E){if(E.jn)return;E.jn=[];for(const b of E.bats){const D=SERV[b.k];if(!b.ch&&!b.dates?.length||b.val==1)continue;const n=b.ch?b.ch.niv:b.niv,k=n>1?.6:1,f=b.ch?b.ch.f:b.dates.at(-1),c=coutTotal(b.k,n),d=f-D.j*k;if(!b.ch&&b.dates.at(-1)<=0||d<0)continue;E.jn.push({t:d,m:-acompte(c),x:`${D.nom} : début du chantier`});if(!b.du)E.jn.push({t:d+D.j*k/2,m:acompte(c)-c,x:`${D.nom} : second versement du chantier`})}
+ for(const l of Object.values(E.duo?.lots||{}))if(l.o=="m"&&l.p)E.jn.push({t:l.t,m:-l.p,x:"Terrain acheté"});
+ E.jn=E.jn.filter(z=>z.t<=E.t&&z.t>E.t-364).sort((a,b)=>a.t-b.t).slice(-20)}
+export function investit(E,b,m,x){marque(E,-m,x||(b?`${SERV[b.k].nom} : travaux ou matériel`:""));E.argent-=m;if(b)b.val=(b.val||3000)+m}
+export function verse(E,m,cause){mouv(E,m,cause);E.an.exc=(E.an.exc||0)+m;const x=m<0?"exM":"exP";E.an[x]=(E.an[x]||0)+Math.abs(m);if(m<0)E.an.ch-=m;else E.an.dot+=m}
 export const range=E=>JSON.stringify({...E,carte:null,net:null,ev:[],bats:E.bats.map(b=>({...b,file:b.file.map(p=>p.id)}))});
 /* la grille a grandi : les cases des parties d'avant changent de numéro. dx : le décalage du second hôpital sur la carte commune */
 export function decale(E,dx){const n=Math.round(Math.sqrt(E.g.length)),f=c=>c==null?c:(Math.floor(c/n))*N+c%n+dx,cles=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[f(+k),v])),g=new Array(N*N).fill(0);
@@ -351,7 +373,7 @@ export function decale(E,dx){const n=Math.round(Math.sqrt(E.g.length)),f=c=>c==n
  for(const p of E.pats){for(const k of["c","n","but"])if(p[k]!=null)p[k]=f(p[k]);if(p.ss)p.ss=p.ss.map(f)}
  if(E.ss?.g)E.ss.g=cles(E.ss.g);for(const r of E.ss?.r||[])r.x+=dx;const q=E.acc?.p2;if(q){q.c=f(q.c);q.v=q.v?.map(f)}for(const p of E.ter?.L||[])p.x+=dx;for(const p of(Array.isArray(E.par)?E.par:E.par?.L)||[])if(p.x!=null)p.x+=dx;
  if(E.cede){E.cede.g=E.cede.g.map(f);E.cede.b.x+=dx}E.carte=null;E.net=null;return E}
-export function rouvre(s){const E=JSON.parse(s);if(E.g.length!=N*N)decale(E,0);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];parvis(E);if(voieAmb(E,1)?.length<7)voieAmb(E);
+export function rouvre(s){const E=JSON.parse(s);if(E.g.length!=N*N)decale(E,0);for(const b of E.bats)b.file=b.file.map(i=>E.pats.find(p=>p.id==i)).filter(Boolean);E.ev=[];releve0(E);parvis(E);if(voieAmb(E,1)?.length<7)voieAmb(E);
  /* parties d'avant : l'incendie se jouait sur une carte */
  E.feu=null;for(const b of E.bats)if(b.hsT=="incendie")b.hsT="en travaux";
  /* parties d'avant : les entrées n'étaient pas distinguées selon la façon d'arriver */
@@ -367,5 +389,5 @@ export function reste1(E,k){if(compteE(E,k))return"fait";const L=E.bats.filter(b
 /* la gériatrie (rang 2) et la réadaptation (rang 3) se bâtissent dans l'ordre que l'on veut : chacune verse son crédit à l'ouverture, une seule fois */
 export function etape(E){if(!E.ordG){E.ordG=1;/* avant le 26 décembre 2026, la réadaptation passait en premier */if(E.etape==3){E.etape=2;E.prisE=3}}
  const i=E.etape||0,e=ETAPES[i];if(!e)return null;const la=e=>e.ok.filter(k=>compteE(E,k)).length>=(e.n||e.ok.length);
- if(i==2&&!E.prisE&&!la(e)&&la(ETAPES[3])){E.prisE=3;E.argent+=ETAPES[3].prime;return ETAPES[3]}
- if(!la(e))return null;E.etape=i+1;if(E.prisE==i){E.prisE=0;return null}E.argent+=e.prime;return e}
+ if(i==2&&!E.prisE&&!la(e)&&la(ETAPES[3])){E.prisE=3;mouv(E,ETAPES[3].prime,"Crédit de l'ARS pour l'étape");return ETAPES[3]}
+ if(!la(e))return null;E.etape=i+1;if(E.prisE==i){E.prisE=0;return null}mouv(E,e.prime,"Crédit de l'ARS pour l'étape");return e}

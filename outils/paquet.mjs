@@ -7,3 +7,5 @@ const js=(await es.build({entryPoints:[path.join(R,"js/ecran.js")],bundle:true,m
 const css=lis("style.css").toString().replace(/url\((polices\/[^)]+)\)/g,(_,f)=>`url(data:font/woff2;base64,${lis(f).toString("base64")})`);
 const html=lis("index.html").toString().replace(/<meta name="claude:search"[^>]*>\n?/,"").replace('<link rel="stylesheet" href="style.css">',()=>`<style>${css}</style>`).replace('<script type="module" src="js/ecran.js"></script>',()=>`<script>${js}</script>`);
 fs.writeFileSync(process.argv[2]||"hopital.html",html);console.log(Math.round(html.length/1024)+" Ko");
+/* second fichier, facultatif : le lanceur pour deux ordinateurs, qui contient le jeu et le sert sur le Wi-Fi */
+if(process.argv[3]){fs.writeFileSync(process.argv[3],lis("outils/lanceur.pl").toString().replace("__VERSION__",()=>version)+"\n__END__\n"+html);fs.chmodSync(process.argv[3],0o755)}

@@ -53,10 +53,10 @@ export const aLocal=(E,k)=>!noye(E)&&sous(E).r.some(r=>r.k==k&&E.t>=r.f&&(E.net|
 export const relies=E=>Object.keys((E.net||net(E)).P2).length;
 export const permisSS=E=>{const n=relies(E);return Object.keys(LOC).filter(k=>n>=LOC[k].n||sous(E).r.some(r=>r.k==k))};
 export function peutLocal(E,k,x,z){const D=LOC[k],G=sous(E);for(let j=0;j<D.h;j++)for(let i=0;i<D.w;i++){if(!M.dansIle(E,x+i,z+j)||M.caseA(E,x+i,z+j)>=5)return 0;const c=ix(x+i,z+j);if(c==rampe(E)||G.g[c]||localEn(E,c))return 0}return 1}
-export function poseLocal(E,k,x,z){const D=LOC[k];if(!peutLocal(E,k,x,z)||!M.peutPayer(E,D.cout))return null;const G=ss(E),r={id:G.id++,k,x,z,d:E.t,f:E.t+D.j};G.r.push(r);E.argent-=D.cout;E.netV=(E.netV||0)+1;return r}
-export function creuse(E,x,z){const c=ix(x,z);if(!M.dansIle(E,x,z)||M.caseA(E,x,z)>=5||galerieEn(E,c)||localEn(E,c)||E.argent<PRIXGAL||!VOIS(c).some(v=>galerieEn(E,v)))return 0;ss(E).g[c]=1;E.argent-=PRIXGAL;E.netV=(E.netV||0)+1;return 1}
+export function poseLocal(E,k,x,z){const D=LOC[k];if(!peutLocal(E,k,x,z)||!M.peutPayer(E,D.cout))return null;const G=ss(E),r={id:G.id++,k,x,z,d:E.t,f:E.t+D.j};G.r.push(r);M.mouv(E,-D.cout,`Niveau -1 : ${D.nom.replace(/^./,c=>c.toLowerCase())}`);E.netV=(E.netV||0)+1;return r}
+export function creuse(E,x,z){const c=ix(x,z);if(!M.dansIle(E,x,z)||M.caseA(E,x,z)>=5||galerieEn(E,c)||localEn(E,c)||E.argent<PRIXGAL||!VOIS(c).some(v=>galerieEn(E,v)))return 0;ss(E).g[c]=1;M.mouv(E,-PRIXGAL,"Galeries du niveau -1");E.netV=(E.netV||0)+1;return 1}
 export function comble(E,x,z){const c=ix(x,z);if(!sous(E).g[c])return 0;delete E.ss.g[c];E.netV=(E.netV||0)+1;return 1}
-export function retire(E,id){const i=sous(E).r.findIndex(r=>r.id==id);if(i<0)return 0;const r=E.ss.r[i];E.ss.r.splice(i,1);E.netV=(E.netV||0)+1;E.argent+=Math.round(LOC[r.k].cout*.03)*10;return 1}
+export function retire(E,id){const i=sous(E).r.findIndex(r=>r.id==id);if(i<0)return 0;const r=E.ss.r[i];E.ss.r.splice(i,1);E.netV=(E.netV||0)+1;M.mouv(E,Math.round(LOC[r.k].cout*.03)*10,"Local du niveau -1 repris");return 1}
 
 /* ---------- le calcul des trajets. Chaque trajet choisit le chemin le moins encombré, par parts successives */
 const POIDS={pat:2.6,soi:.22,pub:.42,logi:1.7},CAP=330;
@@ -104,7 +104,7 @@ export function jour(E){const F=regl(E),n=ouvertsN(E);if(!(E.t<F.pro))for(const 
  net(E);
  if(E.ss){for(const r of E.ss.r)if(!r.o&&E.t>=r.f){r.o=1;E.netV=(E.netV||0)+1;E.ev.push(["dit",`Niveau -1. ${LOC[r.k].nom} : ${E.net.R[r.id]!=null?"en service":"terminé, mais aucune galerie n'y mène depuis la rampe"}.`]);if(r.k=="vet")apprends(E,"tenues");if(r.k=="rob")apprends(E,"tortues")}
   /* la tempête : l'eau entre par la rampe */
-  if(E.pontF>E.t&&E.ss.vag!=E.pontF){E.ss.vag=E.pontF;const g=Object.keys(E.ss.g).length;if(g>2)if(aLocal(E,"pom"))E.ev.push(["dit","L'eau descend la rampe. Les pompes la renvoient à la mer : le niveau -1 reste ouvert."]);else{const c=60+g*3+E.ss.r.length*35;E.ss.eau=E.t+16;E.argent-=c;E.an.ch+=c;E.an.exM=(E.an.exM||0)+c;E.netV=(E.netV||0)+1;conf(E,"soi",-3);E.ev.push(["dit",`Le niveau -1 est sous vingt centimètres d'eau. Seize jours de fermeture, ${c} 000 € de remise en état. Les chariots remontent.`]);apprends(E,"inonde")}}}}
+  if(E.pontF>E.t&&E.ss.vag!=E.pontF){E.ss.vag=E.pontF;const g=Object.keys(E.ss.g).length;if(g>2)if(aLocal(E,"pom"))E.ev.push(["dit","L'eau descend la rampe. Les pompes la renvoient à la mer : le niveau -1 reste ouvert."]);else{const c=60+g*3+E.ss.r.length*35;E.ss.eau=E.t+16;M.tourne(()=>M.mouv(E,-c,"Niveau -1 inondé : remise en état"));E.an.ch+=c;E.an.exM=(E.an.exM||0)+c;E.netV=(E.netV||0)+1;conf(E,"soi",-3);E.ev.push(["dit",`Le niveau -1 est sous vingt centimètres d'eau. Seize jours de fermeture, ${c} 000 € de remise en état. Les chariots remontent.`]);apprends(E,"inonde")}}}}
 export const manqueSS=(E,b)=>!!E.ss&&ouvertSS(E)&&(E.net||net(E)).P[b.id]==null;
 
 export const SAVOIR={

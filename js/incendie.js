@@ -57,7 +57,7 @@ function un(E,I,d){I.m+=d;for(const f in I.q){const q=I.q[f];if(!q)continue;q.r-
 export const NIV=I=>!I.vrai?0:I.pic<14?1:I.pic<48?2:3;
 export const NOMN=["Fausse alarme","Feu circonscrit","Perte de capacité","Aggravation"];
 function fin(E,I){I.fini=1;I.nv=NIV(I);if(I.vrai&&I.or)origine(I);const b=E.bats.find(z=>z.id==I.b),R=I.res={cout:0,j:0};
- if(I.nv){note(I,"Le feu est éteint. Rien n'est déplacé avant le passage des experts.");V.apprends(E,"feu");R.j=[0,6,28,84][I.nv];R.cout=[0,30,140,380][I.nv]+I.de*2;M.verse(E,-R.cout);if(b){b.hs=E.t+R.j;b.hsT="en travaux";b.fat=Math.min(96,b.fat+4+I.nv*3)}
+ if(I.nv){note(I,"Le feu est éteint. Rien n'est déplacé avant le passage des experts.");V.apprends(E,"feu");R.j=[0,6,28,84][I.nv];R.cout=[0,30,140,380][I.nv]+I.de*2;M.verse(E,-R.cout,"Remise en état après l'incendie");if(b){b.hs=E.t+R.j;b.hsT="en travaux";b.fat=Math.min(96,b.fat+4+I.nv*3)}
   /* les victimes sont de vrais patients de la partie : leur lit se libère, leur parcours s'arrête */
   const P=E.pats.filter(p=>p.b==I.b&&p.et!="marche"&&!p.mort);for(const p of P.splice(0,I.mo))M.deces(E,p,"incendie");for(const p of P.splice(0,I.bl))p.f=(p.f||0)+3;
   const ars=I.fait.ars!=null;V.conf(E,"tut",(ars?1:-6)-I.mo*3);V.conf(E,"soi",I.mo?-3-I.mo:4);V.conf(E,"usa",-I.mo*4-I.bl*.5-(I.fait.fam==null?3:0));if(I.ren)for(const z of E.bats)if(z.id!=I.b&&z.s)z.fat=Math.min(96,z.fat+I.ren*.4);

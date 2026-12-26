@@ -3,7 +3,7 @@
 Jeu de gestion hospitalière sur ordinateur. Titre choisi le 26 décembre 2026, à la place d'« Année 1 ». Les noms des fichiers et des sauvegardes n'ont pas changé.
 
 ## Lancer
-Version à emporter : `node outils/paquet.mjs hopital.html` rassemble tout dans un fichier qui s'ouvre d'un double clic, sans connexion. Ce script demande esbuild (`npm i esbuild`).
+Version à emporter : `node outils/paquet.mjs hopital.html` rassemble tout dans un fichier qui s'ouvre d'un double clic, sans connexion. Ce script demande esbuild (`npm i esbuild`). Avec un second nom, `node outils/paquet.mjs hopital.html "Jouer ensemble.command"` produit aussi le lanceur pour deux Mac sur le même Wi-Fi.
 
 Pour travailler sur le code, servir le dossier, par exemple avec `npx http-server`, puis ouvrir `index.html`.
 

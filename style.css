@@ -189,3 +189,7 @@ body.chez :is(#etiq,#but,#rang,#conf,#vues,#cle,#bas,#dedans){visibility:hidden}
 
 .sam{position:absolute;left:0;top:0;min-height:56px;padding:10px 20px;border:0;border-radius:0;background:#23479a;color:#fff;font:400 17px/1.25 "Nunito Sans",sans-serif;text-align:left;cursor:pointer;pointer-events:auto;white-space:nowrap}.sam strong{display:block;font:700 20px/1.15 Jost,sans-serif}.sam:hover{background:#17264f}.sam:focus-visible{outline:4px solid #f0b91e;outline-offset:3px}.sam[disabled]{background:#17264f}.sam[hidden]{display:none}
 .lots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin:16px 0}.lots button{min-height:84px;padding:8px;border:0;background:#dfe9cf;color:#262624;font:700 16px/1.15 Jost,sans-serif;text-align:left;cursor:pointer}.lots .m{background:#23479a;color:#fff}.lots .l{background:#c22d25;color:#fff}.lots button:focus-visible{outline:4px solid #f0b91e;outline-offset:2px}
+#scene #dadr{border:0;background:#fff;color:#262624;font:700 22px "Nunito Sans",sans-serif;padding:12px 14px;width:100%;margin-bottom:12px;user-select:text}
+#scene #dadr+.ch{margin-bottom:28px}
+.vc td:last-child{white-space:nowrap;width:1%}.vc .ti td{font-weight:800}
+.g2.ff:has(.vc){gap:12px 44px}

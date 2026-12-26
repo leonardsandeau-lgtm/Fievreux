@@ -28,7 +28,7 @@ export const cibleG=(E,k)=>{const G=gs(E),r=Object.keys(REM).filter(q=>REM[q].pb
  if(k=="silo")return lim(7*(n-SEUILG+1)+(niv(E)-n)*3+6*(an-3)-r-(f.unique?22:0)-(E.bats.some(b=>b.k=="dim"&&b.am?.bord?.f<=E.t)?8:0),0,95);
  return E.voisinFerme?0:lim((M.part(E)-.62)*260+6*(an-2)-r-(E.par?.L.some(p=>p.k=="jourc"&&p.ok)?40:0)-(f.gardes?10:0),0,95)};
 export function peutG(E,k){const R=REM[k],G=gs(E);return!G.r[k]&&E.argent>=R.c&&(!R.ag||P.pol(E).ag>=1)}
-export function remede(E,k){if(!peutG(E,k))return null;const R=REM[k];if(R.ag)P.pol(E).ag--;if(R.c)M.verse(E,-R.c);gs(E).r[k]={f:E.t+R.j};return`${R.t} : en place dans ${nb(Math.round(R.j/7),"semaine")}.`}
+export function remede(E,k){if(!peutG(E,k))return null;const R=REM[k];if(R.ag)P.pol(E).ag--;if(R.c)M.verse(E,-R.c,R.t);gs(E).r[k]={f:E.t+R.j};return`${R.t} : en place dans ${nb(Math.round(R.j/7),"semaine")}.`}
 export const prixReno=b=>Math.round(SERV[b.k].cout*b.niv*.16/50)*50;
 export function renove(E,b){const p=prixReno(b);if(!M.peutPayer(E,p)||b.renF)return null;M.investit(E,b,p);b.renF=E.t+42;b.hs=E.t+42;b.hsT="en travaux";E.carte=null;V.apprends(E,"vetuste");return`${SERV[b.k].nom} : six semaines de travaux, avec la moitié de l'équipement.`}
 export function modifs(E){if(!E.gs)return[];const m=[];for(const k in PB){const n=E.gs.n[k];if(n>8)for(const[cle,v]of PB[k].m(n))m.push({cle,v})}for(const k in E.gs.r)if(E.gs.r[k].f<=E.t)m.push({cle:"dot",v:-REM[k].a});const V0=vifs(E),u=V0.reduce((s,b)=>s+use(E,b),0)/Math.max(1,V0.length);if(u>8)m.push({cle:"ch",v:1+u*.0009});return m}

@@ -5,7 +5,7 @@ const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.
 let O=null;/* duo.js donne ici ses outils : envoi, dit, note, score */
 export const relie=o=>O=o;
 const envoi=(E,m)=>O.envoi(E,m),dit=(E,t)=>O.dit(E,t),prive=(E,s)=>V.de1(E,D(E).hote+s);
-const paye=(E,k)=>M.verse(E,-k),usa=(E,v)=>V.conf(E,"usa",v),soi=(E,v)=>V.conf(E,"soi",v),tut=(E,v)=>V.conf(E,"tut",v),fat=(E,v,j=21)=>V.effet(E,"fat",v,j);
+const paye=(E,k)=>M.verse(E,-k,E.pol?.ctx||(k>0?`Défi ou imprévu avec ${D(E).lui}`:`Gagné face à ${D(E).lui}`)),usa=(E,v)=>V.conf(E,"usa",v),soi=(E,v)=>V.conf(E,"soi",v),tut=(E,v)=>V.conf(E,"tut",v),fat=(E,v,j=21)=>V.effet(E,"fat",v,j);
 export const points=(E,v)=>{const d=D(E);d.bo=lim((d.bo||0)+v,-15,28)};
 const faute=(E,v)=>{D(E).pen=(D(E).pen||0)+v};
 export const nom=(E,moi)=>D(E)[moi?"hM":"hL"];
@@ -120,7 +120,7 @@ double(E){const d=D(E);d.dbl=E.t+120},espfin(E){D(E).esp=0;dit(E,`${D(E).lui} a 
 maire(E,m){const d=D(E);if(m.v)gagneMaire(E);else dit(E,`Le maire a failli changer de camp. Un dîner chez ${d.hL} l'a retenu.`)},
 vas(E){V.conf(E,"med",4);V.effet(E,"usa",4,150);const x=E.bats.find(z=>z.k=="chir"&&z.ok)||E.bats[0];x.m++;dit(E,`Retournement : la professeure Vasseur quitte ${D(E).hL} et vient chez vous. Avec onze cartons.`);E.ev.push(["duo","suite"])},
 pari(E,m){const d=D(E);d.paL=m}};
-const gagneMaire=E=>{V.effet(E,"usa",4,150);M.verse(E,180);dit(E,"Retournement : le maire change de camp, et choisit le vôtre. 180 000 € de la commune, et confiance des habitants +4 pendant cinq mois.");E.ev.push(["duo","suite"])};
+const gagneMaire=E=>{V.effet(E,"usa",4,150);M.verse(E,180,"Aide du maire");dit(E,"Retournement : le maire change de camp, et choisit le vôtre. 180 000 € de la commune, et confiance des habitants +4 pendant cinq mois.");E.ev.push(["duo","suite"])};
 
 /* ---------- chaque jour */
 export function passe(E){const d=D(E),j=jour(E),qj=j%AN;if(d.pjR==j)return;d.pjR=j;

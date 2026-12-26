@@ -30,10 +30,10 @@ export const MAXC=2;
 /* ce que l'agence propose aujourd'hui. Un projet déjà signé ne revient qu'après deux ans */
 export function offres(E){const C=conv(E);return Object.keys(PROJ).filter(k=>!C.L.some(p=>p.k==k)&&!(E.t<(C.vu[k]??-9999)+728)&&PROJ[k].si(E)).map(k=>{const p={k,...PROJ[k].de(E)};p.m=PROJ[k].aide(E,p);return p})}
 export const peutSigner=E=>E.t<120?"L'ARS ouvre ses appels à projets au printemps de la première année.":conv(E).L.length>=MAXC?"Deux conventions au plus en même temps.":E.conf.tut<35?"L'ARS n'a plus assez confiance : 35 au moins.":"";
-export function signe(E,k){if(peutSigner(E))return null;const p=offres(E).find(p=>p.k==k);if(!p)return null;const C=conv(E),P=PROJ[k];p.t0=E.t;p.fin=E.t+P.j;p.c0=releve(E);p.ac=Math.round(p.m*.6);C.L.push(p);C.vu[k]=E.t;M.verse(E,p.ac);for(const[c,v]of P.m||[])V.effet(E,c,v,P.j);V.apprends(E,"fir");return`Convention signée. ${eur(p.ac)} versés aujourd'hui, ${eur(p.m-p.ac)} si l'engagement est tenu.`}
+export function signe(E,k){if(peutSigner(E))return null;const p=offres(E).find(p=>p.k==k);if(!p)return null;const C=conv(E),P=PROJ[k];p.t0=E.t;p.fin=E.t+P.j;p.c0=releve(E);p.ac=Math.round(p.m*.6);C.L.push(p);C.vu[k]=E.t;M.verse(E,p.ac,`${P.t} : avance de l'ARS`);for(const[c,v]of P.m||[])V.effet(E,c,v,P.j);V.apprends(E,"fir");return`Convention signée. ${eur(p.ac)} versés aujourd'hui, ${eur(p.m-p.ac)} si l'engagement est tenu.`}
 export const suivi=(E,p)=>PROJ[p.k].etat(E,p);
 /* un projet de construction se clôt dès qu'il est tenu ; un projet mesuré attend son terme */
-function clos(E,p,ok){const C=conv(E);C.L.splice(C.L.indexOf(p),1);C.fini.push({k:p.k,ok,t:E.t});if(ok){M.verse(E,p.m-p.ac);V.conf(E,"tut",4);E.ev.push(["dit",`${PROJ[p.k].t} : engagement tenu. L'ARS verse le solde, ${eur(p.m-p.ac)}.`])}else{M.verse(E,-p.ac);V.conf(E,"tut",-6);E.ev.push(["dit",`${PROJ[p.k].t} : engagement manqué. L'ARS reprend les ${eur(p.ac)} versés.`])}}
+function clos(E,p,ok){const C=conv(E);C.L.splice(C.L.indexOf(p),1);C.fini.push({k:p.k,ok,t:E.t});if(ok){M.verse(E,p.m-p.ac,`${PROJ[p.k].t} : solde de l'ARS`);V.conf(E,"tut",4);E.ev.push(["dit",`${PROJ[p.k].t} : engagement tenu. L'ARS verse le solde, ${eur(p.m-p.ac)}.`])}else{M.verse(E,-p.ac,`${PROJ[p.k].t} : avance à rendre`);V.conf(E,"tut",-6);E.ev.push(["dit",`${PROJ[p.k].t} : engagement manqué. L'ARS reprend les ${eur(p.ac)} versés.`])}}
 
 /* ---------- les recettes de la maison : elles rapportent un peu, et chacune déplaît à quelqu'un */
 const nuits=E=>E.bats.filter(b=>b.ok&&SERV[b.k].g=="soin"&&!["urg","hdj","dia","rea"].includes(b.k)).reduce((s,b)=>s+(b.oc??0)*M.places(E,b),0)*365;
@@ -51,6 +51,6 @@ export function modifs(E){if(!E.lev)return[];const m=[];for(const k in REC){cons
 /* ---------- le mécénat : une collecte par an, dont le produit suit la confiance des usagers */
 export const PRIXCOL=45,attendu=E=>Math.round(lim((E.conf.usa-25)*6.5,0,420)/10)*10;
 export const peutCol=E=>E.t<120?0:!(E.t<(conv(E).col??-999)+AN)&&!E.lev.colF;
-export function collecte(E){if(!peutCol(E)||E.argent<PRIXCOL)return null;const C=conv(E);C.col=E.t;C.colF=E.t+70;M.verse(E,-PRIXCOL);V.apprends(E,"mecenat");return"La collecte est lancée. Résultat dans dix semaines, selon la confiance des habitants."}
+export function collecte(E){if(!peutCol(E)||E.argent<PRIXCOL)return null;const C=conv(E);C.col=E.t;C.colF=E.t+70;M.verse(E,-PRIXCOL,"Frais de la collecte");V.apprends(E,"mecenat");return"La collecte est lancée. Résultat dans dix semaines, selon la confiance des habitants."}
 export function passe(E){const C=E.lev;if(!C)return;E.an.prop=(E.an.prop||0)+recettes(E)/AN;for(const p of[...C.L]){const[ok]=suivi(E,p);if(["murs","comptes"].includes(p.k)?ok:E.t>=p.fin&&ok)clos(E,p,1);else if(E.t>=p.fin)clos(E,p,0)}
- if(C.colF&&E.t>=C.colF){C.colF=0;const m=attendu(E);M.verse(E,m);E.ev.push(["dit",m>60?`La collecte a réuni ${eur(m)}. Le principal donateur a choisi l'emplacement de la plaque : dans l'ascenseur, pour être lu.`:`La collecte a réuni ${eur(m)}. Elle avait coûté ${eur(PRIXCOL)}.`])}}
+ if(C.colF&&E.t>=C.colF){C.colF=0;const m=attendu(E);M.verse(E,m,"Collecte auprès des habitants");E.ev.push(["dit",m>60?`La collecte a réuni ${eur(m)}. Le principal donateur a choisi l'emplacement de la plaque : dans l'ascenseur, pour être lu.`:`La collecte a réuni ${eur(m)}. Elle avait coûté ${eur(PRIXCOL)}.`])}}
