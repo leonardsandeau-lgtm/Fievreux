@@ -33,7 +33,7 @@ body.fi #conf,body.fi #vues{right:400px}
 #scene .ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin-top:22px}#scene .ch button{background:var(--j);color:var(--e);text-align:left;padding:18px;font-size:16px;line-height:1.35}#scene .ch strong{display:block;font-size:22px;line-height:1.1;margin-bottom:5px}#scene .ch .s{background:#fff}
 #scene .tb{display:grid;grid-template-columns:1fr auto auto;gap:0 26px;font-size:18px;margin:8px 0 20px}#scene .tb>*{padding:7px 0}#scene .tb b,#scene .tb span:nth-child(3n){text-align:right;font-variant-numeric:tabular-nums}
 #petit{display:none;position:fixed;inset:0;background:var(--n);color:#fff;place-items:center;padding:30px;font:700 24px/1.25 Jost,sans-serif;text-align:center;z-index:9}@media(max-width:999px){#petit{display:grid}}
-@media(max-height:760px){#toile{height:calc(100% - 100px)}#but p{display:none}#bas{height:100px}#bas button svg{height:42px}#fiche{bottom:100px}#alertes,#vues{bottom:104px}#scene h1{font-size:44px}#scene svg.im{height:26vh}}
+@media(max-height:760px){#toile{height:calc(100% - 100px)}#but{width:320px;padding:10px 16px 12px}#but p{font-size:14px}#bas{height:100px}#bas button svg{height:42px}#fiche{bottom:100px}#alertes,#vues{bottom:104px}#scene h1{font-size:44px}#scene svg.im{height:26vh}}
 @media(prefers-reduced-motion:reduce){.so{animation-duration:.01s;animation-delay:1.2s}}
 #fiche .gr{font-size:18px;line-height:1.42;margin-bottom:16px}.bt.ch{font-size:19px;padding:14px 16px}.bt small{display:block;font:500 15px/1.35 "Nunito Sans",sans-serif;margin-top:4px}
 .mc{display:grid;grid-template-columns:76px 1fr;margin:0 0 20px;gap:6px 0;max-width:720px}.mc dt{font:800 17px/1.4 Jost,sans-serif}.mc dd{margin:0}
@@ -46,3 +46,6 @@ body.fi #conf,body.fi #vues{right:400px}
 #scene .ph{display:block;width:100%;height:30vh;object-fit:cover;margin-bottom:22px}#scene .fi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}#scene figure{margin:0}#scene figure img{display:block;width:100%}#scene figcaption{font:700 15px/2 Jost,sans-serif}#scene{align-content:safe center}
 .ue{font-weight:700;font-size:15px;margin-bottom:22px!important}
 body.outil .et{pointer-events:none;opacity:.55}@media(max-width:1430px){#bas button{flex-basis:80px;padding:8px 2px 10px;font-size:13px}}
+
+body.outil .et.li{opacity:1}.et i.p{color:var(--v,#197754)}.et i.m{color:#262624;background:#f0b91e}.et i.l{color:#fff;background:#c22d25}
+#bas.plein button{flex:1 1 64px;min-width:64px;padding:8px 1px 10px;font-size:12.5px;hyphens:auto}#bas.plein button svg{width:60px;height:46px}body.fi #dit{max-width:min(460px,calc(100vw - 920px))}

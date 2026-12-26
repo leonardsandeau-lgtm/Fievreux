@@ -58,3 +58,11 @@
 - Une chirurgie ouverte sans bloc reçoit la visite de l'ARS : une aide pour bâtir le bloc, ou la fermeture des lits.
 - Un délai demandé pour la mise aux normes ramène la commission l'année suivante.
 - Textes relus : des faits à la place des images.
+
+## 10, nuit du 26 décembre
+- Au moment de bâtir, des arcs relient l'emplacement aux services partenaires, avec la distance en cases : vert jusqu'à 5, jaune jusqu'à 10, rouge au-delà. À stratégie égale, des services éloignés multiplient par quatre à huit les départs sans soins de la première année (trois graines essayées).
+- La ville grandit et vieillit (réglage du jeu) : les capacités des années 4 et 5 sont à revoir.
+- Trois caps réussissent sur les essais : territoire, proximité sans bloc, séjours sans nuit (`node essais/equilibre.mjs departs territoire 7`).
+- Le verdict compte aussi les transferts. Un hôpital qui envoie ses patients ailleurs n'est plus jugé solide.
+- Moins à lire : la barre du bas ne montre que les services utiles à ce stade, les vues apparaissent au quatrième bâtiment, la fiche de construction passe de huit lignes à cinq.
+- Écran de 1280 par 720 vérifié.

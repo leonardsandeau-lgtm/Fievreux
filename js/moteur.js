@@ -50,6 +50,12 @@ export const FENETRES=[[56,126],[238,308]],AFENETRE=new Set(["mat","dia","rea"])
 export const fenetre=E=>{const d=E.t%AN,a=E.t-d;for(const[x,y]of FENETRES)if(d<y)return{ouverte:d>=x,de:a+x,a:a+y};return{ouverte:false,de:a+AN+FENETRES[0][0],a:a+AN+FENETRES[0][1]}};
 export const accord=(E,k)=>{const D=SERV[k],l=E.conf.tut<40?1.7:1;if(!D.ars)return 0;if(!AFENETRE.has(k))return E.t+D.ars*l;return E.dos?.[k]??Math.max(E.t,fenetre(E).de)+INSTR*l};
 export function deposeDossier(E,k){if(!AFENETRE.has(k)||E.dos?.[k]!=null||!fenetre(E).ouverte||E.argent<60)return 0;E.argent-=60;(E.dos??={})[k]=accord(E,k);return E.dos[k]}
+/* avec qui un service échange ses patients : les étapes qui se suivent dans les trajets, les plus fréquentes d'abord. Un examen se fait en aller-retour */
+export const LIENS=(()=>{const L={},met=(a,b,v)=>{L[a]??={};L[a][b]=(L[a][b]||0)+v};for(const P of Object.values(PAT)){let de=P.e[0][0];for(const[k,,part=1]of P.e.slice(1)){const v=(P.p??P.prog*7)*part;if(v){met(de,k,v);met(k,de,v)}if(k!="ima"&&k!="lab")de=k}}return Object.fromEntries(Object.entries(L).map(([k,o])=>[k,Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(z=>z[0])]))})();
+/* la distance, en cases d'allée, entre un emplacement à l'essai et les services avec lesquels il travaillera */
+export function essai(E,k,x,z,tr){const t=SERV[k].t,G=plan(E),L=[];const bord=[];for(let i=0;i<t;i++)bord.push([x+i,z-1],[x+i,z+t],[x-1,z+i],[x+t,z+i]);const T0=new Set(tr),D=new Map,q=[];for(const[a,b]of bord){if(a<0||b<0||a>=N||b>=N)continue;const c=ix(a,b);if(T0.has(c)||caseA(E,a,b)===1){D.set(c,1);q.push([a,b])}}
+ for(let i=0;i<q.length;i++){const[a,b]=q[i],d=D.get(ix(a,b));for(const[u,v]of[[a+1,b],[a-1,b],[a,b+1],[a,b-1]]){if(u<0||v<0||u>=N||v>=N)continue;const c=ix(u,v);if(!D.has(c)&&(T0.has(c)||caseA(E,u,v)===1)){D.set(c,d+1);q.push([u,v])}}}
+ for(const l of LIENS[k]||[]){let m=null;for(const b of E.bats)if(b.k==l){for(const c of voisins(E,b))if(D.has(c)&&(!m||D.get(c)<m.d))m={id:b.id,d:D.get(c)}}if(m)L.push(m)}return L}
 export function construit(E,k,x,z){const c=coutTotal(k);if(!peutPayer(E,c)||!peutPoser(E,k,x,z))return null;const D=SERV[k],L=D.g=="appui"&&k=="arb"?[]:trace(E,k,x,z)||[],b=poseLibre(E,k,x,z);for(const c of L)E.g[c]=1;E.argent-=c+L.length*ALLEE;b.ok=0;b.ch={d:E.t,f:E.t+D.j,niv:1};if(D.ars){const j=accord(E,k);b.ars=j>E.t?j:null;if(AFENETRE.has(k))(E.dos??={})[k]=j}b.val=c;return b}
 /* un bâtiment offert : ni prix ni chantier */
 export function offre(E,k,x,z){if(!peutPoser(E,k,x,z))return null;const b=poseLibre(E,k,x,z);b.val=1;return b}
@@ -118,10 +124,12 @@ const SAISON=[1.18,1.12,1.02,.96,.94,.96,1.04,1.02,.95,.97,1.02,1.12];
 export const mois=E=>Math.floor((E.t%AN)/AN*12),annee=E=>1+Math.floor(E.t/AN),semaine=E=>1+Math.floor((E.t%AN)/7);
 /* la part des habitants qui choisissent cet hôpital */
 export const part=E=>(.72+.56*E.conf.usa/100)/1.75*(E.voisinFerme?1.14:1);
-export const demande=E=>25*E.pop*(.72+.56*E.conf.usa/100)*SAISON[mois(E)]*(E.m?.vague||1);
+/* la ville grandit et vieillit : réglage du jeu, qui oblige à revoir les capacités jusqu'au départ */
+export const croit=E=>1+.025*E.t/AN,vieillit=E=>1+.09*E.t/AN;
+export const demande=E=>25*E.pop*croit(E)*(.72+.56*E.conf.usa/100)*SAISON[mois(E)]*(E.m?.vague||1);
 /* un patient précis, au pont */
 export function arrive(E,k){const b=E.bats.find(b=>b.k=="urg"&&actif(E,b));if(!b)return;const p=cree(E,k);p.c=null;E.pats.push(p);marche(E,p,b)}
-let tot=null;function tire(){if(!tot)tot=Object.entries(PAT).filter(z=>z[1].urg);const v=E0=>{let r=R()*tot.reduce((s,z)=>s+z[1].p*(E0.m?.["p:"+z[0]]||1),0);for(const[k,c]of tot)if((r-=c.p*(E0.m?.["p:"+k]||1))<0)return k;return"bobo"};return v}
+let tot=null;function tire(){if(!tot)tot=Object.entries(PAT).filter(z=>z[1].urg);const po=(E0,k,c)=>c.p*(E0.m?.["p:"+k]||1)*(k=="chute"?vieillit(E0):1),v=E0=>{let r=R()*tot.reduce((s,z)=>s+po(E0,z[0],z[1]),0);for(const[k,c]of tot)if((r-=po(E0,k,c))<0)return k;return"bobo"};return v}
 export function avance(E,dt){dt=Math.min(dt,.06);const j0=Math.floor(E.t);E.t+=dt;
  const U=E.bats.filter(b=>b.k=="urg"&&actif(E,b));if(U.length){let n=ent(demande(E)*dt);while(n--){const k=tire()(E),p=cree(E,k),b=U.reduce((a,c)=>c.file.length+c.occ/Math.max(1,places(E,c))<a.file.length+a.occ/Math.max(1,places(E,a))?c:a);p.c=null;E.pats.push(p);marche(E,p,b)}}
  for(const k in E.liste){const s=PAT[k].e[0][0],B=E.bats.filter(b=>b.k==s&&actif(E,b));if(!B.length){E.liste[k]=0;continue}const n2=PAT[k].e[1]?.[0];if(n2&&!E.bats.some(b=>(b.k==n2||REPLI[n2]&&b.k==REPLI[n2][0])&&actif(E,b)&&places(E,b)>0))continue;
