@@ -4,7 +4,7 @@
 import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,AN=364,jour=E=>Math.floor(E.t);
 export const eur=k=>Math.abs(k)>=1000?`${(k/1000).toLocaleString("fr",{maximumFractionDigits:1})} M€`:`${Math.round(k)} 000 €`;
-export const commence=(E,{id,hote,moi,lui,hM,hL})=>{E.duo={id,hote:hote?1:0,moi,lui,hM:hM||"Hôpital de "+moi,hL:hL||"Hôpital de "+lui,R:null,vig:0,prud:1,acc:1,pt:1,rc:1,af:[],enC:null,coT:0,fait:{},pac:{},pal:[],out:[],n:0,lu:0,pr:0,rem:0,J:[]};E.cartes??=[];E.fait??={};E.pem=-1;return LO.commun(E)};
+export const commence=(E,{id,hote,moi,lui,hM,hL})=>{E.duo={v60:1,id,hote:hote?1:0,moi,lui,hM:hM||"Hôpital de "+moi,hL:hL||"Hôpital de "+lui,R:null,vig:0,prud:1,acc:1,pt:1,rc:1,af:[],enC:null,coT:0,fait:{},pac:{},pal:[],out:[],n:0,lu:0,pr:0,rem:0,J:[]};E.cartes??=[];E.fait??={};E.pem=-1;return LO.commun(E)};
 const D=E=>E.duo,note=(E,t)=>{const L=D(E).J;L.unshift({t:E.t,x:t});if(L.length>40)L.pop()},dit=(E,t)=>{t=accorde(E,t);D(E).der={t:"Du nouveau",x:t};note(E,t);E.ev.push(["dit",t])};
 /* les noms choisis entrent dans la phrase : « l'Hôpital de… », « du Centre… » */
 const art=n=>/^h[ôo]pital/i.test(n)?"l'"+n:/^(clinique|maison|villa|fondation|polyclinique)\b/i.test(n)?"la "+n:/^(centre|groupe|chu|ch|pavillon|palais|ch[âa]teau)\b/i.test(n)?"le "+n:n;
@@ -28,7 +28,10 @@ export const scores=E=>{const d=D(E);if(!d.R)return null;const a=mesures(E),b=d.
 
 /* ---------- le territoire : les habitants et les soignants choisissent entre les deux maisons */
 const envie=(usa,at)=>(.25+usa/100)*(1-.35*lim(at/.2)),maison=(soi,fa)=>(.3+soi/100)*(1-fa/220);
-export function modifs(E){const d=E.duo;if(!d)return[];const L=[{cle:"vague",v:d.pt},{cle:"prog",v:d.pt},{cle:"rec",v:d.rc}];for(const k in d.pac)for(const[c,v]of PACTES[k].m)L.push({cle:c,v});if(d.vig==2)L.push({cle:"fat",v:2});L.push(...RV.modifs(E),...MA.modifs(E),...LO.modifs(E));return L}
+export function modifs(E){const d=E.duo;if(!d)return[];const L=[{cle:"vague",v:d.pt*bassin(E)},{cle:"prog",v:d.pt*bassin(E)},{cle:"rec",v:d.rc}];for(const k in d.pac)for(const[c,v]of PACTES[k].m)L.push({cle:c,v});if(d.vig==2)L.push({cle:"fat",v:2});L.push(...RV.modifs(E),...MA.modifs(E),...LO.modifs(E));return L}
+/* deux grands hôpitaux sur une même côte : dès la deuxième année, la clinique privée du littoral ferme ses urgences et ses patients se répartissent entre les deux.
+   Puis les communes voisines grandissent, de 8 % par an, jusqu'à la septième année : deux joueurs bâtissent plus qu'un seul */
+const BASSIN=.2;export const bassin=E=>1+BASSIN*lim((E.t-AN)/60)+.08*lim((E.t-1.3*AN)/AN,0,5);
 export const partDe=E=>Math.round(50*D(E).pt);
 
 /* ---------- les coups. b : bas, donc secret. d : la chance d'être découvert. j : le temps de préparation */
@@ -130,10 +133,14 @@ export const parle=(E,i)=>{const d=D(E);if((d.motT||-9)>E.t-2)return 0;d.motT=E.
 function classe(E){const d=D(E);for(const an in d.anM||{})if(d.anL?.[an]&&!d.pal.some(p=>p.an==an)){const a=score(d.anM[an],d.anL[an]),b=score(d.anL[an],d.anM[an]);d.pal.push({an:+an,moi:a.v,lui:b.v,a,b});if(a.v<b.v){M.verse(E,300,"Aide de l'ARS à l'hôpital en retard");note(E,"L'ARS verse 300 000 € à l'hôpital en retard, pour l'équilibre du territoire. Vos coups coûtent 30 % de moins cette année.")}RV.nouvelAn(E,d.pal.at(-1));E.ev.push(["duo","an",+an]);delete d.anM[an];delete d.anL[an]}}
 export const titres=E=>D(E).pal.reduce((s,p)=>[s[0]+(p.moi>p.lui),s[1]+(p.lui>p.moi)],[0,0]);
 
+/* la clinique du littoral. Les parties commencées avant cette règle ont gardé trop longtemps des équipes sans patients : la même somme est rendue aux deux, une fois */
+const RENDU=400;
+function clinique(E,d,j){if(d.cli||j<AN)return;d.cli=1;let t=`La clinique privée du littoral ferme ses urgences. Ses patients se partagent entre ${d.hM} et ${d.hL} : jusqu'à ${Math.round(BASSIN*100)} % de patients en plus pour chacun.`;if(!d.v60){d.v60=1;M.verse(E,RENDU,"Aide de l'ARS aux deux hôpitaux");t+=` L'ARS verse ${eur(RENDU)} à chacun, pour les accueillir.`}dit(E,t)}
+
 /* ---------- une fois par jour */
 export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.passe(E);AS.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,r=d.R;
  if(r){const a=envie(E.conf.usa,E.attU),b=envie(r.usa,r.X.at);d.pt+=(lim(2*a/(a+b),.6,1.4)-d.pt)*.06;const x=maison(E.conf.soi,E.fm||30),y=maison(r.soi,r.fa);d.rc+=(lim(2*x/(x+y),.7,1.35)-d.rc)*.06}
- const n=E.transf-(d.tr0??E.transf);d.tr0=E.transf;if(n>0)envoi(E,{k:"tr",n:Math.min(2,n)});
+ const n=E.transf-(d.tr0??E.transf);d.tr0=E.transf;clinique(E,d,j);if(n>0)envoi(E,{k:"tr",n:Math.min(2,n)});
  if(j%90==0&&d.vus)d.vus--;const cv=VIG[d.vig][1]/AN;if(cv){E.argent-=cv;E.an.ch+=cv}
  if(d.enC&&E.t>=d.enC.f){const c=d.enC;d.enC=null;d.coT=E.t+21;const C=COUPS[c.c];if(!C.b||!RV.retourne(E,C)){const sur=C.b&&d.dbl>E.t?1:0;if(sur)d.dbl=d.dbI=0;envoi(E,{k:"coup",c:c.c,ch:c.ch,sur});if(C.b)d.sec=(d.sec||0)+1;if(c.c=="espion")d.esp=E.t+120;if(C.syn&&PIOCHE(E,"sy")<.2){tend(E,12);dit(E,"Retournement : "+REVIENT[c.c].replace(/^(Le|Vos) /,m=>m.toLowerCase()));E.ev.push(["duo","suite"])}}if(c.c=="affiches")V.effet(E,"usa",6,120);note(E,`Coup joué : ${COUPS[c.c].t.replace(/^./,c=>c.toLowerCase())}.`)}
  for(const a of d.af)if(a.q&&E.t>=a.q)cherche(E,a);

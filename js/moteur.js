@@ -269,8 +269,9 @@ function jour(E){const A=E.an,q=1/AN;let salS=(E.volantS||0),salM=(E.volantM||0)
  const at=(.55+E.conf.soi/110)*(rh?1.35:1),B=E.bats.filter(b=>b.ok||b.ch&&b.ch.f-E.t<21),mq=q=>B.map(b=>({b,v:b.ok&&!b.ch?cible(b,q)-b[q.toLowerCase()]:(b.ch?.niv==1?SERV[b.k][q]:cible(b,q))-b[q.toLowerCase()]})).filter(z=>z.v>0).sort((a,c)=>c.b.prio-a.b.prio||c.v/besoin(c.b,q)-a.v/besoin(a.b,q));
  /* mobilité interne : un service en sureffectif cède un agent par jour au service qui en manque */
  for(const[Q,q2]of[["S","s"],["M","m"]]){const z=E.bats.find(b=>b.ok&&b[q2]>cible(b,Q));if(z&&mq(Q).length&&!(E["volant"+Q]>0)){z[q2]--;E["volant"+Q]=(E["volant"+Q]||0)+1}
-  /* sans poste vide, les agents en trop partent vers d'autres hôpitaux : un par semaine, trois pendant un plan de redressement */
-  else if(!mq(Q).length&&(Math.floor(E.t)%7==0||(E.planFin>E.t||E.bats.some(z=>z.som))&&Math.floor(E.t)%7<3)){if(E["volant"+Q]>0){E["volant"+Q]--;A.mob=(A.mob||0)+1}else if(z){z[q2]--;A.mob=(A.mob||0)+1}}}
+  /* sans poste vide, les agents en trop partent vers d'autres hôpitaux : au moins un par semaine, trois pendant un plan de redressement. Quand ils sont nombreux, un sur quatorze part chaque jour : fermer des lits doit soulager la caisse en quelques semaines */
+  else if(!mq(Q).length){const trop=Math.max(0,E["volant"+Q]||0)+E.bats.reduce((s,b)=>s+(b.ok?Math.max(0,b[q2]-cible(b,Q)):0),0),lent=Math.floor(E.t)%7==0||(E.planFin>E.t||E.bats.some(z=>z.som))&&Math.floor(E.t)%7<3?1:0;
+   for(let n=Math.max(lent,trop>6?Math.round(trop/14):0);n>0;n--){const z=E.bats.find(b=>b.ok&&b[q2]>cible(b,Q));if(E["volant"+Q]>0)E["volant"+Q]--;else if(z)z[q2]--;else break;A.mob=(A.mob||0)+1}}}
  for(const[Q,q2,r]of[["S","s",.95*at],["M","m",.17*(.4+E.conf.med/75)*(E.m?.recM||1)]]){const vol="volant"+Q;while(E[vol]>0){const L=mq(Q);if(!L.length)break;L[0].b[q2]++;E[vol]--}let L=mq(Q);if(L.length)E.cand[Q]=Math.min(8,E.cand[Q]+r*(E.m?.rec||1)*Math.min(1.8,.6+L.reduce((s,z)=>s+z.v,0)/25)*(E.gelE?.0:1));while(E.cand[Q]>=1&&L.length&&!(E.pontF>E.t)){L[0].b[q2]++;E.cand[Q]--;A.entS++;E.ev.push(["recrue",L[0].b.id,Q]);L=mq(Q)}}
  if(E.t%AN>AN/2&&E.vus.promo!=annee(E)&&appui(E,"ifsi")){E.vus.promo=annee(E);E.cand.S+=18;E.ev.push(["promo"])}
  /* la confiance suit les flux, elle ne s'achète pas */

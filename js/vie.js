@@ -1,9 +1,11 @@
 /* La vie de l'hôpital : ce qui arrive, ce que l'on décide, et ce que cela change dans les flux.
    Une carte laisse du temps. Sans réponse à l'échéance, son choix par défaut s'applique. */
-import{SERV,PAT}from"./donnees.js";
+import{SERV,PAT,SAL}from"./donnees.js";
 import*as M from"./moteur.js";import*as Q from"./metier.js";import*as P from"./politique.js";import*as LV from"./leviers.js";import*as RS from"./reseau.js";import*as DC from"./deces.js";import*as TE from"./terrains.js";import*as AC from"./acces.js";import*as RP from"./rapport.js";import*as AP from"./appuis.js";import*as GD from"./grande.js";import*as RG from"./rang.js";import*as CO from"./coop.js";import*as DU from"./duo.js";import*as SJ from"./duree.js";import{HIST}from"./histoires.js";
 const AN=364,B=(E,k)=>E.bats.filter(b=>b.k==k&&b.ok),a=(E,k)=>B(E,k).some(b=>M.actif(E,b)),soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok);
 const nb=(n,m)=>`${n} ${m}${n>1?"s":""}`;
+/* les lits qui ne servent pas : la moyenne de chaque service, avec une marge d'un quart. Un service ouvert depuis moins de sept semaines n'est pas compté */
+export function lits(E){const v={o:0,p:0,f:0,c:0,L:[]};for(const b of E.bats){const D=SERV[b.k];if(D.g!="soin"||!D.lits||["urg","rea","mat"].includes(b.k)||!b.ok||b.som||b.ch)continue;const p=M.places(E,b),o=(b.oc??1)*p;v.o+=o;v.p+=p;if((b.dates||[0]).at(-1)>E.t-49)continue;const n=Math.min(b.ouv,Math.max(4,2*Math.ceil((o*1.25+2)/2)));if(b.ouv-n>=4){v.L.push([b,n]);v.f+=b.ouv-n;v.c+=(b.ouv-n)/M.baties(b)*b.niv*(D.S*SAL.S+D.M*SAL.M)}}v.o=Math.round(v.o);return v}
 /* un effet : une clé, une valeur, une durée en jours. Les facteurs se multiplient, les points s'ajoutent */
 /* trois caps. Chacun aide un flux, en charge un autre, et se mesure sur les patients de l'année */
 export const PROJETS={
@@ -111,6 +113,9 @@ robot:{t:"Le robot du bloc",j:28,d:1,txt:()=>"La clinique a le sien. Vos chirurg
 plan:{t:"Les chantiers sont gelés",j:21,d:0,crise:1,txt:E=>`La caisse est à ${E.argent<0?"−":""}${eur(E.argent)}. L'ARS propose une aide de trésorerie, une seule fois, contre un plan de redressement.`,c:[
  {t:"Signer le plan de redressement",e:"4 M€ versés maintenant. Les lits qui ne servent pas ferment, les lits fermés d'un service plein rouvrent. Pendant un an, les agents en trop rejoignent d'autres hôpitaux.",f:E=>{M.mouv(E,4000,"Aide de trésorerie de l'ARS");E.redress=1;E.planFin=E.t+364;for(const b of soin(E))if(b.ok&&!["urg","rea","mat"].includes(b.k)){const o=b.oc??1;if(o>.8)M.regleLits(E,b,99);else if(o<.6)M.regleLits(E,b,Math.max(2,Math.ceil(M.places(E,b)*(o+.1)/.85)))}conf(E,"soi",-4);return"L'aide est versée. Le résultat devra redevenir positif : elle ne reviendra pas."}},
  {t:"Tenir sans aide",e:"Vous gardez tous vos lits. La caisse n'a plus de secours avant −4,5 M€.",f:E=>{conf(E,"tut",-4);return"L'ARS prend note de votre refus."}}]},
+lits:{t:"Trop de lits pour vos patients",j:28,d:0,txt:E=>{const v=lits(E);return`En moyenne, ${v.o} lits occupés sur ${v.p}. Les équipes sont payées pour tous les lits : les ${v.f} lits de trop coûtent environ ${eur(v.c)} par an.`},c:[
+ {t:"Fermer les lits de trop",e:"Les agents rejoignent les postes vides, puis d'autres hôpitaux, en quelques semaines. Vous pourrez rouvrir ces lits depuis la fiche de chaque service.",f:E=>{const v=lits(E);for(const[b,n]of v.L)M.regleLits(E,b,n);conf(E,"soi",-2);return`${v.f} lits ferment. Aucun patient ne perd sa place.`}},
+ {t:"Garder tous les lits ouverts",e:"Utile si vous attendez plus de patients. La dépense continue.",f:()=>"Les chambres restent prêtes, et les équipes aussi."}]},
 vide:{t:"Un étage de chirurgie sans opérés",j:28,d:1,txt:E=>`L'ARS visite la chirurgie : ${nb(E.bats.find(b=>b.k=="chir")?.ouv||0,"lit")}, une équipe complète, aucun bloc sur l'île. Personne ne peut y être opéré.`,c:[
  {t:"Demander une aide pour bâtir le bloc",e:"3 M€ versés maintenant. 200 000 € de dotation en moins chaque année.",f:E=>{M.mouv(E,3000,"Aide de l'ARS pour le bloc");effet(E,"dot",-200);conf(E,"tut",-3);return"L'aide est versée. L'ARS reviendra voir la première opération."}},
  {t:"Fermer ces lits en attendant",e:"Leur équipe ira sur les postes vides. Le bloc attendra.",f:E=>{const b=E.bats.find(b=>b.k=="chir");if(b){M.regleLits(E,b,0);for(const q of["S","M"]){const s=q.toLowerCase();E["volant"+q]=(E["volant"+q]||0)+b[s];b[s]=0}}return"Les fenêtres de la chirurgie s'éteignent. Vous rouvrirez les lits depuis sa fiche."}}]},
@@ -189,6 +194,7 @@ export function vie(E,dt){const j=Math.floor(E.t);E.cartes??=[];E.fait??={};if(j
   if(E.cartes.some(c=>!c.p))E.derC=j;else if(!E.nuit&&j-(E.derC||20)>=38&&(an<6||E.duo)){const v=[...VISITES].sort((x,y)=>E.grain?de1(E,x[0])-de1(E,y[0]):0).find(([k,si])=>!E.fait["v"+k]&&si(E));if(v){E.fait["v"+v[0]]=1;pose(E,v[0])}else E.derC=j-14}
   if(E.promesse&&(j>=E.promesse||a(E,"mat"))){const t=a(E,"mat");E.promesse=0;conf(E,"usa",t?12:-14);E.ev.push(["dit",t?"La maternité ouvre, comme promis. Le maire coupe le ruban, et la file.":"La date promise pour la maternité est passée. La ville s'en souvient."])}
   if(an==2&&!E.fait.rec){E.fait.rec=1;effet(E,"rec",.75,AN)}
+  if(E.t>(E.litT||0)&&!E.cartes.some(c=>c.k=="lits")){const v=lits(E);if(v.p>=60&&v.o<v.p*.58&&v.f>=12){E.litT=E.t+120;pose(E,"lits")}}
   if(E.gel&&!E.fait.plan){E.fait.plan=1;pose(E,"plan")}
   if(E.absT&&E.t>=E.absT){E.absT=0;E.bats.forEach(b=>{b.abs=0;if(b.int==2)b.int=0})}
   if(E.rouvre&&E.t>=E.rouvre){E.rouvre=0;E.bats.forEach(b=>{if(b.avant){M.regleLits(E,b,Math.max(b.ouv,b.avant));b.avant=0}});E.ev.push(["dit","Les lits fermés rouvrent."])}

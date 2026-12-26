@@ -447,3 +447,16 @@ Demandes de Léonard, 26/12/2026 : « une technique plus simple [...] le truc d'
 
 ## 59. Signer sous zéro, en le sachant
 Le jeu laisse toujours signer un chantier jusqu'à −400 000 € de caisse, avec une confirmation quand la caisse prévue passe sous zéro à la signature ou au second versement (choix du coordinateur, à confirmer par Léonard).
+
+## 60. Des lits sans patients (partie à deux du 26/12/2026)
+
+Partie de Léonard, année 2, semaine 16 : 206 lits ouverts, 95 occupés, 36 patients attendus par jour, environ 336 000 € de personnel par semaine. Les patients arrivaient bien. La panne était un piège du jeu : trop de lits, et aucune issue rapide.
+
+- Agents en trop : un sur quatorze part chaque jour quand ils sont plus de six. Avant, un seul par semaine, même après la fermeture de soixante lits.
+- Carte « Trop de lits pour vos patients » : moins de 58 % de lits occupés, au moins douze lits de trop. Un choix ferme les lits inutiles, avec un quart de marge.
+- Agrandir un service dont moins de trois quarts des lits servent demande une confirmation.
+- Conseils du budget : « fermer des lits », au lieu de « rouvrir les lits fermés » pour un service vide.
+- À deux : la clinique du littoral ferme au début de l'année 2 (20 % de patients en plus pour chacun, atteints en deux mois), puis 8 % par an pendant cinq ans. Réglages du jeu, sans source.
+- Les parties commencées avant cette version reçoivent 400 000 € chacune, une fois, la même somme pour les deux.
+
+Vérifié sur sa sauvegarde, trois tirages, trente-six semaines : lits fermés, la caisse ne repasse pas sous zéro en fin de mois et dépasse 3 M€ ; lits gardés, elle reste proche de zéro pendant trois mois.
