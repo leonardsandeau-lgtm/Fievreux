@@ -12,6 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { os: macos-15, cible: darwin-universal }
           - { os: macos-15-intel, cible: darwin-universal }
           - { os: windows-latest, cible: win32-x64 }
     runs-on: ${{ matrix.os }}
@@ -25,13 +26,26 @@ jobs:
         run: npm install --no-save --no-package-lock @electron/packager playwright
       - if: runner.os == 'Windows'
         run: choco install nsis -y --no-progress && echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
+      - if: runner.os == 'macOS'
+        run: python3 -m venv /tmp/v && /tmp/v/bin/pip -q install dmgbuild && echo /tmp/v/bin >> "$GITHUB_PATH"
       - run: node outils/appli/fabrique.mjs sortie ${{ matrix.cible }}
       - if: runner.os == 'macOS'
         run: |
-          hdiutil verify "sortie/Plan blanc.dmg" && hdiutil attach "sortie/Plan blanc.dmg" -nobrowse && ls -la "/Volumes/Plan blanc"
+          hdiutil verify "sortie/Plan blanc.dmg" && hdiutil attach "sortie/Plan blanc.dmg" && ls -la "/Volumes/Plan blanc"
+          mkdir vues; open "/Volumes/Plan blanc"; sleep 6; screencapture -x vues/1-fenetre.png || true
           ditto "/Volumes/Plan blanc/Plan blanc.app" "/Applications/Plan blanc.app" && hdiutil detach "/Volumes/Plan blanc"
           A="/Applications/Plan blanc.app"; codesign --verify --deep --strict --verbose=2 "$A"; lipo -archs "$A/Contents/MacOS/Plan blanc"; lipo -archs "$A/Contents/Frameworks/Electron Framework.framework/Electron Framework"
           grep -E "MinimumSystemVersion" -A1 "$A/Contents/Info.plist"; du -sh "$A" sortie/*; shasum -a 256 sortie/*
+      - if: runner.os == 'macOS'
+        name: Première ouverture d'une application téléchargée
+        continue-on-error: true
+        run: |
+          A="/Applications/Plan blanc.app"; xattr -r -w com.apple.quarantine "0083;$(printf %x $(date +%s));Safari;$(uuidgen)" "$A"
+          sw_vers; spctl --assess --type execute -vv "$A" || true; codesign -dv "$A" 2>&1 | grep -i signature
+          open "$A" & sleep 12; screencapture -x vues/2-message.png || true
+          log show --last 1m --style compact --predicate 'process == "syspolicyd" OR process == "CoreServicesUIAgent"' | grep -i "plan blanc\|planblanc\|malware\|damaged\|unnotarized\|prompt" | tail -25
+          killall CoreServicesUIAgent || true; xattr -r -d com.apple.quarantine "$A"
+          for f in vues/*.png; do sips -Z 1100 -s format jpeg -s formatOptions 45 "$f" --out "${f%.png}.jpg" >/dev/null; echo "VUE $f"; base64 -i "${f%.png}.jpg" | fold -w 4000 | sed 's/^/IMG:/'; done
       - if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with: { name: dmg, path: sortie/Plan blanc.dmg, retention-days: 1, compression-level: 0 }
