@@ -14,11 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [xcode-27, macos-15-intel]
+        os: [xcode-27, macos-26, macos-15-intel]
+        marque: ["0083", "0086"]   # navigateur, application en bac à sable
+        exclude: [{ os: macos-26, marque: "0086" }]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: dmg, path: recu, run-id: "${{ env.FABRICATION }}", github-token: "${{ github.token }}" }
-      - run: bash essais/ouverture.sh "recu/Plan blanc.dmg"
+      - run: bash essais/ouverture.sh "recu/Plan blanc.dmg" ${{ matrix.marque }}
