@@ -7,6 +7,9 @@ Version à emporter : `node outils/paquet.mjs hopital.html` rassemble tout dans 
 
 Pour travailler sur le code, servir le dossier, par exemple avec `npx http-server`, puis ouvrir `index.html`.
 
+### Application Mac, sans navigateur
+`node outils/appli/fabrique.mjs "Jouer ensemble 11.command" 11 sortie` fabrique « Plan blanc.app » (puce Apple) autour d'un lanceur déjà produit. Inutile de la refaire à chaque version : elle surveille le dossier du jeu, et installe elle-même le « Jouer ensemble N.command » de plus grand numéro qui y est déposé (`outils/appli/maj.mjs`). Elle copie d'abord les parties, et revient à la version précédente si la nouvelle ne démarre pas. Déposer le fichier avec un numéro nouveau. `outils/appli/pose.sh` renouvelle l'application elle-même sur le Mac. Demande `@electron/packager`, Playwright et, hors d'un Mac, `rcodesign`. Les parties de l'application sont rangées dans `~/Library/Application Support/Plan blanc` : remplacer l'application ne les efface pas.
+
 ## Fichiers
 - `js/donnees.js` : services, patients, étapes, tarifs. Tout ce qui se règle.
 - `js/moteur.js` : la simulation, sans affichage.
