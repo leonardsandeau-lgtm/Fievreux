@@ -12,7 +12,7 @@ dim:{
  bord:{t:"Un tableau de bord pour chaque service",x:"Une page par mois, lisible. Les services repèrent leurs séjours trop longs. Séjours plus courts de 1,5 %.",c:160,a:35,j:70,m:[["los",.985]]},
  prev:{t:"Prévoir les arrivées de la semaine",x:"L'historique des passages annonce les jours chargés. Petits soins des urgences 7 % plus rapides, fatigue −1.",c:220,a:45,j:84,ap:"bord",m:[["tri",.93],["fat",-1]]}},
 log:{
- conc:{t:"Vérifier les traitements à l'entrée et à la sortie",x:"Un pharmacien compare ce que le patient prenait et ce qui est prescrit. Événements indésirables −8 %, confiance des usagers +1.",c:30,a:130,j:42,m:[["ei",.92],["usa",1]]},
+ conc:{t:"Vérifier les traitements à l'entrée et à la sortie",x:"Un pharmacien compare ce que le patient prenait et ce qui est prescrit. Événements indésirables −8 %, confiance des habitants +1.",c:30,a:130,j:42,m:[["ei",.92],["usa",1]]},
  auto:{t:"Un automate de préparation des doses",x:"Une dose, un sachet, un nom. Événements indésirables −6 %, dépenses de médicaments −2 %.",c:650,a:50,j:112,m:[["ei",.94],["cv",.98]]},
  etage:{t:"Des pharmaciens dans les étages",x:"Ils révisent les ordonnances avec les médecins. Dépenses de médicaments −3 %, séjours plus courts de 1 %.",c:20,a:170,j:56,ap:"conc",m:[["cv",.97],["los",.99]]},
  transp:{t:"Une régulation des brancards",x:"Une seule personne attribue les trajets, sur écran. Trajets un sixième plus rapides.",c:140,a:70,j:56,m:[["pas",1.17]]}},

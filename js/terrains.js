@@ -22,7 +22,7 @@ export const tailleVille=VI.taille,VILLE=VI.TAILLE;
 /* le nombre d'étages : la ville, puis le contrat, puis la place */
 export const etages=(a,n,ct,g)=>Math.max(1,(a=="clin"?[1,2,3,4]:a=="ville"?[2,3,4,5]:[2,4,6,9])[g]+(n>4&&ct=="libre"?1:0)-(ct=="charte"?g>1?2:1:0)-(ct=="bail"?g>2?4:g:0));
 const effets=(a,n,ct)=>{const s=n*n/16;return ACH[a].m.map(([k,v])=>k=="rec"?[k,Math.round((1+(v-1)*s)*100)/100]:[k,v<0?-Math.max(1,Math.round(-v*s*(ct=="libre"?1:.5))):Math.max(1,Math.round(v*s))])};
-const NOMS={usa:"confiance des usagers",med:"confiance des médecins"},dit=L=>L.map(([k,v])=>k=="rec"?`${Math.round((v-1)*100)} % de candidats en plus`:`${NOMS[k]} ${v>0?"+":"−"}${Math.abs(v)}`).join(", ").replace(/^./,c=>c.toUpperCase());
+const NOMS={usa:"confiance des habitants",med:"confiance des médecins"},dit=L=>L.map(([k,v])=>k=="rec"?`${Math.round((v-1)*100)} % de candidats en plus`:`${NOMS[k]} ${v>0?"+":"−"}${Math.abs(v)}`).join(", ").replace(/^./,c=>c.toUpperCase());
 export const aspect=(a,n,ct,g)=>{const e=etages(a,n,ct,g),et=e>1?`${e} étages`:"plain-pied";return a=="prom"?ct=="bail"?`Une résidence en bois, ${et}`:e>6?`Une tour de ${et}`:g<1?`Des villas mitoyennes, ${et}`:`Un immeuble de ${et}`:a=="ville"?ct=="bail"?`Des logements modulaires, ${et}`:g<1?`Des maisons colorées, ${et}`:`Des logements autour d'une cour, ${et}`:ct=="bail"?`Un pavillon léger, ${et}`:g>1?`Un centre de consultations, ${et}`:`Un cabinet, ${et}`};
 export const ter=E=>E.ter??={L:[],id:1};
 export const liste=E=>E.ter?.L||[];

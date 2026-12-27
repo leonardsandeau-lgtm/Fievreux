@@ -53,7 +53,7 @@ function amendes(E){const d=D(E);if(!d.pen)return;const r=Math.max(0,d.pen-(d.bo
 
 /* ---------- qui passe devant, épreuve par épreuve */
 function bascules(E,a,b){const d=D(E),j=jour(E);if(j%AN<21)return;const S=parts(a,b),x=d.bas??={s:S.map(v=>Math.sign(v-.5)),t:-99,g:0};
- for(let i=0;i<EPR.length;i++){const s=S[i]>.53?1:S[i]<.47?-1:0;if(!s||s==x.s[i])continue;if(j-x.t<14)continue;x.s[i]=s;x.t=j;const[u,v]=totaux(E);O.dit(E,`${EPR[i].t} : ${s>0?`vous passez devant ${d.lui}`:`${d.lui} passe devant vous`}. ${u} points contre ${v} cette année.`)}
+ for(let i=0;i<EPR.length;i++){const s=S[i]>.53?1:S[i]<.47?-1:0;if(!s||s==x.s[i])continue;if(j-x.t<14)continue;x.s[i]=s;x.t=j;const[u,v]=totaux(E);O.dit(E,`${EPR[i].t} : ${s>0?`vous faites maintenant mieux que ${d.lui}`:`${d.lui} fait maintenant mieux que vous`}. Depuis janvier, toutes épreuves réunies : ${u} points pour vous, ${v} pour ${d.lui}.`)}
  const[u,v]=totaux(E),g=Math.sign(u-v);if(g&&x.g&&g!=x.g&&Math.abs(u-v)>3&&j-(x.gt??-99)>30){x.gt=j;x.g=g;O.dit(E,g>0?`Vous prenez la tête de l'année : ${u} points contre ${v}.`:`${d.lui} prend la tête de l'année : ${v} points contre ${u}.`);E.ev.push(["duo","suite"])}else if(!x.g)x.g=g}
 
 /* ---------- les choix du début d'année */
@@ -68,9 +68,9 @@ recours:{t:"Contester son titre",e:"Son avantage est suspendu pendant six mois."
 export const avantage=E=>{const d=D(E);return d.av2&&d.av2.an==M.annee(E)&&!(d.av2.s>E.t)?d.av2:null};
 export function modifs(E){const d=D(E),a=avantage(E),b=d.avL&&d.avL.an==M.annee(E)&&!(d.avL.s>E.t)?d.avL:null,L=[];if(a)for(const[cle,v]of AVANT[a.k].m)L.push({cle,v});if(b&&AVANT[b.k])for(const[cle,v]of AVANT[b.k].l)L.push({cle,v});return L}
 export function nouvelAn(E,p){const d=D(E);d.bas=null;d.aw=10;d.av2=null;d.avL=null;V.pose(E,p.moi>p.lui?"duo_avant":"duo_revanche")}
-/* le vainqueur annonce son épreuve le premier ; le perdant choisit en la connaissant */
-export function passe(E,vq){const d=D(E),an=M.annee(E),q=jour(E)%AN,der=d.pal.at(-1),j0=an==1||!der?2:der.moi>der.lui?6:16;ouvre(E);retient(E);if(!actif(E))return;amendes(E);
- if(d.ambA!=an&&q>=j0&&q<=200){d.ambA=an;d.amb=0;V.pose(E,"duo_amb")}
+/* la première année, personne ne mise : il faut d'abord connaître les épreuves. Ensuite, le vainqueur annonce la sienne le premier ; le perdant choisit en la connaissant */
+export function passe(E,vq){const d=D(E),an=M.annee(E),q=jour(E)%AN,der=d.pal.at(-1),j0=!der?6:der.moi>der.lui?6:16;ouvre(E);retient(E);if(!actif(E))return;amendes(E);
+ if(an>1&&d.ambA!=an&&q>=j0&&q<=200){d.ambA=an;d.amb=0;V.pose(E,"duo_amb")}
  const a=d.moiS=etat(E,vq),b=d.R?.k;if(!b)return;if(d.hote){if(d.reprise){ajoute(E,a,b,d.reprise);d.reprise=0}ajoute(E,a,b)}else if(d.R.sc)d.sc=d.R.sc;if(jour(E)%7==0){const[u,v]=totaux(E),H=d.hs?.an==an?d.hs:d.hs={an,L:[]};H.L.push(u-v);if(H.L.length>54)H.L.shift()}bascules(E,a,b)}
 /* le résultat d'une année : celui de l'hôte. Une égalité parfaite va à celui qui gagne le plus d'épreuves */
 export function clot(E){const d=D(E),c=compte(E);d.sc=vide();const g=()=>Math.sign(c.m.reduce((s,v,i)=>s+Math.sign(v-c.l[i]),0))||1;let a=Math.round(somme(c.m)),b=Math.round(somme(c.l));if(a==b)g()>0?a++:b++;return{a,b,m:c.m.map(Math.round),l:c.l.map(Math.round)}}
@@ -80,7 +80,7 @@ susp(E){const d=D(E);if(d.av2)d.av2.s=E.t+182;else d.susp=E.t+182;O.dit(E,`${d.l
 suspok(E){const d=D(E);if(d.avL)d.avL.s=E.t+182;else d.suspL=E.t+182}};
 const amb=(E,k)=>{const d=D(E),z=EPR.find(z=>z.k==k),an=M.annee(E);d.amb=k;O.envoi(E,{k:"amb",a:k,an,w:d.aw||10});return`${z.t} : cette épreuve pèse plus lourd cette année, pour vous deux. ${d.lui} vient de l'apprendre.`};
 export const CARTE={
-duo_amb:{t:"Sur quoi misez-vous cette année ?",j:18,d:0,txt:E=>{const d=D(E),l=d.ambL?.an==M.annee(E)&&EPR.find(z=>z.k==d.ambL.a);return`Les six épreuves de base partagent mille points entre vous et ${d.lui}. Celle que vous choisissez en vaudra une ${d.aw>10?"cent cinquantaine":"centaine"} de plus, pour vous deux. Choisissez celle où vous pensez le battre.${l?` ${d.lui} a misé sur : ${l.t.toLowerCase()}.`:""}`},c:EPR.map(z=>({t:z.t,e:z.e+" "+z.con,f:E=>amb(E,z.k)}))},
+duo_amb:{t:"Sur quoi misez-vous cette année ?",j:18,d:0,txt:E=>{const d=D(E),l=d.ambL?.an==M.annee(E)&&EPR.find(z=>z.k==d.ambL.a);return`L'épreuve choisie rapportera une ${d.aw>10?"cent cinquantaine":"centaine"} de points de plus, à vous comme à ${d.lui}. Prenez celle où vous pensez gagner.${l?` ${d.lui} a misé sur : ${l.t.toLowerCase()}.`:""}`},c:EPR.map(z=>({t:z.t,e:z.e,f:E=>amb(E,z.k)}))},
 duo_avant:{t:"Hôpital de référence",j:18,d:0,txt:E=>`Vous avez gagné l'année. Le titre donne un avantage jusqu'au prochain classement. ${D(E).lui} recevra aussi de quoi répondre.`,c:Object.entries(AVANT).map(([k,z])=>({t:z.t,e:z.e,f:E=>{const d=D(E),an=M.annee(E);d.av2={k,an,s:d.susp||0};d.susp=0;O.envoi(E,{k:"avant",a:k,an});return`${z.t} : l'avantage est à vous jusqu'au 31 décembre. La plaque est déjà vissée.`}}))},
 duo_revanche:{t:"Votre revanche",j:18,d:0,txt:E=>`${D(E).lui} a gagné l'année, et le titre d'hôpital de référence. Vous choisissez comment répondre. Vos coups coûtent aussi 30 % de moins cette année.`,c:Object.values(REV).map(z=>({t:z.t,e:z.e,f:z.f}))},
 duo_regle:{t:"Un nouveau classement",j:30,d:0,txt:E=>{const d=D(E);return`Fini le score sur cent, où vous aviez tous les deux presque le maximum. Mille points se gagnent maintenant jour après jour, sur six épreuves toujours visibles. Dans chacune, l'hôpital qui fait mieux en prend la plus grande part. ${d.regA==M.annee(E)?"La règle s'applique dès maintenant. Les semaines déjà passées comptent selon l'état actuel des deux hôpitaux.":"La règle commence le 1er janvier. Cette année se termine avec l'ancienne."} Les voies s'y ajoutent, sans plafond. Les défis rapportent de l'influence, à dépenser en ville et auprès de l'ARS. Vos années déjà classées ne changent pas.`},c:[{t:"Compris",e:"",f:()=>"Le nouveau classement est ouvert dans l'écran de votre rival."}]}};

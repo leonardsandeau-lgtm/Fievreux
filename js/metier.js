@@ -107,7 +107,7 @@ usagers:{t:"Les représentants des usagers demandent un rendez-vous",j:21,d:1,tx
  {t:"Répondre par courrier",e:"",f:E=>{conf(E,"usa",-3);return"Quarante réponses identiques sont parties."}}]},
 vacataires:{t:"Les intérimaires connaissent mieux le service que les titulaires",j:21,d:1,txt:()=>"Trois d'entre eux viennent depuis un an. Ils accepteraient un contrat, sans la prime.",c:[
  {t:"Leur proposer un poste",e:"Trois recrues immédiates, au tarif normal.",f:E=>{E.volantS=(E.volantS||0)+3;conf(E,"soi",3);return"Deux ont signé dans la journée. Le troisième voulait relire le planning."}},
- {t:"Garder la souplesse de l'intérim",e:"",f:E=>{conf(E,"soi",-2);return"L'agence augmente ses tarifs en janvier."}}]},
+ {t:"Garder la souplesse de l'intérim",e:"",f:E=>{conf(E,"soi",-2);return"L'ARS augmente ses tarifs en janvier."}}]},
 /* les crises */
 machine:{t:"La machine s'est arrêtée",j:3,d:1,avant:E=>{const b=E.bats.find(z=>z.id==E.panB);if(b){b.hs=E.t+11;b.hsT="en panne"}},txt:E=>{const b=E.bats.find(z=>z.id==E.panB);return b?`${SERV[b.k].nom} : la moitié de l'équipement ne répond plus. La pièce est attendue dans onze jours.`:"Une machine est arrêtée."},c:[
  {t:"Payer la livraison en urgence",e:"85 000 €. Réparé en deux jours.",f:E=>{M.verse(E,-85);const b=E.bats.find(z=>z.id==E.panB);if(b)b.hs=E.t+2;return"Le technicien est arrivé par le dernier bateau."}},

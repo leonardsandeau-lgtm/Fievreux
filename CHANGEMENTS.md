@@ -638,3 +638,22 @@ Reste ouvert :
 - les deux hôpitaux peuvent devenir CHU ;
 - les cadres nommés ne sont pas faits ;
 - fluidité jamais mesurée sur un vrai Mac.
+
+## 83. Seconde lecture, avant la première partie jouée en version 11
+
+Une année à deux relue du premier au dernier jour (`LIRE=1 node essais/duel.mjs`), puis les années 2 à 4.
+
+Corrigé :
+- faille d'équilibre : chuchoter au marché sans arrêt gagnait 10 années sur 10. Chaque rumeur augmente maintenant de 25 points le risque d'être reconnu pendant trois mois, le risque est affiché, et une voix reconnue perd 10 points de soutien et arrête la rumeur. Mesuré ensuite : 3 années gagnées sur 16 ;
+- pas de mise à choisir la première année : la carte arrivait le deuxième jour, avant que les épreuves aient un sens. Elle est aussi plus courte ;
+- un seul mot par chose : « habitants » (et non « usagers ») dans les effets, « ARS » (et non « agence ») ;
+- les messages du classement distinguent l'épreuve et le total depuis janvier ;
+- les deux hôpitaux partagent une terre depuis la section 57 : les situations ne parlent plus de deux îles ;
+- accords au pluriel, contractions fautives.
+
+Mesuré sur des joueurs automatiques :
+- saboter dès que possible : 10 années gagnées sur 32 ; de temps en temps : 28 sur 48 ;
+- le gagnant d'une année gagne aussi la suivante 47 fois sur 72 ; écart médian de 7,8 % ; 9 années sur 96 se jouent à moins de 2 % ;
+- un joueur qui n'ouvre presque aucun service ne gagne presque jamais (1 année sur 24) ; un joueur moyen en gagne 4 sur 24.
+
+Sources relues : FHF, notes juridiques de novembre 2026 (restauration ; travaux et énergie), FHF, communiqué du 11 octobre 2024 (protoxyde d'azote), ministère de la Santé (feuille de route de la planification écologique), ARS Nouvelle-Aquitaine. L'élection du président du conseil de surveillance et le nombre de séances n'ont pas pu être relus sur une page accessible.

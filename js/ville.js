@@ -84,7 +84,7 @@ export const voitures=E=>LIGNES[niv(E)].pk;
 /* ---------- une décision sur les lignes */
 export const PRIXCO=250;
 export function ouvreLigne(E,s,j,vo){const n=suivante(E,s);if(!n)return null;const x={k:"ligne",s,n,j,vo,f:j+LIGNES[n].j};return inscrit(E,x)?x:null}
-export const manque=E=>{const n=suivante(E);if(travaux(E))return"";if(!n)return"";if(habitants(E)<seuil(E,n))return`${n>2?"Seule une métropole a un métro : il":"Il"} faut ${seuil(E,n).toLocaleString("fr")} habitants.`;if(E.conf.usa<50)return"Il faut une confiance des usagers de 50.";return M.peutPayer(E,LIGNES[n].c)?"":"La caisse ne le permet pas."};
+export const manque=E=>{const n=suivante(E);if(travaux(E))return"";if(!n)return"";if(habitants(E)<seuil(E,n))return`${n>2?"Seule une métropole a un métro : il":"Il"} faut ${seuil(E,n).toLocaleString("fr")} habitants.`;if(E.conf.usa<50)return"Il faut une confiance des habitants de 50.";return M.peutPayer(E,LIGNES[n].c)?"":"La caisse ne le permet pas."};
 export const lignesDe=E=>X(E,"ligne");
 /* seul, l'hôpital demande la ligne et paie sa part ; à deux, le conseil municipal choisit (mairie.js) */
 export function demande(E){const n=suivante(E);if(E.duo||!n||travaux(E)||manque(E))return null;M.investit(E,null,LIGNES[n].c,`Participation : ${LIGNES[n].u}`);ouvreLigne(E,0,jour(E));return`Le conseil municipal vote la ligne. ${LIGNES[n].t} arrivera dans ${Math.round(LIGNES[n].j/7)} semaines.`}

@@ -1,4 +1,4 @@
-/* Le maire, les élections municipales et le conseil de surveillance : là où la ville, la maison et l'agence se croisent. Chaque voix a une cause, toujours affichée.
+/* Le maire, les élections municipales et le conseil de surveillance : là où la ville, la maison et l'ARS se croisent. Chaque voix a une cause, toujours affichée.
    Droit : neuf ou quinze membres, un tiers d'élus, un tiers du personnel (commission médicale, soignants, syndicats), un tiers de personnalités qualifiées, dont deux usagers (CSP, L. 6143-5 et R. 6143-1 et s. ; page de l'ARS Hauts-de-France, page de la FHF) ;
    il se réunit au moins quatre fois par an, élit son président parmi les élus et les personnalités qualifiées, et délibère sur le compte financier et l'affectation des résultats.
    Dans le jeu : neuf sièges, une grande séance par an, un mandat de maire de deux ans. Candidats et votes inventés. */
@@ -44,7 +44,7 @@ export function conseil(E,x={}){const p=P.pol(E),g=k=>p.g[k].r-50,d=D(E),c=coule
  s(1,q||"",`${SYND[tete].t}, syndicat en tête`,q?["vos relations",g(q)*.6]:["la confiance des soignants",(E.conf.soi-55)*.5],["la tension sociale",(38-p.ten)*.45]);
  s(2,"","Une représentante des usagers",["la confiance des habitants",(E.conf.usa-58)*.6],pub&&["la salle",pub]);
  s(2,"","Un représentant des usagers",["l'attente et les départs sans soins",lim((22-at)*.5,-14,10)],["la confiance des habitants",(E.conf.usa-62)*.3],pub&&["la salle",pub]);
- s(2,"castaing","Une personnalité choisie par l'agence",["les comptes",lim(res*180,-16,14)],["la confiance de l'agence",(E.conf.tut-55)*.35],d?.vus&&["vos affaires",-5*Math.min(3,d.vus)]);
+ s(2,"castaing","Une personnalité choisie par l'ARS",["les comptes",lim(res*180,-16,14)],["la confiance de l'ARS",(E.conf.tut-55)*.35],d?.vus&&["vos affaires",-5*Math.min(3,d.vus)]);
  const pour=X.filter(z=>z.v>0).length,contre=X.filter(z=>z.v<0).length;return{L:X,pour,contre,ok:pour>contre}}
 const SEANCE=120,DEB=106;
 export const seance=E=>{const q=jour(E)%AN;return q<=SEANCE&&!(E.cseA==M.annee(E))?SEANCE-q:AN-q+SEANCE};
@@ -74,10 +74,10 @@ campagne:{t:"La campagne municipale",j:26,d:2,txt:E=>`Élection dans un mois. ${
  {t:E=>`Prêter le parvis à ${GENS_P()}`,e:"S'il gagne, votre relation avec le maire monte de 14. Sinon, elle baisse d'autant.",f:E=>{sout(E,-1);V.conf(E,"tut",-1);return"Il a serré toutes les mains, dont celle du mannequin de secourisme."}},
  {t:E=>`Prêter le parvis à ${VERT.n}`,e:"S'il gagne, votre relation avec le maire monte de 14. Sinon, elle baisse d'autant.",f:E=>{sout(E,1);V.conf(E,"tut",-1);return"Il est venu à vélo, avec un arbre sur le porte-bagages. L'arbre a voté."}},
  {t:"Rester réservé",e:"Confiance de l'ARS +2.",f:E=>{sout(E,0);V.conf(E,"tut",2);return"Les deux ont trouvé votre silence très éloquent, chacun pour soi."}}]},
-conseil:{t:"Votre compte passe devant le conseil",j:15,d:0,txt:E=>{const C=conseil(E),non=C.L.filter(z=>z.v<0);return`Neuf sièges : trois élus, trois représentants du personnel, deux usagers et une personnalité choisie par l'agence. Aujourd'hui, ${C.pour} pour et ${C.contre} contre.${non.length?` Contre : ${non.slice(0,3).map(z=>`${z.nom.split(",")[0]} (${z.c})`).join(", ")}.`:""}`},c:[
+conseil:{t:"Votre compte passe devant le conseil",j:15,d:0,txt:E=>{const C=conseil(E),non=C.L.filter(z=>z.v<0);return`Neuf sièges : trois élus, trois représentants du personnel, deux usagers et une personnalité choisie par l'ARS. Aujourd'hui, ${C.pour} pour et ${C.contre} contre.${non.length?` Contre : ${non.slice(0,3).map(z=>`${z.nom.split(",")[0]} (${z.c})`).join(", ")}.`:""}`},c:[
  {t:"Présenter les chiffres, tous",e:"Gratuit. Chacun vote selon ce qu'il a vu cette année.",f:E=>tient(E,{})},
  {t:"Appeler les deux élus la veille",e:E=>D(E)?"2 points d'influence. Les deux élus penchent vers vous.":"Une demi-journée de votre agenda. Les deux élus penchent vers vous.",si:E=>D(E)?D(E).bo>=2:P.pol(E).ag>=1,f:E=>{if(D(E))D(E).bo-=2;else P.pol(E).ag--;return tient(E,{app:1})}},
- {t:"Ouvrir la séance au public",e:E=>`Gratuit. La salle pousse les usagers et les élus : ${E.conf.usa>=60?"elle vous aime plutôt bien":E.conf.usa>=52?"difficile à prévoir":"elle est de mauvaise humeur"}.`,f:E=>tient(E,{pub:1})}]}};
+ {t:"Ouvrir la séance au public",e:E=>`Gratuit. La salle pousse les habitants et les élus : ${E.conf.usa>=60?"elle vous aime plutôt bien":E.conf.usa>=52?"difficile à prévoir":"elle est de mauvaise humeur"}.`,f:E=>tient(E,{pub:1})}]}};
 
 /* ---------- l'écran : les neuf sièges, chacun avec sa raison. Une couleur par vote */
 export function ecranConseil(E){const C=conseil(E,{sou:0}),n=seance(E),COL=["Les élus","Le personnel","Usagers et agence"];

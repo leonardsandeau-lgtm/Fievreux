@@ -13,7 +13,7 @@ export function juge(E,projet){const P=E.passe,d=P[0],a=P[4],s=P[5],B=E.bats.fil
  met("Les patients",`${pct(ail(a))} repartis ou transférés la dernière année, contre ${pct(ail(d))} la première.`,[
   part((.3-ail(a))/.28,16,`Trop de patients se sont fait soigner ailleurs : ${ln(a.partis)} partis sans être vus et ${ln(a.transf)} transférés la dernière année.`),
   part(ail(a)<.05?1:(ail(d)-ail(a))/.25,9,"La part de patients soignés ailleurs a peu baissé en cinq ans."),
-  part((a.conf.usa-25)/45,5,`La confiance des usagers est restée à ${Math.round(a.conf.usa)} sur 100.`)]);
+  part((a.conf.usa-25)/45,5,`La confiance des habitants est restée à ${Math.round(a.conf.usa)} sur 100.`)]);
  met("Les équipes",`Confiance des soignants à ${Math.round(a.conf.soi)}, contre ${Math.round(d.conf.soi)} la première année. ${nb(a.parS,"départ")} la dernière année.`,[
   part((a.conf.soi-30)/50,12,`La confiance des soignants est restée à ${Math.round(a.conf.soi)} sur 100.`),
   part((70-(a.fat??50))/30,3,"La fatigue des équipes est restée élevée."),

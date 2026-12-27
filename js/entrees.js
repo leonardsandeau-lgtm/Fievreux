@@ -4,9 +4,9 @@ import{N,ILE0,pont}from"./donnees.js";import*as M from"./moteur.js";import*as RS
 const P=M.T,ix=(x,z)=>z*N+x,nb=(n,m)=>`${n.toLocaleString("fr")} ${m}${n>1?"s":""}`;
 export const PRIX=180,DUR=42,CH=18,PART=.65,METRO=.35;
 export const KIND={
-pub:{t:"Embarcadère des visiteurs",q:"Les familles",c:RS.TYPES.pub.c,b:"Visiteurs",x:"Deux visiteurs sur trois arrivent par ici. Confiance des usagers +2.",m:[["usa",2]]},
+pub:{t:"Embarcadère des visiteurs",q:"Les familles",c:RS.TYPES.pub.c,b:"Visiteurs",x:"Deux visiteurs sur trois arrivent par ici. Confiance des habitants +2.",m:[["usa",2]]},
 soi:{t:"Embarcadère du personnel",q:"Les équipes",c:RS.TYPES.soi.c,b:"Personnel",x:"Deux agents sur trois arrivent par ici. Fatigue −1.",m:[["fat",-1]]},
-con:{t:"Embarcadère des consultations",q:"Les patients attendus et les sortants",c:RS.TYPES.pat.c,b:"Consultations",x:"Les patients qui ont rendez-vous arrivent par ici, et tous ceux qui rentrent chez eux repartent par ici. Les arrivées aux urgences gardent le pont. Confiance des usagers +1.",m:[["usa",1]]}};
+con:{t:"Embarcadère des consultations",q:"Les patients attendus et les sortants",c:RS.TYPES.pat.c,b:"Consultations",x:"Les patients qui ont rendez-vous arrivent par ici, et tous ceux qui rentrent chez eux repartent par ici. Les arrivées aux urgences gardent le pont. Confiance des habitants +1.",m:[["usa",1]]}};
 export const liste=E=>E.acc?.en||[];
 export const une=(E,k)=>liste(E).find(p=>p.k==k)||null;
 /* en service : ouvert, et relié au reste de l'hôpital */
