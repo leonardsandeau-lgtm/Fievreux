@@ -28,7 +28,7 @@ export function commence(E,k,o={}){const F=FAM[k];if(!F||E.cs||E.inc)return 0;co
  const n=Math.min(S.length,F.m=="enq"?Math.min(5,3+e):F.m=="aff"?3+Math.min(2,e):4+e);
  if(F.m=="part")S=S.sort((a,b)=>(b.q??b.p)-(a.q??a.p)||R0("s"+a.n)-R0("s"+b.n)).slice(0,n);else if(F.m=="aff")S=S.slice(0,n);else if(F.m=="front"){const g=S.slice(0,F.orR?0:F.or.length),r=S.slice(g.length).sort((a,b)=>b.p-a.p);S=[...g,...r].slice(0,Math.max(n,g.length+2))}else S=S.map(s=>[R0("s"+s.n),s]).sort((a,b)=>a[0]-b[0]).map(z=>z[1]).slice(0,n);
  c.S=S.map(s=>({b:s.b||0,p0:s.q??(Array.isArray(s.p)?1:s.p||1),...(Array.isArray(s.p)?{p:s.p}:{}),n:s.n,v:F.m=="part"?14+R0("v"+s.n)*22:F.m=="aff"?6:F.m=="front"?3:0,x:0,u:0,tr:[],r:s.r,ec:s.ec,ok:s.ok,ac:s.act,vu:0}));
- c.U=2+Math.min(3,e)+(Q.exoFait(E,F.ex)?1:0)+(h.eq>E.t?1:0)+(E.csP?.pr==2?1:0);
+ c.U=2+Math.min(3,e)+(Q.exoFait(E,F.ex)?1:0)+(h.eq>E.t?1:0)+((E.gp?.fait.g_entr??0)>=38?1:0)+(E.csP?.pr==2?1:0);
  c.D=lim((.95+.08*e+.05*(Math.min(6,M.annee(E))-1)+serie(h)*.05)*(1-prepare(E,F))*(E.csP?.pr==1?.85:1)*(F.aide?.(E)??1),.55,1.6);
  c.dur=F.m=="enq"?78:F.m=="cher"?66:F.m=="aff"?48:60+e*6;
  if(F.m=="enq"){const avant=h.L.filter(z=>z.k==k).map(z=>z.ca);let i=Math.floor(R0("ca")*c.S.length);if(avant.includes(c.S[i].n))i=(i+1)%c.S.length;c.ca=i;c.in=c.S.map((s,i)=>i).filter(i=>i!=c.ca).sort((a,b)=>R0("i"+a)-R0("i"+b))}

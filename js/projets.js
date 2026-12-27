@@ -2,7 +2,7 @@
    Ce fichier dessine ; les règles sont dans rapport.js. La taille de la ville au moment du choix (g, de 0 à 3) décide de l'architecture.
    Repère : le centre en 0, l'entrée vers +z, la rue vers +x. Un étage mesure 1 */
 import*as T from"./trois.js";import{rep,R,B,J,V,V2,BL,FE,OR,CI,MA,RO,PEAU,CHE,MOIS,Lot}from"./formes.js";import{pignon,sheds}from"./decor.js";
-import{COURONNES,NIVC}from"./couronnes.js";import{Ilot,corps,frustum}from"./cite.js";import{matiere,mBrique,mPanneau,plaque}from"./detail.js";
+import{COURONNES,NIVC}from"./couronnes.js";import{DOMAINES,NIVD,HTD}from"./domaines.js";import{Ilot,corps,frustum}from"./cite.js";import{matiere,mBrique,mPanneau,plaque}from"./detail.js";
 const hach=(x,z,s=1)=>{const v=Math.sin(x*127.1+z*311.7+s*74.7)*43758.5453;return v-Math.floor(v)};
 const G="#8d8b85",BOIS="#c98d63",BOIS2="#a8703f",VT="#7fb0cf",VTF="#4d7ba3",CLA="#f5dc9a",ZINC="#8c979f",ALU="#dfe3e6",TUI="#b5532f";
 const mToit=matiere(new T.MeshLambertMaterial({vertexColors:true}),"toit");
@@ -106,8 +106,8 @@ univ(q,g,c){sol(q,"#ddd5c4");const n=g>2?3:2,mu="#efe3c9",x=-.75,z=-1.75,l=4.4,p
  q.dehors(l=>q.perso(l,-1.95,1.65,0,3,{assis:1}).perso(l,-1.55,1.65,0,8,{assis:1,b:OR}).perso(l,-2.35,2.55,.8,5,{assis:1,b:CI}).perso(l,-1.9,2.7,-1,2,{assis:1}));q.marche([[-.75,3.05],[-.75,.75]],4,.5,{sac:1}).marche([[-.4,3.05],[-.5,2],[-.6,.75]],7,.44,{sac:1}).marche([[-1,3],[-.95,.8]],1,.38,{b:"#8f1f19",vx:1}).marche([[.8,3.05],[.72,1.6],[.75,.4]],9,.5,{sac:1})}};
 
 /* ---------- le chantier, en trois temps : la fouille, la structure, l'échafaudage. e : avancement de 0 à 1 */
-Object.assign(DESSIN,COURONNES({sol,bandeaux,hach}));
-const NIV={...NIVC,msp:[2,2,2,4],resi:[2,3,4,6],chu:[3,4,6,8],jourc:[1,1,2,3],univ:[2,2,2,3]};
+Object.assign(DESSIN,COURONNES({sol,bandeaux,hach}),DOMAINES({sol,bandeaux,hach}));
+const NIV={...NIVC,...NIVD,msp:[2,2,2,4],resi:[2,3,4,6],chu:[3,4,6,8],jourc:[1,1,2,3],univ:[2,2,2,3]};
 function chantier(q,k,g,c,e){const n=NIV[k][g],T0="#a58365";q.bo(6.3,.05,6.3,"#b99a72",0,0,0);/* la palissade, avec son panneau */for(const s of[-1,1])rep(6,i=>{const a=-2.62+i*1.05;q.bo(1,.62,.05,i%2?BL:c,a,.05,s*3.08);if(!(s>0&&i==4))q.bo(.05,.62,1,i%2?BL:c,s*3.08,.05,a)});rep(4,i=>q.bo(.05,.03,.5,"#8a6a45",2.6+(i%2)*.4,.052,1.4+(i>>1)*.5));q.bo(.09,1.9,.09,G,-2.6,.05,2.8).bo(.09,1.9,.09,G,-1,.05,2.8).bo(1.95,1.05,.06,BL,-1.8,.95,2.84).bo(1.95,.36,.07,c,-1.8,1.64,2.845);rep(3,i=>q.bo(1.5-i*.35,.07,.03,G,-1.95+i*-.02,1.42-i*.15,2.88));
  if(e<.3){q.bo(4.7,.02,3.3,"#7a5a3a",-.45,.052,-1.2);for(const s of[-1,1])q.bo(4.9,.24,.18,T0,-.45,.05,-1.2+s*1.75).bo(.18,.24,3.5,T0,-.45+s*2.4,.05,-1.2);rep(10,i=>q.bo(.3,.14,.3,"#c9c7bf",-2.4+(i%5)*.95,.06,-2.1+(i/5|0)*1.7).bo(.04,.42,.04,OR,-2.4+(i%5)*.95,.1,-2.1+(i/5|0)*1.7));q.cy(.85,.65,T0,-2.1,.05,1.45,.1,9).cy(.6,.45,"#94724f",-1.2,.05,1.75,.08,8);
   /* la pelle mécanique, son bras bouge */q.bo(.75,.2,1.05,FE,1.25,.05,1.35).bo(.95,.16,.9,G,1.25,.1,1.35);const l=new Lot;l.bo(.85,.42,.95,J,0,0,-.05).bo(.4,.45,.42,"#33506e",-.18,.42,.12).bo(.42,.05,.44,J,-.18,.87,.12).geo(new T.BoxGeometry(.14,.14,1.25),J,.18,.62,.85,0,-.5).geo(new T.BoxGeometry(.11,.95,.11),J,.18,.52,1.5,0,.35).bo(.36,.24,.26,FE,.18,-.08,1.55);q.mob.push({l,f:(g,t)=>{g.position.set(1.25,.28,1.35);g.rotation.y=-2.2+Math.sin(t*.5)*.9}})}
@@ -152,7 +152,7 @@ export const fanion=(q,x,c,i)=>{pied(q,x,0,1.7);toile(q,x+.04,1.22,0,.85,.46,c,i
 export const anime=(M,t,n)=>{for(const m of M){m.f(m.o,t);if(m.j)m.o.visible=n<.55&&(m.j<2||m.o.visible)}};
 
 /* ---------- le portrait d'un projet, pour les fiches : le même dessin que sur la carte, dans un petit rendu à part */
-const HT={msp:[3,3,3,5],resi:[3.4,3.5,4.6,6.6],chu:[4.6,5.6,7.6,9.6],jourc:[2.6,2.6,3.7,4.9],univ:[5,5,5,6]},VUES=new Map;let RD=null;
+const HT={...HTD,msp:[3,3,3,5],resi:[3.4,3.5,4.6,6.6],chu:[4.6,5.6,7.6,9.6],jourc:[2.6,2.6,3.7,4.9],univ:[5,5,5,6]},VUES=new Map;let RD=null;
 export function portrait(p,c,v){const k=[p.k,v.g,v.m,p.ok?9:Math.floor(v.e*8)].join();if(VUES.has(k))return VUES.get(k);let u="";try{const L=640,H=360;if(!RD){const W=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});W.setSize(L,H,false);W.shadowMap.enabled=true;W.shadowMap.type=T.PCFShadowMap;const S=new T.Scene,s=new T.DirectionalLight("#fff4de",2.05);s.position.set(12,14,4);s.castShadow=true;s.shadow.mapSize.set(1024,1024);Object.assign(s.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:45});s.shadow.normalBias=.04;S.add(s,s.target,new T.HemisphereLight("#ffffff","#a9b7c9",1.55));RD={W,S,C:new T.OrthographicCamera(-1,1,1,-1,.1,120)}}
  const{W,S,C}=RD,z=MOIS[v.m];S.background=new T.Color(z.ci);const g=new T.Group,q=new Lot;let h=7,cy=1.6;q.bo(70,.1,70,p.k=="mer"?z.me:z.so,0,-.12,0).fin(g,0);
  const V0=p.k=="mer"?{...v,x0:-9,x1:9,z:3.5,larg:6,pt:[]}:v;anime(projet(g,p.k=="mer"?{...p,ok:0}:p,c,p.k=="mer"?{...V0,e:.6}:V0,()=>Object.assign(new T.Group,{userData:{t:new T.Group}})),9,0);if(p.k=="mer"){h=13;cy=0}else{const b=HT[p.k][v.g];h=Math.max(6.9,b*.82+4.7);cy=b*.44-.35}
