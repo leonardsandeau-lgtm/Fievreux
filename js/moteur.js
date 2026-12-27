@@ -43,7 +43,9 @@ function poseLibre(E,k,x,z){const D=SERV[k],b={id:E.nid++,cy:E.cyF||1,st:E.fac=(
 /* ---------- le terrain */
 export const dansIle=(E,x,z)=>x>=E.ile.x0&&x<=E.ile.x1&&z>=E.ile.z0&&z<=E.ile.z1&&!(E.mid&&z<ILE0.z0&&x>ILE0.x1&&x<=ILE0.x1+12);
 export const caseA=(E,x,z)=>dansIle(E,x,z)?E.g[ix(x,z)]:null;
-export function peutPoser(E,k,x,z){const t=SERV[k].t;for(let j=0;j<t;j++)for(let i=0;i<t;i++)if(caseA(E,x+i,z+j)!==0)return false;return true}
+export function peutPoser(E,k,x,z){const t=SERV[k].t;for(let j=0;j<t;j++)for(let i=0;i<t;i++)if(caseA(E,x+i,z+j)!==0)return false;return!scelle(E,x,z,t)}
+/* une zone sous scellés, après une condamnation : js/coulisses.js */
+export const scelle=(E,x,z,t=1)=>!!E.mq?.some(m=>m.k=="scelle"&&m.f>E.t&&x<m.x+m.n&&x+t>m.x&&z<m.z+m.n&&z+t>m.z);
 const voisins=(E,b)=>{const t=SERV[b.k].t,L=[];for(let i=0;i<t;i++)for(const[x,z]of[[b.x+i,b.z-1],[b.x+i,b.z+t],[b.x-1,b.z+i],[b.x+t,b.z+i]])if(caseA(E,x,z)===1)L.push(ix(x,z));return L};
 /* les distances à pied : une carte par destination, refaite quand le plan change */
 function carte(E){const G=E.carte={d:{},sortie:null},R=E.vr||{};const vague=S=>{const d=new Int16Array(N*N).fill(-1),B=[[...S]];for(const c of S)d[c]=0;for(let h=0;h<B.length;h++)for(const c of B[h]||[]){if(d[c]!=h)continue;const x=c%N,z=c/N|0;for(const[a,b]of[[x+1,z],[x-1,z],[x,z+1],[x,z-1]])if(caseA(E,a,b)===1){const n=ix(a,b),w=h+(R[n]&&R[n]!="pat"?7:1);if(d[n]<0||w<d[n]){d[n]=w;(B[w]??=[]).push(n)}}}return d};

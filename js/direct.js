@@ -6,10 +6,10 @@ let O=null;export const relie=o=>O=o;
 
 /* ---------- l'agent : un coup secret part de chez l'un et marche jusque chez l'autre, qui peut l'attraper d'un clic */
 export const TRAJET=24,CACHE=3.6;
-export function envoie(E,x){const d=D(E);d.agN=(d.agN||0)+1;d.ag={...x,i:d.agN,r:0,b:0,n:3,t:E.t};O.envoi(E,{k:"ag",i:d.agN})}
+export function envoie(E,x){const d=D(E);d.agN=(d.agN||0)+1;d.ag={...x,i:d.agN,r:0,b:0,n:3,t:E.t};O.envoi(E,{k:"ag",i:d.agN,rt:x.rt||"c"})}
 export const cache=E=>{const a=D(E).ag;if(!a||a.b>0||!a.n||a.r>TRAJET-1)return 0;a.b=CACHE;a.n--;O.envoi(E,{k:"agb",i:a.i,r:a.r});return 1};
 /* attrapé : le coup ne porte pas, et la preuve est faite */
-export const attrape=E=>{const a=D(E)?.agL;if(!a||a.pris||a.b>0||a.r>TRAJET)return 0;a.pris=1;a.r1=a.r;O.envoi(E,{k:"agp",i:a.i});return 1};
+export const attrape=E=>{const a=D(E)?.agL;if(!a||a.pris||a.b>0||a.r>TRAJET)return 0;a.pris=1;a.r1=a.r;if(a.faux){V.conf(E,"usa",-1);O.note(E,"Vous avez arrêté un figurant.");return 2}O.envoi(E,{k:"agp",i:a.i});return 1};
 const arrive=(E,ar)=>{const a=D(E).ag;D(E).ag=null;O.porte(E,a,ar)};
 
 /* ---------- la vente à la criée : l'hôte tient le marteau */
@@ -41,7 +41,7 @@ export function jette(E,k){if(!JETS[k]||!pret(2.5))return 0;O.envoi(E,{k:"jet",j
 export function ecritCiel(E,t){t=net(t);if(!t||!pret(12))return 0;O.envoi(E,{k:"ciel",x:t});vol.push({de:"m",k:"ciel",x:t});O.note(E,`Votre avion : « ${t} »`);return 1}
 
 /* ---------- à chaque image, en vraies secondes */
-export function tic(E,dt,libre){const d=D(E);if(!d)return;
+export function tic(E,dt,libre){const d=D(E);if(!d)return;O.figurant?.(E,libre);
  const a=d.ag,b=d.agL,v=d.en;
  if(a){if(a.b>0)a.b-=dt;else a.r+=dt;if(a.r>TRAJET+1.4)arrive(E,0)}
  if(b){if(b.pris){b.r1+=dt;if(b.r1>b.r+2.6)d.agL=null}else{if(b.b>0)b.b-=dt;else b.r+=dt;if(b.r>TRAJET+.2)d.agL=null}}
@@ -51,7 +51,7 @@ export function tic(E,dt,libre){const d=D(E);if(!d)return;
 export function passe(E){const a=D(E)?.ag;if(a&&a.r<1&&E.t-a.t>6)arrive(E,0)}
 
 export const RECU={
-ag(E,m){D(E).agL={i:m.i,r:0,b:0}},
+ag(E,m){D(E).agL={i:m.i,r:0,b:0,rt:"ncs".includes(m.rt)?m.rt:"c"}},
 agb(E,m){const b=D(E).agL;if(b&&b.i==m.i&&!b.pris){b.b=CACHE;b.r=+m.r||b.r}},
 agp(E,m){const a=D(E).ag;if(a&&a.i==m.i){E.ev.push(["duo","coup"]);arrive(E,1)}},
 en(E,m){const d=D(E);if(d.hote||!LOTS[m.l])return;const n=d.en?.i!=m.i;d.en={i:m.i,l:m.l,p:+m.p,q:m.q,s:+m.s};if(n)E.ev.push(["crie"])},

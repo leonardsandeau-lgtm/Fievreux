@@ -1,5 +1,5 @@
 /* Ce qui se joue en direct sur la carte : l'étiquette d'une curiosité, l'agent, la vente à la criée, les envois d'un toit à l'autre. */
-import*as CZ from"./curieux.js";import*as DI from"./direct.js";import*as MJ from"./minijeux.js";
+import*as CZ from"./curieux.js";import*as DI from"./direct.js";import*as MJ from"./minijeux.js";import*as CO from"./coulisses.js";
 const h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),lim=(x,a,b)=>Math.max(a,Math.min(b,x)),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`;
 export function vif(o){const $=i=>document.getElementById(i),fais=(c,t="button")=>{const b=document.createElement(t);b.className=c;b.hidden=true;return b};
  const cz=fais("sam cz"),ag=fais("sam agt"),cr=fais("crie","div"),en=fais("envoi","div");cr.setAttribute("aria-live","polite");let ouv=0,rose=0;
@@ -16,7 +16,7 @@ export function vif(o){const $=i=>document.getElementById(i),fais=(c,t="button")
  const barre=f=>{const i=cr.querySelector("i");if(i)i.style.width=`${(100*lim(f,0,1)).toFixed(0)}%`};
  return{ouvre,ouvert:()=>ouv,
   /* un clic près de l'agent d'en face l'arrête, sauf s'il est un buisson */
-  touche(e){const E=o.E(),a=E.duo?.agL,w=o.w();if(!w.biz)return 0;if(a&&!a.pris&&w.biz.cherche("agL",e.clientX,e.clientY)<46){if(a.b>0){o.dit("C'est un buisson. Rien à signaler.");return 1}if(DI.attrape(E)){o.son("etape");o.dit("Attrapé. Il avait votre adresse dans la poche.")}return 1}
+  touche(e){const E=o.E(),a=E.duo?.agL,w=o.w();if(!w.biz)return 0;if(a&&!a.pris&&w.biz.cherche("agL",e.clientX,e.clientY)<46){if(a.b>0){o.dit("C'est un buisson. Rien à signaler.");return 1}const r=DI.attrape(E);if(r){o.son(r==2?"refus":"etape");o.dit(r==2?`Fausse alerte. ${CO.EXCUSE[-a.i%4]} Confiance des habitants −1.`:"Attrapé. Il avait votre adresse dans la poche.")}return 1}
    if(CZ.encours(E)&&!cz.hidden){const p=w.biz.pos();if(p){const[x,y]=w.ecran(p[0],p[1]*.6,p[2]);if(Math.hypot(x-e.clientX,y-e.clientY)<60){cz.onclick();return 1}}}return 0},
   image(){const E=o.E(),w=o.w(),d=E.duo,vu=o.vu();for(const b of[cz,ag])if(!b.parentNode)$("etiq").append(b);for(const b of[cr,en])if(!b.parentNode)document.body.append(b);
    const a=CZ.encours(E),p=vu&&a&&!a.fin&&a.r>.7&&w.biz?.pos();cz.hidden=!p;if(p){pose(cz,[p[0],p[1]+.4,p[2]],38);const n=E.cz.n[a.k];cz.disabled=a.m!=null;mets(cz,`<strong>${CZ.CUR[a.k].t}</strong>${a.m!=null?"Vous y allez":d?"Le premier arrivé décide":"Aller voir"}`)}
