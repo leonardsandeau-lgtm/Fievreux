@@ -50,3 +50,5 @@ export function pouce(o){if(!TEL)return{image(){},ferme(){},onglet:()=>""};const
  return{image,ferme:()=>{if(tab)met("")},onglet:()=>tab}}
 /* le téléphone peut refuser de garder la partie : mieux vaut le dire que de la perdre */
 export const garde=()=>{try{localStorage.setItem("hopital-essai","1");const v=localStorage.getItem("hopital-essai")=="1";localStorage.removeItem("hopital-essai");return v}catch{return false}};
+/* la page à poser sur l'écran d'accueil (outils/iphone.mjs), encore ouverte dans Safari */
+export const aPoser=()=>!!document.querySelector('link[rel="manifest"]')&&!navigator.standalone&&!matchMedia("(display-mode: standalone)").matches;

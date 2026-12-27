@@ -28,6 +28,8 @@ Pour travailler sur le code, servir le dossier, par exemple avec `npx http-serve
 ## Le lien à partager
 Adresse : https://leonardsandeau-lgtm.github.io/fievreux/ (GitHub Pages, branche par défaut, dossier `docs/`). Rien d'autre que `docs/` n'y est servi. À chaque version livrée : `node outils/lien.mjs "Jouer ensemble N.command" N`, puis valider et pousser `docs/`. La page se met à jour en quelques minutes, et les joueurs l'obtiennent en rechargeant. Les parties restent dans le navigateur de chacun, rangées par adresse : ne changer ni l'adresse, ni les noms des sauvegardes. Ne pas modifier `docs/index.html` à la main.
 
+Page iPhone, à poser sur l'écran d'accueil : https://leonardsandeau-lgtm.github.io/fievreux/iphone/. À chaque version : `node outils/paquet.mjs hopital.html`, puis `node outils/iphone.mjs hopital.html`, puis `node essais/ecran-accueil.cjs`, puis pousser `docs/iphone/` sur la branche par défaut.
+
 ## Vérifier
 - `node essais/equilibre.mjs toutes 5` : six stratégies jouées automatiquement sur cinq ans.
 - `node essais/parcours.cjs` : les grands moments, dans Chromium (demande Playwright).

@@ -94,3 +94,4 @@ body.tel .sayn{left:0;right:0;width:100%;min-width:0;transform:none;bottom:var(-
 body.tel #scene.acc .in>p:nth-of-type(3),body.tel #scene.acc .in>p:nth-of-type(4){display:none}
 body.tel .large{overflow-x:auto;-webkit-overflow-scrolling:touch}body.tel .large svg{width:620px;max-width:none}
 body.tel .dt{margin:-14px -14px 12px}body.tel .dt>div{padding:12px 14px;min-width:0}body.tel .dt h2{font-size:17px}body.tel .dt b{font-size:44px}
+body.tel #colle{width:100%;font:16px/1.4 inherit;padding:10px;border:0;border-radius:0}

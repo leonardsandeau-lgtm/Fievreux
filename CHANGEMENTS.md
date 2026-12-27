@@ -718,3 +718,10 @@ Demande de Léonard (« TOUS ») : courte durée (UHCD), psychiatrie, pédiatrie
 - Menu : images par seconde affichées, pour mesurer la fluidité sur un vrai téléphone.
 - Mode à deux : non adapté, hors de cet essai.
 - Essais : `essais/iphone.cjs` (Safari, simulateur d'iPhone sur un Mac de GitHub).
+
+## 91. Une icône sur l'écran d'accueil de l'iPhone
+- 27/12/2026, Léonard : l'essai marche sur son iPhone Air, 58 images par seconde. Il veut ouvrir le jeu depuis l'écran d'accueil.
+- `docs/iphone/` : le jeu, son icône, le plein écran, et une copie gardée par le téléphone pour jouer sans connexion. Une nouvelle version s'installe seule à l'ouverture suivante.
+- `docs/index.html` et `docs/version.json` ne changent pas : ni le lien des ordinateurs, ni l'application Mac et Windows ne sont touchés.
+- iOS sépare les parties de l'icône de celles de Safari et de Claude. Menu, « Enregistrer, ouvrir » : « Copier la partie », puis « Coller une partie » dans l'autre.
+- Essai : `essais/ecran-accueil.cjs`.
