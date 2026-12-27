@@ -70,7 +70,7 @@ export function passe(E){const j=Math.floor(E.t),s=VI.site(E),f=E.dm??={};
  /* une crise bien ou mal tenue se raconte en ville */
  for(const c of E.csH?.L||[])if(c.t>(f.cs??j-1)){f.cs=c.t;if(c.g>1)inscris(E,"crise",-.008*c.g,"Une crise mal tenue à l'hôpital")}
  /* chaque trimestre, les familles comparent */
- const q=Math.floor(j/91);if(f.q==null){f.q=q;f.p=perdus(E)}else if(q>f.q){const dem=M.demandeAn(E)*91,ref=lim((perdus(E)-f.p)/dem/.15),a=k=>E.bats.some(b=>b.k==k&&b.ok&&!b.som&&b.ouv!==0)?1:0,u=(E.conf.usa-55)/45,v=j<200?0:lim(.007*u+.0015*(a("mat")+a("rea")+a("chir"))-.013*ref,-.018,.012);f.q=q;f.p=perdus(E);
+ const q=Math.floor(j/91);if(f.q==null){f.q=q;f.p=perdus(E)}else if(q>f.q){const dem=M.demandeAn(E)*91,ref=lim((perdus(E)-f.p)/dem/.15),a=k=>E.bats.some(b=>b.k==k&&b.ok&&!b.som&&b.ouv!==0)?1:0,u=(E.conf.usa-55)/45,v=j<200?0:lim(.007*u+.0015*(a("mat")+a("rea")+a("chir")+a("ped"))-.013*ref,-.018,.012);f.q=q;f.p=perdus(E);
   if(Math.abs(v)>.002)inscris(E,"soin",v,v>0?"L'hôpital donne envie de s'installer":ref>.5?"Trop de malades doivent se soigner ailleurs":"L'hôpital inquiète les habitants");
   f.s=(f.s||0)+v;if(q%4==0){if(f.s<-.02)E.ev.push(["dit",`Des familles quittent la ville et citent l'hôpital parmi les raisons : ${gens(E,f.s*poids(E))} habitants de moins en un an.`]);else if(f.s>.025)E.ev.push(["dit",`${gens(E,f.s*poids(E))} personnes se sont installées en ville cette année en citant l'hôpital parmi les raisons.`]);f.s=0}}}
 

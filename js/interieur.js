@@ -2,7 +2,7 @@
 import*as T from"./trois.js";
 import{R,B,J,V,V2,BL,FE,VI,OR,RO,CI,CR,MA,rep,Lot,vide,groupe}from"./formes.js";
 import{T as P,places,baties,convertis}from"./moteur.js";import{SERV}from"./donnees.js";import{allure}from"./decor.js";
-const BOIS="#c98d63",GRI="#9c9b95",SOLS={urg:"#f0d9d4",med:"#d9e3f0",ger:"#f3e4bd",chir:"#cfe3d8",bloc:"#cde8df",ima:"#d8e6f0",lab:"#ecd6e6",smr:"#f2dcc9",hdj:"#dbe8f2",mat:"#f6dde6",rea:"#ddd5ea",dia:"#f0d6d3",dim:"#e2dfd6",rh:"#f3e2b4",ifsi:"#d5deee",log:"#d9d6cc"};
+const BOIS="#c98d63",GRI="#9c9b95",SOLS={urg:"#f0d9d4",med:"#d9e3f0",ger:"#f3e4bd",chir:"#cfe3d8",bloc:"#cde8df",ima:"#d8e6f0",lab:"#ecd6e6",smr:"#f2dcc9",hdj:"#dbe8f2",mat:"#f6dde6",rea:"#ddd5ea",dia:"#f0d6d3",uhcd:"#f0ddd4",psy:"#dcdff0",ped:"#cfe9ec",pal:"#e3e8d2",dim:"#e2dfd6",rh:"#f3e2b4",ifsi:"#d5deee",log:"#d9d6cc"};
 export const etagesDe=(b,et)=>et;
 /* les places d'un étage : même partage que les fenêtres de la façade */
 export const parEtage=(b,et)=>Math.max(1,Math.ceil(baties(b)/et));
@@ -22,6 +22,13 @@ export function interieur(S,{pousse,qui,M4,mat}){const g=groupe(0,0,0,S);g.visib
   if(k=="dia"||k=="hdj"){q.bo(.55,.36,.8,ferme?GRI:c,x,.1,z).bo(.55,.62,.16,ferme?GRI:c,x,.36,Z(.42)).bo(.1,.2,.8,FE,x-.32,.36,z).bo(.1,.2,.8,FE,x+.32,.36,z);if(k=="dia")q.bo(.32,1.05,.32,"#eceae3",x+.02+.44*(n%2?-1:1)*.9,0,Z(.55)).bo(.24,.2,.04,nu?"#3b4252":V2,x+.4*(n%2?-1:1),.76,Z(.37));else q.cy(.025,1.35,GRI,x+.4,0,Z(.4),.025,5).bo(.16,.24,.06,CI,x+.4,1.2,Z(.4));return}
   /* un lit */
   q.bo(.56,.16,1.24,GRI,x,.18,z).bo(.54,.13,1.2,drap,x,.34,z).bo(.6,.5,.06,ferme?GRI:BOIS,x,.2,Z(.62)).bo(.5,.26,.05,ferme?GRI:BOIS,x,.2,Z(-.62));if(etat=="l"||etat=="e")q.bo(.4,.09,.24,"#e9f2f8",x,.47,Z(.42)).bo(.56,.05,.62,etat=="e"?"#d8b36a":c,x,.47,Z(-.22));if(ferme){q.bo(.5,.16,.9,"#77756e",x,.47,z);return}
+  /* pédiatrie : des barrières basses, un jouet, le lit du parent à côté */
+  if(k=="ped"){for(const a of[-.29,.29])q.bo(.03,.16,.9,[J,CI,RO,V2][n%4],x+a,.4,Z(-.05));q.bo(.3,.2,.85,[CI,RO,J][n%3],x+l*.36,.04,Z(-.1)).bo(.26,.07,.2,BL,x+l*.36,.24,Z(.2));if(n%2)q.bl(.13,[R,J,B][n%3],x-.42,.16,Z(-.55),8);else q.bo(.16,.16,.16,[V2,OR,RO][n%3],x-.42,.03,Z(-.5),n)}
+  /* psychiatrie : une chambre simple, un fauteuil, un livre. Rien au mur */
+  if(k=="psy")q.bo(.34,.26,.34,c,x+l*.36,.04,Z(-.4)).bo(.34,.34,.09,c,x+l*.36,.2,Z(-.24)).bo(.18,.04,.13,[J,R,V2][n%3],x-.4,.45,Z(.5));
+  /* soins palliatifs : une lampe, une plante, de la place pour deux proches */
+  if(k=="pal"){q.bo(.36,.26,.95,"#8a9a68",x+l*.35,.04,Z(-.25)).bo(.1,.36,.95,"#6f8050",x+l*.35+.17,.12,Z(-.25)).cy(.02,.55,FE,x-.42,.4,Z(.5),.02,5).cy(.14,.16,"#fff1c4",x-.42,.92,Z(.5),.09,10);if(n%2==0)q.cy(.09,.2,MA,x-.42,.03,Z(-.5),.09,8).bl(.17,V,x-.42,.36,Z(-.5),7)}
+  if(k=="uhcd")q.bo(.3,.24,.05,"#0a1536",x+.42,1.05,Z(.52)).bo(.2,.04,.06,nu?GRI:V2,x+.42,1.13,Z(.48)).cy(.025,1.05,GRI,x+.42,0,Z(.52),.025,5);
   if(k=="rea")q.bo(.3,1.25,.26,"#dfe7ea",x+.42,0,Z(.5)).bo(.34,.26,.05,"#0a1536",x+.42,1.25,Z(.45)).bo(.24,.05,.06,nu?GRI:V2,x+.42,1.35,Z(.41)).cy(.025,1.5,GRI,x-.42,0,Z(.5),.025,5).bo(.12,.2,.08,CI,x-.42,1.3,Z(.5)).bo(.12,.2,.08,RO,x-.42,1.02,Z(.5));
   else if(k=="mat")q.bo(.3,.3,.42,"#cfe6f2",x+.44,.36,Z(-.1)).bo(.26,.08,.36,n%2?RO:CI,x+.44,.56,Z(-.1)).bo(.05,.36,.05,GRI,x+.44,0,Z(-.1));
   else if(k=="chir"||k=="med"||k=="urg")q.cy(.025,1.3,GRI,x+.38,0,Z(.45),.025,5).bo(.14,.22,.06,CI,x+.38,1.12,Z(.45));

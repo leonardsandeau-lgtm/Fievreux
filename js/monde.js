@@ -14,7 +14,7 @@ const GT=.78,GAPA=3.1,LAL=.42;
 const droite=(c0,c,m)=>{const dx=Math.sign(c%N-c0%N),dz=Math.sign((c/N|0)-(c0/N|0));return[(c%N+.5)*P-dz*m,((c/N|0)+.5)*P+dx*m]};
 /* une ambulance garde sa droite dans les virages aussi */
 const virage=(c0,c,c1)=>{const a=droite(c0,c,LAL);if(c1==null||c1-c==c-c0)return a;const b=droite(c,c1,LAL);return[a[0]+b[0]-(c1%N+.5)*P,a[1]+b[1]-((c1/N|0)+.5)*P]};
-const SI={urg:"salle",med:"med10",ger:"ger8",chir:"garde",bloc:"rea",ima:"irm",lab:"labo",smr:"smr",hdj:"jour",mat:"mat",rea:"cardio",dia:"dial",rh:"repos",ifsi:"fac"};
+const SI={urg:"salle",med:"med10",ger:"ger8",chir:"garde",bloc:"rea",ima:"irm",lab:"labo",smr:"smr",hdj:"jour",mat:"mat",rea:"cardio",dia:"dial",uhcd:"uhcd",psy:"psy",ped:"cerf",pal:"feuille",rh:"repos",ifsi:"fac"};
 export const etages=(k,n)=>{const D=SERV[k],f=D.t==3?12:8;return D.lits?Math.max(D.t==3?2:1,Math.ceil(D.lits*n/f)):k=="log"?1:2};
 export const hauteur=b=>b.k=="arb"?1.6:etages(b.k,b.niv)+.95;
 const hach=(x,z,s=1)=>{const v=Math.sin(x*127.1+z*311.7+s*74.7)*43758.5453;return v-Math.floor(v)};

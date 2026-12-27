@@ -12,6 +12,8 @@ attentif:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dim"],mo
 jour:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","+bloc","+hdj","dim"],mois:(E,f)=>{const r=E.regles||[];if(!r.some(z=>z.k=="ambu"))V.regle(E,"ambu");S.attentif.mois(E,f)}},
 proximite:{plan:["med","ima","lab","smr","ger","rh","dim","+med","+ger","+smr","+urg","log"],mois:(E,f)=>S.attentif.mois(E,f)},
 territoire:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj","dia","mat","+urg","rea","dim"],mois:(E,f)=>S.attentif.mois(E,f)},
+/* les quatre services de la version 14, après le reste */
+services:{plan:["med","ima","lab","smr","ger","rh","uhcd","chir","bloc","hdj","dim","ped","pal","mat","psy"],mois:(E,f)=>S.attentif.mois(E,f)},
 ambulatoire:{plan:["med","ima","lab","smr","ger","chir","bloc","hdj","+hdj","+bloc","+hdj"],mois:E=>{const c=E.bats.find(b=>b.k=="chir"&&b.ok);if(c)M.regleLits(E,c,5)}},
 fermeDeficitaires:{plan:["med","ima","lab","smr","ger","rh","chir","bloc","hdj"],mois:E=>{if(E.t%364<340||M.annee(E)<2)return;for(const b of E.bats)if(SERV[b.k].g=="soin"&&b.k!="urg"&&b.ok&&b.c.n>20&&M.comptesDe(E,b).complet<0)M.regleLits(E,b,0)}},
 interim:{plan:["med","ima","lab","smr","ger","dim","rh","+med","chir","bloc","hdj"],mois:E=>E.bats.forEach(b=>b.int=1)},

@@ -8,7 +8,7 @@ chir:m("chirurgie"),
 ima:m("radiolog\\p{L}*|radiographies?|scanners?|irm|imagerie|échographies?"),
 lab:m("laborat\\p{L}*|biologistes?"),
 mat:m("maternités?|accouch\\p{L}*|sages?-femmes?|nouveau-nés?|naissances?"),
-ger:m("gériatr\\p{L}*"),dia:m("dialys\\p{L}*"),rea:m("réanimation|soins critiques"),smr:m("réadaptation|rééducation|smr"),
+uhcd:m("uhcd|courte durée"),psy:m("psychiatr\\p{L}*"),ped:m("pédiatrie|pédiatriques?"),pal:m("soins palliatifs"),ger:m("gériatr\\p{L}*"),dia:m("dialys\\p{L}*"),rea:m("réanimation|soins critiques"),smr:m("réadaptation|rééducation|smr"),
 hdj:m("hôpital de jour|chimiothérap\\p{L}*|ambulatoires?"),log:m("pharmacie|pharmaciens?|pharmaciennes?"),heli:m("hélico\\p{L}*"),mort:m("chambre mortuaire")};
 /* « sans bloc ici » ou « aucune pharmacie » disent justement l'absence */
 const SANS=/(?:sans|aucune?|pas de) \p{L}+/giu;

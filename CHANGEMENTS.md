@@ -694,3 +694,17 @@ Défaut signalé par Léonard : le circuit assis s'arrêtait à 6 box, même qua
 - Circuit assis : jusqu'à 9, 18 ou 27 box selon le niveau des urgences. Il reste toujours cinq box couchés au moins.
 - Même limite corrigée ailleurs : lits gardés pour les urgences, hospitalisation à domicile (jusqu'à 48 places), places de réadaptation louées (jusqu'à 36), second lit gardé pour l'hélicoptère quand les soins critiques ont deux niveaux, renforts pendant un incendie (jusqu'à 16 selon le bâtiment). Une valeur choisie avant reste proposée.
 - Mesuré sur une partie d'année 4 (42 box, 40 jours) : 11 fauteuils occupés en moyenne ; 6 box suffisent donc souvent, au-delà les box couchés manquent plus vite.
+
+## 89. Version 14 : quatre services de plus
+
+Demande de Léonard (« TOUS ») : courte durée (UHCD), psychiatrie, pédiatrie, soins palliatifs. Moteur commun aux deux modes, seul et à deux. Une partie des versions 11 à 13 reprend : les services s'ouvrent selon l'étape déjà atteinte.
+
+- Leurs malades viennent en plus des autres (`nv` dans js/donnees.js, js/services.js). Sans le service, un enfant ou une personne en crise sur trois passe quand même par les urgences, attend, puis part ailleurs. Les malaises à surveiller viennent toujours et occupent un box.
+- Courte durée : un jour au plus. Un malade sur trois, parmi les infections et chutes les moins graves, y passe au lieu d'aller en médecine. Réglage dans Flux : surveiller, ou y faire attendre une place. Le second choix remplit l'unité.
+- Psychiatrie : autorisation de l'ARS par fenêtre, dotation de 1 650 000 € par niveau et par an.
+- Pédiatrie : deux fois plus d'enfants en hiver qu'en été environ.
+- Soins palliatifs : un malade en fin de vie de médecine, gériatrie, réadaptation ou soins critiques y est accueilli si une chambre est libre, et compte parmi les patients accompagnés à temps. Une partie des malades rentre chez elle.
+- Seize histoires, quatre par service, jamais posées si le service manque. Quatre fiches de savoir avec leurs sources. Quatre bâtiments, icônes et intérieurs.
+- Nouvelle étape : « Accueillir ceux qui attendent sans service », deux ouvertures sur quatre.
+- Corrigé : dans la barre de construction, la famille choisie s'écrivait en blanc sur gris clair.
+- Mesuré (partie d'année 5, 80 jours, un tirage) : occupation des box 57 % sans courte durée, 50 % avec, 55 % si l'on y fait attendre une place. Joueur automatique qui bâtit les quatre services et la maternité en cinq ans, deux tirages : aucune faillite, caisse entre -1,2 et 3,5 M€ ; ouvrir trop vite coûte cher. Nombre de malades, durées, recettes et effets : réglages du jeu.

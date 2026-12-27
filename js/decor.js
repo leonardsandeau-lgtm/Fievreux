@@ -64,4 +64,4 @@ export function bourg(q,x,z){rues(q,x,z);q.bo(64,1.3,30,"#a3a098",x,-1.6,z+15).b
 /* ---------- les silhouettes : une allure tirée du numéro de la personne, stable d'une image à l'autre */
 export const CHEV=["#1e1512","#3a2418","#6b3f22","#b5651d","#d8b36a","#d2d1cc","#f2f1ec","#8c2f1b"],TEINT=["#f3cfae","#e8b28c","#d29a6c","#a86f47","#7a4a2f","#4f2f20"],
  HABIT=["#7fb2d9","#f2a7c0","#f0b91e","#4fae88","#e9e4d6","#c2409a","#5b9bcf","#d9662a","#8f7fc4","#c22d25","#3f6f8f","#a3b18a"];
-export const allure=(id,k)=>{const h=n=>hach(id,n,3),age=k=="chute"||h(1)<.28;return{h:.86+h(2)*.3-(!k&&h(9)<.1?.3:0),t:TEINT[h(3)*6|0],c:age?CHEV[5+(h(4)*2|0)]:CHEV[h(4)*5|0],v:HABIT[h(5)*12|0],long:h(6)<.45,robe:h(7)<.3,canne:age&&h(8)<.45,l:h(10)}};
+export const allure=(id,k)=>{const h=n=>hach(id,n,3),petit=k=="enfant",age=!petit&&(k=="chute"||h(1)<.28);return{h:petit?.56+h(2)*.2:.86+h(2)*.3-(!k&&h(9)<.1?.3:0),t:TEINT[h(3)*6|0],c:age?CHEV[5+(h(4)*2|0)]:CHEV[h(4)*5|0],v:HABIT[h(5)*12|0],long:h(6)<.45,robe:h(7)<.3,canne:age&&h(8)<.45,l:h(10)}};
