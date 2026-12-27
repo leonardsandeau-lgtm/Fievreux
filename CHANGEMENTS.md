@@ -686,3 +686,11 @@ Réservé au jeu à deux, faute d'adversaire humain : coups bas, enquêtes et su
 - Cartes jamais vues, joueur automatique à deux, années 6 à 9 : 0 à 26 par année selon le joueur, contre 1 à 19 en version 11.
 
 Reste ouvert : fluidité de la version 12 non mesurée sur un vrai Mac ; réglage de la clinique à revoir après une vraie partie ; répétitions encore sensibles après l'année 7.
+
+## 88. Version 13 : des réglages à la taille de l'hôpital
+
+Défaut signalé par Léonard : le circuit assis s'arrêtait à 6 box, même quand les urgences s'agrandissaient.
+
+- Circuit assis : jusqu'à 9, 18 ou 27 box selon le niveau des urgences. Il reste toujours cinq box couchés au moins.
+- Même limite corrigée ailleurs : lits gardés pour les urgences, hospitalisation à domicile (jusqu'à 48 places), places de réadaptation louées (jusqu'à 36), second lit gardé pour l'hélicoptère quand les soins critiques ont deux niveaux, renforts pendant un incendie (jusqu'à 16 selon le bâtiment). Une valeur choisie avant reste proposée.
+- Mesuré sur une partie d'année 4 (42 box, 40 jours) : 11 fauteuils occupés en moyenne ; 6 box suffisent donc souvent, au-delà les box couchés manquent plus vite.

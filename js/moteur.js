@@ -126,7 +126,7 @@ export const ACTE={ima:.27,lab:.3}; // le prix d'un examen confié à la cliniqu
 export const regret=E=>{const c=E.cede;return c&&E.t-c.t<DEDIT&&c.g.every(i=>E.g[i]===0&&caseA(E,i%N,i/N|0)===0)?c:null};
 export function annule(E){const c=regret(E);if(!c)return null;const b=c.b;mouv(E,-c.v,`${SERV[b.k].nom} : bâtiment repris`);for(const i of c.g)E.g[i]=-b.id;b.file=[];b.occ=b.ass=b.res=0;b.s=Math.min(c.s,E.volantS||0);b.m=Math.min(c.m,E.volantM||0);E.volantS=(E.volantS||0)-b.s;E.volantM=(E.volantM||0)-b.m;E.bats.push(b);E.cede=null;E.carte=null;return b}
 /* des places d'aval sans bâtir : elles se louent à l'année et ouvrent après quelques semaines */
-export const RELAIS={had:{n:[0,8,16],an:12,del:28},ville:{n:[0,6,12],an:38,del:21}};
+export const RELAIS={had:{n:[0,8,16,24,32,48],p:.14,an:12,del:28},ville:{n:[0,6,12,18,24,36],p:.1,an:38,del:21}};
 export function relais(E,k,n){const r=(E.rel??={})[k]??={n:0,t:0,L:[]};if(n>r.n)r.t=E.t+RELAIS[k].del;r.n=n}
 export const prises=(E,k)=>(E.rel?.[k]?.L||[]).filter(t=>t>E.t).length;
 const place=(E,k)=>{const r=E.rel?.[k];return r&&r.n&&E.t>=r.t&&prises(E,k)<r.n};
@@ -183,7 +183,7 @@ function avanceEtape(E,p){const cur=p.b&&de(E,p.b);
   if(!V){if(tech[s[0]]){p.i++;p.manque=s[0];E.vus["m_"+s[0]]=(E.vus["m_"+s[0]]||0)+1;if(R()<.5){transfere(E,p,s[0]);return}continue}
    if(s[0]=="smr"){if(!p.ext){p.ext=1;p.f=8+R()*6;p.et="soin";p.aval=1;E.vus.m_smr=(E.vus.m_smr||0)+1;return}p.i++;continue}
    E.vus["m_"+s[0]]=(E.vus["m_"+s[0]]||0)+1;transfere(E,p,s[0]);return}
-  if(libres(E,V.b)>(V.b.k=="rea"&&E.fl?.hel&&E.heli&&p.mo!="heli"?1:0)){p.i++;p.mul=V.f*(p.manque?1.25:1);p.hors=V.hors;if(V.hors)E.an.heb=(E.an.heb||0)+1;V.b.res++;if(p.et!="soinbase"&&cur&&!tech[cur.k]&&tech[s[0]]){p.base=cur.id}else if(cur&&!(p.base==cur.id))lache(cur,p)
+  if(libres(E,V.b)>(V.b.k=="rea"&&E.fl?.hel&&E.heli&&p.mo!="heli"?E.fl.hel:0)){p.i++;p.mul=V.f*(p.manque?1.25:1);p.hors=V.hors;if(V.hors)E.an.heb=(E.an.heb||0)+1;V.b.res++;if(p.et!="soinbase"&&cur&&!tech[cur.k]&&tech[s[0]]){p.base=cur.id}else if(cur&&!(p.base==cur.id))lache(cur,p)
    if(cur){const f=cur.id+">"+V.b.id;(E.flux??={})[f]=(E.flux[f]||0)+1}p.avant=cur&&cur.id;const c=cur?porte(E,cur):null;if(c!=null)p.c=c;if(!tech[s[0]]&&p.base&&p.b!=p.base){}
    if(!tech[s[0]]&&p.base){const z=de(E,p.base);if(z)lache(z,p);p.base=0}p.b=0;p.bl=0;marche(E,p,V.b);return}
   if(s[0]=="smr"&&p.w>10){p.i++;continue}
