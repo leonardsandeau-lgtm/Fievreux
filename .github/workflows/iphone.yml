@@ -1,0 +1,17 @@
+# Essaie l'affichage au doigt dans Safari, sur le simulateur d'iPhone. Lecture seule : ne publie rien.
+name: Essai sur iPhone
+on:
+  push:
+    branches: ["claude/project-thread-12xo06"]
+    paths: ["js/**", "tel.css", "essais/iphone.cjs", ".github/workflows/iphone.yml"]
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node essais/iphone.cjs "iPhone 16"

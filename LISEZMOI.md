@@ -23,6 +23,7 @@ Pour travailler sur le code, servir le dossier, par exemple avec `npx http-serve
 - `js/metier.js` : enveloppes, cycles de travail, qualité, crises, réglages des flux.
 - `js/monde.js`, `js/decor.js`, `js/interieur.js`, `js/formes.js` : l'île en 3D (three.js, fourni dans `js/trois.js`).
 - `js/ecran.js`, `js/pupitre.js` (écrans Flux, Budget, Équipes, Qualité), `js/icones.js`, `style.css` : l'interface.
+- `js/tel.js`, `tel.css` : l'affichage téléphone (essai, CHANGEMENTS.md, section 90). Pour le voir sur ordinateur, ajouter `#tel` à l'adresse.
 
 ## Le lien à partager
 Adresse : https://leonardsandeau-lgtm.github.io/fievreux/ (GitHub Pages, branche par défaut, dossier `docs/`). Rien d'autre que `docs/` n'y est servi. À chaque version livrée : `node outils/lien.mjs "Jouer ensemble N.command" N`, puis valider et pousser `docs/`. La page se met à jour en quelques minutes, et les joueurs l'obtiennent en rechargeant. Les parties restent dans le navigateur de chacun, rangées par adresse : ne changer ni l'adresse, ni les noms des sauvegardes. Ne pas modifier `docs/index.html` à la main.
@@ -30,5 +31,6 @@ Adresse : https://leonardsandeau-lgtm.github.io/fievreux/ (GitHub Pages, branche
 ## Vérifier
 - `node essais/equilibre.mjs toutes 5` : six stratégies jouées automatiquement sur cinq ans.
 - `node essais/parcours.cjs` : les grands moments, dans Chromium (demande Playwright).
+- `node essais/iphone.cjs "iPhone 16"` : première partie dans Safari, sur le simulateur d'iPhone (demande un Mac et Xcode).
 
 Les montants et les durées sont des réglages de jeu, inspirés des cours de l'EHESP. Ils ne valent pas référence.

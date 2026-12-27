@@ -708,3 +708,13 @@ Demande de Léonard (« TOUS ») : courte durée (UHCD), psychiatrie, pédiatrie
 - Nouvelle étape : « Accueillir ceux qui attendent sans service », deux ouvertures sur quatre.
 - Corrigé : dans la barre de construction, la famille choisie s'écrivait en blanc sur gris clair.
 - Mesuré (partie d'année 5, 80 jours, un tirage) : occupation des box 57 % sans courte durée, 50 % avec, 55 % si l'on y fait attendre une place. Joueur automatique qui bâtit les quatre services et la maternité en cinq ans, deux tirages : aucune faillite, caisse entre -1,2 et 3,5 M€ ; ouvrir trop vite coûte cher. Nombre de malades, durées, recettes et effets : réglages du jeu.
+
+## 90. Version téléphone : essai de la première année, seul
+- Même jeu, même moteur, mêmes sauvegardes. Seule l'interface change, et seulement sur un écran tactile de moins de 600 points de côté (`js/tel.js`, `tel.css`, sous `body.tel`). L'ordinateur reste identique. `#tel` à la fin de l'adresse force l'affichage téléphone, pour les essais.
+- Barre du bas : Bâtir, Écrans, Alertes, Menu. Les fiches s'ouvrent depuis le bas et la carte se décale pour rester visible.
+- Gestes : un doigt déplace la carte, deux doigts l'agrandissent et la tournent. Pour bâtir : toucher un terrain, corriger, puis « Placer ici ». Les allées se tracent avec un doigt.
+- Écrans : rubriques repliées, tableaux larges en fiches, flux en liste.
+- La partie est enregistrée quand l'application passe à l'arrière-plan.
+- Menu : images par seconde affichées, pour mesurer la fluidité sur un vrai téléphone.
+- Mode à deux : non adapté, hors de cet essai.
+- Essais : `essais/iphone.cjs` (Safari, simulateur d'iPhone sur un Mac de GitHub).
