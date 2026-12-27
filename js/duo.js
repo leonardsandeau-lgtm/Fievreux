@@ -1,7 +1,7 @@
 /* La partie à deux. Chacun dirige son hôpital sur son ordinateur ; les deux s'envoient un résumé et des messages.
    Règles seulement : rien ici ne touche à l'écran ni au réseau. Une partie à un joueur n'a pas de E.duo et n'entre jamais dans ce fichier.
    Les effets chiffrés et les coups sont des inventions du jeu. */
-import*as PG from"./partage.js";import*as VO from"./voies.js";import*as CO from"./coulisses.js";import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as DI from"./direct.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as MR from"./maire.js";import*as VI from"./ville.js";import*as CS from"./crises.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";import*as SO from"./seul.js";import*as RG from"./rang.js";import*as TB from"./table.js";import*as RU from"./ruses.js";
+import{requis,existe}from"./propos.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as CO from"./coulisses.js";import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as DI from"./direct.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as MR from"./maire.js";import*as VI from"./ville.js";import*as CS from"./crises.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";import*as SO from"./seul.js";import*as RG from"./rang.js";import*as TB from"./table.js";import*as RU from"./ruses.js";
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,AN=364,jour=E=>Math.floor(E.t);
 export const eur=k=>Math.abs(k)>=1000?`${(k/1000).toLocaleString("fr",{maximumFractionDigits:1})} M€`:`${Math.round(k)} 000 €`;
 export const commence=(E,{id,hote,moi,lui,hM,hL})=>{E.duo={v60:1,id,hote:hote?1:0,moi,lui,hM:hM||"Hôpital de "+moi,hL:hL||"Hôpital de "+lui,R:null,vig:0,prud:1,acc:1,pt:1,rc:1,af:[],enC:null,coT:0,fait:{},pac:{},pal:[],out:[],n:0,lu:0,pr:0,rem:0,J:[]};E.cartes??=[];E.fait??={};E.pem=-1;return LO.commun(E)};
@@ -83,7 +83,7 @@ export const quitte=(E,k)=>{const d=D(E);if(!d.pac[k])return null;delete d.pac[k
 /* ---------- les appels à projets de l'ARS : un seul gagnant */
 const APPELS=[["un scanner de nouvelle génération",900,"tut"],["une équipe de soins à domicile",800,"usa"],["un centre de formation par simulation",850,"soi"],["une unité pour les accidents vasculaires",950,"med"],["un plan pour les vieux bâtiments",900,"tut"],["une antenne d'urgence héliportée",1000,"med"]];
 /* seul, les sommes sont plus petites : la caisse doit monter lentement */
-export const appel=E=>{const p=APPELS[Math.floor(V.de1(E,"ap"+(D(E).ap||0))*APPELS.length)];return E.duo?p:[p[0],Math.round(p[1]*.04)*10,p[2]]};
+export const appel=E=>{const L=E.duo?APPELS:APPELS.filter(z=>requis(z[0]).every(k=>existe(E,k))),p=L[Math.floor(V.de1(E,"ap"+(D(E).ap||0))*L.length)];return E.duo?p:[p[0],Math.round(p[1]*.04)*10,p[2]]};
 const qualite=E=>score(mesures(E),D(E).R?.X||mesures(E)).L[1][2];
 const depose=(E,ef)=>{const d=D(E),v=ef<0?-1:Math.round(E.conf.tut*.4+qualite(E)+ef+PIOCHE(E,"ap")*14);d.off={n:d.ap,v};envoi(E,{k:"offre",n:d.ap,v});return v};
 function juge(E){const d=D(E),a=d.off?.n==d.ap?d.off.v:-1,b=d.offL?.n==d.ap?d.offL.v:-1,p=appel(E);d.apT=0;if(a<0&&b<0)return dit(E,`Personne n'a présenté de dossier pour ${p[0]}. L'ARS garde son argent.`);
@@ -146,7 +146,7 @@ export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.p
  if(j%90==0&&d.vus)d.vus--;const cv=VIG[d.vig][1]/AN;if(cv){E.argent-=cv;E.an.ch+=cv}
  if(d.enC&&E.t>=d.enC.f&&!d.ag){const c=d.enC;d.enC=null;d.coT=E.t+21;const C=COUPS[c.c];if(!C.b||!RV.retourne(E,C)){if(C.b)DI.envoie(E,{c:c.c,ch:c.ch,r:c.r,rt:c.rt||"c",fp:c.fp||""});else porte(E,c)}}
  CO.passe(E);
- if([70,190,300].includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+30;V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
+ if((an>5?[70,300]:[70,190,300]).includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+30;V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
  CS.passeC(E,q,an,j);/* une ancienne crise commune, commencée avant la version 11, se termine avec ses règles */const jc=110+Math.floor(V.de1(E,"cj"+an)*150);if(d.cr&&!d.cr.fini){d.cr.lui??=d.crL?.[d.cr.an];if(d.cr.moi&&(d.cr.lui||q>jc+30)&&(d.cr.pm||q>jc+58))denoue(E)}
  /* une caisse vide ne finit pas la partie : l'ARS reprend la main, et cela se paie au classement */
  if(E.fini){E.fini=0;M.verse(E,900-E.argent,"Reprise en main par l'ARS");d.tut=an;V.conf(E,"tut",-15);E.cartes=E.cartes.filter(c=>c.k!="plan");PG.sanction(E,"m");envoi(E,{k:"tut"});dit(E,"Administration provisoire : l'ARS remplit votre caisse, et vous perdez soixante points sur l'épreuve des comptes.")}

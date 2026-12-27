@@ -41,8 +41,8 @@ g_aimant:{t:"La maison des soignants",c:"#197754",x:"Des salles pour apprendre, 
  f:"La maison des soignants ouvre. Le premier cours affiche complet, la première sieste aussi."}};
 export const KG=Object.keys(GP);
 for(const k of KG){const G=GP[k];DOSSIERS[k]={t:G.t,x:G.x,av:{},cp:{},si:()=>false,uni:1,r:"",cc:["",0,{}],c:G.k,an:0,ef:[],par:{t:"Grand projet",L:[],j:G.j,c:G.c,f:`${G.t} : les murs sont finis. Restent les premiers jours.`}}}
-const S=E=>E.gp??={fait:{},n:0};
-export const cours=E=>E.gp?.k||null,fini=(E,k)=>E.gp?.fait[k]??null;
+const S=E=>E.grd??={fait:{},n:0};
+export const cours=E=>E.grd?.k||null,fini=(E,k)=>E.grd?.fait[k]??null;
 export const conds=k=>GP[k].q.map(z=>typeof z[0]=="number"?n8(z[0]):z[0]=="fat"?{t:"Fatigue moyenne sous 45",v:E=>`${Math.round(E.fm||30)} aujourd'hui`,ok:E=>(E.fm||30)<45}:z.length==3?cf(...z):sv(...z));
 export const ouvert=E=>E.t>=DEBUT;
 const FR=300;
@@ -51,7 +51,7 @@ export function lance(E,k){if(!GP[k]||fini(E,k)!=null||empeche(E,k)||!ouvert(E))
 export function abandonne(E){const g=S(E);if(!g.k||g.ph!=1)return null;const k=g.k;g.k=0;V.conf(E,"soi",-2);return`${GP[k].t} : dossier refermé. Les plans rejoignent l'étagère du bas.`}
 export const solidite=s=>s>=80?["Très solide",1.25]:s>=58?["Solide",1]:s>=38?["Fragile",.7]:["Bancal",.45];
 const PTS=new Set(["fat","tut","soi","med","usa","dot","decl"]);
-export const modifs=E=>E.gp?KG.flatMap(k=>{const s=E.gp.fait[k];if(s==null)return[];const f=solidite(s)[1],G=GP[k];return[...G.ef.map(([cle,v])=>({cle,v:PTS.has(cle)?v*f:1+(v-1)*f})),{cle:"dot",v:-(G.an<0?G.an*f:G.an)}]}):[];
+export const modifs=E=>E.grd?KG.flatMap(k=>{const s=E.grd.fait[k];if(s==null)return[];const f=solidite(s)[1],G=GP[k];return[...G.ef.map(([cle,v])=>({cle,v:PTS.has(cle)?v*f:1+(v-1)*f})),{cle:"dot",v:-(G.an<0?G.an*f:G.an)}]}):[];
 /* le centre d'entraînement donne aussi une équipe de plus dans les crises (js/crises.js), sauf s'il est bancal */
 const libre=E=>!E.cartes?.length&&!E.nuit&&!E.noir&&!E.inc&&!E.cs;
 export function passe(E){if(!ouvert(E))return;const g=S(E);if(!g.dit&&libre(E)&&E.t>=DEBUT+20){g.dit=1;E.ev.push(["dit","Les grands projets sont ouverts, sous « Faire tourner » : un an et demi de travail, un effet pour toujours."])}
@@ -60,9 +60,9 @@ export function passe(E){if(!ouvert(E))return;const g=S(E);if(!g.dit&&libre(E)&&
  else if(g.ph==2&&p&&!p.att&&!p.ok&&E.t>p.f-GP[g.k].j*.5){g.ph=3;V.pose(E,"gp_b")}
  else if((g.ph==2||g.ph==3)&&p?.ok){g.ph=4;V.pose(E,"gp_c")}
  else if(g.ph==5&&E.t>=g.f){const k=g.k,[n]=solidite(g.so);g.fait[k]=g.so;g.k=0;g.n++;V.conf(E,"usa",3);if(E.duo||E.riv?.R)PG.gagne(E,g.so>=58?4:2);E.ev.push(["dit",GP[k].f]);E.ev.push(["cug"]);P.journal(E,`${GP[k].t} : ouvert. ${n}, ${Math.round(g.so)} sur 100.`,GP[k].c)}}
-const Gk=E=>GP[E.gp?.k]||GP.g_mer,plus=(E,n)=>{const g=S(E);g.so=lim(g.so+n,0,100)},sg=n=>n>0?`Solidité +${n}.`:n<0?`Solidité −${-n}.`:"",prixA=(E,i)=>Math.round(Gk(E).k*(1+Gk(E).A[2+i][3])/10)*10;
+const Gk=E=>GP[E.grd?.k]||GP.g_mer,plus=(E,n)=>{const g=S(E);g.so=lim(g.so+n,0,100)},sg=n=>n>0?`Solidité +${n}.`:n<0?`Solidité −${-n}.`:"",prixA=(E,i)=>Math.round(Gk(E).k*(1+Gk(E).A[2+i][3])/10)*10;
 /* étape 1 : le plan retenu fixe le prix du chantier. Attendre reste possible */
-const oa=i=>({t:E=>Gk(E).A[2+i][0],e:E=>`${Gk(E).A[2+i][1]} Chantier : ${eur(prixA(E,i))}. ${sg(Gk(E).A[2+i][2])}`,si:E=>!!E.gp?.k&&M.peutPayer(E,prixA(E,i)),f:E=>{const g=S(E),G=Gk(E);M.investit(E,null,prixA(E,i),`Chantier : ${G.t.toLowerCase()}`);plus(E,G.A[2+i][2]);g.ph=2;g.id=RF.obtient(E,g.k).id;return`${G.A[2+i][4]} Choisissez l'emplacement sur la carte.`}});
+const oa=i=>({t:E=>Gk(E).A[2+i][0],e:E=>`${Gk(E).A[2+i][1]} Chantier : ${eur(prixA(E,i))}. ${sg(Gk(E).A[2+i][2])}`,si:E=>!!E.grd?.k&&M.peutPayer(E,prixA(E,i)),f:E=>{const g=S(E),G=Gk(E);M.investit(E,null,prixA(E,i),`Chantier : ${G.t.toLowerCase()}`);plus(E,G.A[2+i][2]);g.ph=2;g.id=RF.obtient(E,g.k).id;return`${G.A[2+i][4]} Choisissez l'emplacement sur la carte.`}});
 const ob=(L,i,f)=>({t:E=>Gk(E)[L][2+i][0],e:E=>`${Gk(E)[L][2+i][1]} ${sg(Gk(E)[L][2+i][2])}`,si:E=>!Gk(E)[L][2+i][3]||M.peutPayer(E,Gk(E)[L][2+i][3]),f:E=>{const o=Gk(E)[L][2+i];if(o[3])M.verse(E,-o[3],Gk(E).t);plus(E,o[2]);if(f)f(E);return o[4]}});
 const ouvre=E=>{const g=S(E);g.ph=5;g.f=E.t+ESSAI};
 export const CARTE={

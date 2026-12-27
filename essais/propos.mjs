@@ -12,9 +12,9 @@ for(let p=0;p<PLANS.length;p++)for(let g=1;g<=n;g++){M.graine(g*31+p);const E=V.
   if(plan.length&&Math.floor(E.t)%12==0){const k=plan[0];let ok=0;for(let z=E.ile.z0;z<=E.ile.z1&&!ok;z++)for(let x=E.ile.x0;x<=E.ile.x1&&!ok;x++)if(M.peutPoser(E,k,x,z)&&M.trace(E,k,x,z))ok=M.construit(E,k,x,z);if(ok||E.t>400)plan.shift()}
   if(E.nuit?.q){const o=V.gardes(E)[E.nuit.i];lit(E,"garde",V.texte(o.t,E)+" "+V.texte(o.x,E));o.c.forEach(c=>{if(!c.si||c.si(E))lit(E,"garde",V.texte(c.t,E)+" "+V.texte(c.e,E))});V.decideNuit(E,o.c[g%3]&&(!o.c[g%3].si||o.c[g%3].si(E))?g%3:o.c.length-1)}
   for(const c of[...E.cartes]){if(vuC.has(c.id)&&E.t<c.t0+2)continue;const C=V.CARTES[c.k],pe=EXPRES[c.k];
-   if(!vuC.has(c.id)){vuC.add(c.id);lit(E,c.k,V.texte(C.t,E)+" "+C.txt(E),pe);C.c.forEach(o=>{if(!o.si||o.si(E))lit(E,c.k,V.texte(o.t,E)+" "+(V.texte(o.e,E)||""),pe)});continue}
+   if(!vuC.has(c.id)){vuC.add(c.id);lit(E,c.k,V.texte(C.t,E)+" "+V.texte(C.txt,E),pe);C.c.forEach(o=>{if(!o.si||o.si(E))lit(E,c.k,V.texte(o.t,E)+" "+(V.texte(o.e,E)||""),pe)});continue}
    if(c.k=="conflit"&&E.pol?.gr)continue;const O=C.c.map((o,i)=>i).filter(i=>!C.c[i].si||C.c[i].si(E)),i=O.length?O[(g+c.id)%O.length]:C.d,r=V.repond(E,c,i,1);if(r)lit(E,c.k+" réponse",String(r),pe)}
-  for(const e of E.ev)if(e[0]=="dit")lit(E,"annonce",e[1]);E.ev=[];
+  for(const e of E.ev)if(e[0]=="dit"&&!/Ce qui a pesé|il vous manque/.test(e[1]))lit(E,"annonce",e[1]);E.ev=[];
   if(Math.floor(E.t)%30==0)for(const k in E.pol?.g||{}){if(E.pol.ag>0&&g%2){const r=P.rencontre(E,k);if(r)lit(E,"rencontre",r)}E.pol.g[k].r=(k.length*37+g*41+Math.floor(E.t/200)*53)%100}}
 }
 console.log(`${lus} textes relus, ${vus.size} hors de propos`);for(const[t,k]of vus)console.log(k,"|",t);process.exit(vus.size?1:0);

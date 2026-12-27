@@ -1,6 +1,6 @@
 /* Le sel de la partie à deux : situations communes, défis, retournements, aide liée à l'écart, gages.
    Tout est inventé pour s'amuser. Aucun coup ne vise un patient. Une phrase dit ce qui arrive, une autre ce que l'on peut faire. */
-import{nouvelles}from"./situations.js";import{NEUVES}from"./situations2.js";import{tardives,TARD}from"./situations3.js";import*as PG from"./partage.js";import*as M from"./moteur.js";import*as V from"./vie.js";
+import{requis,existe}from"./propos.js";import{nouvelles}from"./situations.js";import{NEUVES}from"./situations2.js";import{tardives,TARD}from"./situations3.js";import*as PG from"./partage.js";import*as M from"./moteur.js";import*as V from"./vie.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo||E.riv,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`;
 let O=null;/* duo.js donne ici ses outils : envoi, dit, note, score */
 export const relie=o=>O=o;
@@ -81,8 +81,11 @@ const pioche=(E,n)=>{if(n%14==11)return"elec";/* les anciennes d'abord, dans leu
 /* sept par an, à des jours fixes, loin des appels à projets et du bilan */
 const DATES=[28,96,128,160,222,262,322];
 const moment=E=>{const j=jour(E),i=DATES.indexOf(j%AN);return i<0||j<20?-1:Math.floor(j/AN)*DATES.length+i};
-export const sujet=E=>pioche(E,D(E).sin??0);
-const actuelle=E=>SIT[pioche(E,D(E).sin??0)];
+/* seul, une situation qui parle d'un service absent laisse sa place à une autre, jamais vue si possible. À deux, le tirage reste commun */
+const mot2=S=>[S.t,S.txt,S.v,S.res,JSON.stringify(S.c||""),JSON.stringify(S.film||"")].map(String).join(" ");
+function convient(E,n){const k0=pioche(E,n);if(E.duo)return k0;const d=D(E),vu=d.siV??=[],ok=k=>requis(mot2(SIT[k])).every(z=>existe(E,z));let k=ok(k0)&&!vu.includes(k0)?k0:null;if(!k){const L=[...new Set(Array.from({length:60},(_,i)=>pioche(E,n+i+1)))].filter(ok);k=L.find(z=>!vu.includes(z))||L[0]||k0}vu.push(k);d.siV=vu.slice(-40);return k}
+export const sujet=E=>!E.duo&&D(E).si?.k||pioche(E,D(E).sin??0);
+const actuelle=E=>SIT[sujet(E)];
 function denoue(E){const d=D(E),s=d.si;if(!s||s.fini)return;const S=SIT[s.k],a=s.a??1,b=s.b??-1;s.fini=1;const A=s.A??0,B=s.B??-99,w=S.v?A>B||A==B&&(V.de1(E,"eg"+s.n)<.5)==!!d.hote:0;const x=S.res(E,a,b,A,B,k=>V.de1(E,"sg"+s.n+k),w);dit(E,x);d.der.t=S.t;E.ev.push(["duo","suite"])}
 const reponds=(E,c)=>{const d=D(E),S=SIT[d.si.k],A=S.v?Math.round(S.v(E,c)*10)/10:0;d.si.a=c;d.si.A=A;envoi(E,{k:"sit",n:d.si.n,c,A});const y=d.siL?.[d.si.n];if(y){d.si.b=y.c;d.si.B=y.A}};
 
@@ -129,7 +132,7 @@ const gagneMaire=E=>{V.effet(E,"usa",4,150);M.verse(E,180,"Aide du maire");dit(E
 /* ---------- chaque jour */
 export function passe(E){const d=D(E),j=jour(E),qj=j%AN;if(d.pjR==j)return;d.pjR=j;
  const S=d.R&&O.scores(E);if(S&&qj>40){const g=PG.actif(E)?100*(S[1].v-S[0].v)/Math.max(60,S[0].v+S[1].v):S[1].v-S[0].v;d.ec=(d.ec||0)+(g-(d.ec||0))*.05}
- const n=moment(E);if(n>=0&&(d.sin??-1)<n){d.sin=n;d.si={n,k:pioche(E,n),t:j};const y=d.siL?.[n];if(y){d.si.b=y.c;d.si.B=y.A}V.pose(E,"duo_sit")}
+ const n=moment(E);if(n>=0&&(d.sin??-1)<n){d.sin=n;d.si={n,k:convient(E,n),t:j};const y=d.siL?.[n];if(y){d.si.b=y.c;d.si.B=y.A}V.pose(E,"duo_sit")}
  if(d.si&&!d.si.fini&&(d.si.a!=null&&d.si.b!=null||j>d.si.t+30))denoue(E);
  finDefi(E);
  /* la chirurgienne est réputée changeante : un indice, puis le départ si les médecins sont mieux en face */
