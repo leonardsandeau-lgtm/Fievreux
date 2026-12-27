@@ -1,6 +1,6 @@
-/* Les voies : six façons de devenir un grand hôpital, qui se gênent entre elles. Chaque niveau demande des preuves, coûte, rapporte des points chaque semaine et laisse une contrainte.
+/* Les voies : sept façons de devenir un grand hôpital, qui se gênent entre elles. Chaque niveau demande des preuves, coûte, rapporte des points chaque semaine et laisse une contrainte.
    Au quatrième niveau, un grand projet unique : un seul des deux hôpitaux le bâtit. Points, seuils, prix et effets : réglages du jeu. */
-import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RF from"./rapport.js";
+import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RF from"./rapport.js";import*as EC from"./ecologie.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),pl=(n,m)=>`${n} ${m}${n>1?"s":""}`,r1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
 let O=null;export const relie=o=>O=o;
 /* ---------- les preuves. v : la valeur d'aujourd'hui, b : ce qu'il faut, inf : il faut être en dessous */
@@ -16,6 +16,7 @@ const S=(E,k)=>E.bats.filter(b=>b.k==k&&b.ok).length,medecins=E=>E.bats.reduce((
  urg=b=>({t:"Taille des urgences",v:E=>E.bats.reduce((m,z)=>z.k=="urg"&&z.ok?Math.max(m,z.niv||1):m,0),b,f:v=>`niveau ${v}`}),
  lits=b=>({t:"Lits libres en médecine et en soins critiques",v:E=>E.bats.filter(z=>["med","rea"].includes(z.k)&&z.ok).reduce((s,z)=>s+Math.max(0,M.places(E,z)-(z.occ||0)),0),b,f:v=>String(v)}),
  hel=()=>({t:"L'héliport",v:E=>E.heli&&E.t>=E.heli?1:0,b:1,f:v=>v?"ouvert":"à construire"}),cr=b=>({t:"Crises maîtrisées ou contenues",v:E=>(E.csH?.L||[]).filter(z=>z.g<=1).length,b,f:v=>String(v)}),
+ ec=b=>({t:"Note écologique",v:E=>Math.round(EC.note(E)),b,f:v=>`${v} sur 100`}),bi=()=>({t:"Bilan des émissions",v:E=>EC.bilanOk(E)?1:0,b:1,f:v=>v?"publié":"à publier"}),
  fo=b=>({t:"Jours sans patient refusé",v:E=>Math.min(b,Math.floor(E.t-(E.vo?.tr??E.t))),b,f:v=>pl(v,"jour")});
 export const fait=(c,E)=>{const v=c.v(E);return c.inf?v<=c.b:v>=c.b};
 export const avance=(c,E)=>{const v=c.v(E);return c.inf?lim(c.b/Math.max(v,.01)):lim(v/c.b)};
@@ -54,7 +55,13 @@ parc:{t:"Parc et bien-être",c:"#4f9f5c",x:"Un endroit où l'on irait mieux sans
  ["Des jardins qui soignent",[vert(8),mod(3)],200,[["los",.985],["fat",-1],["dot",-40]],"Séjours −1,5 %, fatigue −1. 40 000 € par an."],
  ["Un parc ouvert à la ville",[vert(12),libre(40)],380,[["usa",3],["fat",-1],["ch",1.01],["dot",-60]],"Confiance des habitants +3, fatigue −1. Frais de structure +1 %, 60 000 € par an."],
  "u_parc",
- ["Le plus beau parc du littoral",[vert(18),libre(70)],600,[["usa",3],["soi",3],["los",.985],["dot",-110]],"Confiance des habitants et des soignants +3, séjours −1,5 %. 110 000 € par an."]]}};
+ ["Le plus beau parc du littoral",[vert(18),libre(70)],600,[["usa",3],["soi",3],["los",.985],["dot",-110]],"Confiance des habitants et des soignants +3, séjours −1,5 %. 110 000 € par an."]]},
+eco:{t:"Transition écologique",c:"#7a8b1f",x:"Soigner la ville sans abîmer l'air qu'elle respire.",con:"Tout passe par des changements lents : moins de patients de passage, des achats plus chers, des équipes à convaincre.",n:[
+ ["Une équipe qui compte tout",[bi(),ec(15)],80,[["dot",-35],["tut",1]],"Confiance de l'ARS +1. 35 000 € par an."],
+ ["Un hôpital sobre",[ec(35),cf("soi","des soignants",50)],260,[["ch",.985],["rec",.98]],"Frais de structure −1,5 %. Candidats −2 %."],
+ ["Des fournisseurs choisis",[ec(55),cf("med","des médecins",56)],420,[["usa",2],["cv",1.015],["vague",.98]],"Confiance des habitants +2. Dépenses médicales +1,5 %, 2 % de patients en moins."],
+ "u_eco",
+ ["Un hôpital qui rend ce qu'il prend",[ec(88),cf("usa","des habitants",72)],700,[["ch",.98],["usa",3],["prog",.97]],"Frais de structure −2 %, confiance des habitants +3. 3 % de patients programmés en moins."]]}};
 export const KV=Object.keys(VOIES);
 export const SPEC={cancer:{t:"Cancer",x:"Centre de cancérologie"},coeur:{t:"Cœur",x:"Institut du cœur"},mere:{t:"Mère et enfant",x:"Pôle mère-enfant"}};
 /* ---------- les projets uniques. Le bâtiment se place comme un partenariat, sur trois cases sur trois */
@@ -67,6 +74,7 @@ U("u_mere",{v:"spec",sp:"mere",t:"Le Pôle mère-enfant",x:"Accoucher, naître t
 U("u_prox",{v:"prox",t:"La Maison des quartiers",x:"Un médecin, une assistante sociale, une pharmacie et une cuisine. La porte n'a pas de serrure.",e:"Confiance des habitants +6, séjours −3 %. Candidats médecins −5 %.",c:1500,an:120,ef:[["usa",6],["los",.97],["recM",.95]],P:[qt(3),cf("usa","des habitants",65),att(35)],par:{j:100,c:"#197754",f:"La Maison des quartiers ouvre. Quelqu'un y a déjà oublié son chien."}});
 U("u_urge",{v:"urge",t:"Le SAMU du territoire",x:"Une salle de régulation, six ambulances, un hélicoptère prêt à partir. Le téléphone ne s'arrête jamais.",e:"8 % de patients en plus, 200 000 € par an. Fatigue +2.",c:2100,an:-200,ef:[["vague",1.08],["fat",2]],P:[urg(3),hel(),att(40)],par:{j:120,c:"#c22d25",f:"Le SAMU du territoire décroche son premier appel. C'était une erreur de numéro, traitée en huit secondes."}});
 U("u_parc",{v:"parc",t:"La grande serre",x:"Une serre de fer et de verre, un bassin, des bancs. On y donne parfois un rendez-vous, et une mauvaise nouvelle moins mal.",e:"Confiance des habitants +4 et des soignants +3, fatigue −3. 140 000 € par an.",c:1600,an:140,ef:[["usa",4],["soi",3],["fat",-3]],P:[vert(14),mod(4),libre(50)],par:{j:110,c:"#4f9f5c",f:"La grande serre ouvre. Un palmier a demandé un arrêt de travail, d'après son étiquette."}});
+U("u_eco",{v:"eco",t:"La centrale verte",x:"Une chaufferie qui tourne à l'eau du port, une serre dessus, et des visites scolaires le jeudi.",e:"Frais de structure −5 %, confiance des habitants +3, et les chantiers écologiques avancent 20 % plus vite.",c:1800,an:-120,ef:[["ch",.95],["usa",3]],P:[ec(65),qt(1,["campus","Le campus"]),cf("tut","de l'ARS",55)],par:{j:120,c:"#7a8b1f",f:"La centrale verte ouvre. Un élève de CM1 a trouvé la fuite que trois ingénieurs cherchaient."}});
 
 /* ---------- l'état */
 export const vo=E=>E.vo??={n:{},s:{}};

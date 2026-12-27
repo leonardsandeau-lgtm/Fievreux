@@ -2,7 +2,7 @@
    Rien n'est tiré au hasard ici : la ville se recalcule entièrement à partir du territoire de départ, du grain de la partie et des décisions prises (E.vi.X).
    Deux ordinateurs qui ont les mêmes décisions voient donc la même ville, et une partie commencée avant cette règle retrouve la sienne.
    Populations, seuils, prix et effets : réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as BA from"./bassin.js";import*as BE from"./berceau.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as BA from"./bassin.js";import*as BE from"./berceau.js";import*as MR from"./maire.js";
 const AN=364,lim=(x,a,b)=>Math.max(a,Math.min(b,x)),jour=E=>Math.floor(E.t),min=t=>t.replace(/^./,c=>c.toLowerCase());
 
 /* ---------- le territoire de départ. n : maisons déjà là, an : croissance par an, b : îlots bâtis par an, lv : transport au premier jour */
@@ -42,7 +42,7 @@ const cle=x=>[x.k,x.s,x.k=="plan"?x.an:x.n].join(":");
 function inscrit(E,x){const L=vi(E).X;if(L.some(z=>cle(z)==cle(x)))return 0;L.push(x);L.sort((a,b)=>a.j-b.j||(cle(a)<cle(b)?-1:1));CA.delete(E);return 1}
 export const ajoute=inscrit;
 /* à deux, le résumé de l'autre apporte ses décisions ; elles n'agissent sur les îlots que dix jours plus tard */
-export function accorde(E,v){if(!v||!Array.isArray(v.X))return;for(const x of v.X)if(x&&["plan","ligne","rang","mat"].includes(x.k)&&Number.isFinite(x.j))inscrit(E,x)}
+export function accorde(E,v){if(!v||!Array.isArray(v.X))return;for(const x of v.X)if(x&&["plan","ligne","rang","mat","maire"].includes(x.k)&&Number.isFinite(x.j))inscrit(E,x)}
 const X=(E,k,j=1e9)=>etat0(E).X.filter(x=>x.k==k&&x.j<=j);
 
 /* ---------- les lignes */
@@ -101,7 +101,7 @@ export const CARTE={...BE.CARTE,vi_plan:{t:"Où la ville doit-elle grandir ?",j:
 export const SAVOIR={...BE.SAVOIR,mobilite:["Qui paie les transports en commun","Les employeurs publics et privés d'au moins 11 salariés paient le versement mobilité là où la collectivité l'a institué. Il finance les transports en commun. Un hôpital y contribue donc par les salaires qu'il verse. Dans le jeu, il ajoute une participation pour chaque ligne ; prix, délais et effets sont des réglages.","Ministère de l'Économie, Le versement mobilité, page du 22 juin 2026"]};
 
 /* ---------- ce que la carte dessine */
-export const vue=E=>{const c=compte(E),duo=!!E.mid,S=duo?[0,1]:[0];return{ter:etat0(E).ter,duo,c,neuf:ilots(E).filter(z=>z.j>E.t-21).map(z=>z.q),n:ter(E).n,g:E.grain||1,tv:taille(E),ec:BE.ecoles(E),lv:S.map(s=>niv(E,s)),tr:S.map(s=>travaux(E,s)?.n||0),moi:site(E)}};
+export const vue=E=>{const c=compte(E),duo=!!E.mid,S=duo?[0,1]:[0];return{ter:etat0(E).ter,duo,c,neuf:ilots(E).filter(z=>z.j>E.t-21).map(z=>z.q),n:ter(E).n,g:E.grain||1,tv:taille(E),ec:BE.ecoles(E),lv:S.map(s=>niv(E,s)),tr:S.map(s=>travaux(E,s)?.n||0),moi:site(E),ma:MR.COUL[MR.couleur(E)].c}};
 
 /* le choix du territoire, avant une nouvelle partie */
 export const choix=(k,t="Votre territoire")=>`<h2>${t}</h2><div class="sg te">${Object.entries(TER).map(([z,x])=>`<button data-te="${z}" aria-pressed="${z==k}">${x.t}</button>`).join("")}</div><p id="tex">${TER[k].x}</p>`;

@@ -5,7 +5,7 @@
 import{SERV}from"./donnees.js";import*as M from"./moteur.js";
 import{effet,conf,pose,apprends,de1,CARTES}from"./vie.js";
 import{SYND,GENS,LIENS,CAMPS,RIVAL,TRAITS_CHEF,HEURTS,ACCORDS,PRENOMS,NOMS,DOSSIERS,SERVICES,SOURCE_ELECTIONS,qui as leQui}from"./gens.js";
-import*as RP from"./rapport.js";import{RECITS,PATIENTS,EVENTS,AGENTS}from"./histoires.js";import{apropos,existe}from"./propos.js";
+import*as RP from"./rapport.js";import*as EC from"./ecologie.js";import{RECITS,PATIENTS,EVENTS,AGENTS}from"./histoires.js";import{apropos,existe}from"./propos.js";
 const AN=364,lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),min=s=>s.replace(/^./,c=>c.toLowerCase());
 const soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok);
 export const eurs=k=>Math.abs(k)>=1000?(Math.abs(k)/1000).toLocaleString("fr",{maximumFractionDigits:1})+"\u00a0M€":Math.round(Math.abs(k))+"\u00a0000\u00a0€";
@@ -32,14 +32,14 @@ export function echo(E,k,v){if(!E.pol||E.seul)return;for(const q in ECHO[k])boug
 
 /* ---------- votre agenda : trois demi-journées au plus, une nouvelle tous les quatorze jours */
 export const peutVoir=(E,k)=>pol(E).ag>=1&&!(E.t<(pol(E).g[k].vu??-99)+28);
-export function rencontre(E,k){if(!peutVoir(E,k))return null;const P=pol(E),g=P.g[k];P.ag--;g.vu=E.t;bouge(E,k,g.r>75?3:7,"Vous avez pris une demi-journée pour l'écouter");apprends(E,"allies");return`${GENS[k].n} : « ${leQui(E,k).dit[g.r>=45?0:1]} »`}
+export function rencontre(E,k){if(!peutVoir(E,k))return null;const P=pol(E),g=P.g[k];P.ag--;g.vu=E.t;bouge(E,k,g.r>75?3:7,"Vous avez pris une demi-journée pour l'écouter");apprends(E,"allies");return`${leQui(E,k).n} : « ${leQui(E,k).dit[g.r>=45?0:1]} »`}
 export const pretService=(E,k)=>(k!="vauquelin"||existe(E,"bloc"))&&pol(E).g[k].r>=60&&!(E.t<(pol(E).sv[k]??-999)+AN);
 export function service(E,k){if(!pretService(E,k))return null;const P=pol(E);P.sv[k]=E.t;const baisse=v=>P.ten=lim(P.ten-v);
  ({nadia:()=>baisse(25),patrice:()=>{baisse(15);bouge(E,"nadia",-5,"Force majeure a signé sans la prévenir")},francoise:()=>baisse(18),thomas:()=>baisse(12),roche:()=>E.volantM=(E.volantM||0)+2,vauquelin:()=>effet(E,"ambu",.8,42),odile:()=>E.volantS=(E.volantS||0)+4,victor:()=>M.verse(E,300,"Coup de pouce d'un allié"),castaing:()=>M.verse(E,500,"Coup de pouce d'un allié"),maire:()=>effet(E,"usa",7,AN),kergoat:()=>effet(E,"los",.94,60),solene:()=>conf(E,"usa",6)})[k]();
- P.g[k].r=lim(P.g[k].r-18);P.g[k].m.unshift({t:E.t,v:-18,x:"Vous lui devez un service"});for(const[a,b]of LIENS){const o=a==k?b:b==k?a:null;if(o&&lien(E,a,b)<-20)bouge(E,o,-4,`Vous avez demandé un service à ${GENS[k].n}`)}return`${GENS[k].n} accepte. ${SERVICES[k][1]}`}
+ P.g[k].r=lim(P.g[k].r-18);P.g[k].m.unshift({t:E.t,v:-18,x:"Vous lui devez un service"});for(const[a,b]of LIENS){const o=a==k?b:b==k?a:null;if(o&&lien(E,a,b)<-20)bouge(E,o,-4,`Vous avez demandé un service à ${leQui(E,k).n}`)}return`${leQui(E,k).n} accepte. ${SERVICES[k][1]}`}
 /* réconcilier deux personnes, ou donner raison à l'une */
 export function reconcilie(E,a,b){const P=pol(E),c=cleL(E,a,b);if(!c||P.ag<1)return null;P.ag--;P.li[c]=lim(P.li[c]+35,-100,100);bouge(E,a,2);bouge(E,b,2);apprends(E,"mediation");return P.li[c]>-10?"Ils se sont serré la main. Le café était froid, mais bu.":"Ils se parlent de nouveau, par courriel, avec vous en copie."}
-export function tranche(E,a,b){const P=pol(E),c=cleL(E,a,b);if(!c||E.t<(P.trT??-99)+28)return null;P.trT=E.t;P.li[c]=lim(P.li[c]-15,-100,100);bouge(E,a,9,`Vous lui avez donné raison contre ${GENS[b].n}`);bouge(E,b,-11,`Vous avez donné raison à ${GENS[a].n}`);return`${GENS[a].n} vous remercie. ${GENS[b].n} prend note, à l'encre.`}
+export function tranche(E,a,b){const P=pol(E),c=cleL(E,a,b);if(!c||E.t<(P.trT??-99)+28)return null;P.trT=E.t;P.li[c]=lim(P.li[c]-15,-100,100);bouge(E,a,9,`Vous lui avez donné raison contre ${leQui(E,b).n}`);bouge(E,b,-11,`Vous avez donné raison à ${leQui(E,a).n}`);return`${leQui(E,a).n} vous remercie. ${leQui(E,b).n} prend note, à l'encre.`}
 export const guerres=E=>LIENS.filter(([a,b,,x])=>x&&lien(E,a,b)<=-60);
 
 /* ---------- les chefs de service et les cadres : deux caractères par service, qui s'accordent ou non */
@@ -56,10 +56,10 @@ export function modifs(E){if(!E.pol)return[];const m=[],p=(c,v)=>m.push({cle:c,v
 
 /* ---------- les grands dossiers et les votes */
 const moy=(E,L)=>L.reduce((s,k)=>s+pol(E).g[k].r,0)/L.length;
-export function avis(E,k,q){const D=DOSSIERS[k],P=pol(E),d=P.dos?.k==k?P.dos:{pl:{},cc:0},cc=d.cc?D.cc[2]:{};if(q=="unas"&&D.av)return((D.av.francoise||0)+(cc.francoise||0))*.6+(E.conf.soi-50)*.4+(d.pl.unas||0);if(q=="usagers")return(D.av.maire||0)*.6+(E.conf.usa-50)*.5;if(q=="jeunes")return(D.cp.modernes||0)*.6+(E.conf.med-50)*.5;return(D.av[q]||0)+(cc[q]||0)+(d.pl[q]||0)+(P.g[q].r-50)*.5}
+export function avis(E,k,q){const D=DOSSIERS[k],P=pol(E),d=P.dos?.k==k?P.dos:{pl:{},cc:0},cc=d.cc?D.cc[2]:{};if(q=="unas"&&D.av)return((D.av.francoise||0)+(cc.francoise||0))*.6+(E.conf.soi-50)*.4+(d.pl.unas||0);if(q=="elus")return(D.av.maire||0)*.4+(E.duo?(E.duo.tq||0)*7:(E.conf.usa-55)*.7);if(q=="usagers")return(D.av.maire||0)*.6+(E.conf.usa-50)*.5;if(q=="jeunes")return(D.cp.modernes||0)*.6+(E.conf.med-50)*.5;return(D.av[q]||0)+(cc[q]||0)+(d.pl[q]||0)+(P.g[q].r-50)*.5}
 export const sens=v=>v>=5?1:v<=-5?-1:0;
 export function instances(E,k){const S=sieges(E),cse=Object.keys(SYND).filter(s=>S[s]).map(s=>({q:SYND[s].qui||"unas",nom:SYND[s].t,n:S[s],v:sens(avis(E,k,SYND[s].qui||"unas"))})),tete=Object.keys(S).sort((a,b)=>pol(E).sy[b]-pol(E).sy[a])[0],un=(q,nom,n)=>({q,nom,n,v:sens(avis(E,k,q))});
- const L=[{t:"Comité social d'établissement",x:"Les élus du personnel. Avis obligatoire.",k:"soi",L:cse},{t:"Commission médicale",x:"Les médecins. Avis obligatoire.",k:"med",L:[un("roche","Docteur Roche",3),un("vauquelin","Docteur Vauquelin",3),un("jeunes","Internes et jeunes médecins",2)]},{t:"Conseil de surveillance",x:"La ville, les usagers, l'agence, le personnel.",k:"tut",L:[un("maire","Le maire et deux élus",3),un("usagers","Les usagers",2),un("castaing","L'agence régionale",1),un("roche","La commission médicale",1),un("odile","Les soignants",1),un(SYND[tete].qui||"unas",SYND[tete].t,1)]}];
+ const L=[{t:"Comité social d'établissement",x:"Les élus du personnel. Avis obligatoire.",k:"soi",L:cse},{t:"Commission médicale",x:"Les médecins. Avis obligatoire.",k:"med",L:[un("roche","Docteur Roche",3),un("vauquelin","Docteur Vauquelin",3),un("jeunes","Internes et jeunes médecins",2)]},{t:"Conseil de surveillance",x:"La ville, les usagers, l'agence, le personnel.",k:"tut",L:[un("maire",leQui(E,"maire").n+", maire",1),un("elus",E.duo?"Deux élus de quartier":"Deux élus de la ville",2),un("usagers","Les usagers",2),un("castaing","Une personnalité choisie par l'agence",1),un("roche","La commission médicale",1),un("odile","Les soignants",1),un(SYND[tete].qui||"unas",SYND[tete].t,1)]}];
  const pa=DOSSIERS[k].par;if(pa)L.push({t:pa.t,par:1,L:pa.L.map(([q,nom,n])=>un(q,nom,n))});for(const i of L){i.p=i.L.reduce((s,z)=>s+(z.v>0?z.n:0),0);i.c=i.L.reduce((s,z)=>s+(z.v<0?z.n:0),0);i.n=i.L.reduce((s,z)=>s+z.n,0);i.unanime=i.c==i.n;i.ok=i.p>i.c}return L}
 export const siege=(E,k,q)=>instances(E,k).some(i=>i.L.some(z=>z.q==q));
 export const prets=E=>Object.keys(DOSSIERS).filter(k=>!pol(E).fait[k]&&(k!="gardes"||!E.voisinFerme)&&(!DOSSIERS[k].si||DOSSIERS[k].si(E))&&!(DOSSIERS[k].par&&(E.t<(pol(E).parT??-1)||E.t<(pol(E).ref?.[k]??-999)+182)));
@@ -131,7 +131,7 @@ function raconte(E,j){const P=pol(E);if(j<P.hT||E.cartes?.length||P.gr||E.nuit||
 export function jour(E,j){const P=pol(E),d=j%AN,an=M.annee(E);
  if(E.t>=P.agT){P.agT=E.t+14;P.ag=Math.min(3,P.ag+1)}
  /* sans nouvelle décision, chacun revient doucement vers ce que l'hôpital lui montre */
- const r=M.resultat(E)/Math.max(1,E.an.rec+E.an.dot),v={nadia:50+(E.conf.soi-55)*.35,francoise:52+(E.conf.soi-55)*.35,patrice:48+(E.conf.soi-55)*.25,thomas:40+(E.conf.soi-55)*.2,odile:50+(45-(E.fm||30))*.5+(E.conf.soi-55)*.2,roche:50+(E.conf.med-60)*.4,vauquelin:50+(E.conf.med-60)*.35,victor:50+lim(r*300+E.argent/400,-22,22),castaing:50+(E.conf.tut-60)*.4,maire:50+(E.conf.usa-65)*.4,solene:50+(E.conf.usa-65)*.4,kergoat:58-(M.part(E)-.65)*60};/* un directeur en place use ses soutiens : chaque année a ses déçus, davantage dans une grande maison */const us=Math.min(9,Math.max(0,an-2)*3)*Math.min(1,E.bats.length/9);for(const k in v)v[k]-=us;
+ const r=M.resultat(E)/Math.max(1,E.an.rec+E.an.dot),v={nadia:50+(E.conf.soi-55)*.35,francoise:52+(E.conf.soi-55)*.35,patrice:48+(E.conf.soi-55)*.25,thomas:40+(E.conf.soi-55)*.2,odile:50+(45-(E.fm||30))*.5+(E.conf.soi-55)*.2,roche:50+(E.conf.med-60)*.4,vauquelin:50+(E.conf.med-60)*.35,victor:50+lim(r*300+E.argent/400,-22,22),castaing:50+(E.conf.tut-60)*.4,maire:50+(E.conf.usa-65)*.4,solene:50+(E.conf.usa-65)*.4,kergoat:58-(M.part(E)-.65)*60};/* un directeur en place use ses soutiens : chaque année a ses déçus, davantage dans une grande maison */v.maire+=(E.duo?.tq||0)*4+(E.ma=="v"?(EC.note(E)-32)*.15:0)-Math.min(8,E.an.grJ||0);const us=Math.min(9,Math.max(0,an-2)*3)*Math.min(1,E.bats.length/9);for(const k in v)v[k]-=us;
  for(const k in v)P.g[k].r=lim(P.g[k].r+(v[k]-P.g[k].r)*.0035,2,98);
  for(const[a,b,x]of LIENS){const c=a+"-"+b;P.li[c]=lim(P.li[c]+(x-P.li[c])*.001,-100,100)}
  /* les courants : l'argent, le calme, le mouvement, les heures */

@@ -91,4 +91,6 @@ castaing:["Une aide de l'agence","500 000 € de crédits non reconductibles."],
 
 /* tant que l'hôpital n'a pas de bloc, sa future cheffe attend */
 const SANSBLOC={m:"chirurgienne, sans bloc à diriger",veut:"Un bloc opératoire. À défaut, une date.",dit:["J'ai choisi la couleur des murs. Il reste à construire les murs.","Je dirige une équipe de zéro personne. Elle est très disciplinée."]};
-export const qui=(E,k)=>k=="vauquelin"&&!E.bats.some(b=>b.k=="bloc"&&b.ok)?{...GENS[k],...SANSBLOC}:GENS[k];
+/* le candidat écologiste : quand il est élu, il prend la place du maire */
+export const VERT={n:"Erwan Kerdoncuff",m:"maire écologiste, président du conseil de surveillance",f:["#e8b28c","barbe","#6b3f22","#197754","#f3efe4","sac"],veut:"Des arbres, des vélos, et un hôpital qui trie.",dit:["J'ai compté vos poubelles. Il y a du progrès.","Votre chauffage se voit depuis la colline. En hiver, il fait fondre la neige du voisin."]};
+export const qui=(E,k)=>k=="maire"&&E.ma=="v"?{...GENS.maire,...VERT}:k=="vauquelin"&&!E.bats.some(b=>b.k=="bloc"&&b.ok)?{...GENS[k],...SANSBLOC}:GENS[k];
