@@ -17,10 +17,28 @@ ui 'tell application "Finder" to close every window'
 (open "$A" 2>&1 | sed 's/^/open : /') &
 for i in $(seq 1 14); do sleep 8; T=$(ui 'tell application "System Events" to tell process "CoreServicesUIAgent" to get {value of static texts, name of buttons} of windows'); echo "$i $T"; echo "$T" | grep -qi "terminé\|done\|corbeille\|trash\|OK" && break; done
 vue 2-message
-ui 'tell application "System Events" to tell process "CoreServicesUIAgent" to click (first button of window 1 whose name is in {"Terminé","Done","OK"})'; sleep 2
+clic(){ ui "tell application \"System Events\" to tell process \"$1\" to click button \"$2\" of window 1"; }
+clic CoreServicesUIAgent "Terminé"; clic CoreServicesUIAgent "OK"; sleep 2
 echo "processus : $(pgrep -fl "$A/Contents/MacOS/$N" | head -2)"
 log show --last 3m --style compact --predicate 'process == "syspolicyd" OR process == "CoreServicesUIAgent" OR (process == "kernel" AND eventMessage CONTAINS "denied")' 2>/dev/null | grep -iE "plan blanc|quarantin|sandbox" | cut -c1-300 | tail -12
 open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"; sleep 9
 ui 'tell application "System Events" to key code 119'; sleep 2; vue 3-reglages
-ui 'tell application "System Events" to tell process "System Settings" to get name of buttons of UI elements of scroll area 1 of group 1 of group 3 of splitter group 1 of group 1 of window 1'
+cat > /tmp/clic.applescript <<'X'
+tell application "System Events" to tell process "System Settings"
+ repeat with e in (entire contents of window 1)
+  try
+   if class of e is button and (name of e contains "Ouvrir quand" or description of e contains "Ouvrir quand") then
+    set p to position of e
+    click e
+    return "bouton trouvé " & (item 1 of p) & "," & (item 2 of p)
+   end if
+  end try
+ end repeat
+ return "aucun bouton Ouvrir quand même"
+end tell
+X
+osascript /tmp/clic.applescript 2>&1; sleep 4; vue 4-apres-clic
+ui 'tell application "System Events" to get {name, value of static texts of window 1, name of buttons of window 1} of (processes whose name is "CoreServicesUIAgent" or name is "SecurityAgent")'
+clic CoreServicesUIAgent "Ouvrir quand même"; sleep 5; vue 5-mot-de-passe
+ui 'tell application "System Events" to get name of every process whose visible is true'
 exit 0

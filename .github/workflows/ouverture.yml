@@ -4,19 +4,19 @@ on:
   push:
     branches: ["claude/project-thread-3fbnir"]
     paths: [".github/workflows/ouverture.yml", "essais/ouverture.sh"]
+concurrency: { group: ouverture, cancel-in-progress: true }
 permissions:
   contents: read
   actions: read
 env:
-  FABRICATION: "52127031936"   # l'essai qui a produit le .dmg à vérifier
+  FABRICATION: "52130040040"   # l'essai qui a produit le .dmg à vérifier
 jobs:
   ouvre:
     strategy:
       fail-fast: false
       matrix:
-        os: [xcode-27, macos-26, macos-15-intel]
+        os: [xcode-27, macos-15-intel]
         marque: ["0083", "0086"]   # navigateur, application en bac à sable
-        exclude: [{ os: macos-26, marque: "0086" }]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
