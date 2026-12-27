@@ -43,7 +43,7 @@ export const places=E=>L(E,"hy")>=128?2:1;
 export function analyse(E,k){const D=dossiers(E,k);if(D.length<SEUILA||(E.ana||[]).length>=places(E)||(E.ana||[]).some(a=>a.k==k)||(E.proto?.[k]||0)>=3)return null;const pris=new Set(D.slice(0,SEUILA));E.dq=E.dq.filter(d=>!pris.has(d));(E.ana??=[]).push({k,fin:E.t+21});apprends(E,"analyse");return"L'équipe cherche ce qui a rendu l'événement possible. Réponse dans trois semaines."}
 export const score=E=>Math.round(lim(28+Object.values(E.proto||{}).reduce((s,v)=>s+v,0)*3.4+(comp(E)-55)*.7+(L(E,"hy")-100)*.2+Math.min(14,(E.an.decl||0)/Math.max(6,E.an.ei||0)*20)-Math.max(0,(E.fm||30)-45)*.6+(E.exo?Object.values(E.exo).filter(t=>E.t<t+AN).length*3:0)));
 /* s'exercer : chaque exercice réduit de moitié les dégâts de la crise qu'il prépare, pendant un an */
-export const EXOS={feu:["Évacuer un étage","L'incendie"],elec:["Une nuit sur groupe électrogène","La coupure"],pont:["Vivre deux jours sans le pont","La tempête"]};
+export const EXOS={feu:["Évacuer un étage","L'incendie"],elec:["Une nuit sur groupe électrogène","Les pannes : courant, eau, téléphone, réseau"],pont:["Vivre deux jours sans le pont","La tempête et la montée de l'eau"],hyg:["Remonter à la source d'une contamination","Les enquêtes et la contagion"],flot:["Recevoir trente blessés d'un coup","Les afflux et les recherches"]};
 export const exoFait=(E,k)=>exo(E,k);
 export function exerce(E,k){if(E.t<(E.exo?.[k]??-999)+AN||E.t<(E.exo0??-99)+56||E.argent<45)return null;(E.exo??={})[k]=E.t;E.exo0=E.t;M.verse(E,-45,"Exercice de crise");soin(E).forEach(b=>b.fat+=2);apprends(E,"exercice");return"L'exercice est fait. Les équipes ont trouvé une porte bloquée et deux numéros périmés."}
 const exo=(E,k)=>E.t<(E.exo?.[k]??-999)+AN;
@@ -71,19 +71,18 @@ export function jour(E,j){const d=j%AN,an=M.annee(E),q=1/AN;E.envL??={et:100,fo:
  for(const b of E.bats){if(b.hs&&E.t>=b.hs){b.hs=0;b.hsT="";E.ev.push(["dit",`${SERV[b.k].nom} : tout fonctionne à nouveau.`])}if(b.clos&&E.t>=b.clos){b.clos=0;E.ev.push(["dit",`${SERV[b.k].nom} : les admissions reprennent.`])}}
  if(E.pontF&&E.t>=E.pontF){E.pontF=0;effet(E,"vague",1.45,3);E.ev.push(["dit","Le pont rouvre. Ceux qui attendaient de l'autre côté arrivent ensemble."])}
  if(E.inc&&(E.seul||!E.duo&&E.t>E.inc.t0+.9))INC.auto(E);INC.suites(E);
- if(E.seul||E.nuit||E.noir||E.cartes?.some(c=>CART[c.k]?.crise)||an>5&&!E.duo||E.argent<-1200)return;
+ if(E.seul||E.nuit||E.noir||E.cs||E.cartes?.some(c=>CART[c.k]?.crise)||an>5&&!E.duo||E.argent<-1200)return;
  /* une panne de machine : d'autant plus fréquente que l'entretien baisse */
  if(j>150&&E.t>(E.panT||0)+90&&hasard(E,"pan"+j)<.0032*2.6**((100-L(E,"et"))/50)){const T=E.bats.filter(b=>["ima","bloc","lab","dia"].includes(b.k)&&b.ok&&!b.hs&&M.actif(E,b));if(T.length){E.panT=E.t;E.panB=T[hasard(E,"pb"+j)*T.length|0].id;pose(E,"machine")}}
- /* une crise à la fois, jamais deux en quatre mois. L'état de l'hôpital dit laquelle */
- if(j>240&&E.t>(E.criT??120)+125&&!(d>335||d<45)&&!E.cartes?.some(c=>!c.p)&&hasard(E,"cri"+j)<.012){const l=CRISES.filter(([k,si])=>!E.fait?.["cr"+k]&&si(E)).sort((a,b)=>b[2](E)*(.5+de1(E,b[0]))-a[2](E)*(.5+de1(E,a[0])))[0];if(l){E.criT=E.t;(E.fait??={})["cr"+l[0]]=1;if(l[0]=="feu")INC.commence(E);else pose(E,l[0])}}}
+ /* l'incendie garde son écran minute par minute : une fois, puis de nouveau après trois ans, dans un autre bâtiment. Les autres crises : js/crises.js */
+ if(j>240&&!E.cs&&!E.csP&&E.t>(E.csH?.der??E.criT??120)+100&&E.t>(E.criT??-999)+1100*(E.fait?.crfeu?1:0)&&!(d>335||d<45)&&!E.cartes?.some(c=>!c.p)&&lits(E).length>1&&hasard(E,"cri"+j)<.006*(2-L(E,"et")/100)){E.criT=E.t;(E.fait??={}).crfeu=1;(E.csH??={n:0,L:[],vu:[],gu:{},eq:0}).der=E.t;INC.commence(E)}}
 const hasard=(E,s)=>E.grain?de1(E,s):Math.abs(Math.sin(E.t*12.9898+s.length*7.1)*43758.5453)%1;
 const plein=E=>lits(E).filter(b=>M.actif(E,b)).sort((a,b)=>b.occ-a.occ)[0];
-const CRISES=[["feu",E=>lits(E).length>1,E=>2-L(E,"et")/100],["tempete",E=>[0,1,2,8,9,10].includes(M.mois(E))&&soin(E).length>2,()=>1.1],["coupure",E=>E.bats.length>5,E=>1.9-L(E,"et")/100],["epidemie",E=>lits(E).some(b=>b.oc>.7),E=>1.9-L(E,"hy")/100],["penurie",E=>soin(E).length>2,E=>B(E,"log").length?.5:.9],["violence",E=>soin(E).length>1,E=>.5+Math.min(1,E.attU*6)]];
 
 /* ---------- les visites : l'état des équipes et de la qualité amène quelqu'un à votre porte */
 const pire=(E,f)=>soin(E).filter(b=>b.s>5).sort((a,b)=>f(b)-f(a))[0],ab=b=>b.ab||.07;
 export const VENUES=[
-["absents",E=>{const p=pire(E,ab);return p&&ab(p)>.105}],["cadre",E=>{const p=pire(E,b=>b.fat);return p&&p.fat>58}],["erreur",E=>E.an.ei>12],["homonymes",E=>E.an.ei>20&&!(E.proto?.ident)],["logement",E=>M.annee(E)>1&&soin(E).some(b=>M.cible(b,"S")-b.s>2)],["usagers",E=>E.attU>.06||E.an.partis>120],["vacataires",E=>E.bats.some(b=>b.is>1)]];
+["absents",E=>{const p=pire(E,ab);return p&&ab(p)>.105}],["cadre",E=>{const p=pire(E,b=>b.fat);return p&&p.fat>58}],["erreur",E=>E.an.ei>12],["homonymes",E=>E.an.ei>20&&!(E.proto?.ident)],["logement",E=>M.annee(E)>1&&soin(E).some(b=>M.cible(b,"S")-b.s>2)],["violence",E=>E.attU>.045&&M.annee(E)>1],["usagers",E=>E.attU>.06||E.an.partis>120],["vacataires",E=>E.bats.some(b=>b.is>1)]];
 export const CART={
 absents:{t:"Un service, deux fois plus d'absents",j:21,d:2,avant:E=>{E.absB=pire(E,ab).id},txt:E=>{const b=E.bats.find(z=>z.id==E.absB);return b?`${SERV[b.k].nom} : ${Math.round(ab(b)*100)} % d'absents. La moyenne de l'hôpital est de ${Math.round(E.bats.filter(z=>z.s).reduce((s,z)=>s+ab(z)*z.s,0)/Math.max(1,E.bats.reduce((s,z)=>s+z.s,0))*100)} %.`:"Un service manque d'agents."},c:[
  {t:"Regarder l'organisation avec l'équipe",e:"40 000 €. Trois semaines d'observation des horaires et des trajets.",f:E=>{M.verse(E,-40);const b=E.bats.find(z=>z.id==E.absB);if(b){b.fat=Math.max(10,b.fat-14);b.renf=(b.renf||0)+5;b.ab=.08}return"Le chariot de linge arrivait à l'heure des toilettes. Il arrive maintenant une heure plus tôt."}},
@@ -135,7 +134,7 @@ penurie:{t:"Un antibiotique manque partout",j:7,d:2,crise:1,txt:E=>`Le fabricant
  {t:"Partager les stocks avec le voisin",e:"25 000 € de transport. Il vous rendra la pareille.",f:E=>{M.verse(E,-25);effet(E,"los",B(E,"log").length?1:1.04,42);conf(E,"tut",2);return"Un camion fait l'aller-retour deux fois par semaine."}},
  {t:"Acheter au prix demandé",e:"190 000 €. Aucun effet sur les patients.",f:E=>{M.verse(E,-190);return"Les boîtes arrivent d'un grossiste inconnu la semaine dernière."}},
  {t:"Laisser les médecins adapter leurs prescriptions",e:"Séjours plus longs pendant six semaines.",f:E=>{effet(E,"los",B(E,"log").length?1.04:1.1,42);conf(E,"med",-3);return"Chaque ordonnance est discutée au téléphone."}}]},
-violence:{t:"Une aide-soignante frappée à l'accueil",j:3,d:2,crise:1,txt:E=>`Un homme attendait depuis ${E.attU>.12?"des heures":"un moment"}, sans nouvelles de sa mère. L'équipe des urgences ne veut plus tenir l'accueil seule.`,c:[
+violence:{t:"Une aide-soignante frappée à l'accueil",j:9,d:2,txt:E=>`Un homme attendait depuis ${E.attU>.12?"des heures":"un moment"}, sans nouvelles de sa mère. L'équipe des urgences ne veut plus tenir l'accueil seule.`,c:[
  {t:"L'accompagner, porter plainte avec elle, revoir l'accueil",e:"120 000 €. Un sas, une vitre, et quelqu'un qui informe.",f:E=>{M.verse(E,-120);conf(E,"soi",7);effet(E,"usa",3);return"Elle a repris au bout de trois semaines. Elle a dessiné le nouveau comptoir."}},
  {t:"Placer un vigile à l'entrée",e:"85 000 € par an. L'équipe se sent protégée.",f:E=>{effet(E,"dot",-85);conf(E,"soi",3);conf(E,"usa",-2);return"Il est là de 18 h à 6 h. L'attente, elle, n'a pas changé."}},
  {t:"Condamner l'acte dans un communiqué",e:"",f:E=>{conf(E,"soi",-7);B(E,"urg").forEach(b=>b.fat+=8);return"Le communiqué est affiché à l'accueil. Quelqu'un a écrit la date dessus."}}]}};

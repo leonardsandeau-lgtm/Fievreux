@@ -152,7 +152,7 @@ export const RETOUR=[.16,.08,.03];
 export function retourne(E,c){const d=D(E);if(prive(E,"rt"+jour(E))>=RETOUR[d.prud])return 0;c.f(E);dit(E,`Retournement : vos complices se sont trompés d'île. « ${c.t} » : c'est arrivé chez vous.`);E.ev.push(["duo","suite"]);return 1}
 
 export const CARTE={
-duo_sit:{t:E=>actuelle(E).t,j:9,d:1,crise:1,txt:E=>`${actuelle(E).txt(E)} ${L(E)} répond en même temps que vous, sans voir votre choix.`,c:[0,1,2].map(i=>({t:E=>actuelle(E).c[i][0],e:E=>actuelle(E).c[i][1],f:E=>{reponds(E,i);return`C'est décidé. La suite quand ${L(E)} aura répondu.`}}))},
+duo_sit:{t:E=>actuelle(E).t,j:9,d:1,sit:1,txt:E=>`${actuelle(E).txt(E)} ${L(E)} répond en même temps que vous, sans voir votre choix.`,c:[0,1,2].map(i=>({t:E=>actuelle(E).c[i][0],e:E=>actuelle(E).c[i][1],f:E=>{reponds(E,i);return`C'est décidé. La suite quand ${L(E)} aura répondu.`}}))},
 duo_defi:{t:"Un défi",j:10,d:1,txt:E=>{const x=D(E).dq||{m:"soins",s:100};return`${L(E)} vous défie pendant trente jours : ${min(DEFI[x.m].t)}. Le perdant verse ${e0(x.s)} au gagnant, qui prend aussi 1 point au classement.`},c:[
  {t:"Relever le défi",e:"Le compteur part aujourd'hui.",f:E=>{const x=D(E).dq;envoi(E,{k:"doui",m:x.m,s:x.s});ouvreDefi(E,x.m,x.s);return"Défi relevé. Vos équipes sont prévenues, avec un tableau blanc."}},
  {t:"Refuser",e:"Il le racontera.",f:E=>{envoi(E,{k:"dnon"});D(E).dr0=E.t;return"Vous avez beaucoup de travail. C'est ce que vous répondez."}}]},

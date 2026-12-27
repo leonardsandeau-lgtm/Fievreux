@@ -1,7 +1,7 @@
 /* La partie à deux. Chacun dirige son hôpital sur son ordinateur ; les deux s'envoient un résumé et des messages.
    Règles seulement : rien ici ne touche à l'écran ni au réseau. Une partie à un joueur n'a pas de E.duo et n'entre jamais dans ce fichier.
    Les effets chiffrés et les coups sont des inventions du jeu. */
-import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as DI from"./direct.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as VI from"./ville.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";import*as TB from"./table.js";import*as RU from"./ruses.js";
+import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as DI from"./direct.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as VI from"./ville.js";import*as CS from"./crises.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";import*as TB from"./table.js";import*as RU from"./ruses.js";
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,AN=364,jour=E=>Math.floor(E.t);
 export const eur=k=>Math.abs(k)>=1000?`${(k/1000).toLocaleString("fr",{maximumFractionDigits:1})} M€`:`${Math.round(k)} 000 €`;
 export const commence=(E,{id,hote,moi,lui,hM,hL})=>{E.duo={v60:1,id,hote:hote?1:0,moi,lui,hM:hM||"Hôpital de "+moi,hL:hL||"Hôpital de "+lui,R:null,vig:0,prud:1,acc:1,pt:1,rc:1,af:[],enC:null,coT:0,fait:{},pac:{},pal:[],out:[],n:0,lu:0,pr:0,rem:0,J:[]};E.cartes??=[];E.fait??={};E.pem=-1;return LO.commun(E)};
@@ -150,7 +150,7 @@ export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.p
  /* les petites pannes, à des dates propres à chacun */
  if(j>60&&j%7==0&&j-(d.haT||0)>90&&V.de1(E,"ha"+d.hote+j)<.09){d.haT=j;const K=Object.keys(HASARD),k=K[Math.floor(V.de1(E,"hb"+d.hote+j)*K.length)];if(!d.af.some(a=>a.c==k&&!a.fin&&E.t-a.t<60)){COUPS[k].f(E);affaire(E,k,0,0,HASARD[k]);dit(E,HASARD[k]);E.ev.push(["duo","coup"])}}
  if([70,190,300].includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+30;V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
- const jc=110+Math.floor(V.de1(E,"cj"+an)*150);if(q==jc&&d.cr?.an!=an&&j>90){d.cr={an};V.pose(E,"duo_crise")}if(d.cr&&!d.cr.fini){d.cr.lui??=d.crL?.[d.cr.an];if(d.cr.moi&&(d.cr.lui||q>jc+30)&&(d.cr.pm||q>jc+58))denoue(E)}
+ CS.passeC(E,q,an,j);/* une ancienne crise commune, commencée avant la version 11, se termine avec ses règles */const jc=110+Math.floor(V.de1(E,"cj"+an)*150);if(d.cr&&!d.cr.fini){d.cr.lui??=d.crL?.[d.cr.an];if(d.cr.moi&&(d.cr.lui||q>jc+30)&&(d.cr.pm||q>jc+58))denoue(E)}
  /* une caisse vide ne finit pas la partie : l'ARS reprend la main, et cela se paie au classement */
  if(E.fini){E.fini=0;M.verse(E,900-E.argent,"Reprise en main par l'ARS");d.tut=an;V.conf(E,"tut",-15);E.cartes=E.cartes.filter(c=>c.k!="plan");envoi(E,{k:"tut"});dit(E,"Administration provisoire : l'ARS remplit votre caisse, et vous retire quinze points au classement de l'année.")}
  if(q==0&&j>0&&d.anJ!=j){d.anJ=j;const A=E.passe.at(-1);if(A){(d.anM??={})[an-1]={...mesures(E,A),ma:A.res/Math.max(1,A.rec+A.dot),tu:d.tut==an-1?1:0,pe:d.pen||0,bo:d.bo||0};d.pen=0;d.bo=0;d.sec=0;envoi(E,{k:"an",an:an-1,X:d.anM[an-1]});classe(E)}}}
@@ -188,7 +188,7 @@ duo_pma:{t:"Où trier les victimes ?",j:1,d:1,crise:1,txt:()=>"Le commandant des
  {t:"Laisser chacun venir par ses moyens",e:"Aucun véhicule à engager.",f:E=>{trie(E);return"Des voitures bloquent l'accès des ambulances. Le commandant ne vous a pas remercié."}}]}};
 const trie=E=>{const c=D(E).cr;if(c)c.pm=1};
 const retard=(E,j)=>{const b=E.bats.find(b=>b.ch);if(b)b.ch.f+=j};
-Object.assign(CARTE,RV.CARTE,MA.CARTE,NA.CARTE,LO.CARTE,TB.CARTE,RU.CARTE);Object.assign(R,RV.RECU,MA.RECU,NA.RECU,LO.RECU,AS.RECU,CZ.RECU,DI.RECU,MJ.RECU,TB.RECU,RU.RECU);const outils={points:RV.points,envoi,dit,note,scores,qualite,une,eur,quartiers:E=>MA.tenus(E).length};outils.porte=porte;outils.affaire=affaire;outils.viole=TB.viole;TB.relie(outils);RU.relie(outils);CZ.relie(outils);DI.relie(outils);MJ.relie(outils);LO.relie(outils);AS.relie(outils);RV.relie(outils);MA.relie(outils);NA.relie(outils);
+Object.assign(CARTE,RV.CARTE,MA.CARTE,NA.CARTE,LO.CARTE,TB.CARTE,RU.CARTE);Object.assign(R,RV.RECU,MA.RECU,NA.RECU,LO.RECU,AS.RECU,{cs:CS.recu},CZ.RECU,DI.RECU,MJ.RECU,TB.RECU,RU.RECU);const outils={points:RV.points,envoi,dit,note,scores,qualite,une,eur,quartiers:E=>MA.tenus(E).length};outils.porte=porte;outils.affaire=affaire;outils.viole=TB.viole;TB.relie(outils);RU.relie(outils);CZ.relie(outils);DI.relie(outils);MJ.relie(outils);LO.relie(outils);AS.relie(outils);CS.relie(outils);outils.tenue=TB.tenue;RV.relie(outils);MA.relie(outils);NA.relie(outils);
 /* ce qui n'a plus de sens quand l'autre hôpital est dirigé par quelqu'un */
 export const SANS=new Set(["panne","pontdor"]);
 /* ---------- le temps commun : personne ne prend plus d'une journée d'avance */
