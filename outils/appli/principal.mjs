@@ -25,7 +25,8 @@ async function demarre(){for(;;){sert();for(let i=0;i<50;i++){if(await vu())retu
  await arrete();if(!maj.ecarte(jeu))return 0;jeu=maj.actuelle()}}
 async function lance(){
  if(!port)return panne("Aucun port libre entre 8321 et 8340. Redémarrez le Mac, puis relancez.");
- maj.prepare(app.getPath("userData"),ICI);prete=await maj.cherche();if(prete){maj.installe(prete);prete=null}jeu=maj.actuelle();
+ maj.prepare(app.getPath("userData"),ICI);/* la lecture du dossier peut attendre une autorisation de macOS : le jeu s'ouvre sans elle au bout de quatre secondes, le bandeau prendra le relais */
+ prete=await Promise.race([maj.cherche(),new Promise(r=>setTimeout(r,4000,null))]);if(prete){maj.installe(prete);prete=null}jeu=maj.actuelle();
  if(!await demarre())return panne("Le jeu n'a pas répondu. Relancez l'application.");
  setInterval(vu,600000);   // sans demande pendant une heure, le lanceur s'arrête : seul, le jeu ne lui demande rien
  powerSaveBlocker.start("prevent-app-suspension");
