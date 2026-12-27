@@ -2,7 +2,7 @@
    Six épreuves de base, puis des voies qui se contredisent : recevoir plus de monde use les équipes, embaucher pèse sur les comptes, courtiser la ville prend de l'argent aux soins.
    Chaque joueur en choisit une chaque année, qui pèse plus lourd pour les deux. Poids et formules : réglages du jeu. */
 import*as M from"./moteur.js";import*as V from"./vie.js";import*as VO from"./voies.js";import*as EC from"./ecologie.js";import*as CX from"./annee.js";
-const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.floor(E.t),r1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
+const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo||E.riv,jour=E=>Math.floor(E.t),r1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
 let O=null;export const relie=o=>O=o;
 /* e : ce qui fait gagner l'épreuve. con : ce qu'elle coûte ailleurs. dit : la mesure, en clair. f : la comparaison, de −1 à 1 */
 const attente=j=>{const m=Math.round(j*1440);return m<60?`${m} min`:`${r1(m/60)} h`},rel=(a,b)=>(a-b)/Math.max(1e-6,a+b);
@@ -53,7 +53,7 @@ function amendes(E){const d=D(E);if(!d.pen)return;const r=Math.max(0,d.pen-(d.bo
 
 /* ---------- qui passe devant, épreuve par épreuve */
 function bascules(E,a,b){const d=D(E),j=jour(E);if(j%AN<21)return;const S=parts(a,b),x=d.bas??={s:S.map(v=>Math.sign(v-.5)),t:-99,g:0};
- for(let i=0;i<EPR.length;i++){const s=S[i]>.53?1:S[i]<.47?-1:0;if(!s||s==x.s[i])continue;if(j-x.t<14)continue;x.s[i]=s;x.t=j;const[u,v]=totaux(E);O.dit(E,`${EPR[i].t} : ${s>0?`vous faites maintenant mieux que ${d.lui}`:`${d.lui} fait maintenant mieux que vous`}. Depuis janvier, toutes épreuves réunies : ${u} points pour vous, ${v} pour ${d.lui}.`)}
+ for(let i=0;i<EPR.length;i++){const s=S[i]>.53?1:S[i]<.47?-1:0;if(!s||s==x.s[i])continue;if(j-x.t<(E.duo?14:42))continue;x.s[i]=s;x.t=j;const[u,v]=totaux(E);O.dit(E,`${EPR[i].t} : ${s>0?`vous faites maintenant mieux que ${d.lui}`:`${d.lui} fait maintenant mieux que vous`}. Depuis janvier, toutes épreuves réunies : ${u} points pour vous, ${v} pour ${d.lui}.`)}
  const[u,v]=totaux(E),g=Math.sign(u-v);if(g&&x.g&&g!=x.g&&Math.abs(u-v)>3&&j-(x.gt??-99)>30){x.gt=j;x.g=g;O.dit(E,g>0?`Vous prenez la tête de l'année : ${u} points contre ${v}.`:`${d.lui} prend la tête de l'année : ${v} points contre ${u}.`);E.ev.push(["duo","suite"])}else if(!x.g)x.g=g}
 
 /* ---------- les choix du début d'année */

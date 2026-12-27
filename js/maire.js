@@ -3,7 +3,7 @@
    il se réunit au moins quatre fois par an, élit son président parmi les élus et les personnalités qualifiées, et délibère sur le compte financier et l'affectation des résultats.
    Dans le jeu : neuf sièges, une grande séance par an, un mandat de maire de deux ans. Candidats et votes inventés. */
 import*as M from"./moteur.js";import*as V from"./vie.js";import*as P from"./politique.js";import*as VI from"./ville.js";import*as EC from"./ecologie.js";import*as MA from"./mairie.js";import{SYND,VERT,GENS}from"./gens.js";
-const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),pl=(n,m)=>`${n} ${m}${n>1&&!m.endsWith("s")?"s":""}`,liste=L=>L.join(", ").replace(/, ([^,]*)$/," et $1");
+const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo||E.riv,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),pl=(n,m)=>`${n} ${m}${n>1&&!m.endsWith("s")?"s":""}`,liste=L=>L.join(", ").replace(/, ([^,]*)$/," et $1");
 let O=null;export const relie=o=>O=o;
 /* p : tourné vers le port et l'emploi. v : écologiste */
 export const COUL={p:{t:"tourné vers le port",c:"#23479a",nom:GENS_P},v:{t:"écologiste",c:"#197754",nom:()=>VERT.n}};

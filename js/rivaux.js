@@ -1,7 +1,7 @@
 /* Le sel de la partie à deux : situations communes, défis, retournements, aide liée à l'écart, gages.
    Tout est inventé pour s'amuser. Aucun coup ne vise un patient. Une phrase dit ce qui arrive, une autre ce que l'on peut faire. */
 import{nouvelles}from"./situations.js";import{NEUVES}from"./situations2.js";import{tardives,TARD}from"./situations3.js";import*as PG from"./partage.js";import*as M from"./moteur.js";import*as V from"./vie.js";
-const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`;
+const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo||E.riv,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`;
 let O=null;/* duo.js donne ici ses outils : envoi, dit, note, score */
 export const relie=o=>O=o;
 const envoi=(E,m)=>O.envoi(E,m),dit=(E,t)=>O.dit(E,t),prive=(E,s)=>V.de1(E,D(E).hote+s);
@@ -14,7 +14,7 @@ export const nom=(E,moi)=>D(E)[moi?"hM":"hL"];
 export const ecart=E=>D(E).ec||0;
 /* avec le nouveau classement, l'écart est en part des points distribués ; l'aide permet de revenir, sans effacer l'avance */
 export const aide=E=>PG.actif(E)?lim((ecart(E)-6)/30)*.55:lim((ecart(E)-4)/18);
-export function modifs(E){const a=aide(E);return a>.02?[{cle:"rec",v:1+.4*a},{cle:"usa",v:5*a},{cle:"fat",v:-5*a},{cle:"dot",v:1000*a}]:[]}
+export function modifs(E){const a=aide(E);return a>.02?[{cle:"rec",v:1+.4*a},{cle:"usa",v:5*a},{cle:"fat",v:-5*a},{cle:"dot",v:(E.duo?1000:300)*a}]:[]}
 
 /* ---------- les situations : les deux reçoivent la même, le même jour, et répondent sans se voir.
    v : ce que vaut la réponse. res : (E, ma réponse, la sienne, ma valeur, la sienne, tirage commun, j'ai gagné) */

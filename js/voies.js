@@ -1,7 +1,7 @@
 /* Les voies : sept façons de devenir un grand hôpital, qui se gênent entre elles. Chaque niveau demande des preuves, coûte, rapporte des points chaque semaine et laisse une contrainte.
    Au quatrième niveau, un grand projet unique : un seul des deux hôpitaux le bâtit. Points, seuils, prix et effets : réglages du jeu. */
 import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RF from"./rapport.js";import*as EC from"./ecologie.js";
-const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),pl=(n,m)=>`${n} ${m}${n>1?"s":""}`,r1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
+const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo||E.riv,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),pl=(n,m)=>`${n} ${m}${n>1?"s":""}`,r1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
 let O=null;export const relie=o=>O=o;
 /* ---------- les preuves. v : la valeur d'aujourd'hui, b : ce qu'il faut, inf : il faut être en dessous */
 const S=(E,k)=>E.bats.filter(b=>b.k==k&&b.ok).length,medecins=E=>E.bats.reduce((s,b)=>s+b.m,0),

@@ -76,7 +76,7 @@ function duo(E,b){if(SERV[b.k].g!="soin"||!b.ok||!SERV[b.k].M)return"";const{m,c
  return`<section class="duo"><h3>${e<35?"Ils ne se parlent plus":e>70?"Un duo solide":"Ceux qui dirigent"}</h3>${un(m,m.f?"Cheffe de service":"Chef de service")}${un(c,"Cadre de santé")}<p>${[b.chF?`Fatigue visée ${b.chF>0?"+":"−"}${n1(Math.abs(b.chF))}`:"",Math.abs((b.chL||1)-1)>.002?`séjours ${b.chL<1?"−":"+"}${n1(Math.abs(b.chL-1)*100)} %`:""].filter(Boolean).join(", ")||"Aucun effet particulier"}.</p>${e<70?bt("duo:"+b.id,"Les réunir, porte fermée",p.ag<1?"Votre agenda est plein.":"Une demi-journée.",p.ag>=1):""}${bt("chef:"+b.id,"Changer les responsables","40 000 €. L'équipe se fatigue le temps du tuilage.",E.argent>=40)}</section>`}
 
 /* ---------- l'image et le texte d'une décision */
-const imageDe=(E,c,fin)=>{if(c.k=="duo_sit"&&E.duo){const s="s:"+RV.sujet(E);if(estFilm(s))return projette(E,s,fin)}if(estFilm(c.k))return projette(E,c.k,fin);const k=c.k.replace(/^h:/,""),i=c.k.startsWith("h:")?image(k):null;return vignette(k,i)};
+const imageDe=(E,c,fin)=>{if(c.k=="duo_sit"&&(E.duo||E.riv)){const s="s:"+RV.sujet(E);if(estFilm(s))return projette(E,s,fin)}if(estFilm(c.k))return projette(E,c.k,fin);const k=c.k.replace(/^h:/,""),i=c.k.startsWith("h:")?image(k):null;return vignette(k,i)};
 
 /* ---------- les gestes. Rend le message à dire, ou "" */
 function geste(E,s){const[a,x,y]=s.split(":"),p=P.pol(E),b=()=>E.bats.find(z=>z.id==+x);switch(a){

@@ -1,7 +1,7 @@
 /* La grève nationale : le même jour dans les deux hôpitaux, avec une participation calculée sur les chiffres de chacun.
    Le mouvement, les syndicats et les taux sont inventés. Le préavis de cinq jours francs est réel (C. trav., art. L. 2512-2). */
 import*as M from"./moteur.js";import*as V from"./vie.js";import*as P from"./politique.js";import{SERV}from"./donnees.js";
-const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.floor(E.t),L=E=>D(E).lui;
+const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo||E.riv,jour=E=>Math.floor(E.t),L=E=>D(E).lui;
 let O=null;export const relie=o=>O=o;
 /* l'annonce tombe un mois avant, loin des autres rendez-vous de l'année ; la même date pour les deux */
 const ANNONCES=[176,206,246,52],DELAI=30,DUREE=4;
