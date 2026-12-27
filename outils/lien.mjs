@@ -2,7 +2,7 @@
    Usage : node outils/lien.mjs "Jouer ensemble N.command" N   (accepte aussi le fichier hopital.html de paquet.mjs)
    Ensuite, valider docs/ et pousser la branche publiée. Voir LISEZMOI.md. */
 import fs from"node:fs";import path from"node:path";import{createHash}from"node:crypto";import{fileURLToPath}from"node:url";
-const[f,n]=process.argv.slice(2),D=path.join(path.dirname(fileURLToPath(import.meta.url)),"..","docs"),URL_="https://leonardsandeau-lgtm.github.io/fievreux/";
+const[f,n]=process.argv.slice(2),D=path.join(path.dirname(fileURLToPath(import.meta.url)),"..","docs"),URL_="https://leonardsandeau-lgtm.github.io/Fievreux/";
 if(!f||!/^\d+$/.test(n||""))throw Error("Usage : node outils/lien.mjs fichier numéro");
 let html=fs.readFileSync(f,"utf8");const i=html.indexOf("\n__END__\n");if(i>=0)html=html.slice(i+9);
 if(!html.startsWith("<!DOCTYPE html>")||!html.trimEnd().endsWith("</html>"))throw Error("Fichier du jeu incomplet");
