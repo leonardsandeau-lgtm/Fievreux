@@ -3,10 +3,10 @@
    Inutile de la refaire à chaque version du jeu : elle prend elle-même les suivantes sur GitHub. La refaire si outils/appli change.
    Demande @electron/packager et playwright (icône), zip, makensis pour Windows, et rcodesign pour signer hors d'un Mac : RCODESIGN=chemin.
    ELECTRON_ZIP=dossier contenant les electron-vX-système-puce.zip évite de les télécharger ; MODULES=dossier node_modules. */
-import fs from"node:fs";import os from"node:os";import path from"node:path";import{execFileSync}from"node:child_process";import{createRequire}from"node:module";import{PHRASES,entier,cleDe}from"./maj.mjs";
+import fs from"node:fs";import os from"node:os";import path from"node:path";import{pathToFileURL}from"node:url";import{execFileSync}from"node:child_process";import{createRequire}from"node:module";import{PHRASES,entier,cleDe}from"./maj.mjs";
 const ICI=import.meta.dirname,DOCS=path.join(ICI,"../../docs"),[sortie,...choix]=process.argv.slice(2),ELECTRON="45.8.2",SOURCE="https://raw.githubusercontent.com/leonardsandeau-lgtm/fievreux/HEAD/docs/",req=createRequire(process.env.MODULES?path.join(process.env.MODULES,"x.js"):import.meta.url);
 if(!sortie)throw Error("Usage : fabrique.mjs dossier [cibles]");
-const{packager}=await import(req.resolve("@electron/packager")),T=fs.mkdtempSync(path.join(os.tmpdir(),"appli-")),src=path.join(T,"src"),S=path.resolve(sortie);fs.mkdirSync(src);fs.mkdirSync(S,{recursive:true});
+const{packager}=await import(pathToFileURL(req.resolve("@electron/packager"))),T=fs.mkdtempSync(path.join(os.tmpdir(),"appli-")),src=path.join(T,"src"),S=path.resolve(sortie);fs.mkdirSync(src);fs.mkdirSync(S,{recursive:true});
 const html=fs.readFileSync(path.join(DOCS,"index.html"),"utf8"),{n,cle}=JSON.parse(fs.readFileSync(path.join(DOCS,"version.json"),"utf8")),ver=n+".0.0";
 if(!entier(html)||cleDe(html)!=cle)throw Error("docs/ incomplet : relancer outils/lien.mjs");for(const[a]of PHRASES)if(!html.includes(a))console.warn("Phrase absente, à vérifier : "+a);
 fs.writeFileSync(path.join(src,"jeu.html"),html);for(const f of["principal.mjs","maj.mjs","serveur.mjs"])fs.copyFileSync(path.join(ICI,f),path.join(src,f));
