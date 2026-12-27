@@ -23,4 +23,5 @@ export function installe({n,cle,texte}){copieParties(n);const e=etat(),f=path.jo
 export function ecarte(a){if(a.f==base.f)return 0;const e=etat();note({pile:(e.pile||[]).filter(x=>x.cle!=a.cle),ecartees:[...(e.ecartees||[]),a.cle]});return 1}
 /* les parties telles qu'elles étaient avant la mise à jour : les cinq dernières copies */
 function copieParties(n){const S=path.join(U,"Local Storage"),D=path.join(U,"copies-des-parties");if(!fs.existsSync(S))return;try{const d=new Date().toISOString().replace(/[:.]/g,"-");
- fs.cpSync(S,path.join(D,`${d} avant la version ${n}`),{recursive:true,filter:f=>path.basename(f)!="LOCK"});for(const f of fs.readdirSync(D).sort().slice(0,-5))fs.rmSync(path.join(D,f),{recursive:true})}catch(e){console.error("Copie des parties :",e.message)}}
+ const copie=(a,b)=>{fs.mkdirSync(b,{recursive:true});for(const x of fs.readdirSync(a,{withFileTypes:true})){const p=path.join(a,x.name),q=path.join(b,x.name);if(x.isDirectory())copie(p,q);else if(x.name!="LOCK")try{fs.copyFileSync(p,q)}catch(e){if(e.code!="ENOENT")throw e}}};   // un fichier de travail peut disparaître pendant la copie
+ copie(S,path.join(D,`${d} avant la version ${n}`));for(const f of fs.readdirSync(D).sort().slice(0,-5))fs.rmSync(path.join(D,f),{recursive:true})}catch(e){console.error("Copie des parties :",e.message)}}

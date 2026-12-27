@@ -19,7 +19,8 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 /* ouvre le jeu choisi et attend sa barre du temps. Une version qui ne démarre pas est écartée, la précédente reprend */
 async function ouvreJeu(){for(;;){srv.sert(maj.texte(jeu),`${jeu.n}-${jeu.cle.slice(0,10)}`);await fen.loadURL(ADR+"/");
  for(let i=0;i<100;i++){if(!fen||await fen.webContents.executeJavaScript(`!!document.querySelector("#temps button")`).catch(()=>false))return;await pause(200)}
- if(!fen||!maj.ecarte(jeu))return;jeu=maj.actuelle()}}
+ /* sans 3D sur cet ordinateur, aucune version ne démarrerait : ce n'est pas la faute de celle-ci, et le jeu l'explique lui-même */
+ if(!fen||!await fen.webContents.executeJavaScript(`!!document.createElement("canvas").getContext("webgl2")`).catch(()=>false)||!maj.ecarte(jeu))return;jeu=maj.actuelle()}}
 async function lance(){
  if(!port)return panne("Aucun port libre entre 8321 et 8340. Redémarrez l'ordinateur, puis relancez.");
  maj.prepare(app.getPath("userData"),ICI,(u,o)=>net.fetch(u,o));
