@@ -14,7 +14,7 @@ export const POUR={ambu:[0,1],feu:[4,3],mass:[2,5],tri:[6,1],coul:[7,3]};
 /* l'enjeu : f(E, part), avec une part de 1 pour le vainqueur, de ½ quand on partage */
 export const ENJEUX=[
 {x:"une dotation de 240 000 €",f:(E,p)=>M.verse(E,240*p,"Mini-jeu")},
-{x:"quatre soignants qui hésitent entre vous deux",f:(E,p)=>{E.volantS=(E.volantS||0)+4*p}},
+{x:"quatre soignants qui hésitent entre vous deux",f:(E,p)=>{E.volantS=(E.volantS||0)+Math.max(1,Math.round(4*p))}},
 {x:"la visite de la télévision, confiance des habitants +8 pendant quatre mois",f:(E,p)=>V.effet(E,"usa",8*p,120)},
 {x:"un kinésithérapeute pour les équipes, fatigue −6 pendant quatre mois",f:(E,p)=>V.effet(E,"fat",-6*p,120)},
 {x:"la recommandation de l'ARS, confiance de l'ARS +6",f:(E,p)=>V.conf(E,"tut",6*p)},

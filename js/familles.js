@@ -138,7 +138,7 @@ disparu:{m:"cher",t:"Monsieur Armand n'est plus dans sa chambre",u:["équipe de 
  ok:"Il est retrouvé, assis, tranquille. Il vous demande si le train a du retard.",ko:"Un pêcheur le ramène, trempé et transi. Il restera longtemps hospitalisé.",
  sg:["La porte du jardin ferme mal, et tout le monde passe par là."],
  me:{t:"Diffuser son portrait à la radio",e:"Les indices viennent deux fois plus souvent. La ville saura que vous l'avez perdu.",c:0,f:(E,c,x)=>{c.vit=.5;x.usa(-4);return"Trente et un signalements, dont un à deux cents kilomètres."}},
- deg:[["il a passé des heures dehors","U4"],["sa famille arrive, et ne crie pas. C'est pire","U5S2"],["il est tombé, il a froid","M"]]},
+ deg:[["il a passé des heures dehors","U4"],["sa famille arrive, et ne crie pas. C'est pire","U5S2"],["on retrouve une pantoufle au bord de l'eau","U6S1"]]},
 sanglier:{m:"cher",t:"Un sanglier dans l'hôpital",u:["équipe avec filet","équipes avec filet"],ex:"flot",g:"Les clôtures",not:"cs_sanglier",jn:"Dégâts et panique",si:E=>soin(E).length>2&&VI.taille(E)<3,po:()=>.7,doux:1,uneF:1,
  deb:["Il a traversé le pont à l'heure des visites. Il a glissé sur le carrelage, puis pris de l'assurance.","Une porte automatique s'est ouverte devant lui. Il l'a considérée comme une invitation."],
  L:E=>[jardin(E),LIEU.cour(E),LIEU.pont(E),...ts(E)],

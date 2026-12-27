@@ -35,7 +35,8 @@ export function perdQ(E,n,v){const L=Object.keys(QUARTIERS).sort((a,b)=>Q(E)[b]-
 export const PRIXI=3;export function influe(E,k){const d=D(E);if(!QUARTIERS[k]||(d.bo||0)<PRIXI)return null;d.bo-=PRIXI;Q(E)[k]=Math.min(70,Q(E)[k]+14);return`${QUARTIERS[k].t} : ${QUARTIERS[k].el.split(",")[0]} dit partout du bien de vous. Vous lui devrez un café.`}
 export const etat=E=>Object.fromEntries(Object.entries(Q(E)).map(([k,v])=>[k,Math.round(v*10)/10]));
 /* la raison qui penche le plus dans un sens, en clair */
-const pesant=(E,k,s)=>{const a=D(E).vuM,b=D(E).R.mq;if(!a||!b)return"le terrain";const L=Object.entries(QUARTIERS[k].w).map(([r,w])=>[r,w*raison(r,a[r],b[r])*s]).sort((x,y)=>y[1]-x[1])[0];if(L[1]<2)return"les visites et les rumeurs";const r=L[0],z=RAISON[r];return`${z.t.replace(/^./,c=>c.toLowerCase())}, ${z.dit(a[r])} contre ${z.dit(b[r])}`};
+const plu=k=>k=="halles"||k=="hauts";
+const pesant=(E,k,s)=>{const a=D(E).vuM,b=D(E).R.mq;if(!a||!b)return"le terrain";const L=Object.entries(QUARTIERS[k].w).map(([r,w])=>[r,w*raison(r,a[r],b[r])*s]).sort((x,y)=>y[1]-x[1])[0];if(L[1]<2)return"les visites et les rumeurs";const r=L[0],z=RAISON[r];return`${z.t.replace(/^./,c=>c.toLowerCase())}, ${z.dit(a[r])} chez vous, ${z.dit(b[r])} en face`};
 
 /* pour la fiche ouverte depuis la carte : ce qui penche pour chacun */
 export const pese=(E,k)=>D(E).vuM&&D(E).R?.mq?`<p>Pour vous : ${pesant(E,k,1)}. Pour l'autre : ${pesant(E,k,-1)}.</p>`:"";
@@ -54,10 +55,10 @@ const DEM=[
 {q:"hauts",t:"Aucune nuit blanche dans les équipes",n:21,ok:E=>(E.fm||30)<28,d:"fatigue sous 28, 21 jours de suite"}];
 const DJ=[40,112,196,268],GAIN=16;
 export const demande=E=>{const x=D(E).dq2;return x&&!x.f?{...DEM[x.i],x}:null};
-function demandes(E,j){const d=D(E),q=j%AN,i=DJ.indexOf(q),n=Math.floor(j/AN)*4+i;if(i>=0&&d.dq2?.n!=n&&j>30){const r=Math.floor(n/DEM.length),L=DEM.map((_,z)=>[V.de1(E,"dq"+r+"_"+z),z]).sort((a,b)=>a[0]-b[0]),x=d.dq2={n,i:L[n%DEM.length][1],s:0,f:0};x.z=DEM[x.i].z?.(E);O.dit(E,`${QUARTIERS[DEM[x.i].q].t} demande : ${DEM[x.i].t.replace(/^./,c=>c.toLowerCase())}. Le premier des deux hôpitaux qui le tient gagne le quartier pour un moment.`);E.ev.push(["duo","suite"])}
+function demandes(E,j){const d=D(E),q=j%AN,i=DJ.indexOf(q),n=Math.floor(j/AN)*4+i;if(i>=0&&d.dq2?.n!=n&&j>30){const r=Math.floor(n/DEM.length),L=DEM.map((_,z)=>[V.de1(E,"dq"+r+"_"+z),z]).sort((a,b)=>a[0]-b[0]),x=d.dq2={n,i:L[n%DEM.length][1],s:0,f:0};x.z=DEM[x.i].z?.(E);O.dit(E,`${QUARTIERS[DEM[x.i].q].t} ${plu(DEM[x.i].q)?"demandent":"demande"} : ${DEM[x.i].t.replace(/^./,c=>c.toLowerCase())}. Le premier des deux hôpitaux qui le tient gagne le quartier pour un moment.`);E.ev.push(["duo","suite"])}
  const x=d.dq2;if(!x||x.f)return;if(j>=DJ[x.n%4]+Math.floor(x.n/4)*AN+68){x.f=3;return}const K=DEM[x.i];if(x.m)return;if(K.ok(E,x.z))x.s++;else{x.s=0;if(K.rz)x.z=K.z(E)}if(x.s>=K.n){x.m=1;O.envoi(E,{k:"dqg",n:x.n,t:E.t});/* on laisse à l'autre le temps de prouver qu'il était prêt avant */x.t=E.t}
 }
-const tranche=(E,moi)=>{const d=D(E),x=d.dq2,K=DEM[x.i];x.f=moi?1:2;if(moi){Q(E)[K.q]=Math.min(70,Q(E)[K.q]+GAIN);O.points(E,2)}O.dit(E,moi?`${QUARTIERS[K.q].t} a obtenu ce qu'il demandait, chez vous d'abord. Soutien +${GAIN}, et 2 points d'influence.`:`${d.lui} a répondu le premier à la demande : ${QUARTIERS[K.q].t.toLowerCase()} penche vers ${d.hL}.`);E.ev.push(["duo","suite"])};
+const tranche=(E,moi)=>{const d=D(E),x=d.dq2,K=DEM[x.i];x.f=moi?1:2;if(moi){Q(E)[K.q]=Math.min(70,Q(E)[K.q]+GAIN);O.points(E,2)}O.dit(E,moi?`${QUARTIERS[K.q].t} a obtenu ce qu'il demandait, chez vous d'abord. Soutien +${GAIN}, et 2 points d'influence.`:`${d.lui} a répondu le premier à la demande : ${QUARTIERS[K.q].t.toLowerCase()} penche${plu(K.q)?"nt":""} vers ${d.hL}.`);E.ev.push(["duo","suite"])};
 
 export function modifs(E){if(!D(E).R)return[];return tenus(E).flatMap(k=>QUARTIERS[k].m.map(([cle,v])=>({cle,v})))}
 export const attend=E=>Math.max(0,Math.ceil((D(E).qT||0)-E.t));
@@ -76,7 +77,7 @@ export const RECU={
 dqg(E,m){const d=D(E),x=d.dq2;if(!x||x.n!=m.n||x.f)return;const moi=!!x.m&&(x.t<m.t||x.t==m.t&&!!d.hote);O.envoi(E,{k:"dqr",n:m.n,g:moi?0:1});tranche(E,moi)},
 dqr(E,m){const x=D(E).dq2;if(!x||x.n!=m.n||x.f)return;tranche(E,!!m.g)},mur(E,m){if(!QUARTIERS[m.q])return;const q=Q(E);q[m.q]=Math.max(-20,q[m.q]-12);O.dit(E,`${QUARTIERS[m.q].t} : on raconte des choses sur votre hôpital. Votre soutien baisse.`)},vote(E,m){(D(E).voL??={})[m.n]={s:m.s,e:m.e,p:m.p?1:0,m:m.m}}};
 export function passe(E){const d=D(E),j=jour(E),qj=j%AN,q=Q(E);if(d.qJ==j)return;d.qJ=j;d.vuM=vu(E);d.tq=tenus(E).length-tenus(E,-1).length;/* une permanence ou une rumeur s'oublient en quelques mois : le quartier revient à ce qu'il voit */for(const k in q)q[k]+=(cible(E,k)-q[k])*.014;
- if(d.R)for(const k in QUARTIERS){const o=diff(E,k)>=SEUIL?1:diff(E,k)<=-SEUIL?-1:0,x=d.qo??={},av=x[k]??0;if(o==av)continue;/* une hésitation d'un jour n'est pas une prise */if((d.qh??={})[k]?.o!=o){d.qh[k]={o,j};continue}if(j-d.qh[k].j<4)continue;x[k]=o;const w=pesant(E,k,o||-av);if(o)O.dit(E,o>0?`${QUARTIERS[k].t} choisit ${d.hM}. Ce qui a pesé : ${w}. ${QUARTIERS[k].x}.`:`${QUARTIERS[k].t} choisit ${d.hL}. Ce qui a pesé : ${w}.`);else if(av>0)O.dit(E,`${QUARTIERS[k].t} hésite de nouveau. Ce qui a pesé : ${w}.`);E.ev.push(["duo","suite"])}
+ if(d.R)for(const k in QUARTIERS){const o=diff(E,k)>=SEUIL?1:diff(E,k)<=-SEUIL?-1:0,x=d.qo??={},av=x[k]??0;if(o==av)continue;/* une hésitation d'un jour n'est pas une prise */if((d.qh??={})[k]?.o!=o){d.qh[k]={o,j};continue}if(j-d.qh[k].j<4)continue;x[k]=o;const w=pesant(E,k,o||-av);if(o)O.dit(E,o>0?`${QUARTIERS[k].t} ${plu(k)?"choisissent":"choisit"} ${d.hM}. Ce qui a pesé : ${w}. ${QUARTIERS[k].x}.`:`${QUARTIERS[k].t} ${plu(k)?"choisissent":"choisit"} ${d.hL}. Ce qui a pesé : ${w}.`);else if(av>0)O.dit(E,`${QUARTIERS[k].t} ${plu(k)?"hésitent":"hésite"} de nouveau. Ce qui a pesé : ${w}.`);E.ev.push(["duo","suite"])}
  demandes(E,j);
  const p=(d.pro||[]).find(z=>z.t<=E.t);if(p&&!d.proX){d.proX=p;d.pro=d.pro.filter(z=>z!=p);V.pose(E,"duo_promesse")}
  if(qj==136||qj==276)O.dit(E,`Dans deux semaines, le conseil municipal attribue ${lot(E,nv(j+14))} à un seul hôpital. Il regardera quel quartier soutient qui.${nv(j+14)%2?" Cofinancer la ligne compte comme un quartier de plus.":""}`);

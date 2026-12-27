@@ -145,7 +145,7 @@ export function passe(E){const d=D(E),j=jour(E),qj=j%AN;if(d.pjR==j)return;d.pjR
  /* la dernière ligne droite */
  if(qj==326)V.pose(E,"duo_pari");
  if(qj==354){const p=d.pa;d.pa=0;if(p){let v=0,x="";if(p=="gros"){const ok=prive(E,"pr"+j)<.5;v=ok?gain(E)[0]:-gain(E)[1];x=ok?`Vos portes ouvertes font salle comble : +${v} points d'influence.`:`Il a plu sur vos portes ouvertes, et le buffet a glissé dans le port : ${v} points d'influence.`;envoi(E,{k:"pari",ok:ok?1:0})}else if(p=="contre"){d.pc=j+4}if(v){points(E,v);dit(E,x);E.ev.push(["duo","suite"])}}}
- if(d.pc&&(d.paL||j>=d.pc)){const y=d.paL;d.pc=0;if(!y)dit(E,`${d.lui} n'a rien tenté. Votre pari contre lui tombe à l'eau.`);else{const v=y.ok?-2:4;points(E,v);dit(E,y.ok?`${d.lui} a réussi son pari. Vous aviez misé contre lui : ${v} points.`:`${d.lui} a raté son pari, et vous aviez misé dessus : +${v} points.`)}E.ev.push(["duo","suite"])}
+ if(d.pc&&(d.paL||j>=d.pc)){const y=d.paL;d.pc=0;if(!y)dit(E,`${d.lui} n'a rien tenté. Votre pari contre lui tombe à l'eau.`);else{const v=y.ok?-2:4;points(E,v);dit(E,y.ok?`${d.lui} a réussi son pari. Vous aviez misé contre lui : ${v} points d'influence.`:`${d.lui} a raté son pari, et vous aviez misé dessus : +${v} points d'influence.`)}E.ev.push(["duo","suite"])}
  if(qj==360&&d.paL&&!d.pc)d.paL=0;}
 const gain=E=>{const e=ecart(E);return e>6?[8,3]:e<-6?[3,5]:[5,4]};
 /* un coup secret peut frapper son auteur */
@@ -167,8 +167,8 @@ duo_maire:{t:"Le maire a déjeuné avec l'autre",j:10,d:1,txt:E=>`Vous êtes en 
 duo_archive:{t:"Un ancien complice vend ses souvenirs",j:9,d:1,txt:E=>`Il a gardé des photos de vos mauvais coups, et le numéro de ${L(E)}. L'année se termine dans sept semaines.`,c:[
  {t:"Acheter les photos",e:"130 000 €. Trois fois sur quatre, il n'en a pas de double.",f:E=>{M.verse(E,-130);if(prive(E,"ar"+jour(E))<.25){O.une(E,"photo");return"Il avait un double. Le journal aussi, maintenant."}return"Vous brûlez les photos sur le toit. La fumée sent la victoire."}},
  {t:"Tout avouer avant lui",e:"2 points d'influence de moins. L'affaire s'arrête là.",f:E=>{faute(E,2);return"La salle de presse a applaudi, un peu surprise."}},
- {t:"Tout nier",e:"Gratuit. Une chance sur deux de perdre 5 points.",f:E=>{if(prive(E,"ni"+jour(E))<.5){faute(E,5);usa(E,-3);return"Vous niez. Derrière vous, l'écran projette les photos."}return"Vous niez avec un tel calme que lui-même a des doutes."}}]},
+ {t:"Tout nier",e:"Gratuit. Une chance sur deux de perdre 5 points d'influence.",f:E=>{if(prive(E,"ni"+jour(E))<.5){faute(E,5);usa(E,-3);return"Vous niez. Derrière vous, l'écran projette les photos."}return"Vous niez avec un tel calme que lui-même a des doutes."}}]},
 duo_pari:{t:"La dernière ligne droite",j:12,d:0,txt:E=>{const g=ecart(E);return`L'année se termine dans cinq semaines. ${g>3?`${L(E)} est devant, mais rien n'est joué.`:g<-3?`Vous êtes devant. ${L(E)} n'a pas dit son dernier mot.`:"Vous êtes au coude à coude."}`},c:[
  {t:"Rester prudent",e:"Rien à gagner, rien à perdre.",f:()=>"Vous surveillez la ligne d'arrivée sans courir."},
- {t:"De grandes portes ouvertes",e:E=>`Une chance sur deux : +${gain(E)[0]} points, ou −${gain(E)[1]}. L'hôpital en retard gagne plus et perd moins.`,f:E=>{D(E).pa="gros";return"Les invitations sont parties. Il ne reste qu'à prier pour le temps. Résultat dans deux semaines."}},
- {t:"Miser contre l'autre",e:"S'il tente un pari et le rate : +4 points. S'il le réussit : −2.",f:E=>{D(E).pa="contre";return"Votre enveloppe est chez la boulangère, fermée."}}]}};
+ {t:"De grandes portes ouvertes",e:E=>`Une chance sur deux : +${gain(E)[0]} points d'influence, ou −${gain(E)[1]}. L'hôpital en retard gagne plus et perd moins.`,f:E=>{D(E).pa="gros";return"Les invitations sont parties. Il ne reste qu'à prier pour le temps. Résultat dans deux semaines."}},
+ {t:"Miser contre l'autre",e:"S'il tente un pari et le rate : +4 points d'influence. S'il le réussit : −2.",f:E=>{D(E).pa="contre";return"Votre enveloppe est chez la boulangère, fermée."}}]}};
