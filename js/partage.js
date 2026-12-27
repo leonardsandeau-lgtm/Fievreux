@@ -1,7 +1,7 @@
 /* Le classement de l'année : mille points, gagnés jour après jour sur des critères toujours visibles, et sans plafond. Ce que l'un gagne, l'autre le perd, donc rien ne plafonne et l'écart se voit tous les jours.
    Six épreuves de base, puis des voies qui se contredisent : recevoir plus de monde use les équipes, embaucher pèse sur les comptes, courtiser la ville prend de l'argent aux soins.
    Chaque joueur en choisit une chaque année, qui pèse plus lourd pour les deux. Poids et formules : réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as VO from"./voies.js";import*as EC from"./ecologie.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as VO from"./voies.js";import*as EC from"./ecologie.js";import*as CX from"./annee.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo,jour=E=>Math.floor(E.t),r1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
 let O=null;export const relie=o=>O=o;
 /* e : ce qui fait gagner l'épreuve. con : ce qu'elle coûte ailleurs. dit : la mesure, en clair. f : la comparaison, de −1 à 1 */
@@ -17,7 +17,7 @@ export const EPR=[
 const NB=()=>EPR.length+VO.KV.length;
 /* les épreuves de base : mille points par an, répartis chaque jour. L'épreuve choisie par un joueur pèse plus, pour les deux */
 export const AN_PTS=1000;
-export const poids=(a,b)=>{const p=EPR.map(()=>0),ia=EPR.findIndex(z=>z.k==a.am),ib=EPR.findIndex(z=>z.k==b.am);let R=1;if(ia>=0){p[ia]+=a.aw/100;R-=a.aw/100}if(ib>=0){p[ib]+=b.aw/100;R-=b.aw/100}return p.map(v=>v+R/EPR.length)};
+export const poids=(a,b)=>{const p=EPR.map(()=>0),ia=EPR.findIndex(z=>z.k==a.am),ib=EPR.findIndex(z=>z.k==b.am);let R=1;if(ia>=0){p[ia]+=a.aw/100;R-=a.aw/100}if(ib>=0){p[ib]+=b.aw/100;R-=b.aw/100}/* le contexte de l'année, le même pour les deux */const ic=EPR.findIndex(z=>z.k==(a.cx||b.cx));if(ic>=0){p[ic]+=.1;R-=.1}return p.map(v=>v+R/EPR.length)};
 /* la part de a dans chaque épreuve : entre un dixième et neuf dixièmes */
 export const parts=(a,b)=>EPR.map(z=>.5+.4*lim(z.f(a,b),-1,1));
 
@@ -27,7 +27,7 @@ const total=(E,k)=>E.passe.reduce((s,a)=>s+(a[k]||0),0)+(E.an[k]||0);
 const cumul=E=>[E.sorties,total(E,"transf"),total(E,"partis"),total(E,"graves")];
 export function etat(E,vq){const d=D(E),c=cumul(E),q=jour(E)%AN,A=E.an,P=E.passe.at(-1),R=d.rg?.[0],age=R?E.t-R[4]:0,/* tant que le relevé est trop court, les chiffres de l'année servent de base */
  V=age>=20||q<8?[c.map((v,i)=>Math.max(0,v-(R?.[i]||0))),Math.max(1,age||E.t)]:[[A.sorties||0,A.transf||0,A.partis||0,A.graves||0],q],[so,tr,pa,gr]=V[0].map(v=>v*42/V[1]),re=A.rec+A.dot,ma=q>40&&re>50?M.resultat(E)/re:P?P.res/Math.max(1,P.rec+P.dot):0;
- return{so:Math.round(so*10)/10,ra:(tr+pa+3*gr)/Math.max(8,so+tr),at:E.attU,fa:E.fm||30,soi:E.conf.soi,va:vides(E),ma:Math.round(lim(ma,-.5,.5)*1e4)/1e4,vq,ec:EC.note(E),vp:VO.points(E),am:d.ambA==M.annee(E)&&d.amb||0,aw:d.aw||10}}
+ return{so:Math.round(so*10)/10,ra:(tr+pa+3*gr)/Math.max(8,so+tr),at:E.attU,fa:E.fm||30,soi:E.conf.soi,va:vides(E),ma:Math.round(lim(ma,-.5,.5)*1e4)/1e4,vq,ec:EC.note(E),vp:VO.points(E),cx:CX.epreuve(E),am:d.ambA==M.annee(E)&&d.amb||0,aw:d.aw||10}}
 const retient=E=>{const d=D(E),L=d.rg??=[];if(jour(E)%6==0||!L.length)L.push([...cumul(E),jour(E)]);if(L.length>8)L.shift()};
 
 /* ---------- le compte. L'hôte le tient, l'autre reçoit le sien : les deux écrans montrent toujours le même */

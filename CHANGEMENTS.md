@@ -577,3 +577,62 @@ Remarque de Léonard : ces bâtiments étaient restés au style des premières v
 ## 72. Les rails du tramway
 
 Remarque de Léonard : on ne les voyait pas. Ils mesuraient moins d'un point d'écran. Une assise sombre et deux rails clairs (`voie` dans js/cite.js), en ville, sur les deux ponts et sur le viaduc du métro. Deux courbes relient l'avenue à la ligne.
+
+## 73. Des crises en plusieurs temps
+
+Remarque de Léonard : trop de répétitions, pas assez de difficulté. Vingt-sept familles (js/crises.js, js/familles.js), jouées sur la carte : répartir, tenir un front, enquêter, chercher. Présages, choix, leçons, crise commune à deux. Deux lieux voisins n'ont plus leurs étiquettes l'une sur l'autre.
+
+## 74. Le classement : mille points par an, et des voies sans plafond
+
+Constat de Jules et Léonard : les notes sur vingt saturaient, tous deux au maximum. Six épreuves de base (patients, qualité, équipes, comptes, ville, écologie) partagent mille points, un peu chaque jour (js/partage.js). Six voies de spécialisation s'y ajoutent (js/voies.js), chacune avec son prix ailleurs, un nombre de niveaux limité et un projet unique que l'autre ne pourra plus obtenir. Le vainqueur de l'année choisit un avantage, le perdant une revanche. Une partie commencée garde ses années déjà classées ; après l'été, la nouvelle règle attend le 1er janvier.
+
+## 75. Les coups bas, compréhensibles et moins devinables
+
+Chemin, heure et garde (js/coulisses.js, js/ruses.js) ; quatre suspects par affaire, un indice sur trois environ se trompe de personne. Une courte scène animée montre chaque réussite et chaque échec (js/saynetes.js). Les traces, les affiches et les scellés restent sur la carte ; un coup préparé ne s'y voit jamais.
+
+## 76. La politique reliée à la ville
+
+Élection municipale, campagne, conseil de surveillance où la relation au maire, la popularité et les jours de grève pèsent sur le vote (js/maire.js). La grève nationale touche les quartiers. Sur la carte : mairie, couleurs des quartiers, affiches, permanence, cortège (js/citoyens.js).
+
+## 77. La transition écologique
+
+Cinq chantiers, à expliquer ou à imposer (js/ecologie.js), revue annuelle de l'agence sur les obligations légales, mairie qui aide ou freine, objets visibles sur la carte (js/vert.js). Les sources sont en tête du fichier.
+
+## 78. Les bâtiments des terrains cédés
+
+Tous redessinés (js/lotis.js) : fenêtres, portes, balcons, toits, passants. essais/dessins.mjs essaie 1 871 variantes de tous les dessins. Il a trouvé un défaut qui arrêtait l'image à la fin du chantier du SAMU, corrigé.
+
+## 79. Trois mini-jeux de plus, et le mode seul
+
+Massage cardiaque (100 à 120 compressions par minute, Manuel MSD), tri aux urgences (cinq niveaux de la grille FRENCH, SFMU, réunis en trois portes), brancard express (js/arcade2.js). Seul, un exercice tous les quatre mois environ, contre un temps à battre qui suit les progrès.
+
+## 80. L'interface
+
+L'écran de la rivalité passe de huit volets à quatre : Voies, Coups, Négocier, Défis. Les quartiers restent dans l'écran Ville. Dans une partie neuve, les écrans arrivent un par un (js/nouveau.js) ; une partie avancée garde tout ouvert.
+
+## 81. Le contexte de l'année
+
+À partir de la deuxième année, ou du 1er janvier suivant pour une partie en cours (js/annee.js) : huit années différentes, la même pour les deux joueurs. Chacune change une règle, propose deux façons de s'y préparer et fixe un cap jugé en décembre. Effets et seuils : réglages du jeu.
+
+## 82. Audit de cohérence et de gameplay
+
+Corrigé :
+- les onglets du haut ne s'ouvraient plus, défaut né du même jour ;
+- la mise de l'année parlait encore de cent points ;
+- « points » sans préciser s'il s'agissait d'influence ;
+- une phrase sur un décès au milieu de la recherche de monsieur Armand, sans rapport avec lui ;
+- des accords au pluriel pour Les halles et Les hauts de la ville ;
+- le plateau de recherche compte désormais pour devenir CHU, au même titre qu'une antenne.
+
+Mesuré :
+- voies : 74 duels automatiques de quatre ans. Chaque voie gagne entre 42 et 60 % des années 2 à 4. Le gagnant change en cours de partie dans 60 duels sur 74 ;
+- temps morts : sur huit parties automatiques de six ans, l'écart le plus long entre deux événements va de 10 à 28 jours selon l'année, sans compter les scènes tirées à l'écran ;
+- environ 3 000 clics au hasard à deux sur la partie de l'année 4 : aucune erreur ;
+- réseau retardé d'environ 140 ms et second ordinateur ralenti : aucun arrêt mesuré en vitesse 1.
+
+Reste ouvert :
+- les situations se répètent davantage à partir de l'année 5 : de 2 à 17 cartes jamais vues par an, contre 40 à 46 la première année ;
+- les joueurs automatiques finissent souvent à court d'argent vers l'année 6, sans que l'on sache si des joueurs réels y arrivent aussi ;
+- les deux hôpitaux peuvent devenir CHU ;
+- les cadres nommés ne sont pas faits ;
+- fluidité jamais mesurée sur un vrai Mac.
