@@ -207,7 +207,7 @@ export function passeC(E,q,an,j){const d=E.duo,x=d.cs;if(!E.seul&&j>90&&q>=jourC
 function solde(E){const d=E.duo,x=d.cs,l=x?.lui,g=x?.moi;if(!x||x.fin||!l||g==null)return;x.fin=1;const L=[],c=(k,v)=>V.conf(E,k,v);
  if(x.env&&l.env){c("usa",4);c("tut",4);L.push(`Vous vous êtes prêté des équipes. La ville applaudit ${d.hM} et ${d.hL}`)}else if(x.env){c("usa",6);c("tut",3);L.push(`Vous avez prêté une équipe, ${d.lui} non. Cela s'est vu`)}else if(l.env){c("usa",-3);L.push(`${d.lui} vous a prêté une équipe. Vous n'avez rien rendu`)}
  if(x.dev){c("usa",-3*x.dev);c("tut",-3*x.dev);L.push("Le registre du SAMU montre les convois que vous avez renvoyés")}if(l.dev){c("usa",2);L.push(`Le registre montre aussi ceux que ${d.lui} vous a envoyés`)}
- /* à dégâts égaux, celui dont les services ont été le moins sous pression l'emporte */const a=g*100+x.mh*10+(x.mp||0)/20,b=l.g*100+l.hr*10+(l.px||0)/20;if(Math.abs(a-b)>.02){if(a<b)d.bo=(d.bo||0)+2;L.push(a<b?`${d.hM} a mieux tenu que ${d.hL} : deux points au classement de l'année`:`${d.hL} a mieux tenu que ${d.hM} : deux points pour ${d.lui}`)}else L.push("Les deux hôpitaux ont tenu de la même façon");
+ /* à dégâts égaux, celui dont les services ont été le moins sous pression l'emporte */const a=g*100+x.mh*10+(x.mp||0)/20,b=l.g*100+l.hr*10+(l.px||0)/20;if(Math.abs(a-b)>.02){if(a<b)d.bo=(d.bo||0)+2;L.push(a<b?`${d.hM} a mieux tenu que ${d.hL} : deux points d'influence`:`${d.hL} a mieux tenu que ${d.hM} : deux points pour ${d.lui}`)}else L.push("Les deux hôpitaux ont tenu de la même façon");
  if(x.env)O.tenue(E,"aide");else O.viole(E,"aide");O.dit(E,L.join(". ")+".");E.ev.push(["duo","suite"])}
 
 /* ---------- une conduite automatique, pour les essais : n 0 rien, 1 au plus pressé, 2 attentive */

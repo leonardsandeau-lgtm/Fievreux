@@ -88,7 +88,7 @@ function tranche(E){const a=E.cz.a,duo=D(E),g=a.m!=null&&(a.l==null||a.m<a.l||a.
  const c=CUR[a.k];if(!g){dit(E,`${c.t} : ${duo.lui} a été plus rapide${a.m!=null?`, de ${(a.m-a.l).toLocaleString("fr",{maximumFractionDigits:1,minimumFractionDigits:1})} seconde`:""}.`);return}
  E.ev.push(["cug"]);if(c.c){E.cuC={k:a.k};V.pose(E,"curio")}else{applique(E,c.g,"Curiosité");dit(E,`${texteDe(E,a.k)} ${c.r} ${decrit(c.g,1)}`)}}
 /* la fin de l'année : qui en a attrapé le plus */
-export function passe(E){const d=D(E),q=Math.floor(E.t)%AN,s=d?.cuS;if(!s||s.fini||q<346||s.an!=M.annee(E))return;s.fini=1;if(s.m==s.l)return;const g=s.m>s.l;if(g)O.points(E,3);dit(E,g?`Vous avez attrapé ${s.m} curiosités cette année, contre ${s.l} pour ${d.lui} : 3 points au classement.`:`${d.lui} a attrapé ${s.l} curiosités cette année, contre ${s.m} pour vous : 3 points au classement pour ${d.hL}.`)}
+export function passe(E){const d=D(E),q=Math.floor(E.t)%AN,s=d?.cuS;if(!s||s.fini||q<346||s.an!=M.annee(E))return;s.fini=1;if(s.m==s.l)return;const g=s.m>s.l;if(g)O.points(E,3);dit(E,g?`Vous avez attrapé ${s.m} curiosités cette année, contre ${s.l} pour ${d.lui} : 3 points d'influence.`:`${d.lui} a attrapé ${s.l} curiosités cette année, contre ${s.m} pour vous : 3 points d'influence pour ${d.hL}.`)}
 
 export const RECU={
 cu(E,m){if(CUR[m.c])montre(E,m.i,m.c)},

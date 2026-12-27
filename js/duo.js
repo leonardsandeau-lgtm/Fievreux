@@ -1,7 +1,7 @@
 /* La partie à deux. Chacun dirige son hôpital sur son ordinateur ; les deux s'envoient un résumé et des messages.
    Règles seulement : rien ici ne touche à l'écran ni au réseau. Une partie à un joueur n'a pas de E.duo et n'entre jamais dans ce fichier.
    Les effets chiffrés et les coups sont des inventions du jeu. */
-import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as DI from"./direct.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as VI from"./ville.js";import*as CS from"./crises.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";import*as TB from"./table.js";import*as RU from"./ruses.js";
+import*as PG from"./partage.js";import*as VO from"./voies.js";import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as DI from"./direct.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as VI from"./ville.js";import*as CS from"./crises.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";import*as TB from"./table.js";import*as RU from"./ruses.js";
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,AN=364,jour=E=>Math.floor(E.t);
 export const eur=k=>Math.abs(k)>=1000?`${(k/1000).toLocaleString("fr",{maximumFractionDigits:1})} M€`:`${Math.round(k)} 000 €`;
 export const commence=(E,{id,hote,moi,lui,hM,hL})=>{E.duo={v60:1,id,hote:hote?1:0,moi,lui,hM:hM||"Hôpital de "+moi,hL:hL||"Hôpital de "+lui,R:null,vig:0,prud:1,acc:1,pt:1,rc:1,af:[],enC:null,coT:0,fait:{},pac:{},pal:[],out:[],n:0,lu:0,pr:0,rem:0,J:[]};E.cartes??=[];E.fait??={};E.pem=-1;return LO.commun(E)};
@@ -17,18 +17,19 @@ export const accuse=(E,n)=>{const d=D(E);d.out=d.out.filter(o=>o.n>n)};
 /* ---------- ce que l'on sait de l'autre */
 const effectif=E=>E.bats.reduce((s,b)=>s+b.s+b.m,0),vides=E=>E.bats.reduce((s,b)=>s+(b.ok?Math.max(0,M.cible(b,"S")-b.s):0),0);
 export const mesures=(E,A=E.an)=>{const so=Math.max(1,A.sorties||0),re=A.rec+A.dot;return{so:Math.round(A.sorties||0),tr:A.transf,pa:A.partis,gr:A.graves,at:E.attU,soi:E.conf.soi,fa:E.fm||30,ma:re>50?M.resultat({...E,an:A})/re:0,tu:D(E)?.tut==M.annee(E)?1:0,pe:D(E)?.pen||0,bo:D(E)?.bo||0}};
-export function resume(E){const d=D(E),X=mesures(E);return{t:E.t,X,usa:E.conf.usa,med:E.conf.med,tut:E.conf.tut,soi:E.conf.soi,fa:E.fm||30,lits:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?M.places(E,b):0),0),nb:E.bats.filter(b=>b.k!="arb"&&b.ok).length,eff:effectif(E),vac:vides(E),file:E.bats.filter(b=>b.k=="urg").reduce((s,b)=>s+b.file.length,0),ch:E.bats.filter(b=>!b.ok||b.ch).map(b=>b.k),acc:d.acc,q:MA.etat(E),rg:E.rang||0,lo:LO.miens(E),vi:VI.vi(E),
+export function resume(E){const d=D(E),X=mesures(E);return{t:E.t,X,usa:E.conf.usa,med:E.conf.med,tut:E.conf.tut,soi:E.conf.soi,fa:E.fm||30,lits:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?M.places(E,b):0),0),nb:E.bats.filter(b=>b.k!="arb"&&b.ok).length,eff:effectif(E),vac:vides(E),file:E.bats.filter(b=>b.k=="urg").reduce((s,b)=>s+b.file.length,0),ch:E.bats.filter(b=>!b.ok||b.ch).map(b=>b.k),acc:d.acc,q:MA.etat(E),vo:VO.resume(E),mq:MA.vu(E),k:PG.etat(E,MA.tenus(E).length),sc:PG.envoiS(E),rg:E.rang||0,lo:LO.miens(E),vi:VI.vi(E),
  /* ce que seul un espion voit */z:{ar:Math.round(E.argent),vig:d.vig,cp:d.enC?d.enC.c:0}}}
 export const espionne=E=>(D(E).esp||0)>E.t;
 
 /* ---------- le score de l'année, sur cent. Un hôpital seulement riche ne gagne pas */
 export function score(a,b){const q=X=>12*(1-lim(X.at/.25))+9*(1-lim(X.tr/Math.max(1,X.so+X.tr)/.2))+9*(1-lim((X.pa+2*X.gr)/Math.max(1,X.so)/.12)),L=[
  ["Patients soignés",30,30*lim(.5+.6*(a.so-b.so)/Math.max(1,a.so+b.so))],["Qualité des soins",30,q(a)],["Équipes",20,10*lim(a.soi/85)+10*(1-lim((a.fa-20)/70))],["Comptes",20,20*lim((a.ma+.05)/.1)]],p=-(a.tu?15:0)-Math.min(12,a.pe||0)+lim(a.bo||0,-15,28);return{L,p,v:Math.round(lim(L.reduce((s,z)=>s+z[2],0)+p,0,100))}}
-export const scores=E=>{const d=D(E);if(!d.R)return null;const a=mesures(E),b=d.R.X;return[score(a,b),score(b,a)]};
+/* l'ancien classement ne sert plus qu'à finir l'année d'une partie commencée avant la version 11 */
+export const scores=E=>{const d=D(E);if(!d.R)return null;if(PG.actif(E)){const[u,v]=PG.totaux(E);return[{v:u},{v}]}const a=mesures(E),b=d.R.X;return[score(a,b),score(b,a)]};
 
 /* ---------- le territoire : les habitants et les soignants choisissent entre les deux maisons */
 const envie=(usa,at)=>(.25+usa/100)*(1-.35*lim(at/.2)),maison=(soi,fa)=>(.3+soi/100)*(1-fa/220);
-export function modifs(E){const d=E.duo;if(!d)return[];const L=[{cle:"vague",v:d.pt*bassin(E)},{cle:"prog",v:d.pt*bassin(E)},{cle:"rec",v:d.rc}];for(const k in d.pac)for(const[c,v]of PACTES[k].m)L.push({cle:c,v});if(d.vig==2)L.push({cle:"fat",v:2});L.push(...RV.modifs(E),...MA.modifs(E),...LO.modifs(E));return L}
+export function modifs(E){const d=E.duo;if(!d)return[];const L=[{cle:"vague",v:d.pt*bassin(E)},{cle:"prog",v:d.pt*bassin(E)},{cle:"rec",v:d.rc}];for(const k in d.pac)for(const[c,v]of PACTES[k].m)L.push({cle:c,v});if(d.vig==2)L.push({cle:"fat",v:2});L.push(...RV.modifs(E),...MA.modifs(E),...LO.modifs(E),...PG.modifs(E));return L}
 /* deux grands hôpitaux sur une même côte : dès la deuxième année, la clinique privée du littoral ferme ses urgences et ses patients se répartissent entre les deux.
    Puis les communes voisines grandissent, de 8 % par an, jusqu'à la septième année : deux joueurs bâtissent plus qu'un seul */
 const BASSIN=.2;export const bassin=E=>1+BASSIN*lim((E.t-AN)/60)+(E.crV??.08)*lim((E.t-1.3*AN)/AN,0,5);
@@ -125,13 +126,13 @@ trahi(E,m){const d=D(E);if(!d.pac[m.p])return;delete d.pac[m.p];PACTES[m.p].lui(
 tr(E,m){const d=D(E);if(!d.acc)return;for(let i=0;i<m.n;i++)M.arrive(E,["infection","chute","fracture"][(jour(E)+i)%3]);d.recu=(d.recu||0)+m.n},
 offre(E,m){D(E).offL={n:m.n,v:m.v}},crise(E,m){const d=D(E);(d.crL??={})[m.an]=m.c},
 an(E,m){const d=D(E);(d.anL??={})[m.an]=m.X;classe(E)},mot(E,m){dit(E,`${D(E).lui} : « ${MOTS[m.i]} »`);E.ev.push(["duo","mot"])},
-tut(E){dit(E,`${D(E).hL} passe sous administration provisoire. L'ARS remplit sa caisse, et lui retire quinze points.`)}};
+tut(E){PG.sanction(E,"l");dit(E,`${D(E).hL} passe sous administration provisoire. L'ARS remplit sa caisse. ${D(E).lui} perd soixante points sur l'épreuve des comptes.`)}};
 function une(E,c){const d=D(E);V.effet(E,"usa",-9,180);d.pen=(d.pen||0)+3;dit(E,`« ${COUPS[c]?.t||"Vieilles photos"} » : ${d.hM} fait la une, avec votre photo.`)}
 export const MOTS=["Bien dormi ? Votre salle d'attente, non.","Si vous cherchez vos patients, ils sont ici.","On se voit au tribunal.","Trêve ? J'apporte le café.","Joli coup. Je note.","Besoin d'un directeur ? J'en connais un bon."];
 export const parle=(E,i)=>{const d=D(E);if((d.motT||-9)>E.t-2)return 0;d.motT=E.t;envoi(E,{k:"mot",i});return 1};
 
 /* ---------- le classement de chaque année */
-function classe(E){const d=D(E);for(const an in d.anM||{})if(d.anL?.[an]&&!d.pal.some(p=>p.an==an)){const a=score(d.anM[an],d.anL[an]),b=score(d.anL[an],d.anM[an]);d.pal.push({an:+an,moi:a.v,lui:b.v,a,b});if(a.v<b.v){M.verse(E,300,"Aide de l'ARS à l'hôpital en retard");note(E,"L'ARS verse 300 000 € à l'hôpital en retard, pour l'équilibre du territoire. Vos coups coûtent 30 % de moins cette année.")}RV.nouvelAn(E,d.pal.at(-1));E.ev.push(["duo","an",+an]);delete d.anM[an];delete d.anL[an]}}
+function classe(E){const d=D(E);for(const an in d.anM||{})if(d.anL?.[an]&&!d.pal.some(p=>p.an==an)){const nv=an>=(d.regA??1),A=d.anM[an],B=d.anL[an];if(nv){const x=d.hote?A.sc:{a:B.sc.b,b:B.sc.a,m:B.sc.l,l:B.sc.m};const L=c=>PG.NOMS().map((t,i)=>[t,0,c[i]||0]);d.pal.push({an:+an,nv:1,moi:x.a,lui:x.b,a:{L:L(x.m),p:0},b:{L:L(x.l),p:0}})}else{const a=score(A,B),b=score(B,A);d.pal.push({an:+an,moi:a.v,lui:b.v,a,b})}const y=d.pal.at(-1);if(y.moi<y.lui&&!nv){M.verse(E,300,"Aide de l'ARS à l'hôpital en retard");note(E,"L'ARS verse 300 000 € à l'hôpital en retard, pour l'équilibre du territoire. Vos coups coûtent 30 % de moins cette année.")}RV.nouvelAn(E,y);if(PG.actif(E,+an+1))PG.nouvelAn(E,y);E.ev.push(["duo","an",+an]);delete d.anM[an];delete d.anL[an]}}
 export const titres=E=>D(E).pal.reduce((s,p)=>[s[0]+(p.moi>p.lui),s[1]+(p.lui>p.moi)],[0,0]);
 
 /* la clinique du littoral. Les parties commencées avant cette règle ont gardé trop longtemps des équipes sans patients : la même somme est rendue aux deux, une fois */
@@ -141,7 +142,7 @@ function clinique(E,d,j){if(d.cli||j<AN)return;d.cli=1;let t=`La clinique privé
 /* le coup arrive chez l'autre. ar : son agent a été attrapé en chemin, le coup ne porte pas */
 function porte(E,c,ar){const d=D(E),C=COUPS[c.c],sur=ar||C.b&&d.dbl>E.t?1:0;if(sur&&!ar)d.dbl=d.dbI=0;envoi(E,{k:"coup",c:c.c,ch:c.ch,sur,ar:ar?1:0});if(C.b)d.sec=(d.sec||0)+1;if(ar)return;if(!C.b)TB.viole(E,"paix");if(c.c=="espion")d.esp=E.t+120;if(C.syn&&PIOCHE(E,"sy")<.2){tend(E,12);dit(E,"Retournement : "+REVIENT[c.c].replace(/^(Le|Vos) /,m=>m.toLowerCase()));E.ev.push(["duo","suite"])}if(c.c=="affiches")V.effet(E,"usa",6,120);note(E,`Coup joué : ${C.t.replace(/^./,c=>c.toLowerCase())}.`)}
 /* ---------- une fois par jour */
-export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.passe(E);AS.passe(E);CZ.passe(E);DI.passe(E);TB.passe(E);RU.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,r=d.R;
+export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.passe(E);AS.passe(E);PG.passe(E,MA.tenus(E).length);CZ.passe(E);DI.passe(E);TB.passe(E);RU.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,r=d.R;
  if(r){const a=envie(E.conf.usa,E.attU)*VI.envie(E),b=envie(r.usa,r.X.at)*VI.envie(E,1);d.pt+=(lim(2*a/(a+b),.75,1.25)-d.pt)*.03;const x=maison(E.conf.soi,E.fm||30),y=maison(r.soi,r.fa);d.rc+=(lim(2*x/(x+y),.7,1.35)-d.rc)*.06}
  const n=E.transf-(d.tr0??E.transf);d.tr0=E.transf;clinique(E,d,j);if(n>0)envoi(E,{k:"tr",n:Math.min(2,n)});
  if(j%90==0&&d.vus)d.vus--;const cv=VIG[d.vig][1]/AN;if(cv){E.argent-=cv;E.an.ch+=cv}
@@ -152,8 +153,8 @@ export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.p
  if([70,190,300].includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+30;V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
  CS.passeC(E,q,an,j);/* une ancienne crise commune, commencée avant la version 11, se termine avec ses règles */const jc=110+Math.floor(V.de1(E,"cj"+an)*150);if(d.cr&&!d.cr.fini){d.cr.lui??=d.crL?.[d.cr.an];if(d.cr.moi&&(d.cr.lui||q>jc+30)&&(d.cr.pm||q>jc+58))denoue(E)}
  /* une caisse vide ne finit pas la partie : l'ARS reprend la main, et cela se paie au classement */
- if(E.fini){E.fini=0;M.verse(E,900-E.argent,"Reprise en main par l'ARS");d.tut=an;V.conf(E,"tut",-15);E.cartes=E.cartes.filter(c=>c.k!="plan");envoi(E,{k:"tut"});dit(E,"Administration provisoire : l'ARS remplit votre caisse, et vous retire quinze points au classement de l'année.")}
- if(q==0&&j>0&&d.anJ!=j){d.anJ=j;const A=E.passe.at(-1);if(A){(d.anM??={})[an-1]={...mesures(E,A),ma:A.res/Math.max(1,A.rec+A.dot),tu:d.tut==an-1?1:0,pe:d.pen||0,bo:d.bo||0};d.pen=0;d.bo=0;d.sec=0;envoi(E,{k:"an",an:an-1,X:d.anM[an-1]});classe(E)}}}
+ if(E.fini){E.fini=0;M.verse(E,900-E.argent,"Reprise en main par l'ARS");d.tut=an;V.conf(E,"tut",-15);E.cartes=E.cartes.filter(c=>c.k!="plan");PG.sanction(E,"m");envoi(E,{k:"tut"});dit(E,"Administration provisoire : l'ARS remplit votre caisse, et vous perdez soixante points sur l'épreuve des comptes.")}
+ if(q==0&&j>0&&d.anJ!=j){d.anJ=j;const A=E.passe.at(-1);if(A){(d.anM??={})[an-1]={...mesures(E,A),ma:A.res/Math.max(1,A.rec+A.dot),tu:d.tut==an-1?1:0,pe:d.pen||0,bo:d.bo||0};if(PG.actif(E,an-1)){if(d.hote)d.anM[an-1].sc=PG.clot(E);else d.sc=null}else{d.pen=0;d.bo=0}d.sec=0;envoi(E,{k:"an",an:an-1,X:d.anM[an-1]});classe(E)}}}
 
 /* ---------- les cartes. Le ton dépasse volontairement le plausible, sauf pour les malades */
 const lui=E=>D(E)?.lui||"L'autre hôpital";
@@ -188,7 +189,7 @@ duo_pma:{t:"Où trier les victimes ?",j:1,d:1,crise:1,txt:()=>"Le commandant des
  {t:"Laisser chacun venir par ses moyens",e:"Aucun véhicule à engager.",f:E=>{trie(E);return"Des voitures bloquent l'accès des ambulances. Le commandant ne vous a pas remercié."}}]}};
 const trie=E=>{const c=D(E).cr;if(c)c.pm=1};
 const retard=(E,j)=>{const b=E.bats.find(b=>b.ch);if(b)b.ch.f+=j};
-Object.assign(CARTE,RV.CARTE,MA.CARTE,NA.CARTE,LO.CARTE,TB.CARTE,RU.CARTE);Object.assign(R,RV.RECU,MA.RECU,NA.RECU,LO.RECU,AS.RECU,{cs:CS.recu},CZ.RECU,DI.RECU,MJ.RECU,TB.RECU,RU.RECU);const outils={points:RV.points,envoi,dit,note,scores,qualite,une,eur,quartiers:E=>MA.tenus(E).length};outils.porte=porte;outils.affaire=affaire;outils.viole=TB.viole;TB.relie(outils);RU.relie(outils);CZ.relie(outils);DI.relie(outils);MJ.relie(outils);LO.relie(outils);AS.relie(outils);CS.relie(outils);outils.tenue=TB.tenue;RV.relie(outils);MA.relie(outils);NA.relie(outils);
+Object.assign(CARTE,PG.CARTE,VO.CARTE,RV.CARTE,MA.CARTE,NA.CARTE,LO.CARTE,TB.CARTE,RU.CARTE);Object.assign(R,PG.RECU,VO.RECU,RV.RECU,MA.RECU,NA.RECU,LO.RECU,AS.RECU,{cs:CS.recu},CZ.RECU,DI.RECU,MJ.RECU,TB.RECU,RU.RECU);const outils={points:PG.gagne,envoi,dit,note,scores,qualite,une,eur,quartiers:E=>MA.tenus(E).length};outils.porte=porte;PG.relie(outils);outils.tient=E=>MA.tenus(E);outils.priorite=E=>PG.avantage(E)?.k=="priorite";outils.gagne=PG.gagne;outils.perdQ=MA.perdQ;VO.relie(outils);outils.affaire=affaire;outils.viole=TB.viole;TB.relie(outils);RU.relie(outils);CZ.relie(outils);DI.relie(outils);MJ.relie(outils);LO.relie(outils);AS.relie(outils);CS.relie(outils);outils.tenue=TB.tenue;RV.relie(outils);MA.relie(outils);NA.relie(outils);
 /* ce qui n'a plus de sens quand l'autre hôpital est dirigé par quelqu'un */
 export const SANS=new Set(["panne","pontdor"]);
 /* ---------- le temps commun : personne ne prend plus d'une journée d'avance */

@@ -42,7 +42,7 @@ const bas=id=>LOTS[id].nom.replace(/^L/,"l"),FRAIS=.1;
 const repond=(E,oui,x)=>{const d=D(E),r=d.repL;d.repL=null;if(!r)return;if(oui){quitte(E,r.l);L(E)[r.l]={o:"l",v:1,t:E.t}}O.envoi(E,{k:"lotr2",l:r.l,oui:oui?1:0,x:x||0})};
 /* une tentative qui échoue coûte un dixième du prix, sauf si le terrain ne pouvait pas être repris */
 export const RECU={
-lot(E,m){const l=LOTS[m.l],c=l&&L(E)[m.l];if(!l)return;let g=1;if(c?.o=="m"){const moi=c.v||c.t<m.t||c.t==m.t&&D(E).hote;if(moi)g=0;else perd(E,m.l,m.t)}else{L(E)[m.l]={o:"l",v:1,t:m.t};O.dit(E,`${D(E).lui} prend ${bas(m.l)}.`)}O.envoi(E,{k:"lotok",l:m.l,g});E.ev.push(["duo","lot"])},
+lot(E,m){const l=LOTS[m.l],c=l&&L(E)[m.l];if(!l)return;let g=1;if(c?.o=="m"){const moi=c.v||c.t<m.t||c.t==m.t&&(V.de1(E,"eg"+m.l)<.5)==!!D(E).hote;if(moi)g=0;else perd(E,m.l,m.t)}else{L(E)[m.l]={o:"l",v:1,t:m.t};O.dit(E,`${D(E).lui} prend ${bas(m.l)}.`)}O.envoi(E,{k:"lotok",l:m.l,g});E.ev.push(["duo","lot"])},
 lotok(E,m){const c=L(E)[m.l];if(c?.o!="m"||c.v)return;if(m.g){c.v=1;ouvre(E,m.l);O.dit(E,`${LOTS[m.l].nom} : le terrain est à vous.`)}else perd(E,m.l,E.t);E.ev.push(["duo","lot"])},
 lotrep(E,m){const d=D(E);if(!LOTS[m.l])return;d.repL={l:m.l,p:m.p};if(qui(E,m.l)!="m"||!sur(E,m.l)||bati(E,m.l))return repond(E,0,1);V.pose(E,"duo_terrain")},
 lotr2(E,m){const d=D(E),r=d.rep;if(!r||r.l!=m.l)return;d.rep=null;if(m.oui){L(E)[r.l]={o:"m",v:1,t:E.t};ouvre(E,r.l);O.dit(E,`${d.lui} cède ${bas(r.l)}. Le terrain est à vous.`)}else{rend(E,Math.round(r.p*(m.x?1:1-FRAIS)));if(m.x)d.repA=0;O.dit(E,m.x?`${LOTS[r.l].nom} : le terrain est occupé, il ne peut plus être repris. Vous êtes remboursé.`:`${d.lui} garde ${bas(r.l)}. Vous récupérez neuf dixièmes de la somme.`)}E.ev.push(["duo","lot"])}};

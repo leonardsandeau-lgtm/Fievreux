@@ -78,7 +78,7 @@ export const compte=E=>{const c=Object.fromEntries(KQ.map(k=>[k,0]));for(const z
 /* ---------- les effets */
 export function modifs(E){const m=[...ter(E).m],L=LIGNES[niv(E)],c=compte(E);m.push(["rec",L.rec]);if(!E.duo)m.push(["vague",L.va],["prog",L.va],["vague",1+.01*X(E,"rang",E.t).length]);for(const k of KQ)if(c[k])m.push(...QU[k].m(Math.min(c[k],20)));return[...m.map(([cle,v])=>({cle,v})),...BE.modifs(E)]}
 /* à deux, les habitants vont plus volontiers à l'hôpital le mieux desservi, et à celui qui est près de chez eux */
-export function envie(E,autre){const s=autre?1-site(E):site(E),c=compte(E),p=KQ.reduce((t,k)=>t+Math.min(c[k],20)*((s?1-QU[k].w:QU[k].w)-.5),0);return LIGNES[niv(E,s)].va**2*(1+lim(p*.012,-.12,.12))}
+const PENTE=.15;export function envie(E,autre){const s=autre?1-site(E):site(E),c=compte(E),n=KQ.reduce((t,k)=>t+Math.min(c[k],20),0),/* une ville ordinaire pousse surtout du côté du premier hôpital : ce penchant est retiré, seul compte l'écart que créent les joueurs */p=KQ.reduce((t,k)=>t+Math.min(c[k],20)*((s?1-QU[k].w:QU[k].w)-.5),0)+(s?1:-1)*PENTE*n;return LIGNES[niv(E,s)].va**2*(1+lim(p*.012,-.12,.12))}
 export const voitures=E=>LIGNES[niv(E)].pk;
 
 /* ---------- une décision sur les lignes */

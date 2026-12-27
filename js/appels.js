@@ -13,7 +13,7 @@ const arrivent=(E,n)=>{const a=appel(E,n);for(const k of a.K)M.arrive(E,PAT[k]?k
 export function accepte(E){const a=encours(E),d=D(E);if(!a||d.sa?.[a.n])return 0;(d.sa??={})[a.n]={o:"m",v:0,t:E.t};O.envoi(E,{k:"sa",n:a.n,t:E.t});for(const k in d.sa)if(k<a.n-4)delete d.sa[k];return 1}
 const gagne=(E,n)=>{const d=D(E),a=arrivent(E,n);d.sa[n]={o:"m",v:1};V.conf(E,"usa",.8);d.saM=(d.saM||0)+1;O.dit(E,`${a.nom} : le SAMU vous envoie ${a.K.length} patients.`);E.ev.push(["duo","appel"])};
 export const RECU={
-sa(E,m){const d=D(E),c=(d.sa??={})[m.n];let g=1;if(c?.o=="m"){if(c.v||c.t<m.t||c.t==m.t&&d.hote)g=0}if(g){d.sa[m.n]={o:"l",v:1};d.saL=(d.saL||0)+1;O.dit(E,`${appel(E,m.n).nom} : ${d.lui} a répondu ${c?.o=="m"?"juste avant vous":"le premier"} au SAMU.`);E.ev.push(["duo","appel"])}O.envoi(E,{k:"saok",n:m.n,g})},
+sa(E,m){const d=D(E),c=(d.sa??={})[m.n];let g=1;if(c?.o=="m"){if(c.v||c.t<m.t||c.t==m.t&&(V.de1(E,"eg"+m.n)<.5)==!!d.hote)g=0}if(g){d.sa[m.n]={o:"l",v:1};d.saL=(d.saL||0)+1;O.dit(E,`${appel(E,m.n).nom} : ${d.lui} a répondu ${c?.o=="m"?"juste avant vous":"le premier"} au SAMU.`);E.ev.push(["duo","appel"])}O.envoi(E,{k:"saok",n:m.n,g})},
 saok(E,m){const c=D(E).sa?.[m.n];if(c?.o!="m"||c.v)return;if(m.g)gagne(E,m.n)}};
 /* personne n'a répondu : le SAMU choisit, un hôpital sur deux */
 export function passe(E){if(!E.mid)return;const d=D(E),n=Math.floor(E.t/PAS);for(const k of[n-1,n]){if(k<0)continue;const a=appel(E,k);if(a.t<DEBUT||E.t<a.t+DUREE+1||d.sa?.[k]||E.t>a.t+DUREE+3)continue;(d.sa??={})[k]={o:"s",v:1};if(V.de1(E,"sah"+k)<.5==!!d.hote){arrivent(E,k);O.dit(E,`${a.nom} : personne n'a répondu, le SAMU vous envoie ${a.K.length} patients.`)}}}
