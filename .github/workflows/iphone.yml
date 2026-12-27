@@ -1,9 +1,11 @@
 # Essaie l'affichage au doigt dans Safari, sur le simulateur d'iPhone. Lecture seule : ne publie rien.
+# GitHub envoie un courriel à Léonard à chaque échec : l'essai ne part donc qu'à la demande, en changeant la date
+# de essais/lancer-iphone.txt, une fois avant une livraison. Un échec reste affiché comme un échec.
 name: Essai sur iPhone
 on:
   push:
     branches: ["claude/project-thread-12xo06"]
-    paths: ["js/**", "tel.css", "essais/iphone.cjs", ".github/workflows/iphone.yml"]
+    paths: ["essais/lancer-iphone.txt"]
 permissions:
   contents: read
 jobs:
