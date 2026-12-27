@@ -30,7 +30,7 @@ const lit=(E,d,m)=>{const j=jour(E);
  else if(m.k=="grogne"){const q=d.R?.q;if(q)for(const k of Object.keys(q).sort((a,b)=>q[b]-q[a]).slice(0,3))q[k]-=10}
  else if(m.k=="vote")recu(E,{k:"vote",n:m.n,s:Object.fromEntries(Object.entries(d.R?.q||{})),e:0,p:0,m:46+Math.round(de(E,"mv"+m.n)*12)});
  else if(m.k=="uni"&&!d.un?.[m.u]?.l&&de(E,"u"+m.u+j)<.3+.08*M.annee(E))plus(E,d,16,{k:"uni",u:m.u,t:E.t+16,f:Math.round((74+7*M.annee(E)+26*de(E,"uf"+j))*d.f)});
- else if(m.k=="an"){recu(E,{k:"an",an:m.an,X:{...m.X}});const p=d.pal.at(-1);if(p){d.f=lim(d.f+(p.moi>p.lui?.07:-.08),.7,1.4);d.gaD=0}}};
+ else if(m.k=="an"){recu(E,{k:"an",an:m.an,X:{...m.X}});const p=d.pal.at(-1);if(p){const r=p.moi/Math.max(1,p.lui);d.f=lim(d.f+(r>1?Math.min(.12,.04+.2*(r-1)):-Math.min(.2,.05+.35*(1-r))),.6,1.4);d.gaD=0}}};
 
 export function passe(E){if(E.duo||!E.riv&&E.t<2)return;if(!E.riv)naitre(E);const d=E.riv,j=jour(E),an=M.annee(E),q=j%AN;d.R=portrait(E,d);
  /* les quartiers regardent aussi la clinique, avec les mêmes raisons */
@@ -38,7 +38,7 @@ export function passe(E){if(E.duo||!E.riv&&E.t<2)return;if(!E.riv)naitre(E);cons
  if(j%34==17){const K=Object.keys(d.R.q),k=K[Math.floor(de(E,"pv"+j)*K.length)];d.R.q[k]=Math.min(60,d.R.q[k]+9*d.f)}
  /* elle se spécialise */
  const N=niveaux(E,d);for(const v in N)if(N[v]>(d.vn[v]||0)){const n=N[v],av=d.vn[v]||0;if(n==4&&av<4&&!Object.values(d.un||{}).some(u=>u.o=="l"))continue;d.vn[v]=n;if(E.t>d.j0+3&&n<4)recu(E,{k:"voie",v,n,sp:"coeur"})}
- const u="u_coeur";if((d.vn.spec||0)>=3&&!d.un?.[u]?.l&&!d.un?.[u]?.o&&E.t>1150/d.f)recu(E,{k:"uni",u,t:E.t,f:Math.round((82+6*an+18*de(E,"uc"))*d.f)});
+ const u="u_coeur";if((d.vn.spec||0)>=3&&!d.un?.[u]?.l&&!d.un?.[u]?.o&&E.t>4*AN&&(E.t>6*AN||(d.pal.at(-1)?.moi||0)>=(d.pal.at(-1)?.lui||0)))recu(E,{k:"uni",u,t:E.t,f:Math.round((82+6*an+18*de(E,"uc"))*d.f)});
  D.passeSeul(E);
  /* la situation du moment : sa réponse, cachée jusqu'à la vôtre */
  const s=d.si;if(s&&!s.fini&&s.b==null&&j>=s.t+2){const S=RV.SIT[s.k],c=Math.floor(de(E,"st"+s.n)*S.c.length);recu(E,{k:"sit",n:s.n,c,A:S.v?Math.round((30+42*de(E,"sv"+s.n))*d.f*10)/10:0})}

@@ -27,7 +27,7 @@ const total=(E,k)=>E.passe.reduce((s,a)=>s+(a[k]||0),0)+(E.an[k]||0);
 const cumul=E=>[E.sorties,total(E,"transf"),total(E,"partis"),total(E,"graves")];
 export function etat(E,vq){const d=D(E),c=cumul(E),q=jour(E)%AN,A=E.an,P=E.passe.at(-1),R=d.rg?.[0],age=R?E.t-R[4]:0,/* tant que le relevé est trop court, les chiffres de l'année servent de base */
  V=age>=20||q<8?[c.map((v,i)=>Math.max(0,v-(R?.[i]||0))),Math.max(1,age||E.t)]:[[A.sorties||0,A.transf||0,A.partis||0,A.graves||0],q],[so,tr,pa,gr]=V[0].map(v=>v*42/V[1]),re=A.rec+A.dot,ma=q>40&&re>50?M.resultat(E)/re:P?P.res/Math.max(1,P.rec+P.dot):0;
- return{so:Math.round(so*10)/10,ra:(tr+pa+3*gr)/Math.max(8,so+tr),at:E.attU,fa:E.fm||30,soi:E.conf.soi,va:vides(E),ma:Math.round(lim(ma,-.5,.5)*1e4)/1e4,vq,ec:EC.note(E),vp:VO.points(E),cx:CX.epreuve(E),am:d.ambA==M.annee(E)&&d.amb||0,aw:d.aw||10}}
+ return{so:Math.round(so*10)/10,/* jamais plus de cent pour cent : tous ceux qui sont venus comptent au dénominateur */ra:(tr+pa+3*gr)/Math.max(8,so+tr+pa+3*gr),at:E.attU,fa:E.fm||30,soi:E.conf.soi,va:vides(E),ma:Math.round(lim(ma,-.5,.5)*1e4)/1e4,vq,ec:EC.note(E),vp:VO.points(E),cx:CX.epreuve(E),am:d.ambA==M.annee(E)&&d.amb||0,aw:d.aw||10}}
 const retient=E=>{const d=D(E),L=d.rg??=[];if(jour(E)%6==0||!L.length)L.push([...cumul(E),jour(E)]);if(L.length>8)L.shift()};
 
 /* ---------- le compte. L'hôte le tient, l'autre reçoit le sien : les deux écrans montrent toujours le même */
