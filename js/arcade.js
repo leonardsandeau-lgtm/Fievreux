@@ -1,12 +1,13 @@
 /* L'écran des mini-jeux : une toile en deux dimensions par-dessus la carte. Le décor, l'heure et le temps qu'il fait changent à chaque fois. */
+import{jeux2}from"./arcade2.js";
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 const N="#14255e",J="#f0b81f",R="#c62828",V="#1b7f56",B="#efece3",E0="#262624",CI="#7fb0d8";
 const alea=s=>{let a=s*2654435761>>>0||7;return()=>{a^=a<<13;a>>>=0;a^=a>>>17;a^=a<<5;a>>>=0;return a/4294967296}};
 export function arcade(o){let toile=null,c=null,jeu=null,cle="",W=0,H=0,souris=null,touches={},der=0,envT=0,t0=0,dernier=null;
  const T={g:["ArrowLeft","q","Q","a","A"],d:["ArrowRight","d","D"]};
- const bas=e=>{if(!jeu)return;touches[e.key]=1;if(e.key==" "&&!e.repeat)jeu.action?.();if(!e.metaKey&&!e.ctrlKey){e.stopImmediatePropagation();e.preventDefault()}},haut=e=>{delete touches[e.key]},bouge=e=>{souris=[e.clientX,e.clientY];if(e.type=="pointerdown")jeu?.action?.(1)};
+ const bas=e=>{if(!jeu)return;touches[e.key]=1;if(e.key==" "&&!e.repeat)jeu.action?.();if(!e.repeat)jeu.touche?.(e.key.length==1?e.key.toLowerCase():e.key);if(!e.metaKey&&!e.ctrlKey){e.stopImmediatePropagation();e.preventDefault()}},haut=e=>{delete touches[e.key]},bouge=e=>{souris=[e.clientX,e.clientY];if(e.type=="pointerdown")jeu?.action?.(1)};
  const taille=()=>{const p=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;toile.width=W*p;toile.height=H*p;c.setTransform(p,0,0,p,0,0)};
- function ouvre(m){if(!toile){toile=document.createElement("canvas");toile.className="arcade";toile.setAttribute("role","img")}document.body.append(toile);c=toile.getContext("2d");taille();cle=m.i;souris=null;touches={};jeu=(m.k=="feu"?feu:ambu)(m.g);t0=performance.now()+3000;der=0;dernier=null;toile.setAttribute("aria-label",o.regle(m).t);
+ function ouvre(m){if(!toile){toile=document.createElement("canvas");toile.className="arcade";toile.setAttribute("role","img")}document.body.append(toile);c=toile.getContext("2d");taille();cle=m.i;souris=null;touches={};jeu=({feu,ambu,...AU}[m.k]||ambu)(m.g);t0=performance.now()+3000;der=0;dernier=null;toile.setAttribute("aria-label",o.regle(m).t);
   addEventListener("keydown",bas,true);addEventListener("keyup",haut,true);addEventListener("resize",taille);toile.addEventListener("pointermove",bouge);toile.addEventListener("pointerdown",bouge)}
  function ferme(){if(!jeu)return;jeu=null;cle="";toile.remove();removeEventListener("keydown",bas,true);removeEventListener("keyup",haut,true);removeEventListener("resize",taille)}
  /* ---------- dessin commun */
@@ -14,6 +15,7 @@ export function arcade(o){let toile=null,c=null,jeu=null,cle="",W=0,H=0,souris=n
  const nuage=(x,y,s,k)=>{for(const[a,b,r]of[[0,0,30],[34,-12,38],[74,0,28],[36,10,34]])rond(x+a*s,y+b*s,r*s,k)};
  const pluie=(t,n=140)=>{c.strokeStyle="rgba(235,242,250,.5)";c.lineWidth=2;c.beginPath();for(let i=0;i<n;i++){const x=(i*97.3+t*160)%(W+80)-40,y=(i*61.7+t*(900+i%5*60))%(H+60)-30;c.moveTo(x,y);c.lineTo(x-5,y+22)}c.stroke()};
 
+ const AU=jeux2({rect,rond,poly,texte,nuage,alea,lim,mix,o,get W(){return W},get H(){return H},get c(){return c},get souris(){return souris},temps:()=>cle=="e"?null:(performance.now()-t0)/1e3});
  /* ---------- la course d'ambulances, vue du ciel */
  function ambu(g){const r=alea(g+11),L=820,DL=9.4,f=[r()*6,r()*6,r()*6],moment=["jour","soir","nuit"][Math.floor(r()*3)],mouille=r()<.35;
   const ax=y=>{const k=lim(y/70)*lim((L+60-y)/110);return k*(13*Math.sin(y*.017+f[0])+7*Math.sin(y*.036+f[1])+2.5*Math.sin(y*.071+f[2]))};
@@ -97,7 +99,7 @@ export function arcade(o){let toile=null,c=null,jeu=null,cle="",W=0,H=0,souris=n
    const now=performance.now(),t=(now-t0)/1e3,d=Math.min(.2,der?(now-der)/1e3:0);der=now;if(t>0){let r=d;while(r>1e-4){const p=Math.min(r,1/60);jeu.pas(t-r+p,p);r-=p}}
    if(m.ph=="jeu"){if(m.sm==null){if(jeu.fini())o.score(jeu.fini()*1e3);else if(t>45)o.score(jeu.restant())}if(now>envT&&t>0){envT=now+110;o.avance(jeu.etat())}}
    let a=m.p;if(Array.isArray(a)){if(!dernier)dernier=[...a];const k=Math.min(1,d*9);for(let i=0;i<3;i++)dernier[i]+=(a[i]-dernier[i])*k;if(a[1]<dernier[1]+30)dernier[1]=Math.max(dernier[1],a[1]);a=dernier}else if(Array.isArray(m.p)==false&&typeof m.p!="number")a=null;
-   jeu.dessine(Math.max(0,t),a);jeu.gens();const lui=m.sl!=null&&m.sl<45e3?1:jeu.lit(m.p)||0;bandeau(m,t,jeu.fini()?1:jeu.part(),lui);
+   if(m.seul)a=null;jeu.dessine(Math.max(0,t),a);jeu.gens();const lui=m.seul?m.p:m.sl!=null&&m.sl<45e3?1:jeu.lit(m.p)||0;bandeau(m,t,jeu.fini()?1:jeu.part(),lui);
    if(m.ph=="fin"||m.sm!=null){const f=m.ph=="fin",k=f?m.r>0?V:m.r<0?R:N:N;rect(0,H/2-110,W,220,k);texte(f?m.x:`Arrivé. ${o.lui()} joue encore.`,W/2,H/2-(f&&m.x2?24:0),Math.min(60,W*.042),"#fff","center");if(f&&m.x2)texte(m.x2,W/2,H/2+44,26,"#fff","center",600,"Nunito Sans")}},
   /* pour les essais */
   essai:(k,g,t=8)=>{ouvre({i:"e",k,g});t0=performance.now()-t*1e3;return jeu}}}
