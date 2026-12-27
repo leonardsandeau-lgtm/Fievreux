@@ -1,0 +1,24 @@
+# Ouvre le .dmg remis aux joueurs comme s'il avait été téléchargé. Lecture seule : ne publie rien.
+name: Première ouverture sur Mac
+on:
+  push:
+    branches: ["claude/project-thread-3fbnir"]
+    paths: [".github/workflows/ouverture.yml", "essais/ouverture.sh"]
+permissions:
+  contents: read
+  actions: read
+env:
+  FABRICATION: "52127031936"   # l'essai qui a produit le .dmg à vérifier
+jobs:
+  ouvre:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [xcode-27, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dmg, path: recu, run-id: "${{ env.FABRICATION }}", github-token: "${{ github.token }}" }
+      - run: bash essais/ouverture.sh "recu/Plan blanc.dmg"
