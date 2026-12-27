@@ -28,7 +28,7 @@ Section
   FileClose $0
   libre:
   SetOutPath "$INSTDIR"
-  File /r "${SRC}/*"
+  File /r "${SRC}"
   WriteUninstaller "$INSTDIR\Désinstaller.exe"
   CreateShortcut "$SMPROGRAMS\Plan blanc.lnk" "$INSTDIR\Plan blanc.exe"
   CreateShortcut "$DESKTOP\Plan blanc.lnk" "$INSTDIR\Plan blanc.exe"
