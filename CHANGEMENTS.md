@@ -657,3 +657,32 @@ Mesuré sur des joueurs automatiques :
 - un joueur qui n'ouvre presque aucun service ne gagne presque jamais (1 année sur 24) ; un joueur moyen en gagne 4 sur 24.
 
 Sources relues : FHF, notes juridiques de novembre 2026 (restauration ; travaux et énergie), FHF, communiqué du 11 octobre 2024 (protoxyde d'azote), ministère de la Santé (feuille de route de la planification écologique), ARS Nouvelle-Aquitaine. L'élection du président du conseil de surveillance et le nombre de séances n'ont pas pu être relus sur une page accessible.
+
+## 84. Version 12 : une ville plus grande et une population vivante
+
+- Partie à un joueur : 55 parcelles en ville au lieu de 30. Croissance environ deux fois plus rapide, seul et à deux.
+- Événements de population (usine, loyers, épidémie) et effet de la gestion de l'hôpital. Limites : un événement déplace au plus 6 % des habitants et ne tue personne ; une épidémie très mal gérée coûte au plus 12 % des habitants, presque tous des départs, les décès supplémentaires restant sous 1 % ; la ville ne descend jamais sous 70 % de sa population de départ, et les habitants reviennent quand l'hôpital va mieux. Ce sont des réglages du jeu, sans prétention de mesure.
+
+## 85. Le jeu à un joueur reçoit les fonctions du jeu à deux
+
+La clinique d'en face devient un adversaire (js/seul.js) : classement annuel à mille points, voies et projets uniques, quartiers, conseil municipal, défis, appels à projets, contexte de l'année, écologie. Son niveau suit celui du joueur : elle progresse après une défaite et ralentit après une victoire, selon l'écart. Elle ne lance un projet unique qu'à partir de l'année 5, si le joueur a gagné l'année précédente, ou après l'année 6.
+
+Réservé au jeu à deux, faute d'adversaire humain : coups bas, enquêtes et surveillance ; table de négociation, promesses et dettes ; gages ; hôpital de l'autre en direct ; terrains communs ; prêts d'équipes ; mots envoyés ; course aux appels du SAMU ; aide au joueur en retard.
+
+## 86. Directions, grands projets, un seul CHU
+
+- Quatre directions à recruter (js/cadres.js), à partir du quatorzième mois. Chacune règle les affaires déjà tranchées une fois, selon une consigne, jamais au-delà de 300 000 €. Source : article D. 6143-33 du code de la santé publique (délégation de signature du directeur).
+- Quatre grands projets (js/grands.js, js/domaines.js), à partir de l'année 3, un seul à la fois : études, choix du plan, chantier, ouverture. L'effet dépend des choix faits en route.
+- Un seul CHU à la fois (js/rang.js) : le premier à signer l'obtient, le titre est rejugé tous les trois ans. Dans la réalité, la convention est révisée tous les cinq ans (article L. 6142-3 du code de la santé publique).
+- Vingt-huit histoires à partir de l'année 4 (js/grandemaison.js).
+
+## 87. Essais de la version 12
+
+- Neuf ans à deux, deux tirages : même ville des deux côtés, aucune erreur. Reprise à deux d'une partie de la version 11 entre deux navigateurs : la partie repart seule. Reprise d'une partie à un joueur de la version 11 : bonne.
+- Clics au hasard, à deux et seul, sur plus de 80 boutons différents.
+- Toutes les cartes ouvertes une par une. Corrigé : les six cartes de population arrêtaient l'affichage à l'ouverture.
+- Corrigé : « patients perdus ou transférés » pouvait dépasser 100 %.
+- Corrigé : la clinique gagnait du simple au double à partir de l'année 3. Joueur automatique, trois tirages : il gagne la première année (663 à 501), fait presque jeu égal la deuxième (636 à 659 contre 654 à 671), perd l'année 3 nettement (463 à 562 contre 842 à 955), puis l'écart se réduit (599 à 726 contre 814 à 907 en année 5).
+- Cartes jamais vues, joueur automatique à deux, années 6 à 9 : 0 à 26 par année selon le joueur, contre 1 à 19 en version 11.
+
+Reste ouvert : fluidité de la version 12 non mesurée sur un vrai Mac ; réglage de la clinique à revoir après une vraie partie ; répétitions encore sensibles après l'année 7.
