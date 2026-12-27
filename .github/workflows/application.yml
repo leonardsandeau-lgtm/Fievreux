@@ -12,8 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, cible: darwin-arm64 }
-          - { os: macos-15-intel, cible: darwin-x64 }
+          - { os: macos-15-intel, cible: darwin-universal }
           - { os: windows-latest, cible: win32-x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
@@ -29,8 +28,16 @@ jobs:
       - run: node outils/appli/fabrique.mjs sortie ${{ matrix.cible }}
       - if: runner.os == 'macOS'
         run: |
-          cd sortie && unzip -q *.zip && codesign --verify --deep --strict "Plan blanc.app" && cd ..
-          node essais/application.cjs "sortie/Plan blanc.app/Contents/MacOS/Plan blanc"
+          hdiutil verify "sortie/Plan blanc.dmg" && hdiutil attach "sortie/Plan blanc.dmg" -nobrowse && ls -la "/Volumes/Plan blanc"
+          ditto "/Volumes/Plan blanc/Plan blanc.app" "/Applications/Plan blanc.app" && hdiutil detach "/Volumes/Plan blanc"
+          A="/Applications/Plan blanc.app"; codesign --verify --deep --strict --verbose=2 "$A"; lipo -archs "$A/Contents/MacOS/Plan blanc"; lipo -archs "$A/Contents/Frameworks/Electron Framework.framework/Electron Framework"
+          grep -E "MinimumSystemVersion" -A1 "$A/Contents/Info.plist"; du -sh "$A" sortie/*; shasum -a 256 sortie/*
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with: { name: dmg, path: sortie/Plan blanc.dmg, retention-days: 1, compression-level: 0 }
+      - if: runner.os == 'macOS'
+        continue-on-error: true   # ces machines n'ont pas de 3D : le jeu ne peut pas s'y afficher
+        run: node essais/application.cjs "/Applications/Plan blanc.app/Contents/MacOS/Plan blanc"
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
