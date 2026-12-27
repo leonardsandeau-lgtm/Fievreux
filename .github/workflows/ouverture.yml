@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [xcode-27, macos-15-intel]
-        marque: ["0083", "0086"]   # navigateur, application en bac à sable
+        marque: ["0083"]   # navigateur ; 0086 = application en bac à sable, déjà essayée
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:

@@ -24,17 +24,33 @@ log show --last 3m --style compact --predicate 'process == "syspolicyd" OR proce
 open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"; sleep 9
 ui 'tell application "System Events" to key code 119'; sleep 2; vue 3-reglages
 cat > /tmp/clic.applescript <<'X'
+-- les boutons des Réglages n'ont pas toujours de nom : on prend alors celui de la ligne « a été bloqué »
 tell application "System Events" to tell process "System Settings"
- repeat with e in (entire contents of window 1)
+ set tout to entire contents of window 1
+ set y to -1
+ repeat with e in tout
   try
-   if class of e is button and (name of e contains "Ouvrir quand" or description of e contains "Ouvrir quand") then
+   if class of e is static text and (value of e) contains "Plan blanc" and (value of e) contains "bloqu" then set y to item 2 of (get position of e)
+  end try
+ end repeat
+ set vus to ""
+ repeat with e in tout
+  try
+   if class of e is button then
     set p to position of e
-    click e
-    return "bouton trouvé " & (item 1 of p) & "," & (item 2 of p)
+    set d to ""
+    try
+     set d to (description of e) as text
+    end try
+    set vus to vus & d & "@" & (item 2 of p) & " "
+    if d contains "Ouvrir quand" or (y > 0 and (item 2 of p) > y - 15 and (item 2 of p) < y + 15) then
+     click e
+     return "bouton cliqué : " & d & " " & (item 1 of p) & "," & (item 2 of p)
+    end if
    end if
   end try
  end repeat
- return "aucun bouton Ouvrir quand même"
+ return "aucun bouton Ouvrir quand même ; ligne à " & y & " ; boutons : " & vus
 end tell
 X
 osascript /tmp/clic.applescript 2>&1; sleep 4; vue 4-apres-clic
