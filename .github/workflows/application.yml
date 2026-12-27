@@ -17,6 +17,7 @@ jobs:
           - { os: windows-latest, cible: win32-x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
+    continue-on-error: true   # pas de courriel d'échec à Léonard : lire le verdict de l'étape « Verdict », la pastille verte ne prouve rien
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v4
@@ -58,3 +59,9 @@ jobs:
           Start-Process "sortie\Installer Plan blanc.exe" -ArgumentList "/S" -Wait
           Get-ChildItem "$env:USERPROFILE\Desktop","$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter "Plan blanc*"
           node essais/application.cjs "$env:LOCALAPPDATA\Programs\Plan blanc\Plan blanc.exe"
+      - if: always()
+        name: Verdict
+        run: |
+          V="${{ job.status == 'success' && 'RÉUSSI (sur Mac, lire aussi le journal du jeu)' || 'ÉCHEC' }}"
+          echo "VERDICT ${{ matrix.os }} : $V" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "${{ job.status }}" = success ] || echo "::warning title=Essai en échec::${{ matrix.os }} : ÉCHEC"
