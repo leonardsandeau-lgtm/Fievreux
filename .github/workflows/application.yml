@@ -1,0 +1,38 @@
+# Essaie l'application sur de vrais systèmes Mac et Windows. Lecture seule : ne publie rien.
+name: Essai de l'application
+on:
+  push:
+    branches: ["claude/project-thread-3fbnir"]
+    paths: ["outils/appli/**", "essais/application.cjs", ".github/workflows/application.yml"]
+permissions:
+  contents: read
+jobs:
+  essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, cible: darwin-arm64 }
+          - { os: macos-15-intel, cible: darwin-x64 }
+          - { os: windows-latest, cible: win32-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-save --no-package-lock @electron/packager playwright && npx playwright install chromium
+      - if: runner.os == 'Windows'
+        run: choco install nsis -y --no-progress && echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
+      - run: node outils/appli/fabrique.mjs sortie ${{ matrix.cible }}
+      - if: runner.os == 'macOS'
+        run: |
+          cd sortie && unzip -q *.zip && codesign --verify --deep --strict "Plan blanc.app" && cd ..
+          node essais/application.cjs "sortie/Plan blanc.app/Contents/MacOS/Plan blanc"
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process "sortie\Installer Plan blanc.exe" -ArgumentList "/S" -Wait
+          Get-ChildItem "$env:USERPROFILE\Desktop","$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter "Plan blanc*"
+          node essais/application.cjs "$env:LOCALAPPDATA\Programs\Plan blanc\Plan blanc.exe"

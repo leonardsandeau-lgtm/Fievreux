@@ -7,8 +7,14 @@ Version à emporter : `node outils/paquet.mjs hopital.html` rassemble tout dans 
 
 Pour travailler sur le code, servir le dossier, par exemple avec `npx http-server`, puis ouvrir `index.html`.
 
-### Application Mac, sans navigateur
-`node outils/appli/fabrique.mjs "Jouer ensemble 11.command" 11 sortie` fabrique « Plan blanc.app » (puce Apple) autour d'un lanceur déjà produit. Inutile de la refaire à chaque version : elle surveille le dossier du jeu, et installe elle-même le « Jouer ensemble N.command » de plus grand numéro qui y est déposé (`outils/appli/maj.mjs`). Elle copie d'abord les parties, et revient à la version précédente si la nouvelle ne démarre pas. Déposer le fichier avec un numéro nouveau. `outils/appli/pose.sh` renouvelle l'application elle-même sur le Mac. Demande `@electron/packager`, Playwright et, hors d'un Mac, `rcodesign`. Les parties de l'application sont rangées dans `~/Library/Application Support/Plan blanc` : remplacer l'application ne les efface pas.
+### L'application, sans navigateur (Mac et Windows)
+`node outils/appli/fabrique.mjs sortie` fabrique, autour de `docs/`, « Plan blanc, Mac puce Apple.zip », « Plan blanc, Mac Intel.zip » et « Installer Plan blanc.exe ». Demande `@electron/packager`, Playwright, `zip`, `makensis` et, hors d'un Mac, `rcodesign`.
+- Mises à jour (`maj.mjs`) : à l'ouverture, puis toutes les trente minutes, elle lit `docs/version.json` sur la branche par défaut du dépôt, qui doit rester public. Livrer une version = lancer `outils/lien.mjs` et pousser `docs/`, avec un numéro nouveau. Elle vérifie l'empreinte, copie d'abord les parties, et revient à la version précédente si la nouvelle ne démarre pas. Sans connexion, elle s'ouvre avec la dernière version reçue.
+- Elle ne renouvelle que le jeu. Si `outils/appli` change, il faut la fabriquer et la redonner.
+- `serveur.mjs` remplace `lanceur.pl` : il n'ouvre le réseau que dans le salon à deux. L'invité peut jouer dans Chrome.
+- Les parties sont dans le dossier « Plan blanc » des données d'applications, à l'adresse localhost:8321. Ne changer ni l'un ni l'autre.
+- Signature locale, sans compte Apple ni certificat Windows : le système demande une autorisation à la première ouverture.
+- Essai : `node essais/application.cjs "exécutable"`, lancé aussi sur Mac et Windows par `.github/workflows/application.yml`.
 
 ## Fichiers
 - `js/donnees.js` : services, patients, étapes, tarifs. Tout ce qui se règle.
