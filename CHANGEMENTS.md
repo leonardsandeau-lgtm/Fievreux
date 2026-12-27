@@ -726,3 +726,14 @@ Demande de Léonard (« TOUS ») : courte durée (UHCD), psychiatrie, pédiatrie
 - iOS sépare les parties de l'icône de celles de Safari et de Claude. Menu, « Enregistrer, ouvrir » : « Copier la partie », puis « Coller une partie » dans l'autre.
 - Essai : `essais/ecran-accueil.cjs`.
 - Corrigé après l'essai de Léonard (17 h 37) : haut flouté et bande vide en bas. Cause : le réglage « black-translucent » sous iOS 26. Il est retiré ; iOS ne le relit qu'en reposant l'icône.
+
+## 90. Version 15 : la vitesse rapide interrompt moins
+
+Avis de Léonard : en vitesse rapide, « les messages et décisions qui enchaînent » saturent. Rien n'est retiré du jeu. js/calme.js, ordinateur et téléphone.
+
+- Messages, seul et à deux : en vitesse rapide ou très rapide, seuls les plus importants s'affichent (épidémie, délai ou autorisation en jeu, ouverture d'un service, étape franchie, caisse à partir de 300 000 €). Les autres vont dans « Nouvelles », à gauche avec les alertes (onglet Alertes au téléphone), ou dans le Menu. Les soixante derniers y restent.
+- Décisions, seul : celles qui peuvent attendre sont gardées, leur délai s'arrête, puis elles sont présentées à la suite. Les urgences et les décisions liées à une échéance coupent toujours tout de suite. Ralentir ou mettre en pause fait paraître ce qui était gardé.
+- Décisions, à deux : présentées comme avant, car l'autre attend parfois la réponse et le temps ne s'arrête pas.
+- La vitesse choisie revient quand la dernière fiche est fermée. Avant, elle revenait dès la réponse, pendant la lecture du résultat.
+- Les montants au-dessus des bâtiments paraissent trois fois moins souvent en vitesse rapide.
+- Mesuré sur un an, joueur automatique, un tirage par partie : fiches de décision qui coupent le jeu, 32 à 58 avant, 19 à 29 après, pour un nombre de décisions semblable (33 à 60). Messages affichés, 34 à 57 avant, 0 à 4 après. Fiches « Du nouveau », 19 à 27 avant, aucune après. À la vitesse la plus rapide, une année dure environ neuf minutes.
