@@ -726,6 +726,7 @@ Demande de Léonard (« TOUS ») : courte durée (UHCD), psychiatrie, pédiatrie
 - iOS sépare les parties de l'icône de celles de Safari et de Claude. Menu, « Enregistrer, ouvrir » : « Copier la partie », puis « Coller une partie » dans l'autre.
 - Essai : `essais/ecran-accueil.cjs`.
 - Corrigé après l'essai de Léonard (17 h 37) : haut flouté et bande vide en bas. Cause : le réglage « black-translucent » sous iOS 26. Il est retiré ; iOS ne le relit qu'en reposant l'icône.
+- Mini-jeux en écran étroit : jauge du massage lisible, noms des portes du tri agrandis, couloirs du brancard sur toute la hauteur. Au-dessus de 700 points de large, rien ne change.
 
 ## 90. Version 15 : la vitesse rapide interrompt moins
 
