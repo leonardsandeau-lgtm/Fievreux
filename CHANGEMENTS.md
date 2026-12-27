@@ -614,6 +614,8 @@ L'écran de la rivalité passe de huit volets à quatre : Voies, Coups, Négocie
 
 À partir de la deuxième année, ou du 1er janvier suivant pour une partie en cours (js/annee.js) : huit années différentes, la même pour les deux joueurs. Chacune change une règle, propose deux façons de s'y préparer et fixe un cap jugé en décembre. Effets et seuils : réglages du jeu.
 
+Quatorze situations à deux de plus (js/situations2.js), placées après les anciennes : une partie en cours ne revoit aucune situation avant de les avoir toutes traversées, sauf la grande panne, qui revient tous les deux ans.
+
 ## 82. Audit de cohérence et de gameplay
 
 Corrigé :
@@ -631,7 +633,7 @@ Mesuré :
 - réseau retardé d'environ 140 ms et second ordinateur ralenti : aucun arrêt mesuré en vitesse 1.
 
 Reste ouvert :
-- les situations se répètent davantage à partir de l'année 5 : de 2 à 17 cartes jamais vues par an, contre 40 à 46 la première année ;
+- les situations se répètent encore à partir de l'année 6 : sur une partie automatique, 15 à 19 cartes jamais vues en année 5, puis 4 en année 6, contre une quarantaine la première année ;
 - les joueurs automatiques finissent souvent à court d'argent vers l'année 6, sans que l'on sache si des joueurs réels y arrivent aussi ;
 - les deux hôpitaux peuvent devenir CHU ;
 - les cadres nommés ne sont pas faits ;

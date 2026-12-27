@@ -1,6 +1,6 @@
 /* Quatorze situations de plus pour la partie à deux, inventées et plausibles. Chacune a sa règle : bien commun, enchère cachée, bluff, rendez-vous à deviner, prise de risque, rôles à se répartir.
    Même forme que dans rivaux.js. film : trois plans, puis celui de la réponse. Montants et effets : réglages du jeu. */
-import{FILMS}from"./films.js";
+import{FILMS}from"./films.js";import{suite}from"./situations2.js";
 export const nouvelles=({paye,usa,soi,tut,fat,faute,points,prive,L,H,D,e0})=>{const S={
 echelle:{t:"La grande échelle est en panne",txt:()=>"L'échelle des pompiers du port a trente ans et ne descend plus. Une neuve coûte 200 000 €, à partager entre ceux qui voudront bien.",c:[
  ["Payer sa part","100 000 €. Si l'autre paie aussi, les pompiers ne l'oublieront pas."],["Prêter seulement un mécanicien","15 000 €. L'ancienne échelle tiendra peut-être."],["Dire que c'est à l'autre de payer","Gratuit. Si personne ne paie, tout le port le saura."]],
@@ -61,4 +61,4 @@ sirene:{t:"La sirène du premier mercredi",txt:()=>"Elle s'est bloquée. Elle so
  ["Fouiller votre toit","20 000 €. Une chance sur deux."],["Envoyer quelqu'un fouiller le toit d'en face","Une chance sur deux aussi. S'il fouille chez lui, vous vous croiserez."],["Distribuer des bouchons d'oreilles","8 000 €. Fatigue −2 par rapport au reste du port."]],
  film:{n:"Elle ne s'arrête plus",f:[["caserne",["pompier"],"","On a essayé la prise."],["terrasse",["pompiere","plombier"],"cle","C'est quel bouton ?"],["couloir",["@a","ide"],"","Pardon ?"]],fin:["terrasse",["pompiere"],"","Vous entendez ? Rien."]},
  res(E,a,b,A,B,g){const moi=g("si")<.5==!!D(E).hote,ok=a==0&&moi||a==1&&!moi,lui=b==0&&!moi||b==1&&moi;if(a==0)paye(E,20);if(a==2)paye(E,8);if(ok&&lui){points(E,1);usa(E,3);return"Vos deux équipes ont appuyé en même temps sur le même bouton. Le silence qui a suivi a duré presque une minute. Un point d'influence chacun."}if(ok){points(E,2);usa(E,5);return`Le bouton était ${moi?"chez vous, derrière une antenne":`chez ${L(E)}, sous un nid de goéland`}. Votre équipe a coupé la sirène. La ville vous offre à boire. Deux points d'influence.`}if(lui)return`${L(E)} a trouvé le bouton. Il était ${moi?"sur votre toit":"sur le sien"}. Il le raconte bien.`;fat(E,a==2?1:3,14);return"Personne ne l'a trouvé. La pile s'est vidée jeudi, vers midi."}}};
-for(const k in S)if(S[k].film)FILMS["s:"+k]=S[k].film;return S};
+Object.assign(S,suite({paye,usa,soi,tut,fat,faute,points,prive,L,H,D,e0}));for(const k in S)if(S[k].film)FILMS["s:"+k]=S[k].film;return S};
