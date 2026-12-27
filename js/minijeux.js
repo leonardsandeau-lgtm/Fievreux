@@ -7,7 +7,7 @@ ambu:{t:"Course d'ambulances",x:"Rejoignez les urgences avant lui.",a:"Souris ou
 feu:{t:"Exercice à la caserne",x:"Éteignez quatorze feux d'entraînement avant lui.",a:"Visez à la souris. Le vent pousse l'eau : regardez le drapeau."},
 mass:{t:"Massage cardiaque",x:"Soixante compressions au bon rythme, avant lui.",a:"Barre d'espace ou clic. Entre 100 et 120 par minute, ni plus, ni moins."},
 tri:{t:"Tri aux urgences",x:"Orientez quatorze personnes avant lui.",a:"Touches 1, 2, 3, ou un clic sur la porte. Une erreur coûte deux secondes."},
-coul:{t:"Brancard express",x:"Montez au bloc sans rien heurter, avant lui.",a:"Flèches ou clics. Les halls sont calmes, les couloirs beaucoup moins."}};
+coul:{t:"Brancard express",x:"Amenez votre patient tout en haut sans rien heurter, avant lui.",a:"Flèches ou clics. Les halls sont calmes, les couloirs beaucoup moins."}};
 export const KJ=Object.keys(JEUX);
 /* l'enjeu ressemble au jeu : on ne gagne pas un kinésithérapeute en conduisant. Des numéros d'ENJEUX */
 export const POUR={ambu:[0,1],feu:[4,3],mass:[2,5],tri:[6,1],coul:[7,3]};
@@ -19,8 +19,8 @@ export const ENJEUX=[
 {x:"un kinésithérapeute pour les équipes, fatigue −6 pendant quatre mois",f:(E,p)=>V.effet(E,"fat",-6*p,120)},
 {x:"la recommandation de l'ARS, confiance de l'ARS +6",f:(E,p)=>V.conf(E,"tut",6*p)},
 {x:"des défibrillateurs dans toute la ville, confiance des habitants +4 et des soignants +4",f:(E,p)=>{V.conf(E,"usa",4*p);V.conf(E,"soi",4*p)}},
-{x:"une équipe d'accueil formée, séjours 3 % plus courts pendant quatre mois",f:(E,p)=>V.effet(E,"los",1-.03*p,120)},
-{x:"des brancardiers de plus, chirurgie 6 % plus rapide pendant quatre mois",f:(E,p)=>V.effet(E,"ambu",1-.06*p,120)}];
+{x:"une équipe d'accueil reconnue, 10 % de candidats en plus pendant quatre mois",f:(E,p)=>V.effet(E,"rec",1+.1*p,120)},
+{x:"des brancardiers de plus, séjours 3 % plus courts pendant quatre mois",f:(E,p)=>V.effet(E,"los",1-.03*p,120)}];
 export const MISES=[50,100,200],REPONSE=22,DUREE=66,REPOS=90;
 export const enjeu=m=>m.b?`${e0(m.b)} chacun, le vainqueur prend tout`:ENJEUX[m.e].x;
 export const joue=E=>D(E)?.mj?.ph=="jeu"||!!E?.seulJ;
