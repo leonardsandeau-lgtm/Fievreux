@@ -95,3 +95,6 @@ body.tel #scene.acc .in>p:nth-of-type(3),body.tel #scene.acc .in>p:nth-of-type(4
 body.tel .large{overflow-x:auto;-webkit-overflow-scrolling:touch}body.tel .large svg{width:620px;max-width:none}
 body.tel .dt{margin:-14px -14px 12px}body.tel .dt>div{padding:12px 14px;min-width:0}body.tel .dt h2{font-size:17px}body.tel .dt b{font-size:44px}
 body.tel #colle{width:100%;font:16px/1.4 inherit;padding:10px;border:0;border-radius:0}
+/* si iOS laisse une bande sous la barre du bas, elle en prend la couleur */
+html:has(body.tel),body.tel{background:var(--cl)}
+body.tel #but>button[data-m],body.tel #but>button[data-mf]{display:grid;place-items:center;height:39px;line-height:1}

@@ -725,3 +725,4 @@ Demande de Léonard (« TOUS ») : courte durée (UHCD), psychiatrie, pédiatrie
 - `docs/index.html` et `docs/version.json` ne changent pas : ni le lien des ordinateurs, ni l'application Mac et Windows ne sont touchés.
 - iOS sépare les parties de l'icône de celles de Safari et de Claude. Menu, « Enregistrer, ouvrir » : « Copier la partie », puis « Coller une partie » dans l'autre.
 - Essai : `essais/ecran-accueil.cjs`.
+- Corrigé après l'essai de Léonard (17 h 37) : haut flouté et bande vide en bas. Cause : le réglage « black-translucent » sous iOS 26. Il est retiré ; iOS ne le relit qu'en reposant l'icône.
