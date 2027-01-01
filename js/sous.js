@@ -1,9 +1,11 @@
 /* Le niveau -1 : une coupe de l'île. On creuse les galeries dans la terre, les locaux s'y accrochent, les services descendent par un monte-charge. */
 import * as T from "./trois.js";
-import { rep, Lot, vide, groupe, auto, R, B, J, V, V2, BL, FE, OR, CI, VI, RO, MA } from "./formes.js";
+import { rep, Lot, vide, groupe, R, B, J, V, V2, BL, FE, OR, CI, RO, MA } from "./formes.js";
 import { SERV, N, pont } from "./donnees.js";
-import { T as P, dansIle } from "./moteur.js";
+import { T as P } from "./moteur.js";
 import { net, sous, LOC, rampe, noye, localEn } from "./reseau.js";
+const X0 = (c) => ((c % N) + 0.5) * P,
+  Z0 = (c) => (((c / N) | 0) + 0.5) * P;
 const H = 0.62,
   GRI = "#9c9b95",
   GC = "#dfe7ea",
@@ -15,7 +17,6 @@ const H = 0.62,
 /* le mobilier d'un local : x, z au centre, w et d ses dimensions utiles */
 const MEUB = {
   quai: (q, w, d) => {
-    const c = auto(BL, 0);
     q.bo(1.5, 1.35, 2.7, BL, -w / 2 + 1.1, 0.25, 0.1)
       .bo(1.45, 0.9, 0.8, OR, -w / 2 + 1.1, 0.25, 1.85 - 0.1)
       .bo(1.3, 0.4, 0.05, "#33506e", -w / 2 + 1.1, 0.7, 2.17)
@@ -190,8 +191,7 @@ export function souterrain(mat) {
   const M4 = new T.Matrix4(),
     col = new T.Color(),
     c2 = new T.Color();
-  let k0 = "",
-    lamp = [];
+  let k0 = "";
   function bati(E) {
     vide(g);
     const G = sous(E),
@@ -217,8 +217,23 @@ export function souterrain(mat) {
           fond.setColorAt(
             f++,
             col
-              .set(r ? (E.t >= r.f ? LOC[r.k].c : "#b9b6ae") : "#e6e2d6")
-              .lerp(c2.set(r ? "#f4f1e8" : joint ? "#f6f5f0" : "#8d8375"), r ? 0.72 : 0.5),
+              .set(
+                r
+                  ? E.t >= r.f
+                    ? LOC[r.k].c
+                    : "#b9b6ae"
+                  : n.cr.has(c)
+                    ? "#d8584f"
+                    : G.g[c] == 2
+                      ? "#9cc3e6"
+                      : G.g[c] == 3
+                        ? "#d3ab4f"
+                        : "#e6e2d6",
+              )
+              .lerp(
+                c2.set(r ? "#f4f1e8" : joint ? "#f6f5f0" : "#8d8375"),
+                r ? 0.72 : G.g[c] > 1 || n.cr.has(c) ? (joint ? 0.12 : 0.45) : 0.5,
+              ),
           );
           if (!r) {
             /* les tuyaux courent sur les parois du fond, une lampe toutes les deux cases */ for (const [dx, dz] of [
@@ -304,7 +319,7 @@ export function souterrain(mat) {
       const o = groupe(X, 0.0, Z, g);
       l.fin(o);
     }
-    const B0 = q.fin(g);
+    q.fin(g);
     k0 = cle(E);
   }
   const cle = (E) => {
@@ -338,6 +353,14 @@ export function souterrain(mat) {
     fantome(f) {
       vide(gFan);
       if (!f) return;
+      if (f.L) {
+        /* le tracé entier, avant de creuser */
+        const m = f.ok ? new T.MeshBasicMaterial({ color: f.c, transparent: true, opacity: 0.9 }) : mO[0],
+          I = new T.InstancedMesh(new T.BoxGeometry(P * 0.94, 0.16, P * 0.94), m, f.L.length);
+        f.L.forEach((c, i) => I.setMatrixAt(i, M4.makeTranslation(X0(c), H + 0.16, Z0(c))));
+        gFan.add(I);
+        return;
+      }
       const w = f.w || 1,
         d = f.h || 1,
         m = new T.Mesh(new T.BoxGeometry(w * P - 0.1, 0.3, d * P - 0.1), mO[f.ok ? 1 : 0]);

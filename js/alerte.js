@@ -1,7 +1,7 @@
 /* Ce qu'une crise change sur la carte : les équipes envoyées, leur matériel, l'eau qui gagne, la fumée, et celui que l'on cherche. Dessin seulement ; les règles sont dans js/crises.js. */
 import * as T from "./trois.js";
-import { rep, groupe, Lot, B, J, R, BL, FE, PEAU } from "./formes.js";
-import { FAM, centre } from "./crises.js";
+import { groupe, Lot, B, R, BL, PEAU } from "./formes.js";
+import { centre } from "./crises.js";
 import { SERV } from "./donnees.js";
 /* ce que le plan de crise signale à la scène : les lieux menacés, et ceux qui viennent de céder */
 export const INFO = { va: [], ko: [] };
@@ -9,8 +9,7 @@ const M4 = new T.Matrix4(),
   Q = new T.Quaternion(),
   V = new T.Vector3(),
   E1 = new T.Vector3(1, 1, 1),
-  HAUT = new T.Vector3(0, 1, 0),
-  C = new T.Color();
+  HAUT = new T.Vector3(0, 1, 0);
 const inst = (g, m, n, p) => {
   const i = new T.InstancedMesh(g, m, n);
   i.count = 0;
@@ -141,11 +140,10 @@ export function alerte(S, P, haut) {
         on = !!c && !c.fini && vis;
       G.visible = on;
       if (!on) return;
-      const F = FAM[c.k],
-        PO = c.S.map((s) => {
-          const [x, z] = centre(E, s);
-          return [x * P, z * P, H1(E, s) * P];
-        });
+      const PO = c.S.map((s) => {
+        const [x, z] = centre(E, s);
+        return [x * P, z * P, H1(E, s) * P];
+      });
       let n = 0,
         k = 0,
         r = 0;

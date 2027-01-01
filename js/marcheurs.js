@@ -1,11 +1,10 @@
 /* Les passants entre deux hôpitaux, dessinés : chacun a son métier, son pas et ses objets. L'agent secret a le même corps qu'eux ; seul un regard en arrière, de temps en temps, le distingue.
    Le pas suit la distance parcourue : les pieds ne glissent pas. Dessin seulement, les règles sont dans quidam.js. */
 import * as T from "./trois.js";
-import { R, B, J, V, V2, BL, FE, OR, RO, MA, CI, PEAU, CHE, rep, ease, Lot, groupe, vide } from "./formes.js";
+import { R, J, BL, FE, RO, MA, PEAU, CHE, rep, ease, Lot, groupe, vide } from "./formes.js";
 import { TRAJET } from "./direct.js";
 import * as QU from "./quidam.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
-  ROB = "#1b7350",
   ENC = "#2b2b33",
   EC = 0.74;
 const sph = (r, x = 1, y = 1, z = 1, n = 14) => new T.SphereGeometry(r, n, (n * 0.7) | 0).scale(x, y, z),
@@ -189,7 +188,7 @@ export function corps(S, ro, pe, gar, H0) {
   if (jo) jo.visible = false;
   return { g, b, t, J: J2, A, h, jo, H, ph: 0, v: 0 };
 }
-const AVANT = (o, a, b) => (o += (a - o) * b);
+const AVANT = (o, a, b) => o + (a - o) * b;
 /* v : la vitesse, de 0 à 1,5. dt : le temps écoulé. lis : il lit. regard : la tête */
 function anime(o, t, dt, v, { lis = 0, regard = 0, bras = null, saut = 0 } = {}) {
   o.v = AVANT(o.v, v, lim(dt * 9));

@@ -2,7 +2,6 @@
    Un passant dit vrai : le service qu'il cite existe, le nombre de lits est le bon, il va dans le sens qu'il annonce. L'agent, lui, a préparé son histoire dans un autre hôpital.
    En vraies secondes, sur l'écran de chacun, rien n'est enregistré. Réglages du jeu. */
 import { SERV } from "./donnees.js";
-import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import * as TR from "./trio.js";
 import * as DI from "./direct.js";

@@ -263,8 +263,6 @@ export function ficheH(E, entete, eur) {
   const n = M.ouvertsH(E),
     ok = M.peutHel(E),
     P = M.permis(E),
-    li = (f, t, b = "") =>
-      `<dt class="${f ? "" : "m"}">${t}</dt><dd class="${f ? "" : "m"}">${f ? "oui" : "non"}</dd>${b}`,
     sem = (f) => nb(Math.max(1, Math.ceil((f - E.t) / 7 - 0.01)), "semaine");
   const manque = ["bloc", "rea"].map((k) => {
     const a = E.bats.filter((b) => b.k == k),

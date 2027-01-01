@@ -221,7 +221,7 @@ export function passe(E) {
     let p = quartier(E, v);
     if (!p) {
       if (!n) continue;
-      p = ouvre(E, v, Math.min(3, n));
+      ouvre(E, v, Math.min(3, n));
       if (!x.anc) {
         x.anc = j || 1;
         E.ev.push([

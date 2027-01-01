@@ -3,7 +3,6 @@
 import { PAT } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as TR from "./trio.js";
 export const PAS = 14,
   DUREE = 6,
   DEBUT = 28;

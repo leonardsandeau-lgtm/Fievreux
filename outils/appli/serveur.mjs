@@ -2,7 +2,6 @@
    Tant que personne ne joue à deux, il n'écoute que cet ordinateur ; le réseau s'ouvre quand le salon à deux s'ouvre. */
 import http from "node:http";
 import net from "node:net";
-import os from "node:os";
 import dgram from "node:dgram";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";

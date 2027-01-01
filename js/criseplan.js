@@ -4,8 +4,7 @@ import * as T from "./tactique.js";
 import { INFO } from "./alerte.js";
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]),
   tx = (x, E) => (typeof x == "function" ? x(E) : x),
-  lim = (x, a, b) => Math.max(a, Math.min(b, x)),
-  de = (n) => n[0].toLowerCase() + n.slice(1);
+  lim = (x, a, b) => Math.max(a, Math.min(b, x));
 /* le nom de chaque ordre, selon la crise. {v} : le lieu voisin */
 const NOM = {
   part: {
@@ -114,7 +113,6 @@ export function plan(o) {
   /* la caméra montre tous les lieux à la fois */
   function cadre() {
     const c = C(),
-      E = o.E(),
       P = c.S.map((s) => ou(s)),
       x = P.map((p) => p[0]),
       z = P.map((p) => p[2]),
@@ -141,9 +139,7 @@ export function plan(o) {
     const c = C();
     moy = 0;
     if (an || !c) return;
-    const t0 = c.t,
-      n = c.lg.length,
-      r = CS.joue(o.E());
+    const r = CS.joue(o.E());
     if (!r) return;
     const H = c.hi.at(-1);
     an = { t: 0, h: H, x: dits(c, H) };
@@ -495,7 +491,7 @@ export function plan(o) {
         } else L(i, j, sel == i || sel == j ? "vo se" : "vo");
       }),
     );
-    for (const [i, f, d] of A)
+    for (const [i, , d] of A)
       if (
         d != null &&
         !cp.includes(T.lien(i, d)) &&

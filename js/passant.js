@@ -182,8 +182,7 @@ export function fiche(E, a) {
   }
   if (a.t == "evac")
     return `${tete("#8f1f19", visage(al, "#e9e4d6", ""), nom(a.i + 300, al), "Évacué pendant l'incendie", "inquiet")}<p>${nb(E.inc?.de || 0, "personne")} attendent dehors avec les soignants.</p></section>`;
-  const mo = E.pats.filter((p) => p.et == "marche" || p.et == "file"),
-    amb = E.pats.filter((p) => p.mo == "amb").length,
+  const amb = E.pats.filter((p) => p.mo == "amb").length,
     pied = E.pats.filter((p) => p.mo && p.mo != "amb" && p.mo != "heli").length;
   const V = {
     amb: [

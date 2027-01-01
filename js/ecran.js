@@ -442,10 +442,10 @@ function barre() {
     }
     return mets(
       $("bas"),
-      ["gal", ...RS.permisSS(E)]
+      [...Object.keys(RS.GAL), ...RS.permisSS(E)]
         .map((k) => {
-          const o = k == "gal" ? k : "l:" + k;
-          return `<button data-o="${o}" aria-pressed="${outil == o}">${FX.icoSS(k)}<span>${k == "gal" ? "Galerie" : RS.LOC[k].court}</span></button>`;
+          const o = RS.estGal(k) ? k : "l:" + k;
+          return `<button data-o="${o}" aria-pressed="${outil == o}">${FX.icoSS(k)}<span>${RS.GAL[k]?.t || RS.LOC[k].court}</span></button>`;
         })
         .join("") +
         (Object.keys(RS.LOC).length > RS.permisSS(E).length
@@ -576,7 +576,7 @@ function ficheOutil(k) {
       entete("Jardin", SERV.arb.c) +
       `<section>${choixJ(modJ)}<button class="bt" data-jr>Pivoter<em>touche T</em></button><dl class="cq"><dt>Une case</dt><dd>${eur(SERV.arb.cout)}</dd><dt>Entretien</dt><dd>${eur(SERV.arb.ch)} par an</dd></dl><p>Cliquez sur un jardin planté pour le changer, le tourner ou l'enlever.</p></section>`
     );
-  if (k == "gal" || k[1] == ":") return FX.ficheOutilSS(E, k, entete, eur);
+  if (RS.estGal(k) || k[1] == ":") return FX.ficheOutilSS(E, k, entete, eur);
   const D = SERV[k],
     P = M.permis(E);
   if (k == "voie") return ficheVoie();
@@ -790,7 +790,6 @@ function ficheBat(b) {
   const D = SERV[b.k],
     n = M.baties(b),
     pl = M.places(E, b),
-    m = M.manque(E, b),
     pq = M.chaine(E, b),
     mS = Math.max(0, M.cible(b, "S") - b.s),
     mM = Math.max(0, M.cible(b, "M") - b.m);
@@ -1410,8 +1409,8 @@ const nomO = (o) =>
     ? "Allée"
     : o == "voie"
       ? "Voie réservée"
-      : o == "gal"
-        ? "Galerie"
+      : RS.estGal(o)
+        ? RS.GAL[o].t
         : SERV[o]?.nom ||
           RS.LOC[o.slice(2)]?.nom ||
           RS.LOC[o.slice(2)]?.court ||
@@ -1727,8 +1726,7 @@ function alertes() {
   const L = [];
   for (const b of E.bats) {
     if (SERV[b.k].g == "appui" && b.k == "arb") continue;
-    const m = M.manque(E, b),
-      D = SERV[b.k];
+    const m = M.manque(E, b);
     if (m == "allee") L.push([90, b, "Aucune allée ne mène au pont."]);
     if (b.file.length > 7) {
       const p = M.chaine(E, b),
@@ -1796,7 +1794,7 @@ function etiqBas() {
   for (const r of RS.sous(E).r) {
     const D = RS.LOC[r.k],
       s = Math.ceil((r.f - E.t) / 7);
-    if (!(s > 0 || n.R[r.id] == null || (outil != "gal" && w.C.zoom > 1.5) || ouvert?.f == "r:" + r.id)) continue;
+    if (!(s > 0 || n.R[r.id] == null || (!RS.estGal(outil) && w.C.zoom > 1.5) || ouvert?.f == "r:" + r.id)) continue;
     met(
       "r:" + r.id,
       r.x + D.w / 2,
@@ -3503,7 +3501,7 @@ document.addEventListener("click", (e) => {
   if (d.s == "budget") {
     E.bil = 0;
     {
-      const { O, ouv, b0, ...B } = prev;
+      const { O: _o, ouv: _v, b0: _b, ...B } = prev;
       if (obj)
         CT.signe(
           E,
@@ -3925,7 +3923,7 @@ function ficheLot1(id, n9) {
         ? "<p><b>Les habitants passent par ici.</b> Dans le jeu, celui qui tient la place attire 4 % de patients en plus, et l'autre 4 % en moins.</p>"
         : "",
     t = o ? (o == "m" ? "À vous" : "À " + n) : "Terrain libre";
-  let x = "";
+  let x;
   if (!o) {
     const no = LO.empeche(E, id);
     x = `<dl class="cq gros"><dt>Prix</dt><dd>${eur(LO.prix(E))}</dd><dt>Surface</dt><dd>${l.w} × ${l.h} cases</dd></dl>${TB.promis(E, "stop") ? "<p><b>Vous avez promis de n'acheter aucun terrain.</b></p>" : ""}<p>Le premier qui signe l'obtient. Chaque terrain de plus coûte 250 000 € de plus.</p><button class="bt" data-lot="p:${n9}" ${no ? "disabled" : ""}>Prendre ce terrain</button>${no ? `<p>${no}</p>` : ""}`;
@@ -4021,7 +4019,8 @@ document.addEventListener("keydown", (e) => {
     curs ??= [(E.ile.x0 + E.ile.x1) >> 1, (E.ile.z0 + E.ile.z1) >> 1];
     if (k == "Enter") {
       if (!e.repeat) {
-        if (outil == "allee" || outil == "voie" || outil == "gal") bouge(curs, 1);
+        if (RS.estGal(outil)) return clavierGal();
+        if (outil == "allee" || outil == "voie") bouge(curs, 1);
         touche(curs, null, null, null);
         trait = null;
       }
@@ -4029,7 +4028,7 @@ document.addEventListener("keydown", (e) => {
     }
     const [x, z] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k];
     curs = [Math.max(E.ile.x0, Math.min(E.ile.x1, curs[0] + x)), Math.max(E.ile.z0, Math.min(E.ile.z1, curs[1] + z))];
-    bouge(curs, outil == "allee" || outil == "voie" || outil == "gal" ? 0 : undefined);
+    bouge(curs, outil == "allee" || outil == "voie" || RS.estGal(outil) ? 0 : undefined);
     return;
   }
   if (k == " " && (!bloque || cote())) {
@@ -4083,7 +4082,67 @@ const coin = (k, c) => {
 };
 let vAvant = 0,
   liens = [];
+/* creuser : on appuie n'importe où sur l'île, on glisse, le tracé et son prix suivent, on relâche. Un clic sur une galerie la rebouche, ou change son usage */
+let gal0 = null;
+function galerie(i, etat) {
+  const n = RS.GAL[outil].n;
+  if (etat == 1) gal0 = i;
+  if (!RS.creusable(E, i) && gal0 == null) return w.fantomeBas({ x: i % N, z: (i / N) | 0, ok: 0 });
+  const a = gal0 ?? i,
+    L = RS.tracee(E, a, i),
+    p = RS.prixTrace(E, L, n),
+    ok = L.length && E.argent >= p;
+  if (etat == 3) {
+    const seul = a == i,
+      g = RS.sous(E).g[i];
+    gal0 = null;
+    pose = null;
+    prixGal(null);
+    if (seul && g == n) {
+      if (RS.comble(E, i % N, (i / N) | 0)) son("clic");
+    } else if (p && RS.creuseTrace(E, L, n)) {
+      son("pose");
+      const vus = RS.net(E).A;
+      if (!vus.has(i) && !E.vus.galS) {
+        E.vus.galS = 1;
+        dit("Cette galerie n'est pas encore reliée. Prolongez-la jusqu'à la rampe, au bout du pont.");
+      }
+    } else if (!L.length || E.argent < p) {
+      son("refus");
+      dit(L.length ? "La caisse ne le permet pas." : "On ne peut pas creuser ici.");
+    }
+    comptes();
+    barre();
+    return w.fantomeBas({ x: i % N, z: (i / N) | 0, ok: 1 });
+  }
+  const s = [a, i, outil, p].join();
+  if (s == pose) return;
+  pose = s;
+  w.fantomeBas({ L: L.length ? L : [i], ok, c: RS.GAL[outil].c, x: i % N, z: (i / N) | 0 });
+  prixGal(gal0 != null && p ? [i, p, ok] : null);
+}
+/* le prix du tracé, à côté du curseur */
+function prixGal(v) {
+  let e = $("pgal");
+  if (!v) return e?.remove();
+  if (!e) {
+    e = document.createElement("div");
+    e.id = "pgal";
+    $("etiq").append(e);
+  }
+  const [X, Y] = w.ecran(((v[0] % N) + 0.5) * M.T, 1.6, (((v[0] / N) | 0) + 0.5) * M.T);
+  e.textContent = eur(v[1]);
+  e.className = v[2] ? "" : "m";
+  e.style.transform = `translate(${X.toFixed(0)}px,${(Y - 34).toFixed(0)}px) translate(-50%,-50%)`;
+}
+/* au clavier : Entrée au départ, Entrée à l'arrivée */
+function clavierGal() {
+  const i = curs[1] * N + curs[0];
+  galerie(i, gal0 == null ? 1 : 3);
+}
 function bouge(c, etat) {
+  if (etat == 3 && !(bas1 && RS.estGal(outil))) return;
+  if (etat == 3 && !c) c = pose ? [+pose.split(",")[1] % N, (+pose.split(",")[1] / N) | 0] : null;
   if (!outil || !c) {
     if (!outil && pose) {
       pose = null;
@@ -4093,20 +4152,7 @@ function bouge(c, etat) {
   }
   if (bas1) {
     const [x, z] = c;
-    if (outil == "gal") {
-      const v = RS.galerieEn(E, z * N + x);
-      if (etat == 1) trait = v ? "moins" : "plus";
-      if (etat && trait == "plus" && RS.creuse(E, x, z)) {
-        comptes();
-        son("pose");
-      }
-      const s = c.join() + v;
-      if (s != pose) {
-        pose = s;
-        w.fantomeBas({ x, z, ok: 1 });
-      }
-      return;
-    }
+    if (RS.estGal(outil)) return galerie(z * N + x, etat);
     const k = outil.slice(2),
       D = RS.LOC[k],
       X = x - (D.w >> 1),
@@ -4385,19 +4431,7 @@ function touche(c, id, e, pa, riv, ri) {
     if (!outil && pa && typeof pa == "object") return fiche({ g: pa });
     if (!c) return;
     const [x, z] = c;
-    if (outil == "gal") {
-      if (trait == "moins" && RS.comble(E, x, z)) pose = null;
-      else if (trait == "plus" && !RS.galerieEn(E, z * N + x)) {
-        son("refus");
-        dit(
-          E.argent < RS.PRIXGAL
-            ? "La caisse ne le permet pas."
-            : "Partez de la rampe, au bout du pont, ou d'une galerie existante.",
-        );
-      }
-      barre();
-      return;
-    }
+    if (RS.estGal(outil)) return;
     if (outil) {
       const k = outil.slice(2),
         D = RS.LOC[k],
@@ -5070,8 +5104,7 @@ document.addEventListener("pointerover", (e) => {
   d.style.top = bas ? "" : r.bottom + 6 + "px";
   d.style.bottom = bas ? innerHeight - r.top + 6 + "px" : "";
 });
-let vF = 0,
-  allure = 0; /* fait vivre l'hôpital pendant dt vraies secondes */
+let allure = 0; /* fait vivre l'hôpital pendant dt vraies secondes */
 /* les temps calmes : personne n'a rien à décider, rien n'est ouvert. Les semaines passent alors plus vite, puis tout reprend au premier événement.
    À deux, il faut que les deux soient au calme. Les gens et les véhicules gardent leur allure */
 try {
@@ -5157,7 +5190,7 @@ function vit(dt) {
   CS.rythme(v * ac);
   if (v) {
     let r = (dt * v * ac) / JOUR;
-    const n0 = E.nid;
+
     while (r > 0) {
       const p = Math.min(r, 0.05);
       M.tourne(() => {
@@ -5170,7 +5203,6 @@ function vit(dt) {
     nouvelles();
     if (E.fini && !bloque) finie();
   }
-  vF = v;
   return (vite1 ? Math.min(v, VIT[E.vit]) : v) * (ac < 0.03 ? 0 : Math.min(1, ac));
 }
 function direct(dt) {

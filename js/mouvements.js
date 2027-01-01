@@ -2,8 +2,6 @@
    Ce que l'hôpital peut en faire est dans demo.js. Bornes promises à Léonard : 6 % au plus pour un événement, 12 % pour une épidémie très mal tenue, jamais moins de 70 % de la population de départ. */
 import * as V from "./socle.js";
 
-const AN = 364;
-
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 const doux = (x) => {

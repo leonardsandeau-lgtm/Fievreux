@@ -10,7 +10,6 @@ const D = (E) => E.duo || E.riv;
 
 const min = (s) => s.replace(/^./, (c) => c.toLowerCase());
 
-const pl = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
 /* ---------- les preuves. v : la valeur d'aujourd'hui, b : ce qu'il faut, inf : il faut être en dessous */
 const S = (E, k) => E.bats.filter((b) => b.k == k && b.ok).length;
 
@@ -49,8 +48,6 @@ export const qt = (b, q) => ({
   f: (v) => (q ? (v ? "avec vous" : "pas encore") : String(v)),
   duo: 1,
 });
-
-const fa = (b) => ({ t: "Fatigue des équipes", v: (E) => Math.round(E.fm || 30), b, inf: 1, f: (v) => String(v) });
 
 export const vert = (b) => ({ t: "Jardins", v: (E) => S(E, "arb"), b, f: (v) => String(v) });
 
@@ -113,12 +110,6 @@ const bi = () => ({
   f: (v) => (v ? "publié" : "à publier"),
 });
 
-const fo = (b) => ({
-  t: "Jours sans patient refusé",
-  v: (E) => Math.min(b, Math.floor(E.t - (E.vo?.tr ?? E.t))),
-  b,
-  f: (v) => pl(v, "jour"),
-});
 export const fait = (c, E) => {
   const v = c.v(E);
   return c.inf ? v <= c.b : v >= c.b;

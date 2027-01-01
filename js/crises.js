@@ -2,18 +2,16 @@
    Une crise attend le directeur : rien ne se passe avant ses ordres. Seul, le temps s'arrête quand la crise est à l'écran. À plusieurs, la partie continue, et les cadres décident si l'attente est trop longue.
    Vitesses, seuils, coûts et probabilités sont des réglages du jeu. Les repères réels sont dans SAVOIR, avec leur source. */
 import * as TR from "./trio.js";
-import { SERV, pont } from "./donnees.js";
+import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import * as Q from "./metier.js";
-import * as VI from "./ville.js";
 import { existe, requis } from "./propos.js";
 import { FAM, RIEN, B, soin } from "./familles.js";
 import * as TQ from "./tactique.js";
 export { FAM };
 const AN = 364,
   lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),
-  nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
   min = (s) => s.replace(/^./, (c) => c.toLowerCase());
 let O = null,
   R = 1;
@@ -1386,8 +1384,7 @@ const ecart = (E) => [135, 112, 92, 80][taille(E)];
 export function passe(E, j) {
   if (E.seul) return;
   const h = H(E),
-    an = M.annee(E),
-    d = j % AN;
+    an = M.annee(E);
   if (E.cs) {
     if (E.cs.fini && E.t - (E.cs.tf || E.cs.t0) > 40) range(E);
     return;
@@ -1552,8 +1549,6 @@ export const jourC = (E, an) => 112 + Math.floor(V.de1(E, "cj" + an) * 140);
 const COMMUNES = ["car", "chlore", "ferry", "tribune", "rail", "nuage", "crue"];
 export function commune(E) {
   const an = M.annee(E),
-    d = E.duo,
-    V0 = (d.csV ??= []),
     L = COMMUNES.filter((k) => FAM[k].m == "aff" && ((k != "tribune" && k != "rail") || FAM[k].si(E))),
     K = L.sort((a, b) => V.de1(E, "cx" + a) - V.de1(E, "cx" + b));
   return K[(an - 1) % K.length];

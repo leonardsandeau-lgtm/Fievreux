@@ -7,25 +7,13 @@ import * as MR from "./maire.js";
 import * as CQ from "./clinique.js";
 import { COOP } from "./coop.js";
 import * as R0 from "./rapport.js";
-import {
-  SYND,
-  GENS,
-  LIENS,
-  CAMPS,
-  DOSSIERS,
-  SERVICES,
-  TRAITS_CHEF,
-  PARTICIPATION,
-  SOURCE_ELECTIONS,
-  qui as leQui,
-} from "./gens.js";
+import { SYND, GENS, LIENS, CAMPS, DOSSIERS, SERVICES, TRAITS_CHEF, PARTICIPATION, qui as leQui } from "./gens.js";
 import { tetes, portrait, vignette, picto } from "./vignettes.js";
 import { estFilm, projette } from "./cinema.js";
 import { image } from "./histoires.js";
 const J = "#f0b91e",
   R = "#c22d25",
   VE = "#197754",
-  N = "#152a63",
   GR = "#8d8b85",
   cap = (s) => s[0].toUpperCase() + s.slice(1),
   n1 = (v) => v.toLocaleString("fr", { maximumFractionDigits: 1 });

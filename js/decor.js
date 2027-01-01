@@ -1,7 +1,7 @@
 /* Le décor : façades, toits, arbres, silhouettes et rivages. Des formes seulement, aucune règle du jeu.
    Deux bâtiments du même service ne se ressemblent pas : b.st choisit la façade, et le joueur peut en changer. */
 import * as T from "./trois.js";
-import { R, B, J, V, V2, BL, FE, VI, OR, RO, CI, CR, MA, rep, PEAU } from "./formes.js";
+import { R, B, J, V, V2, BL, FE, OR, RO, CI, CR, MA, rep } from "./formes.js";
 const BOIS = "#c98d63",
   TUILE = "#b5532f",
   hach = (x, z, s = 1) => {

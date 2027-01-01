@@ -3,7 +3,7 @@
    Le temps avance quand les trois sont là, à la vitesse du plus lent. Les règles sont dans duo.js et trio.js, la partie à deux garde sa propre session (duel.js). */
 import { lien } from "./lien.js";
 import { lit } from "./cles.js";
-import { W, facteur3, suite } from "./wifi.js";
+import { facteur3, suite } from "./wifi.js";
 import { N, grille } from "./donnees.js";
 import * as TR from "./trio.js";
 import * as D from "./duo.js";
@@ -293,7 +293,7 @@ export function session3(o) {
   setInterval(() => {
     const E = o.E();
     if (!jeu || !E.tri) return;
-    const d0 = E.duo;
+
     for (const k of [0, 1, 2]) {
       const p = P[k],
         l = numero(E, k);
@@ -378,8 +378,7 @@ export function session3(o) {
       Object.values(P)
         .filter((p) => p.la && p.autre)
         .map((p) => p.autre),
-    tous2 = () => etat == "ouvert" && la().length == 2,
-    noms = (E) => (k) => TR.nomDe(E, +k);
+    tous2 = () => etat == "ouvert" && la().length == 2;
   const ecartB = (E) => {
     const a = performance.now(),
       T = la().map((z) => E.t - z.t - z.al * Math.min(0.8, (a - z.at) / 1000)),

@@ -1,7 +1,7 @@
 /* Les matières et les petits détails. Aucune règle du jeu.
    Les motifs sont calculés dans l'image et s'estompent avec la distance : de loin, des aplats ; de près, des dalles, des briques, de l'herbe. */
 import * as T from "./trois.js";
-import { R, B, J, V, V2, BL, FE, OR, RO, CI, CR, MA, rep, PEAU } from "./formes.js";
+import { R, B, J, V, V2, BL, FE, RO, CR, rep, PEAU } from "./formes.js";
 const hach = (x, z, s = 1) => {
   const v = Math.sin(x * 127.1 + z * 311.7 + s * 74.7) * 43758.5453;
   return v - Math.floor(v);

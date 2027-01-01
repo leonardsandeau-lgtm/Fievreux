@@ -402,10 +402,6 @@ export function jour(E, j) {
   }
 }
 const hasard = (E, s) => (E.grain ? de1(E, s) : Math.abs(Math.sin(E.t * 12.9898 + s.length * 7.1) * 43758.5453) % 1);
-const plein = (E) =>
-  lits(E)
-    .filter((b) => M.actif(E, b))
-    .sort((a, b) => b.occ - a.occ)[0];
 
 /* ---------- les visites : l'état des équipes et de la qualité amène quelqu'un à votre porte */
 const pire = (E, f) =>

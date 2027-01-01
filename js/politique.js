@@ -264,7 +264,6 @@ export function modifs(E) {
 }
 
 /* ---------- les grands dossiers et les votes */
-const moy = (E, L) => L.reduce((s, k) => s + pol(E).g[k].r, 0) / L.length;
 
 export const prets = (E) =>
   Object.keys(DOSSIERS).filter(

@@ -1,7 +1,6 @@
 /* L'espacement : chacun tient sa place sur la carte. Le trajet réel ne change pas, ni les volumes :
    seul le dessin s'écarte du voisin, sans entrer dans un mur ni descendre sur la chaussée. */
-const lim = (x, a, b) => Math.max(a, Math.min(b, x)),
-  PASG = 1.3;
+const PASG = 1.3;
 export function foule() {
   const L = new Map();
   let F = [],

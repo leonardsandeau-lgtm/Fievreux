@@ -20,7 +20,6 @@ import {
   V,
   V2,
   BL,
-  GR,
   FE,
   VI,
   OR,
@@ -29,7 +28,6 @@ import {
   CR,
   MA,
   PEAU,
-  CHE,
   rep,
   ease,
   mat,
@@ -46,7 +44,7 @@ import {
   MOIS,
 } from "./formes.js";
 import * as CI0 from "./circulation.js";
-import { mer as laMer, surLigne } from "./mer.js";
+import { mer as laMer } from "./mer.js";
 import { style, facade, tour, surToit, entree, pignon, sheds, RIVES, allure } from "./decor.js";
 import { cite, tramway, voie, hautsFonds, lieu, chemin, laClinique, sous, parcelles as parcellesV } from "./cite.js";
 import { interieur } from "./interieur.js";
@@ -60,10 +58,9 @@ import { liste as terrains, cote as coteT } from "./terrains.js";
 import { dessine as dessineTer } from "./lotis.js";
 import * as SN from "./station.js";
 import { PK, VOIEA, axe, viens, repars, quaiL, pont as dessinePont2, parc as dessineParc } from "./quais.js";
-import { places as placesP, demande as demandeP } from "./acces.js";
+import { demande as demandeP } from "./acces.js";
 import { N, N3, voisEst, SERV, PAT, pont as pontDe, ILE0 } from "./donnees.js";
-import * as TR from "./trio.js";
-import { LOTS, qui as quiLot, sur as surLot, maison, SAUVAGE, DX, bandes, avecBande } from "./lots.js";
+import { LOTS, qui as quiLot, sur as surLot, maison, DX, bandes, avecBande } from "./lots.js";
 import { encours } from "./appels.js";
 import { alerte } from "./alerte.js";
 import { marques } from "./marques.js";
@@ -71,7 +68,7 @@ import { citoyens } from "./citoyens.js";
 import { vert } from "./vert.js";
 import * as EN from "./entrees.js";
 import * as RUA from "./chaussee.js";
-import { T as P, places, baties, manque, mois, routeAmb, versPorte, entreeAmb } from "./moteur.js";
+import { T as P, places, baties, mois, routeAmb, versPorte, entreeAmb } from "./moteur.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   M4 = new T.Matrix4(),
   QA = new T.Quaternion(),
@@ -884,7 +881,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     return x < b.x ? [1, 0] : x >= b.x + t ? [-1, 0] : z < b.z ? [0, 1] : [0, -1];
   };
   const auPied = (E) => [1, 2].every((i) => E.g[E.ile.z1 * N + PONT - i] === 1);
-  function lignes(E, q) {
+  function lignesSol(E, q) {
     const u = E.bats.find((b) => b.k == "urg");
     if (!u || !u.ok) return;
     const L = versPorte(E, u);
@@ -908,8 +905,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
               Math.atan2(b[0] - a[0], b[1] - a[1]),
             );
         }
-      },
-      coude = (A, B) => (Math.abs(n[0]) > 0 ? [B[0], A[1]] : [A[0], B[1]]);
+      };
     for (const [s, c, X] of [
       [1, J, TA],
       [-1, CI, TD],
@@ -1041,8 +1037,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       });
     };
     vide(gVert);
-    const vq = new Lot(),
-      PR = [z.so, "#ffffff"];
+    const vq = new Lot();
     let lp = 0;
     for (let y = E.ile.z0; y <= E.ile.z1; y++)
       for (let x = E.ile.x0; x <= E.ile.x1; x++) {
@@ -1118,7 +1113,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
           }
         }
       }
-    lignes(E, vq);
+    lignesSol(E, vq);
     vq.fin(gVert);
     if (allees.instanceColor) allees.instanceColor.needsUpdate = true;
     sapin.count = s0;
@@ -3256,8 +3251,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
         return;
       }
       if (on && !c.f) {
-        const b = BAT.get(I.b),
-          B = E.bats.find((z) => z.id == I.b);
+        const B = E.bats.find((z) => z.id == I.b);
         if (!B) return;
         const L = versPorte(E, B);
         let j = L.length - 1;
@@ -3730,8 +3724,9 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       D.delete(e.pointerId);
       if (bas && dep && e.target == toile) {
         bouge?.(caseDe(e), 1, e);
+        bouge?.(caseDe(e), 3, e);
         touche?.(caseDe(e), batDe(e), e, patient(e), null);
-      }
+      } else if (bas) bouge?.(caseDe(e), 3, e);
       bas = 0;
       dep = null;
     });
@@ -3761,6 +3756,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       if (!e.buttons) survol?.(batDe(e), e);
     });
     addEventListener("pointerup", (e) => {
+      if (bas) bouge?.(caseDe(e), 3, e);
       if (bas && e.target == toile && Math.hypot(e.clientX - ax, e.clientY - ay) < 6 && e.button == 0)
         touche?.(
           caseDe(e),
@@ -4187,8 +4183,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       o = O.target.clone(),
       z = C.zoom,
       q = [larg, haut],
-      v = nv,
-      d = dec;
+      v = nv;
     nv = 0;
     lumiere();
     W.setPixelRatio(1);

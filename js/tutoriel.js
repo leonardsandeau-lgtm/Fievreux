@@ -1,6 +1,5 @@
 /* La prise en main : neuf gestes, chacun reconnu quand il est fait. On peut passer un geste, tout quitter, ou tout reprendre depuis Menu.
    E.pem : le geste en cours, -1 quand c'est fini. Aucune règle du jeu ne change pendant ce temps. */
-import { SERV } from "./donnees.js";
 const a = (E, k) => E.bats.some((b) => b.k == k);
 /* ok(E, x) : x donne ce que l'écran sait (fiche ouverte, caméra bougée, écran visité). v : ce qu'il faut entourer */
 export const PAS = [
@@ -84,7 +83,6 @@ export const cadre = (E, p, outil) =>
 const J = "#f0b91e",
   R = "#c22d25",
   N = "#152a63",
-  G = "#bdbbb3",
   BL = "#fff",
   gens = (x, y, c, h = 1) =>
     `<g transform="translate(${x} ${y}) scale(${h})"><circle cx="0" cy="-26" r="8" fill="#c98d63"/><path d="M-10 14L-7-14a7 7 0 0114 0L10 14z" fill="${c}"/></g>`,

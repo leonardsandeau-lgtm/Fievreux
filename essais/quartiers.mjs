@@ -5,7 +5,6 @@ import * as DU from "../js/duo.js";
 import * as VO from "../js/voies.js";
 import * as QA from "../js/quartiers.js";
 import * as RF from "../js/rapport.js";
-import * as SO from "../js/seul.js";
 import { N } from "../js/donnees.js";
 let ko = 0;
 const ok = (t, v, x = "") => {
@@ -87,7 +86,6 @@ const jours = (n, f) => {
   return n;
 };
 /* B tient mal : on force la perte des preuves */
-const s0 = QA.quartier(B, "prox").so;
 A.duo.bo = 10;
 ok("recruter", !!QA.raid(A, "prox"));
 poste();
@@ -115,7 +113,7 @@ ok("les points reviennent", VO.points(B)[2] > 0 && QA.prises(A).length == 0);
 console.log(dits(B).join("\n"));
 B.conf = { ...cf, usa: 20 };
 B.attU = 0.4;
-const r2 = jours(290, () => p.oc);
+jours(290, () => p.oc);
 ok("protégé après une perte", !p.oc);
 /* renoncer libère le terrain */ VO.vo(B).ch = 0;
 VO.renonce(B, "prox");

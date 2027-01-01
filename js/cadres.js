@@ -6,8 +6,7 @@ import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import * as P from "./relations.js";
 import { PRENOMS, NOMS } from "./gens.js";
-const AN = 364,
-  lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
+const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]),
   min = (s) => s.replace(/^./, (c) => c.toLowerCase());
 export const DEBUT = 400;
@@ -109,8 +108,7 @@ export const TEMP = {
   },
 };
 const KT = Object.keys(TEMP),
-  C = (E) => (E.cad ??= { L: {}, J: [], n: 0 }),
-  an = (E) => M.annee(E);
+  C = (E) => (E.cad ??= { L: {}, J: [], n: 0 });
 export const ouvert = (E) => E.t >= DEBUT;
 export const poste = (E, d) => E.cad?.L[d] || null;
 const nomDe = (E, s, g) =>

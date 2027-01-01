@@ -240,8 +240,7 @@ export function vitesse(E, k, im) {
 export const encours = (E) => KA.filter((k) => lit(E).a[k]);
 export const MAXC = 2;
 export function empeche(E, k) {
-  const n = niv(E, k),
-    A = AXES[k];
+  const n = niv(E, k);
   if (n > 2) return "Tout est fait.";
   if (lit(E).a[k]) return "";
   if (encours(E).length >= MAXC) return "Deux changements à la fois, pas plus : les équipes ont aussi des patients.";

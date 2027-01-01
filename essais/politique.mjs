@@ -4,7 +4,6 @@ import * as M from "../js/moteur.js";
 import * as V from "../js/vie.js";
 import * as P from "../js/politique.js";
 import { HIST } from "../js/histoires.js";
-import { readFileSync } from "node:fs";
 const gr = +(process.argv[2] || 4);
 let n = 0,
   ko = 0;

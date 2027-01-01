@@ -5,7 +5,7 @@ import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, PEAU, Lot, groupe, vide, a
 import { fileN, fileS, sol, GI, RG } from "./circulation.js";
 import { relief as relA, onde } from "./cite.js";
 import { T as P } from "./moteur.js";
-import { NOEUD, KN, AMEN, fait, niveau, etat, tj } from "./trajets.js";
+import { NOEUD, KN, fait, niveau, etat } from "./trajets.js";
 /* l'avenue dessinée : ses abscisses sont comptées depuis son axe */
 let CX = 0;
 const relief = (x, zr) => relA(CX + x, zr);

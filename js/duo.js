@@ -191,8 +191,7 @@ export const accuse = (E, n) => {
 const effectif = (E) => E.bats.reduce((s, b) => s + b.s + b.m, 0),
   vides = (E) => E.bats.reduce((s, b) => s + (b.ok ? Math.max(0, M.cible(b, "S") - b.s) : 0), 0);
 export const mesures = (E, A = E.an) => {
-  const so = Math.max(1, A.sorties || 0),
-    re = A.rec + A.dot;
+  const re = A.rec + A.dot;
   return {
     so: Math.round(A.sorties || 0),
     tr: A.transf,
@@ -245,7 +244,6 @@ export const pourLui = (E) => {
 };
 /* à trois, les points de l'année sont la moyenne des deux face-à-face */
 export const moyenne = (E) => {
-  const T = TR.liens(E).filter((d) => d.sc);
   let s = 0;
   TR.chacun(E, () => {
     s += PG.totaux(E)[0];

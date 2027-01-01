@@ -7,8 +7,6 @@ import * as TR from "./trio.js";
 
 const AN = 364;
 
-const lim = (x, a, b) => Math.max(a, Math.min(b, x));
-
 const jour = (E) => Math.floor(E.t);
 
 /* ---------- le territoire de départ. n : maisons déjà là, an : croissance par an des premières versions, vif : croissance par an aujourd'hui (une ville moyenne double en six à sept ans), b : îlots bâtis par an, lv : transport au premier jour */

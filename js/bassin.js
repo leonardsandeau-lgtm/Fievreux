@@ -1,6 +1,6 @@
 /* Combien d'habitants comptent sur l'hôpital, et combien de lits ils remplissent.
    Le calcul suit les règles du moteur : les malades attendus chaque jour, leur parcours, la durée de leur séjour et les services ouverts. */
-import { SERV, PAT, REPLI } from "./donnees.js";
+import { PAT, REPLI } from "./donnees.js";
 import * as M from "./moteur.js";
 const COUCHE = new Set(["med", "ger", "chir", "smr", "uhcd", "psy", "ped", "pal"]);
 /* passages aux urgences pour un habitant en un an. France, 2023 : 20,9 millions de passages (DREES) pour 68 millions d'habitants */

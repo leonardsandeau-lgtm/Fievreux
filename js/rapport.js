@@ -1,7 +1,7 @@
 /* Les rapports de force : ceux qui s'opposent font campagne, s'allient, et peuvent gagner un vote contre vous.
    Vous répondez avec du temps, des promesses à tenir et des alliés. Les partenariats votés se construisent sur la carte.
    Seuils, durées et effets : réglages du jeu. */
-import { SERV, N } from "./donnees.js";
+import { N } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import { GENS, DOSSIERS } from "./gens.js";

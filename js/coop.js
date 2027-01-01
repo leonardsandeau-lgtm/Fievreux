@@ -2,7 +2,6 @@
    Les effets chiffrés sont des réglages du jeu. */
 import { qui as leQui } from "./gens.js";
 import { SERV } from "./donnees.js";
-import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import * as P from "./relations.js";
 import { RANGS, rang } from "./echelons.js";

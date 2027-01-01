@@ -11,8 +11,7 @@ import * as V from "./socle.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   D = (E) => E.duo || E.riv,
   jour = (E) => Math.floor(E.t),
-  nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
-  min = (s) => s.replace(/^./, (c) => c.toLowerCase());
+  nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
 export const TYPE = {
   amb: ["Une ambulance", 8, "#c22d25"],
   soi: ["Une équipe qui prend son service", 16, "#197754"],

@@ -53,7 +53,7 @@ function voies(E, P) {
       const x = E.ile.x0 + ((A() * (E.ile.x1 - E.ile.x0)) | 0),
         z = E.ile.z0 + ((A() * (E.ile.z1 - E.ile.z0)) | 0);
       if (M.peutPoser(E, "arb", x, z)) {
-        const b = M.construit(E, "arb", x, z);
+        M.construit(E, "arb", x, z);
         const q = E.bats.at(-1);
         if (q.k == "arb") q.mod = ["banc", "soin", "potager", "terrasse"][(A() * 4) | 0];
       }
@@ -312,7 +312,7 @@ function pas(P) {
         P.lu.add(c.id);
         const C = V.CARTES[c.k],
           f = (x) => (typeof x == "function" ? x(E, c) : x);
-        let t = "";
+        let t;
         try {
           t = [f(C.t), f(C.txt), ...(C.c || []).map((z) => `   > ${f(z.t)} : ${f(z.e)}`)].join("\n");
         } catch (e) {

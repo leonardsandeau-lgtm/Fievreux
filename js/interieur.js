@@ -1,5 +1,4 @@
 /* L'intérieur d'un service : le toit s'ouvre, un étage à la fois. Chaque lit est un vrai lit, chaque patient un vrai patient. */
-import * as T from "./trois.js";
 import { R, B, J, V, V2, BL, FE, VI, OR, RO, CI, CR, MA, rep, Lot, vide, groupe } from "./formes.js";
 import { T as P, places, baties, convertis } from "./moteur.js";
 import { SERV } from "./donnees.js";
@@ -562,8 +561,7 @@ export function interieur(S, { pousse, qui, M4, mat }) {
         }
       }
       if (b.k == "urg" && pl.pf) {
-        const cv = convertis(E, b),
-          n = baties(b);
+        const cv = convertis(E, b);
         if (cv)
           assises(E, b).forEach((p, i) => {
             if (!p || p.b != b.id) return;

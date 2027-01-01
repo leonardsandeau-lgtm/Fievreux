@@ -7,7 +7,10 @@ export default [
   js.configs.recommended,
   {
     files: ["**/*.js", "**/*.mjs", "**/*.cjs"],
-    languageOptions: { ecmaVersion: "latest", globals: { ...globals.browser, ...globals.node } },
+    languageOptions: {
+      ecmaVersion: "latest",
+      globals: { ...globals.browser, ...globals.node, __VERSION__: "readonly" },
+    },
     rules: {
       "no-unused-vars": ["error", { args: "none", caughtErrors: "none", varsIgnorePattern: "^_" }],
       "no-empty": ["error", { allowEmptyCatch: true }],
@@ -15,4 +18,6 @@ export default [
       "no-irregular-whitespace": ["error", { skipStrings: true, skipTemplates: true, skipComments: true }],
     },
   },
+  /* ces essais écrivent du code qui s'exécute dans la page du jeu */
+  { files: ["essais/**/*.cjs"], languageOptions: { globals: { __jeu: "readonly", av: "writable" } } },
 ];

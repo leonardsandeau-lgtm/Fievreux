@@ -2,7 +2,7 @@
    L'acheteur, le contrat, la place et la taille de la ville changent la silhouette ; le numéro de la parcelle change les couleurs, le toit et les détails.
    Centre en 0, côté w. La caméra voit toujours les faces sud (+z) et est (+x) : c'est là que vont les détails. */
 import * as T from "./trois.js";
-import { R, B, J, V, V2, BL, FE, OR, CI, MA, RO, VI, PEAU, rep } from "./formes.js";
+import { R, B, J, V, V2, BL, FE, OR, CI, MA, RO, PEAU, rep } from "./formes.js";
 import { pignon } from "./decor.js";
 import { ACH, cote, contrat, etages } from "./terrains.js";
 const G = "#8d8b85",

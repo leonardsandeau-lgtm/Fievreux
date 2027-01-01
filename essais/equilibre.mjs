@@ -254,7 +254,6 @@ else {
   if (process.env.SAUVE) (await import("node:fs")).writeFileSync(process.env.SAUVE, M.range(E));
   console.log(log.join("\n"));
   for (const b of E.bats) {
-    const c = M.comptesDe(E, { ...b, c: b.c0 || b.c });
     console.log(
       b.k.padEnd(5),
       "pl",

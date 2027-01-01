@@ -21,8 +21,8 @@ export const CIRC = {
   bra: { nom: "Brancardage", c: "#004488", part: 0 },
   rep: { nom: "Repas", c: "#dd7a33", part: 0.42, loc: "cui" },
   med: { nom: "Médicaments", c: "#c22d25", part: 0.14, h: 1 },
-  lin: { nom: "Linge", c: "#8fb8dc", part: 0.24, loc: "lin", h: 1 },
-  dec: { nom: "Déchets", c: "#6f6d66", part: 0.2, loc: "dec", h: 1 },
+  lin: { nom: "Linge propre", c: "#8fb8dc", part: 0.24, loc: "lin", h: 1 },
+  dec: { nom: "Sale et déchets", c: "#6f6d66", part: 0.2, loc: "dec", h: 1 },
 };
 export const CLES = Object.keys(CIRC);
 /* [nom, ce que cela change]. Le premier choix est toujours le point neutre */
@@ -57,6 +57,7 @@ export const ORGA = {
   lin: [
     ["Un stock fixe par service", "Trop certains jours, pas assez d'autres."],
     ["Une livraison selon le besoin", "Moins de linge loué. Il faut compter chaque jour."],
+    ["Des chariots fermés", "En attendant deux galeries : un croisement compte moitié moins. 45 000 € par an."],
   ],
   dec: [
     ["Deux passages par jour", "Rien ne s'accumule."],
@@ -126,7 +127,7 @@ function minutes(E, o, d) {
     bra: t * (14 + va("bra")) * [1, 0.75, 1][o("bra")],
     rep: n * 3.2 + Math.ceil(n / 20 + s) * 3 * (4 + va("rep")) * (o("rep") == 1 ? 0.7 : 1),
     med: n * [0.9, 2.9, 0.5][o("med")] + s * (4 + va("med")) * [1, 1.4, 0.6][o("med")],
-    lin: n * [1.4, 1.8][o("lin")] + s * 2 * (5 + va("lin")),
+    lin: n * [1.4, 1.8, 1.4][o("lin")] + s * 2 * (5 + va("lin")),
     dec: n * [0.6, 0.6, 1][o("dec")] + s * [2, 1, 2][o("dec")] * (6 + va("dec")),
   };
 }
@@ -143,7 +144,7 @@ export const compris = (E) =>
     2,
     Math.ceil(
       (som(minutes(E, () => 0, Object.fromEntries(CLES.map((k) => [k, PRES(k)])))) / UTILE) *
-        (1 - 0.2 * lim((lits(E) - 70) / 180, 0, 1)),
+        (1 - 0.16 * lim((lits(E) - 70) / 180, 0, 1)),
     ),
   );
 export const equipe = (E) => Math.max(1, compris(E) + (E.lg?.plus || 0));
@@ -169,7 +170,7 @@ circuits.parts = (E) =>
 const gene = (E, k) => (k == "rep" ? (orga(E, "rep") == 1 ? 0.35 : 1) : HEURES[heure(E, k)][1]);
 
 /* ---------- propre et sale ne se croisent pas */
-/* 0 : jamais. 0,5 : le point neutre. 1 : toujours */
+/* mesuré sur les vrais trajets : la part du propre qui passe là où passe le sale, et aux mêmes heures. 0 : jamais. 0,5 : le point neutre. 1 : toujours */
 export function croisement(E) {
   if (!E.lg) return 0.5;
   const d = heure(E, "dec"),
@@ -182,7 +183,7 @@ export function croisement(E) {
     [2, 0.3] /* le petit déjeuner */,
   ])
     v += p * (h == d && h ? 1 : !h || !d ? 0.5 : 0);
-  return aLocal(E, "dec") ? v * 0.4 : v;
+  return v * net(E).st.cr * (orga(E, "lin") == 2 ? 0.5 : 1);
 }
 /* la part des repas qui arrivent trop froids */
 export const tiedes = (E, D = distances(E)) =>
@@ -197,8 +198,9 @@ export function couts(E) {
     o = (k) => orga(E, k);
   let c = (E.lg.plus || 0) * AGENT;
   for (const k of CLES) if (CIRC[k].h) c += HEURES[heure(E, k)][2];
-  c += [0, 55, 0][o("bra")] + [0, 60, 18][o("rep")] + [0, 0, 70][o("med")] + [0, 0, 15][o("dec")];
-  c -= [0, 0.4][o("lin")] * n + [0, 0, 0.35][o("dec")] * n + (o("rep") == 2 ? 0.4 * gaspille(E) : 0);
+  c +=
+    [0, 55, 0][o("bra")] + [0, 60, 18][o("rep")] + [0, 0, 70][o("med")] + [0, 0, 15][o("dec")] + [0, 0, 45][o("lin")];
+  c -= [0, 0.4, 0][o("lin")] * n + [0, 0, 0.35][o("dec")] * n + (o("rep") == 2 ? 0.4 * gaspille(E) : 0);
   return c;
 }
 export function modifs(E) {
@@ -216,7 +218,7 @@ export function modifs(E) {
     "ei",
     (1 + 0.35 * q("med")) *
       [1, 0.94, 0.98][orga(E, "med")] *
-      (1 + 0.12 * (croisement(E) - 0.5)) *
+      (1 + 0.24 * (croisement(E) - 0.5)) *
       (1 + 0.03 * Math.min(5, L.r.dec)) *
       (orga(E, "dec") == 1 ? 1.03 : 1),
   );

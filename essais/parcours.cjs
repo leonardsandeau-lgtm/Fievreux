@@ -85,8 +85,7 @@ const { ouvre } = require("./outil.cjs");
   }
   await S("w6");
   await run(() => {
-    const J = __jeu,
-      E = J.E;
+    const J = __jeu;
     J.ferme();
     av(1820.03);
     J.nouvelles();

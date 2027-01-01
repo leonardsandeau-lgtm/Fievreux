@@ -41,7 +41,7 @@ export const CASTRI = [
   [3, "Une égratignure au genou."],
 ];
 export function jeux2(A) {
-  const { rect, rond, poly, texte, nuage, alea, lim, mix, o } = A,
+  const { rect, rond, poly, texte, nuage, alea, lim, o } = A,
     ell = (x, y, a, b, k, r = 0) => {
       const c = A.c;
       c.fillStyle = k;
@@ -995,7 +995,6 @@ export function jeux2(A) {
             c.restore();
           }
           if (y == NR) {
-            const [a, b] = P(K, 5, y);
             rect(X0, t0 - u * 0.2, NC * u, u * 0.2, V);
             texte("Arrivée", W / 2, t0 + u * 0.42, u * 0.42, V, "center");
           }

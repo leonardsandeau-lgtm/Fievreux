@@ -1,7 +1,7 @@
 /* Les scènes filmées, côté image : trois plans qui se suivent, puis un dernier après la réponse.
    Les visages, l'heure et le temps qu'il fait sont tirés au sort par partie : la même scène n'a jamais tout à fait la même tête. */
 import { FILMS } from "./films.js";
-import { VUE, OBJ, QUI, perso, dr, dc, dp, dl, dt, piece, enfant, fenetre, ecranM, rep } from "./vignettes.js";
+import { VUE, OBJ, QUI, perso, dr, dc, dp, dl, dt, piece, enfant, ecranM, rep } from "./vignettes.js";
 import * as V from "./socle.js";
 const nu = "#262624",
   BL = "#fff",

@@ -2,8 +2,8 @@
    Ce fichier dessine ; les règles sont dans rapport.js. La taille de la ville au moment du choix (g, de 0 à 3) décide de l'architecture.
    Repère : le centre en 0, l'entrée vers +z, la rue vers +x. Un étage mesure 1 */
 import * as T from "./trois.js";
-import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, PEAU, CHE, MOIS, Lot } from "./formes.js";
-import { pignon, sheds } from "./decor.js";
+import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, PEAU, MOIS, Lot } from "./formes.js";
+import { pignon } from "./decor.js";
 import { COURONNES, NIVC } from "./couronnes.js";
 import { DOMAINES, NIVD, HTD } from "./domaines.js";
 import { FAUBOURGS, NIVF, HTF, signesQ } from "./faubourgs.js";
@@ -519,8 +519,6 @@ const DESSIN = {
       /* un balcon par logement, sa rambarde, sa plante, et parfois du linge */ rep(e, (k) => {
         const Y = 0.05 + k,
           Z = -0.36;
-        if (k || !g) {
-        }
         if (k) {
           q.bo(l - 0.24, 0.07, 0.62, "#efe9da", x, Y - 0.02, Z).bo(l - 0.24, 0.05, 0.04, c, x, Y + 0.42, Z + 0.29);
           rep(9, (j) =>
@@ -574,7 +572,7 @@ const DESSIN = {
         } else q.climat(x, y, -2, 0.7);
       }
     });
-    /* la salle commune et l'accueil, de plain-pied, avec sa verrière */ const Z0 = 1;
+    /* la salle commune et l'accueil, de plain-pied, avec sa verrière */
     q.bo(1.75, 1.05, 2.05, "#f6efe0", 2.1, 0.05, 0.55)
       .bo(1.35, 0.78, 0.06, VT, 2.1, 0.14, 1.58)
       .bo(0.06, 0.78, 1.6, VT, 2.99, 0.14, 0.6);
@@ -587,11 +585,7 @@ const DESSIN = {
         .geo(new T.BoxGeometry(0.05, 0.05, 1.25), BL, 1.3 + i * 0.53, 1.46, 0.02, 0, -0.6),
     );
     q.bo(1.9, 0.07, 2.2, BL, 2.1, 1.07, 0.55);
-    for (const [a, z] of [
-      [1.9, 0.25],
-      [2.32, 0.25],
-    ])
-      q.bo(0.36, 0.72, 0.03, CLA, a, 0.17, 1.62, 0, 1);
+    for (const a of [1.9, 2.32]) q.bo(0.36, 0.72, 0.03, CLA, a, 0.17, 1.62, 0, 1);
     q.bo(0.03, 0.72, 0.42, CLA, 3.03, 0.17, 0.4, 0, 1).bo(0.03, 0.72, 0.42, CLA, 3.03, 0.17, 0.9, 0, 1);
     q.porte(1.75, 1.63, 0.6, 0.9, c);
     q.nom("Résidence", c, 2.1, 1.14, 1.68, 1.4);
@@ -783,7 +777,7 @@ const DESSIN = {
         return y;
       };
     aile(-1.95, 2.1, "#f1f3f2", "#2f6f8f", 0);
-    const y = aile(1.65, 2.4, "#f7e9f1", c, 1);
+    aile(1.65, 2.4, "#f7e9f1", c, 1);
     /* des panneaux de couleur sur l'aile de la clinique */ rep(n, (e) =>
       rep(3, (i) => q.bo(0.42, 0.28, 0.06, ["#dd86bf", c, "#f1c3de"][(i + e) % 3], 0.8 + i * 0.82, 0.2 + e * 1.2, 0.3)),
     );
@@ -1191,7 +1185,7 @@ function chantier(q, k, g, c, e) {
       .bo(0.42, 0.26, 0.04, CLA, -2.35, 0.35, 1.99, 0, 1);
     rep(3, (i) => q.bo(0.85, 0.1, 0.5, BOIS, 0.1, 0.05 + i * 0.11, 1.75));
     rep(6, (i) => q.bo(0.2, 0.16, 0.38, "#a9492f", 0.95 + (i % 3) * 0.22, 0.05 + ((i / 3) | 0) * 0.17, 1.85));
-    const y = m;
+
     q.nm = 1;
     q.marche(
       [

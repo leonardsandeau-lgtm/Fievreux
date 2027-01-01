@@ -59,8 +59,7 @@ function ligne(E, k, C, eur, o) {
 export function coups(E, eur, G) {
   const d = E.duo,
     C = Object.entries(D.COUPS),
-    pz = TB.promis(E, "paix"),
-    z = CO.plan(E);
+    pz = TB.promis(E, "paix");
   return `${pz ? `<p class="gr"><b>Vous avez promis de ne préparer aucun coup.</b> Encore ${jrs(pz.f - E.t)}.</p>` : ""}${d.enC ? `<p class="gr"><b>En préparation :</b> ${min(D.COUPS[d.enC.c].t)}. Encore ${jrs(d.enC.f - E.t)}.</p>` : d.coT > E.t ? `<p class="gr">Prochain coup dans ${jrs(d.coT - E.t)}.</p>` : ""}<h3>En secret</h3>${C.filter(
     (q) => q[1].b,
   )

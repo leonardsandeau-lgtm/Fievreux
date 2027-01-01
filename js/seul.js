@@ -148,8 +148,7 @@ const plus = (E, d, j, m) => (d.at ??= []).push({ j: E.t + j, m }),
 const lit = (E, d, m) => {
   const j = jour(E);
   if (m.k == "defi") plus(E, d, 2, de(E, "d" + j) < 0.78 ? { k: "doui", m: m.m, s: m.s } : { k: "dnon" });
-  else if (m.k == "doui") {
-  } else if (m.k == "dval") {
+  else if (m.k == "dval") {
     const F = RV.DEFI[d.de?.m];
     if (F)
       recu(E, {

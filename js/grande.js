@@ -9,8 +9,7 @@ import * as P from "./relations.js";
 import * as CQ from "./clinique.js";
 const AN = 364,
   lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),
-  nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
-  min = (s) => s[0].toLowerCase() + s.slice(1);
+  nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
 export const vifs = (E) => E.bats.filter((b) => b.ok && b.k != "arb" && !b.som),
   SEUILG = 8,
   ouvert = (E) => !!E.gs || (vifs(E).length >= SEUILG && E.t >= 728);

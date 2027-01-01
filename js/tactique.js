@@ -174,10 +174,9 @@ export function reflechit(c, m, eq, su, tours = 2) {
     vrai = () => O.filter(Boolean);
   for (let t = 0; t < tours; t++)
     for (let i = 0; i < eq.length; i++) {
-      let b = null;
       O[i] = null;
       const base = prix(c, m, resout(c, m, vrai()), vrai(), su);
-      b = [base - 0.01, null];
+      let b = [base - 0.01, null];
       for (const o of coups(c, m, eq[i])) {
         O[i] = o;
         const L = vrai(),

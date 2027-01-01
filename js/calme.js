@@ -63,7 +63,7 @@ export const point = (E) =>
 export function rend(E) {
   if (!E.dcg?.length) return 0;
   const n = E.dcg.length;
-  for (const { d, r, ...c } of E.dcg) E.cartes.push({ ...c, t0: E.t, fin: E.t + r });
+  for (const { d: _d, r, ...c } of E.dcg) E.cartes.push({ ...c, t0: E.t, fin: E.t + r });
   E.dcg = [];
   return n;
 }

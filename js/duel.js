@@ -13,7 +13,6 @@ import * as VT from "./vitrine.js";
 import * as PG from "./partage.js";
 import * as VO from "./voies.js";
 import * as RV from "./rivaux.js";
-import * as MA from "./mairie.js";
 import * as LO from "./lots.js";
 import * as VI from "./ville.js";
 import * as M from "./moteur.js";

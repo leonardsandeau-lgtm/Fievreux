@@ -2,7 +2,7 @@
 import * as CS from "./crises.js";
 import { SAVOIR as SQ } from "./metier.js";
 import { NOTIONS as SV } from "./socle.js";
-const mn = (s) => s[0].toLowerCase() + s.slice(1);
+
 const CO = ["#197754", "#197754", "#a85a12", "#8f1f19"];
 const FAIRE = {
   part: {

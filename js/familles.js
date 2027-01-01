@@ -38,7 +38,7 @@ const ts = (E, P = {}) =>
   [...soin(E), ...E.bats.filter((b) => SERV[b.k].g == "tech" && M.actif(E, b))]
     .filter((b, i, L) => L.indexOf(b) == i)
     .map((b) => l(b, P[b.k] ?? 0.75));
-const dehors = (E) => [LIEU.pont(E), LIEU.nord(E), LIEU.ouest(E), LIEU.est(E)];
+
 const mois = (E, ...m) => m.includes(M.mois(E)),
   chantier = (E) => E.bats.find((b) => b.ch);
 export const FAM = {

@@ -117,7 +117,7 @@ export function regle(E, c, v) {
 export const danger = (I) => I.n - I.ev - I.de;
 function finTache(E, I, k) {
   I.fait[k] = I.m;
-  const b = E.bats.find((z) => z.id == I.b);
+
   if (k == "verif") {
     if (!I.vrai) {
       note(I, "Fausse alarme : de la vapeur, dans l'office. Le pain a brûlé, rien d'autre.");

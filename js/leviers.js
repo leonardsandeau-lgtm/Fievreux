@@ -10,7 +10,6 @@ import { rendement } from "./acces.js";
 const AN = 364,
   lim = (x, a, b) => Math.max(a, Math.min(b, x)),
   pc = (v) => (v * 100).toLocaleString("fr", { maximumFractionDigits: 1 }) + " %",
-  min = (s) => s[0].toLowerCase() + s.slice(1),
   nb = (n, m) => `${n.toLocaleString("fr")} ${m}${n > 1 ? "s" : ""}`;
 /* un compteur depuis le début de la partie */
 const cum = (E, k) => E.passe.reduce((s, a) => s + (a[k] || 0), 0) + (E.an[k] || 0),

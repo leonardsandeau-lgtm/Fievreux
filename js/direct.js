@@ -4,7 +4,6 @@ import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import * as TR from "./trio.js";
 const D = (E) => E.duo,
-  lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   min = (s) => s.replace(/^./, (c) => c.toLowerCase()),
   e0 = (k) => (k >= 1000 ? `${(k / 1000).toLocaleString("fr")}\u00a0M€` : `${Math.round(k)}\u00a0000\u00a0€`);
 let O = null;

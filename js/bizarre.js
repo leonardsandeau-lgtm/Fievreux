@@ -2,9 +2,8 @@
    Un modèle n'existe que le temps de son passage : rien ne s'accumule. */
 import * as T from "./trois.js";
 import { N, SERV } from "./donnees.js";
-import { R, B, J, V, V2, BL, G2, FE, OR, RO, MA, CI, VI, PEAU, rep, ease, Lot, groupe, vide } from "./formes.js";
+import { R, B, J, V, V2, BL, G2, FE, OR, RO, MA, VI, PEAU, rep, ease, Lot, groupe, vide } from "./formes.js";
 import { maison, lotEn, qui } from "./lots.js";
-import * as TR from "./trio.js";
 import { marcheurs } from "./marcheurs.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   TAU = 6.283,
@@ -381,7 +380,7 @@ const sousmarin = (G) => {
       2.3,
       0,
     ),
-    h = groupe(0, 0, 0, G);
+    _h = groupe(0, 0, 0, G);
   return (u, k, L) => {
     const m = u < 3 ? ease(u / 3) : u > 25 ? 1 - ease(lim((u - 25) / 2.6)) : 1;
     g.position.set(-3 + u * 0.22, -3.9 + m * 3.15 + Math.sin(u * 1.4) * 0.08 * m, 0);
@@ -839,7 +838,7 @@ const bonhomme = (G, n) => {
       if (n > 1) q.bo(0.1, 0.24, 1, FE, 0.55, 3.68, 0);
       else q.bl(0.09, FE, 0.52, 3.75, 0.22, 8).bl(0.09, FE, 0.52, 3.75, -0.22, 8);
     }),
-    v = morceau(G, (q) =>
+    _v = morceau(G, (q) =>
       q
         .cy(0.5, 0.12, FE, 2.7, 0, 0)
         .cy(0.06, 1.7, G2, 2.7, 0.1, 0, 0.06, 8)
@@ -1197,7 +1196,7 @@ export function bizarre(S, P, ecran, MER) {
     if (cur != cle) {
       eteint();
       cur = cle;
-      const C = a.c;
+
       L = lieu(E, a.l);
       g0.position.set(L.x, 0, L.z);
       g0.rotation.y = L.ry;

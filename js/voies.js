@@ -5,33 +5,7 @@ import * as V from "./socle.js";
 import * as RF from "./rapport.js";
 import * as TR from "./trio.js";
 import * as QA from "./quartiers.js";
-import {
-  sv,
-  cf,
-  md,
-  att,
-  qt,
-  vert,
-  mod,
-  libre,
-  urg,
-  hel,
-  ec,
-  fait,
-  avance,
-  PTSN,
-  VOIES,
-  KV,
-  SPEC,
-  UNI,
-  U,
-  vo,
-  niv,
-  total,
-  capacite,
-  cleU,
-  tenu,
-} from "./filieres.js";
+import { fait, avance, PTSN, VOIES, KV, SPEC, UNI, vo, niv, total, capacite, cleU, tenu } from "./filieres.js";
 export * from "./filieres.js";
 const AN = 364,
   lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),

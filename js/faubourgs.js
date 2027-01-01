@@ -1,7 +1,7 @@
 /* Les quartiers des voies, dessinés (règles : quartiers.js). Même repère que js/couronnes.js : le centre en 0, l'entrée vers +z, un étage mesure 1, 6,3 de côté.
    n : le niveau, de 1 à 3. Chaque niveau ajoute un bâtiment sans déplacer les autres. s : l'état, 0 solide, 1 des cartons, 2 lumières éteintes, 3 sous une autre enseigne */
 import * as T from "./trois.js";
-import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, Lot } from "./formes.js";
+import { rep, R, B, J, V2, BL, FE, OR, CI, RO, Lot } from "./formes.js";
 const G = "#8d8b85",
   BOIS = "#c98d63",
   BOIS2 = "#a8703f",
@@ -506,7 +506,7 @@ export const FAUBOURGS = ({ sol }) => ({
     sol(q, "#c9c7c1");
     for (const x of [-2.1, -0.7])
       q.bo(0.05, 0.012, 2.6, J, x - 0.68, 0.052, 1.2).bo(0.05, 0.012, 2.6, J, x + 0.68, 0.052, 1.2);
-    const y = aile(q, Q, -1.4, -1.75, 3.1, 2, 1, "#f3f1ec", c, { nu: 1, porte: -99 });
+    aile(q, Q, -1.4, -1.75, 3.1, 2, 1, "#f3f1ec", c, { nu: 1, porte: -99 });
     q.bo(3.2, 0.45, 2.1, c, -1.4, 1.05, -1.75);
     q.toitP(-1.4, 1.5, -1.75, 3.1, 2, "#e9c9c4");
     for (const x of [-2.1, -0.7]) {

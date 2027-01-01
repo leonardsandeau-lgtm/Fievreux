@@ -1,6 +1,5 @@
 /* Les textes et les plans des quatre flux et du niveau -1. Aucune règle ici : tout vient de reseau.js. */
 import { SERV, N, pont, C } from "./donnees.js";
-import * as M from "./moteur.js";
 import * as R from "./reseau.js";
 import { panneau } from "./entrees.js";
 import * as CH from "./chariots.js";
@@ -78,8 +77,7 @@ export function ecranType(E, t, { eur, choix }) {
     s = n.st[t],
     F = R.regl(E),
     T = R.TYPES[t],
-    bas = Object.keys(R.sous(E).g).length > 0,
-    m = Object.fromEntries(R.modifs(E).map((z) => [z.cle, z.v]));
+    bas = Object.keys(R.sous(E).g).length > 0;
   const D = (q, v, mal) => `<dt>${q}</dt><dd class="${mal ? "m" : ""}">${v}</dd>`;
   let ch = "",
     re = "",
@@ -178,11 +176,13 @@ export function ficheLocal(E, r, entete, eur) {
   );
 }
 export function ficheOutilSS(E, k, entete, eur) {
-  if (k == "gal")
+  if (R.estGal(k)) {
+    const x = R.net(E).cr.size;
     return (
-      entete("Galerie", "#7a5a3f") +
-      `<section><p>Tracez en gardant le bouton appuyé, à partir de la rampe. Les galeries passent sous les bâtiments : c'est là qu'un service se relie.</p><p>Un clic sur une galerie existante la rebouche.</p><dl class="cq"><dt>Une case</dt><dd>${eur(R.PRIXGAL)}</dd></dl></section>`
+      entete(R.GAL[k].t, "#7a5a3f") +
+      `<section><p class="gr">${R.GAL[k].x}</p><p>Appuyez n'importe où, glissez, relâchez. Un service se relie quand une galerie passe sous lui.</p><dl class="cq"><dt>Une case</dt><dd>${eur(R.PRIXGAL)}</dd><dt>Changer l'usage d'une case</dt><dd>${eur(R.PRIXTYPE)}</dd><dt>Cases où le propre croise le sale</dt><dd class="${x ? "m" : "p"}">${x}</dd></dl><p>Un clic sur une galerie du même usage la rebouche, et la rembourse pendant trois jours.</p></section>`
     );
+  }
   const D = R.LOC[k.slice(2)];
   return (
     entete(D.nom, D.c) +
@@ -194,6 +194,8 @@ const S = (d, f) => `<path d="${d}" fill="${f}"/>`,
   W = "#fff",
   E0 = "#262624",
   DES = {
+    gal2: r(4, 20, 66, 22, "#9cc3e6") + S("M30 31l6 6 11-13", "none") + S("M29 30l7 7 12-13-4-3-8 9-4-4z", W),
+    gal3: r(4, 20, 66, 22, "#c9a24a") + S("M29 24h16l-2 15H31z", E0) + r(27, 21, 20, 3, E0),
     gal: r(4, 20, 66, 22, "#f6f5f0") + r(4, 22, 66, 3, C.R) + r(4, 27, 66, 3, C.CI) + r(4, 38, 66, 4, "#d2d1cc"),
     quai:
       r(20, 16, 24, 18, W) +
@@ -214,4 +216,4 @@ const S = (d, f) => `<path d="${d}" fill="${f}"/>`,
       r(26, 12, 22, 10, C.CI),
   };
 export const icoSS = (k) =>
-  `<svg viewBox="0 0 74 58" aria-hidden="true">${k == "gal" ? r(4, 8, 66, 42, "#8a6f55") : r(11, 2, 52, 46, R.LOC[k].c)}${DES[k] || ""}</svg>`;
+  `<svg viewBox="0 0 74 58" aria-hidden="true">${R.estGal(k) ? r(4, 8, 66, 42, "#8a6f55") : r(11, 2, 52, 46, R.LOC[k].c)}${DES[k] || ""}</svg>`;

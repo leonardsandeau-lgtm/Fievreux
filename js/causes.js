@@ -9,7 +9,6 @@ const lim = (v) => Math.max(0, Math.min(1, v)),
   soin = (E) => E.bats.filter((b) => b.ok && !b.som && SERV[b.k].g == "soin"),
   pl = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
   urg = (E) => E.bats.find((b) => b.k == "urg"),
-  ouvert = (E, k) => E.bats.find((b) => b.k == k && b.ok && !b.som),
   plusFat = (E) => soin(E).sort((a, b) => b.fat - a.fat)[0],
   bloq = (E) => E.pats.filter((p) => p.et == "bloque").length;
 export const CAUSES = {

@@ -6,8 +6,6 @@ export const vifs = (E) => E.bats.filter((b) => b.ok && b.k != "arb");
 
 const a = (E, ...K) => K.every((k) => vifs(E).some((b) => b.k == k));
 
-const nb = (n, m) => `${n.toLocaleString("fr")} ${m}${n > 1 ? "s" : ""}`;
-
 export const pc = (x) => Math.round(x * 100);
 const antenne = (E) => !!E.par?.L.some((p) => p.k == "chu" && p.ok);
 
@@ -42,8 +40,6 @@ const pt = (n) => ({
   v: (E) => `${pc(M.part(E))} % aujourd'hui`,
   ok: (E) => M.part(E) * 100 >= n,
 });
-
-const AN = 364;
 
 const D = (E) => E.duo || E.riv;
 

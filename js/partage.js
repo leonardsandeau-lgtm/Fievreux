@@ -330,8 +330,7 @@ export const avantage = (E) => {
   return d.av2 && d.av2.an == M.annee(E) && !(d.av2.s > E.t) ? d.av2 : null;
 };
 export function modifs(E) {
-  const d = D(E),
-    a = avantage(E),
+  const a = avantage(E),
     b =
       TR.liens(E)
         .map((l) => l.avL)

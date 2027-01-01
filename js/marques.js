@@ -1,9 +1,7 @@
 /* Ce qui vient d'arriver, posé à l'endroit exact : un incident devant le bâtiment touché, des scellés sur le terrain, une permanence, un cortège. Dessin seulement ; les règles sont dans js/coulisses.js et js/conseil.js. */
 import * as T from "./trois.js";
-import { R, B, J, V, V2, BL, FE, OR, CI, MA, RO, PEAU, rep, Lot, groupe, vide } from "./formes.js";
-const G = "#8d8b85",
-  cyl = (a, b, h, n = 12) => new T.CylinderGeometry(a, b, h, n),
-  lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+import { R, B, J, V2, BL, FE, OR, CI, RO, PEAU, rep, Lot, groupe, vide } from "./formes.js";
+const cyl = (a, b, h, n = 12) => new T.CylinderGeometry(a, b, h, n);
 /* une petite personne, aux proportions des passants de la carte */
 export const pers = (l, x, z, c, k = 0, ry = 0, o = {}) => {
   const e = o.e || 1;
@@ -110,8 +108,7 @@ export function marques(S, P) {
       L.clear();
       for (const m of M) {
         const g = groupe(0, 0, 0, G0),
-          l = new Lot(),
-          mob = [];
+          l = new Lot();
         if (m.k == "scelle") {
           const n = m.n * P;
           g.position.set(m.x * P, 0.02, m.z * P);

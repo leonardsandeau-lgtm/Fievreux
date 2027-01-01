@@ -1,7 +1,7 @@
 /* Ce qui passe au large ou dans le ciel, de temps en temps. Du spectacle seulement : rien ici ne change la partie. */
 import { surLigne } from "./mer.js";
 import * as T from "./trois.js";
-import { R, B, J, V, V2, BL, FE, OR, RO, MA, rep, ease, Lot, groupe } from "./formes.js";
+import { R, J, V2, BL, FE, OR, MA, rep, ease, Lot, groupe } from "./formes.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   COUL = [R, J, V2, BL, "#c2409a", "#4f7be0"],
   GR = 5.5,
@@ -194,8 +194,6 @@ export function fetes(S, P, MER) {
   /* op.vu : la carte est visible et rien ne la recouvre */
   function image(E, t, op) {
     const c = E.mid && !E.px ? E.ile.x0 * P - 15 : E.mid && E.tri?.moi == 1 ? 39 * P : (E.ile.x1 + 1) * P,
-      z1 = (E.ile.z1 + 1) * P,
-      cx = ((E.ile.x0 + E.ile.x1 + 1) * P) / 2,
       cz = ((E.ile.z0 + E.ile.z1 + 1) * P) / 2,
       a = (E.t / 364) | 0;
     np = 0;
@@ -248,9 +246,7 @@ export function fetes(S, P, MER) {
       p.needsUpdate = true;
     }
     if (e == "baleine") {
-      const h = u < 3 ? ease(u / 3) : u < 10.5 ? 1 : 1 - ease(lim((u - 10.5) / 2.5)),
-        X = cx - 4 + u * 0.5,
-        Z = z1 + 15;
+      const h = u < 3 ? ease(u / 3) : u < 10.5 ? 1 : 1 - ease(lim((u - 10.5) / 2.5));
       if (ev.t != routeT) {
         routeT = ev.t;
         ev.m = MER.proche(E.mid ? 26 * P : c + 9, E.mid ? 4 : cz - 8, 7);

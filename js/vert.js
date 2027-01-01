@@ -5,7 +5,6 @@ import { pers } from "./marques.js";
 const cyl = (a, b, h, n = 12) => new T.CylinderGeometry(a, b, h, n),
   BLEU = "#1d3f73";
 const velo = (l, x, z, c, ry = 0) => {
-  const g = groupe(0, 0, 0, new T.Group());
   const q = (X, Y) => [x + X * Math.cos(ry), Y, z - X * Math.sin(ry)];
   for (const s of [-0.27, 0.27]) {
     const [a, b, d] = q(s, 0.19);
@@ -169,7 +168,6 @@ export function vert(S) {
       const l = [],
         pr = new Set();
       for (const k of L) {
-        let m = null;
         const w = k.startsWith("ener3") || /traj[23]|repas|dech3/.test(k) ? 2 : 1;
         const C = libre(w, pr, k);
         if (!C) continue;

@@ -31,12 +31,12 @@ await import("../js/vie.js");
 const T = await import("../js/trois.js"),
   PR = await import("../js/projets.js"),
   GE = await import("../js/gens.js"),
-  VO = await import("../js/voies.js"),
+  _VO = await import("../js/voies.js"),
   LT = await import("../js/lotis.js"),
   { Lot, grue } = await import("../js/formes.js"),
   VE = await import("../js/vert.js"),
-  CI = await import("../js/citoyens.js"),
-  CT = await import("../js/cite.js");
+  _CI = await import("../js/citoyens.js"),
+  _CT = await import("../js/cite.js");
 let n = 0,
   ko = 0;
 const essaie = (nom, f) => {

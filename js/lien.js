@@ -69,7 +69,6 @@ export function lien({ recu, etat }) {
     ch = null,
     E0 = "",
     t0 = 0,
-    alive = 0,
     tic = 0,
     vu = 0;
   const dis = (e) => {

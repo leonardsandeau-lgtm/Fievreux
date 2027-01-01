@@ -54,7 +54,7 @@ for (const [nom, L, F] of [
     s0 = E.sorties,
     p0 = E.partis,
     t0 = E.transf;
-  let ms = 0;
+
   for (let i = 0; i < J * 20; i++) {
     M.avance(E, 0.05);
     V.vie(E);

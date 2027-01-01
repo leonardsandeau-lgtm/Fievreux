@@ -13,7 +13,7 @@ export const graine = (g) => {
   R = () => (g = (g * 16807) % 2147483647) / 2147483647;
 };
 export const hasardR = () => R();
-const ent = (l) => (l | 0) + (R() < l % 1 ? 1 : 0);
+
 const ix = (x, z) => z * N + x;
 
 export function neuf(n = 50) {
@@ -515,7 +515,6 @@ export const LIENS = (() => {
 /* la distance, en cases d'allée, entre un emplacement à l'essai et les services avec lesquels il travaillera */
 export function essai(E, k, x, z, tr) {
   const t = SERV[k].t,
-    G = plan(E),
     L = [];
   const bord = [];
   for (let i = 0; i < t; i++) bord.push([x + i, z - 1], [x + i, z + t], [x - 1, z + i], [x + t, z + i]);
@@ -1064,8 +1063,7 @@ function paie(E, p, cas) {
   const P = PAT[p.k],
     dim = appui(E, "dim") ? 1.04 : 1,
     log = appui(E, "log") ? 0.88 : 1;
-  let r = 0,
-    v = 0;
+  let r, v;
   if (cas == "guéri") {
     r =
       (p.vr ?? P.r) *
@@ -1219,8 +1217,6 @@ function avanceEtape(E, p) {
       p.avant = cur && cur.id;
       const c = cur ? porte(E, cur) : null;
       if (c != null) p.c = c;
-      if (!tech[s[0]] && p.base && p.b != p.base) {
-      }
       if (!tech[s[0]] && p.base) {
         const z = de(E, p.base);
         if (z) lache(z, p);
@@ -1812,7 +1808,6 @@ function jour(E) {
   for (const b of E.bats) {
     const D = SERV[b.k],
       cad = lien.pole(E, b),
-      bs = besoin(b, "S"),
       n = baties(b);
     if (b.ok && !b.ch0) {
       salS += b.s;
@@ -2180,7 +2175,7 @@ export function pourquoi(E, b, vu = []) {
     if (at.length >= Math.max(2, pl * 0.12)) {
       const c = {};
       at.forEach((p) => (c[p.cause] = (c[p.cause] || 0) + 1));
-      const [id, v] = Object.entries(c).sort((a, b) => b[1] - a[1])[0],
+      const [id] = Object.entries(c).sort((a, b) => b[1] - a[1])[0],
         d = E.bats.find((z) => z.id == id);
       L.push({
         b: b.id,
@@ -2364,7 +2359,6 @@ export function comptesDe(E, b) {
     j = E.t % AN || 1,
     f = AN / j,
     A = E.an,
-    D = SERV[b.k],
     rec = c.rec * f,
     dir = (c.vari + c.pers) * f + chB(b);
   const tr =

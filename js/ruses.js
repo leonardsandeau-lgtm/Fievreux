@@ -120,7 +120,6 @@ export function menage(E) {
   return "Tout le monde a justifié sa présence, même les plantes. Personne de suspect. Les équipes sont un peu vexées.";
 }
 const demasque = (E) => {
-  const d = D(E);
   S(E).chez = 0;
   const a = O.affaire(E, "espion", 1, 1, "Un agent dormant aux archives");
   a.pr = 1;

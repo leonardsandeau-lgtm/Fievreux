@@ -1,13 +1,12 @@
 /* Les projets uniques : huit bâtiments que l'on ne voit qu'une fois sur la carte, chez celui qui a gagné la course.
    Même repère que projets.js : le centre en 0, l'entrée vers +z, la rue vers +x, un étage mesure 1. g : la taille de la ville, de 0 à 3 */
 import * as T from "./trois.js";
-import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, Lot } from "./formes.js";
+import { rep, R, B, J, V, V2, BL, FE, OR, CI, RO, Lot } from "./formes.js";
 import { pignon, sheds } from "./decor.js";
 import { corps, frustum } from "./cite.js";
 const G = "#8d8b85",
   BOIS = "#c98d63",
   BOIS2 = "#a8703f",
-  VT = "#7fb0cf",
   VTF = "#4d7ba3",
   CLA = "#f5dc9a",
   ALU = "#dfe3e6",
@@ -584,10 +583,7 @@ export const COURONNES = ({ sol, bandeaux, hach }) => ({
         .bo(0.06, 0.27, 0.18, BOIS2, 1, 0.05, 1.2 + s * 0.48);
     rep(6, (i) => q.cy(0.08, 0.04, [BL, CI, RO][i % 3], -1.3 + i * 0.5, 0.58, 1.12 + (i % 2) * 0.18, 0.09, 8));
     q.cy(0.12, 0.16, R, 0.1, 0.58, 1.2, 0.13, 9);
-    /* un marché de deux étals, un vélo cargo, un chien */ for (const [x, k] of [
-      [-2.2, V],
-      [2.2, OR],
-    ]) {
+    /* un marché de deux étals, un vélo cargo, un chien */ for (const x of [-2.2, 2.2]) {
       q.bo(0.95, 0.42, 0.5, BOIS, x, 0.05, 2.75);
       rep(6, (i) =>
         q.bl(0.085, [R, J, V2, OR][(i + (x > 0)) % 4], x - 0.35 + (i % 3) * 0.32, 0.53, 2.65 + ((i / 3) | 0) * 0.2, 6),

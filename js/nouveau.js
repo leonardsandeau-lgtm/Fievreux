@@ -1,7 +1,6 @@
 /* Les nouveautés arrivent une par une. Une partie qui commence montre deux écrans, Flux et Budget ;
    chaque autre écran apparaît avec sa première utilité, un point jaune et une phrase.
    Une partie déjà avancée garde tout ouvert. Module de règles : aucun dessin importé. */
-import * as V from "./socle.js";
 /* clé, jour d'arrivée, pour qui (0 et 2 : tous, 1 : à deux, 3 : seul), phrase */
 export const PAS = [
   ["equipes", 14, 0, "Nouvel écran : Équipes. Fatigue, absences et recrutements y sont réunis."],

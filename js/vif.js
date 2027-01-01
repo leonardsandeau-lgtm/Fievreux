@@ -31,7 +31,6 @@ export function vif(o) {
   let sgP = null;
   cr.setAttribute("aria-live", "polite");
   let ouv = 0,
-    rose = 0,
     agI = 0;
   cz.onclick = () => {
     const E = o.E();
@@ -200,7 +199,7 @@ export function vif(o) {
       cz.hidden = !p;
       if (p) {
         pose(cz, [p[0], p[1] + 0.4, p[2]], 38);
-        const n = E.cz.n[a.k];
+
         cz.disabled = a.m != null;
         mets(
           cz,

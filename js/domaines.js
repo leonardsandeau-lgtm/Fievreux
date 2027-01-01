@@ -1,6 +1,6 @@
 /* Les quatre grands projets (js/grands.js), dessinés. Même repère que js/couronnes.js : le centre en 0, l'entrée vers +z, un étage mesure 1. */
 import * as T from "./trois.js";
-import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, Lot } from "./formes.js";
+import { rep, R, B, J, V2, BL, FE, OR, CI, MA, RO, Lot } from "./formes.js";
 import { pignon } from "./decor.js";
 import { corps } from "./cite.js";
 const G = "#8d8b85",

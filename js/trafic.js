@@ -1,6 +1,6 @@
 /* Ceux qui marchent, et les rubans qui montrent les flux. Chaque passant suit un trajet calculé par le réseau : rien n'est décoratif. */
 import * as T from "./trois.js";
-import { rep, R, B, J, V2, BL, FE, OR, CI, VI, RO } from "./formes.js";
+import { R, BL, OR, CI } from "./formes.js";
 import { N } from "./donnees.js";
 import { T as P } from "./moteur.js";
 import { net, TYPES, aLocal, dehors } from "./reseau.js";

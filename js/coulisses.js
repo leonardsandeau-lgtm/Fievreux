@@ -71,7 +71,6 @@ const AUTRES = {
 };
 /* à trois, chaque rival est un suspect à part, désigné par son numéro : j0, j1 ou j2 */
 const estJ = (s) => s == "l" || /^j\d$/.test(s),
-  moiJ = (E) => (E.tri ? "j" + E.tri.moi : "l"),
   luiJ = (E) => (E.tri ? "j" + E.duo.k : "l"),
   lienJ = (E, s) => (E.tri && s != "l" ? TR.lienDe(E, +s[1]) : 0);
 export const cause = (E, s) => (s != "l" && estJ(s) ? { ...CAUSE.l, t: (E) => TR.nomDe(E, +s[1]) } : CAUSE[s]);
@@ -275,7 +274,7 @@ const IND = {
     "Un discours, commencé avant l'incident.",
   ],
 };
-const vises = (a) => a.ind.map((z) => z.s);
+
 function indice(E, a) {
   const S = suspects(a, E),
     r = prive(E, "in" + a.id + a.ind.length),
@@ -402,8 +401,7 @@ function devant(E, b) {
   return m || [b.x + 3, b.z + 1];
 }
 export function scelle(E) {
-  const d = D(E),
-    u = E.bats.filter((b) => b.k != "arb"),
+  const u = E.bats.filter((b) => b.k != "arb"),
     I = E.ile;
   let best = null;
   for (let z = I.z0; z <= I.z1 - 3; z++)

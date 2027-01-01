@@ -1,6 +1,6 @@
 /* La politique dessinée dans la ville : à qui penche chaque quartier, les affiches d'une campagne, les permanences, et le cortège d'une grève qui marche vers la mairie. Dessin seulement. */
 import * as T from "./trois.js";
-import { R, B, J, V, V2, BL, FE, OR, CI, MA, rep, Lot, groupe, vide, PEAU } from "./formes.js";
+import { R, J, V2, BL, FE, OR, CI, MA, rep, Lot, groupe, vide, PEAU } from "./formes.js";
 import { pers } from "./marques.js";
 const MOI = "#23479a",
   LUI = "#c22d25",

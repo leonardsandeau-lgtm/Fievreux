@@ -7,7 +7,7 @@ import { portrait } from "./vignettes.js";
 import * as CX from "./annee.js";
 import * as EN from "./entrees.js";
 import * as BA from "./bassin.js";
-import { SERV, PAT, SAL, TRI } from "./donnees.js";
+import { SERV, PAT, TRI } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as SJ from "./duree.js";
 import * as V from "./socle.js";
@@ -18,7 +18,6 @@ import * as CT from "./contrat.js";
 import * as LV from "./leviers.js";
 import * as TE from "./terrains.js";
 const AN = 364,
-  min = (s) => s.replace(/^./, (c) => c.toLowerCase()),
   pc = (v, d = 0) => (v * 100).toLocaleString("fr", { maximumFractionDigits: d }) + " %",
   ln = (v) => Math.round(v).toLocaleString("fr");
 const J = "#f0b91e",
@@ -72,7 +71,6 @@ export function pupitre({ eur, nb, duree, projection, ident, graphe, conseil }) 
       W = 1000,
       LN = 132,
       HN = 62,
-      X = [0, 150, 320, 490, 665, 868 - LN + 130 - 0],
       pos = {},
       cols = {};
     const T = E.bats.filter((b) => SERV[b.k].lits && b.ok);
@@ -314,7 +312,7 @@ export function pupitre({ eur, nb, duree, projection, ident, graphe, conseil }) 
       .filter((p) => (p.et == "bloque" || p.et == "file") && E.bats.some((z) => z.id == (p.b || p.dest)))
       .sort((a, c) => c.w - a.w)
       .slice(0, 6);
-    let d = "";
+    let d;
     if (b) {
       const D = SERV[b.k],
         pl = M.places(E, b),
@@ -558,7 +556,6 @@ export function pupitre({ eur, nb, duree, projection, ident, graphe, conseil }) 
   }
   function budget(E) {
     const A = E.an,
-      j = Math.max(1, E.t % AN),
       F = M.finAnnee(E),
       P = E.passe.at(-1),
       e = E.eprd && E.eprd.an == M.annee(E) ? E.eprd : null,
@@ -572,7 +569,6 @@ export function pupitre({ eur, nb, duree, projection, ident, graphe, conseil }) 
         fin: b?.fin,
       },
       R0 = M.resultat(E),
-      pr = projection(),
       cap = M.capEmprunt(E),
       S = E.bats
         .filter((z) => SERV[z.k].g == "soin" && z.ok)
@@ -664,8 +660,7 @@ export function pupitre({ eur, nb, duree, projection, ident, graphe, conseil }) 
       Md = T.reduce((s, b) => s + b.m, 0),
       Cm = T.reduce((s, b) => s + M.cible(b, "M"), 0),
       ab = T.reduce((s, b) => s + (b.ab || 0.07) * b.s, 0) / Math.max(1, S),
-      cyc = E.cyc || "j",
-      an = Math.max(28, E.t % AN);
+      cyc = E.cyc || "j";
     return `<div class="g4 hd"><div><b>${S} / ${C}</b>soignants</div><div><b>${Md} / ${Cm}</b>médecins</div><div><b>${pc(ab, 1)}</b>d'absents</div><div><b>${Math.round(E.fm || 30)} %</b>de fatigue moyenne</div><div><b>${E.an.entS}</b>arrivées cette année</div><div><b>${E.an.parS}</b>départs cette année</div><div><b>${Math.round(Q.comp(E))}</b>de compétence sur 100</div></div>${CA.ecran(E, portrait)}${PL.ecran(E, portrait)}
  <div class="g2 ge"><section class="pan"><h2>Service par service</h2><table class="tt eq"><thead><tr><th></th><th>Soignants</th><th>Médecins</th><th>Absents</th><th>Fatigue</th><th></th></tr></thead><tbody>${T.map(
    (b) => {

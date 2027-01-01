@@ -14,7 +14,7 @@ export const TEL = (() => {
   }
 })();
 /* ce que l'on peint du doigt, case par case ; le reste se vise, puis se confirme */
-export const peinture = (o) => ["allee", "voie", "gal", "arb"].includes(o);
+export const peinture = (o) => ["allee", "voie", "gal", "gal2", "gal3", "arb"].includes(o);
 
 /* ---------- les mots : aucun texte ne doit parler de souris ni de clavier */
 const MOTS = [

@@ -1,14 +1,12 @@
 /* Le circuit du décès : ce qui se passe avant, au lit, puis jusqu'au départ. On meurt à l'hôpital, même bien soigné.
    Le jeu compare donc les décès à ce que laissait prévoir la gravité des malades, et cherche ce qui aurait pu changer.
    Aucune plaisanterie ici ne porte sur les défunts ni sur leurs proches. */
-import { PAT, SERV, C } from "./donnees.js";
+import { SERV, C } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import { aLocal, net } from "./reseau.js";
 const AN = 364,
-  lim = (x, a, b) => Math.max(a, Math.min(b, x)),
-  pc = (v) => Math.round(v * 100) + " %",
-  nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
+  pc = (v) => Math.round(v * 100) + " %";
 /* risque de décès par passage, selon la maladie et le service. Réglages du jeu, ordonnés du moins grave au plus grave */
 const RISQUE = {
   infection: { med: 0.04, ger: 0.05, rea: 0.12 },

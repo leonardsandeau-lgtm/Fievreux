@@ -5754,3 +5754,15 @@ button.ord:hover {
   padding: 2px 0;
   font-size: 15px;
 }
+#pgal {
+  background: var(--e);
+  color: #fff;
+  font:
+    800 18px Jost,
+    sans-serif;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+#pgal.m {
+  background: var(--r);
+}

@@ -12,13 +12,11 @@ const hach = (x, z, s = 1) => {
 };
 
 const RZ = [8, 20.2, 31, 42, 53],
-  PROF = 58.5,
   TUI = "#b5532f",
   ARD = "#6f7f8c",
   VIT = "#5c7ea6",
   CLA = "#f5dc9a";
-const MU = ["#f3e6d0", "#f1d5c6", BL, "#dfe7ea", "#f0dc9a", "#e6b8a2", "#cfdcc4"],
-  TO = [TUI, "#8f3f26", ARD, "#c9764f"];
+
 /* seul ou à deux, la ville compte onze colonnes : elle est aussi grande dans les deux cas */
 /* aucune colonne à moins de 9,5 d'une avenue : 0, 57,2 et 114,4 */
 const COLS = [
@@ -1306,7 +1304,7 @@ export function cite(S, ombres) {
     let b = 0,
       c = 0;
     L.forEach((a, i) => {
-      const [x, y, z, s, t, n] = a;
+      const [x, y, z, s, t] = a;
       M.makeScale(s, 0.95 * s, s).setPosition(x, y - 0.2, z);
       tr.setMatrixAt(i, M);
       if (t == 1) {
@@ -1347,7 +1345,6 @@ export function cite(S, ombres) {
       q = new Ilot(l, 0, 0, 0),
       [x0, x1] = bords(v),
       w = x1 - x0,
-      x = (x0 + x1) / 2,
       ax = axes(v),
       urb = v.ter != "campagne",
       loin = (k) => [...ax, p2 || -999].every((a) => Math.abs(k - a) > 6.2);
@@ -1656,8 +1653,7 @@ export function cite(S, ombres) {
       const [a, b] = bout(v.duo, s),
         m = (a + b) / 2,
         w = b - a,
-        ax = C0 + s * DU,
-        COL = [J, J, V2, R][l];
+        ax = C0 + s * DU;
       if (l < 1)
         q.cy(0.05, 1.6, FE, ax + 4.6, -0.1, Z0 + RUE - 2, 0.05, 5).bo(0.6, 0.5, 0.06, CI, ax + 4.6, 1.4, Z0 + RUE - 2);
       else

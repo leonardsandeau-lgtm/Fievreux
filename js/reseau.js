@@ -2,12 +2,10 @@
    Les trajets sont calculés sur le vrai plan de l'hôpital. Ce que l'on voit marcher est ce qui est compté. */
 import { SERV, N, pont, C } from "./donnees.js";
 import * as M from "./moteur.js";
-import { conf, effet, apprends } from "./socle.js";
-const AN = 364,
-  CELL = 12,
+import { conf, apprends } from "./socle.js";
+const CELL = 12,
   lim = (x, a, b) => Math.max(a, Math.min(b, x)),
-  ix = (x, z) => z * N + x,
-  nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
+  ix = (x, z) => z * N + x;
 const VOIS = (c) => {
   const x = c % N,
     z = (c / N) | 0,
@@ -109,7 +107,7 @@ export const LOC = {
     j: 14,
     ch: 15,
     n: 2,
-    quoi: "Les déchets ont leur propre trajet et ne croisent plus le linge ni les repas. Dans le jeu : événements indésirables −5 %.",
+    quoi: "Les déchets ont leur propre trajet et ne croisent plus le linge ni les repas. Dans le jeu : événements indésirables −3 %, davantage si une galerie sale y mène.",
   },
   cui: {
     nom: "Cuisine relais",
@@ -196,7 +194,15 @@ export const LOC = {
     quoi: "De petits véhicules se glissent sous les chariots et les déplacent seuls. Dans le jeu : 170 000 € de transport en moins par an.",
   },
 };
-export const PRIXGAL = 45;
+export const PRIXGAL = 45,
+  PRIXTYPE = 8;
+/* à quoi sert une galerie. 1 : tout le monde. 2 : le propre et les personnes. 3 : le sale seul */
+export const GAL = {
+  gal: { n: 1, t: "Galerie", c: "#f6f5f0", x: "Tout y passe, le propre comme le sale." },
+  gal2: { n: 2, t: "Galerie propre", c: "#9cc3e6", x: "Repas, linge propre, médicaments, brancards et équipes." },
+  gal3: { n: 3, t: "Galerie sale", c: "#c9a24a", x: "Linge sale et déchets. Reliez-la au local des déchets." },
+};
+export const estGal = (o) => !!GAL[o];
 const ss = (E) => (E.ss ??= { g: {}, r: [], id: 1, pat: 0 });
 export const sous = (E) => E.ss || { g: {}, r: [], id: 1, pat: 0 };
 export const rampe = (E) => ix(pont(E), E.ile.z1);
@@ -286,26 +292,81 @@ export function poseLocal(E, k, x, z) {
   E.netV = (E.netV || 0) + 1;
   return r;
 }
-export function creuse(E, x, z) {
-  const c = ix(x, z);
-  if (
-    !M.dansIle(E, x, z) ||
-    M.caseA(E, x, z) >= 5 ||
-    galerieEn(E, c) ||
-    localEn(E, c) ||
-    E.argent < PRIXGAL ||
-    !VOIS(c).some((v) => galerieEn(E, v))
-  )
-    return 0;
-  ss(E).g[c] = 1;
-  M.mouv(E, -PRIXGAL, "Galeries du niveau -1");
-  E.netV = (E.netV || 0) + 1;
-  return 1;
+/* une case où l'on peut creuser */
+export const creusable = (E, c) => {
+  const x = c % N,
+    z = (c / N) | 0;
+  return M.dansIle(E, x, z) && M.caseA(E, x, z) < 5 && !localEn(E, c);
+};
+/* le tracé entre deux cases, depuis n'importe où : tout droit avec un seul coude si possible, sinon le plus court détour */
+export function tracee(E, a, b) {
+  const droit = (c, d, parX) => {
+      const L = [c];
+      let [x, z] = [c % N, (c / N) | 0];
+      const [X, Z] = [d % N, (d / N) | 0],
+        pasX = () => {
+          while (x != X) L.push(ix((x += Math.sign(X - x)), z));
+        },
+        pasZ = () => {
+          while (z != Z) L.push(ix(x, (z += Math.sign(Z - z))));
+        };
+      if (parX) {
+        pasX();
+        pasZ();
+      } else {
+        pasZ();
+        pasX();
+      }
+      return L;
+    },
+    ok = (L) => L.every((c) => creusable(E, c)),
+    deja = (L) => L.filter((c) => galerieEn(E, c)).length,
+    P = [droit(a, b, 1), droit(a, b, 0)].filter(ok).sort((p, q) => deja(q) - deja(p));
+  if (P.length) return P[0];
+  if (!creusable(E, a)) return [];
+  const av = new Map([[a, -1]]),
+    q = [a];
+  for (let h = 0; h < q.length; h++) {
+    if (q[h] == b) {
+      const L = [];
+      for (let c = b; c != -1; c = av.get(c)) L.push(c);
+      return L.reverse();
+    }
+    for (const v of VOIS(q[h]))
+      if (!av.has(v) && creusable(E, v)) {
+        av.set(v, q[h]);
+        q.push(v);
+      }
+  }
+  return [];
 }
+export function prixTrace(E, L, n = 1) {
+  const G = sous(E).g;
+  return L.reduce((s, c) => s + (c == rampe(E) ? 0 : !G[c] ? PRIXGAL : G[c] != n ? PRIXTYPE : 0), 0);
+}
+export function creuseTrace(E, L, n = 1) {
+  const p = prixTrace(E, L, n);
+  if (!L.length || !p || E.argent < p) return 0;
+  const G = ss(E);
+  G.gt ??= {};
+  for (const c of L)
+    if (c != rampe(E)) {
+      if (!G.g[c]) G.gt[c] = Math.round(E.t);
+      G.g[c] = n;
+    }
+  M.mouv(E, -p, "Galeries du niveau -1");
+  E.netV = (E.netV || 0) + 1;
+  return p;
+}
+export const creuse = (E, x, z, n = 1) => (creusable(E, ix(x, z)) ? creuseTrace(E, [ix(x, z)], n) : 0);
+/* une galerie rebouchée dans les trois jours est remboursée : on a le droit de se tromper */
 export function comble(E, x, z) {
-  const c = ix(x, z);
-  if (!sous(E).g[c]) return 0;
-  delete E.ss.g[c];
+  const c = ix(x, z),
+    G = sous(E);
+  if (!G.g[c]) return 0;
+  if (E.t - (G.gt?.[c] ?? -99) < 3) M.mouv(E, PRIXGAL, "Galerie annulée");
+  delete G.g[c];
+  if (G.gt) delete G.gt[c];
   E.netV = (E.netV || 0) + 1;
   return 1;
 }
@@ -329,7 +390,7 @@ const POIDS = { pat: 2.6, soi: 0.22, pub: 0.42, logi: 1.7 },
   CAP = 330;
 /* Dijkstra sur une petite grille : une file par seaux suffit */
 /* une voie réservée attire les siens et repousse les autres */
-function chemin(S, but, ok, Q, R, t) {
+function chemin(S, but, ok, Q, R, t, pen) {
   const d = new Map(),
     av = new Map(),
     B = [[]];
@@ -351,7 +412,12 @@ function chemin(S, but, ok, Q, R, t) {
       }
       for (const v of VOIS(c))
         if (ok(v)) {
-          const w = i + 10 + Math.round(lim((Q[v] || 0) / CAP, 0, 2.5) * 9) + (R && R[v] ? (R[v] == t ? -3 : 60) : 0);
+          const w =
+            i +
+            10 +
+            Math.round(lim((Q[v] || 0) / CAP, 0, 2.5) * 9) +
+            (R && R[v] ? (R[v] == t ? -3 : 60) : 0) +
+            (pen ? pen(v) : 0);
           if (w < (d.get(v) ?? 1e9)) {
             d.set(v, w);
             av.set(v, c);
@@ -437,19 +503,22 @@ export function net(E) {
     const V = new Map();
     for (const [q, part, loc, ge] of CQ) {
       const r = u && loc && pret(loc),
-        a = r ? "l" + r.id : u ? "q" : log && log != b ? log.id : PL;
-      const o = V.get(a) || { v: 0, g: 0, qs: [] };
+        a = r ? "l" + r.id : u ? "q" : log && log != b ? log.id : PL,
+        sa = q == "dec" ? 1 : 0;
+      const o = V.get(a + "|" + sa) || { a, sa, v: 0, g: 0, qs: [] };
       o.v += g * part;
       o.g += g * part * ge;
       if (q) o.qs.push([q, g * part]);
-      V.set(a, o);
+      V.set(a + "|" + sa, o);
     }
-    for (const [a, o] of V) {
+    for (const o of V.values()) {
+      const a = o.a;
       met("logi", a, b.id, o.v, u ? 1 : 0);
       const d = D.at(-1);
       if (d?.t == "logi" && d.b == b.id && d.a == a) {
         d.g = o.g / o.v;
         d.qs = o.qs;
+        d.sa = o.sa;
       }
     }
   }
@@ -504,6 +573,18 @@ export function net(E) {
     L[t] = new Float32Array(N * N);
     Ls[t] = new Float32Array(N * N);
   }
+  /* un local ou un service peut toucher deux galeries : chacun prend la sienne */
+  const bords = (r) => cles(r).flatMap((c) => VOIS(c).filter((v) => A.has(v))),
+    sousB = (id) => {
+      const b = E.bats.find((z) => z.id == id),
+        t = SERV[b.k].t,
+        L = [];
+      for (let j = 0; j < t; j++)
+        for (let i = 0; i < t; i++) if (A.has(ix(b.x + i, b.z + j))) L.push(ix(b.x + i, b.z + j));
+      return L;
+    },
+    /* passer par la galerie des autres reste possible, et coûte un long détour */
+    gene = (d) => (c) => (G.g[c] > 1 && (G.g[c] == 3) != !!d.sa ? 140 : 0);
   const dessus = (c) => E.g[c] === 1 && M.dansIle(E, c % N, (c / N) | 0),
     dessous = (c) => A.has(c),
     bout = (p, n) =>
@@ -511,10 +592,10 @@ export function net(E) {
         ? p == "rampe"
           ? [z0]
           : p == "q"
-            ? [R[quai.id]]
+            ? bords(quai)
             : p[0] == "l"
-              ? [R[+p.slice(1)]]
-              : [P2[p]]
+              ? bords(G.r.find((r) => r.id == +p.slice(1)))
+              : sousB(p)
         : p == "pont"
           ? [z0]
           : p == "pont2"
@@ -534,6 +615,7 @@ export function net(E) {
         d.niv ? Qs : Q,
         d.niv ? null : E.vr,
         d.r,
+        d.niv ? gene(d) : null,
       );
       if (!c) continue;
       const v = d.v / parts,
@@ -545,7 +627,17 @@ export function net(E) {
         q[x] += w;
         l[d.t][x] += v * ar;
       }
-      RT.push({ t: d.t, a: d.a, b: d.b, niv: d.niv, v, c, g: d.g, qs: d.qs?.map(([q, w]) => [q, w / parts]) });
+      RT.push({
+        t: d.t,
+        a: d.a,
+        b: d.b,
+        niv: d.niv,
+        v,
+        c,
+        sa: d.sa || 0,
+        g: d.g,
+        qs: d.qs?.map(([q, w]) => [q, w / parts]),
+      });
     }
   }
   /* le pont et son parvis sont larges : l'encombrement se compte après */
@@ -591,6 +683,23 @@ export function net(E) {
       }
     st.x = v ? x / v : 0;
   }
+  /* la part du propre qui passe là où passe aussi le sale, et les cases où ils se croisent */
+  const X0 = new Float32Array(N * N),
+    X1 = new Float32Array(N * N),
+    cr = new Set();
+  for (const r of RT) if (r.sa) for (const c of r.c) (r.niv ? X1 : X0)[c] += r.v;
+  {
+    let v = 0,
+      x = 0;
+    for (const r of RT)
+      if (r.t == "logi" && r.qs && !r.sa) {
+        const k = r.c.filter((c) => (r.niv ? X1 : X0)[c]);
+        v += r.v;
+        x += (r.v * k.length) / r.c.length;
+        if (r.niv) for (const c of k) cr.add(c);
+      }
+    st.cr = v ? x / v : 0;
+  }
   st.pas = S ? 3400 + (st.soi.tot / S) * 7 : 0;
   st.vet = vet
     ? O.reduce((s, b) => s + (P2[b.id] != null ? b.s : 0), 0) /
@@ -599,7 +708,7 @@ export function net(E) {
         O.reduce((s, b) => s + b.s, 0),
       )
     : 0;
-  return (E.net = { k, carte: E.carte, Q, Qs, L, Ls, fr, RT, st, nc, A, P, P2, R });
+  return (E.net = { k, carte: E.carte, Q, Qs, L, Ls, fr, RT, cr, st, nc, A, P, P2, R });
 }
 
 /* un patient couché passe par le bas quand les deux services sont reliés et que vous l'avez décidé */
@@ -607,7 +716,15 @@ M.lien.chemin = (E, a, b) => {
   if (!E.ss?.pat || noye(E)) return null;
   const n = net(E);
   if (n.P2[a] == null || n.P2[b] == null) return null;
-  return chemin([n.P2[a]], new Set([n.P2[b]]), (c) => n.A.has(c), n.Qs);
+  return chemin(
+    [n.P2[a]],
+    new Set([n.P2[b]]),
+    (c) => n.A.has(c),
+    n.Qs,
+    null,
+    null,
+    (c) => (E.ss.g[c] == 3 ? 140 : 0),
+  );
 };
 M.lien.frein = (E, c) => E.net?.fr[c] || 0;
 
@@ -639,7 +756,7 @@ export function modifs(E) {
     if (a("rob")) d += 170;
     p("dot", d);
     if (a("vet")) p("ei", 0.95);
-    if (a("dec")) p("ei", 0.95);
+    if (a("dec")) p("ei", 0.97);
     if (a("cui")) p("usa", 3);
     if (a("mort")) {
       p("usa", 1.5);

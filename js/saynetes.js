@@ -1,7 +1,7 @@
 /* Les petites scènes d'un coup : l'approche, le moment où tout peut basculer, puis l'issue. Un décor par coup, des ennuis et des gags tirés au sort, donc rarement deux fois la même.
    La victime ne voit que le lendemain matin : l'incident, jamais l'auteur. Dessin seulement, dans sa propre fenêtre. */
 import * as T from "./trois.js";
-import { R, B, J, V, V2, BL, FE, OR, CI, MA, RO, PEAU, rep, ease, Lot, groupe, vide } from "./formes.js";
+import { R, B, J, V, V2, BL, FE, OR, CI, MA, RO, rep, ease, Lot, groupe, vide } from "./formes.js";
 import { raison } from "./coulisses.js";
 import { corps, HAB } from "./marcheurs.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
@@ -1035,7 +1035,7 @@ export function saynetes(calme) {
           z.position.set(-1.6 + i * 1.8 + 0.9 * u, 0.78, 0.6);
           z.scale.x = Math.max(0.01, u);
         });
-        const h = lim((t * 0.9) / 4 + 0.02) * 7.2;
+
         P[0].g.position.set(-1.6 + Math.min(7.2, t * 1.62), 0, 1);
         P[0].neutre();
         t < 4.4 ? P[0].marche(t).bras(1.4) : P[0].bras(-0.2);
