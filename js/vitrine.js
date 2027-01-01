@@ -1,12 +1,12 @@
 /* L'hôpital de l'autre, tel qu'il est en ce moment. Chacun envoie son plan quand il change, et ses patients cinq fois par seconde.
    L'argent, les coups préparés et la vigilance ne partent jamais : la liste ci-dessous dit tout ce qui se voit. */
-import*as M from"./moteur.js";import{N}from"./donnees.js";
+import*as M from"./moteur.js";import{N}from"./donnees.js";import{traces}from"./estacade.js";
 const VU=["ile","mid","px","traits","g","vr","acc","ter","sta","par","rang","coop","et","fl","fx","flux","heli","eau","voisinFerme","ss","inc","pontF","grain","mq","eco","ma"],TU=new Set(["file","fat","int","prio","pq","pqc","pqL","tw","wt"]);
 const GENS=["id","k","i","et","dest","b","c","mo","g","sort","fin","ss","pas","dc","po"];
 /* ce qui bouge sans cesse et ne change pas la forme des lieux : envoyé à part, sans redessiner l'hôpital */
 const VIF=["occ","res","c","ass","salles","sjM","sjA","att","ab","oc","rv"],ViF=new Set(VIF);
 const sans=(b,S)=>Object.fromEntries(Object.entries(b).filter(([k])=>!TU.has(k)&&!S.has(k)));
-export const plan=E=>{const p={};for(const k of VU)if(E[k]!=null&&k!="flux")p[k]=E[k];p.bats=E.bats.map(b=>sans(b,ViF));p.pi=E.pol?.gr?.ph||E.nat?.f>E.t?1:0;return JSON.stringify(p)};
+export const plan=E=>{const p={};for(const k of VU)if(E[k]!=null&&k!="flux")p[k]=E[k];p.bats=E.bats.map(b=>sans(b,ViF));p.est=traces(E);p.pi=E.pol?.gr?.ph||E.nat?.f>E.t?1:0;return JSON.stringify(p)};
 export const compteurs=E=>({flux:E.flux,b:E.bats.map(b=>[b.id,Object.fromEntries(VIF.filter(k=>b[k]!=null).map(k=>[k,b[k]]))])});
 const court=v=>typeof v=="number"&&!Number.isInteger(v)?Math.round(v*1e3)/1e3:v===false?0:v??0;
 /* les patients : seuls partent ceux qui ont changé depuis le dernier envoi. vus : ce que l'autre a déjà */
