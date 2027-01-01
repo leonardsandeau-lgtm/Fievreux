@@ -756,3 +756,15 @@ Avis de Léonard : en vitesse rapide, « les messages et décisions qui enchaîn
 - À trois : pacte à deux contre le premier du classement (js/duo.js, `front`), jusqu'au 31 décembre, que le troisième apprend. La place sur la carte est tirée au sort, et l'hôte n'a plus de place réservée (js/session3.js). Les parties de la version 16 reprennent.
 - Interface : barre du haut sur une ligne, confiance la plus basse nommée et chiffrée, noms qui ne se recouvrent plus dans « Politique », salles occupées et délai des rendez-vous d'imagerie dans « Flux », « Textes plus grands » dans le Menu (ordinateur).
 - Équilibre, joueur automatique, huit parties de quatre ans, version 16 puis 17 : patients sortis en année 4, 18 613 puis 18 665 ; caisse, 3,6 M€ puis 4,5 M€.
+
+## 94. Version 18 : des crises à jouer, la ville raccordée, des chambres derrière les vitres
+
+- Crises refaites (js/tactique.js, js/crises.js, js/familles.js, js/criseplan.js, js/poste.js) : elles se jouent sur la carte, en quelques points de situation. Chaque lieu menacé annonce ce qui va lui arriver ; on affecte ses équipes, on choisit le niveau d'alerte, on exécute, puis on voit l'effet. Un lieu qui déborde cède et pèse sur ses voisins. Bilan : lieux perdus, moment où tout a basculé, ordre qui l'aurait évité, notion à retenir et sa source. Seul, le temps s'arrête ; à plusieurs la partie continue et un rappel clignote. Adapté au téléphone (tel.css).
+- Mesuré, joueurs automatiques, grandes crises : sans rien faire, 307 parties sur 324 débordées ; avec des ordres réfléchis, 280 sur 324 maîtrisées.
+- Coups bas : les agents se fondent parmi des passants qui disent vrai (js/quidam.js), corps articulés et scènes redessinées (js/marcheurs.js, js/saynetes.js).
+- Mer (js/mer.js) : aucun bateau ne traverse plus une île, un pont ou la jetée. L'embarcadère suit la rive quand l'île grandit. La jetée et la grande roue laissent passer le second pont.
+- Pont et ville (js/circulation.js) : mêmes files d'un bout à l'autre, feux, rond-point, ambulances qui viennent de la ville. Tramway : une voie par sens, jamais quatre.
+- À trois : la ville était bâtie sur les avenues du deuxième et du troisième pont ; les colonnes sont déplacées. L'avancement de la ville est gardé.
+- À plusieurs, la clinique privée est visible en ville et cliquable. Elle reste un décor.
+- Bâtiments : derrière chaque vitre, une pièce meublée selon le service (js/detail.js, `vitre`), lit, paillasse, bureau, fauteuil, scanner ou bloc. Jaune, place occupée ; blanc, place libre.
+- Corrigé : à la reprise d'une partie à trois, l'ordinateur qui accueille relisait la carte à la mauvaise taille, et son hôpital perdait ses allées (js/ecran.js, `pret`).

@@ -5,7 +5,8 @@ const hach=(x,z,s=1)=>{const v=Math.sin(x*127.1+z*311.7+s*74.7)*43758.5453;retur
 export const Z0=22*P+36.5,RUE=14;const C0=12.5*P,DU=26*P,RZ=[8,20.2,31,42,53],PROF=58.5,TUI="#b5532f",ARD="#6f7f8c",VIT="#5c7ea6",CLA="#f5dc9a";
 const MU=["#f3e6d0","#f1d5c6",BL,"#dfe7ea","#f0dc9a","#e6b8a2","#cfdcc4"],TO=[TUI,"#8f3f26",ARD,"#c9764f"];
 /* seul ou à deux, la ville compte onze colonnes : elle est aussi grande dans les deux cas */
-const COLS=[[-47.2,-37.6,-28,-19,-10.2,10.2,19,28.6,38.2,47.7,57.2],[-28,-19,-10.2,9.5,19,28.6,38.2,47.7,67.4,76.2,85.2],[-28,-19,-10.2,9.5,19,28.6,38.2,61.5,71,80.6,90.2,113.5,122.7,132.2]];
+/* aucune colonne à moins de 9,5 d'une avenue : 0, 57,2 et 114,4 */
+const COLS=[[-47.2,-37.6,-28,-19,-10.2,10.2,19,28.6,38.2,47.7,57.2],[-28,-19,-10.2,9.5,19,28.6,38.2,47.7,67.4,76.2,85.2],[-28,-19,-10.2,10,22.2,34.8,47.2,67.2,79.4,92,104.4,124.4,133.3,142.3]];
 /* à quel quartier appartient une parcelle : c la colonne, r le rang */
 const quartier=(c,r,n)=>r>2?"hauts":n>1?c<3?"port":c<5?"vieille":c<9?"halles":"campus":c<2?"port":c<4?"vieille":c<7?"halles":"campus";
 /* une parcelle par quartier garde son monument */

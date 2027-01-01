@@ -1,6 +1,6 @@
 /* L'écran de la partie à deux : la connexion, l'état de l'autre, le tableau du rival. Les règles sont dans duo.js, la liaison dans lien.js. */
 /* PROTO change à chaque version du fichier : les deux ordinateurs doivent avoir le même */
-import*as CQ from"./clinique.js";import{COOP}from"./coop.js";import*as NO from"./nouveau.js";import{lien,adresses}from"./lien.js";import{litDuo}from"./cles.js";import{W,facteur,suite}from"./wifi.js";import{ancienne3}from"./session3.js";import*as TR from"./trio.js";import*as D from"./duo.js";import*as VT from"./vitrine.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as LO from"./lots.js";import*as VI from"./ville.js";import*as M from"./moteur.js";import*as V from"./vie.js";import{SERV}from"./donnees.js";
+import*as CQ from"./clinique.js";import{COOP}from"./coop.js";import*as NO from"./nouveau.js";import{lien,adresses}from"./lien.js";import{litDuo}from"./cles.js";import{W,facteur,suite}from"./wifi.js";import{ancienne3}from"./session3.js";import*as TR from"./trio.js";import*as D from"./duo.js";import*as VT from"./vitrine.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as LO from"./lots.js";import*as VI from"./ville.js";import*as M from"./moteur.js";import*as V from"./vie.js";import{SERV,N,grille}from"./donnees.js";
 let B="#c22d25";
 const h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]),propre=(s,n=16)=>String(s||"").replace(/[<>&"\\]/g,"").trim().slice(0,n),A="#23479a",B0="#c22d25",min=t=>t.replace(/^./,c=>c.toLowerCase());
 const jrs=n=>{const j=Math.max(1,Math.ceil(n));return j+(j>1?" jours":" jour")};
@@ -13,7 +13,7 @@ export const VITN=["en pause","normale","rapide","très rapide"];
 /* ---------- la session : elle relie deux parties. o.E() rend la partie, o.pret(E) la met en jeu */
 export function session(o){let L=null,etat="",moi=propre(lis("hopital-prenom")),hop=propre(lis("hopital-nom"),26),hote=0,neuve=0,autre=null,env=0,aR=0,micro=0,stop=null,code="",det="",vuLien=0,prop=null,offre=0,refus=0,plS="",fant=null,geS="",main=0,F=null,I={serveur:1},jeu=0,vus=new Map,tours=0;
  function lis(k){try{return localStorage.getItem(k)||""}catch{return""}}
- const ancienne=()=>{const s=litDuo(CLE2);if(!s)return null;try{const E=M.rouvre(s);return E.duo?LO.commun(E):null}catch{return null}};
+ const ancienne=()=>{const a=N,s=litDuo(CLE2);if(!s)return null;try{const E=M.rouvre(s);return E.duo?LO.commun(E):null}catch{return null}finally{grille(a)}};
  const envoie=m=>L?.envoie(m);
  const ouvre=()=>{stop?.();stop=null;etat="ouvert";autre=null;env=0;plS="";geS="";vus.clear();main=0;fant=null;const S=neuve?null:o.E().duo?o.E():ancienne();envoie({k:"salut",v:PROTO,nom:moi,hop,id:S?.duo.id||0,t:S?.t||0});o.change()};
  function recu(m){const E=o.E();
