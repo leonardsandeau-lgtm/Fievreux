@@ -2,7 +2,7 @@
    E.riv a la même forme que E.duo, pour ce qui se compare : classement de l'année, voies et projets uniques, quartiers, conseil municipal, situations communes, défis, grève nationale, appels à projets.
    Ici, un automate répond à la place du second joueur. Pas de coups bas, pas de négociation, pas de carte commune : il faudrait un vrai directeur en face.
    Ses résultats sont une courbe simple, plus ou moins forte selon qui a gagné l'année d'avant. Réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as D from"./duo.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as CX from"./annee.js";import*as CQ from"./clinique.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as D from"./duo.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as CX from"./annee.js";import*as CQ from"./clinique.js";import*as QA from"./quartiers.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),jour=E=>Math.floor(E.t),de=(E,s)=>V.de1(E,"kg"+s);
 export const LUI="Kergoat",ELLE="clinique d'en face";
 const naitre=E=>{const q=jour(E)%AN,an=M.annee(E);E.riv={seul:1,hote:1,moi:"Vous",lui:LUI,hM:"hôpital de Port-Clair",hL:ELLE,R:null,prud:1,vig:0,fait:{},pac:{},pal:[],af:[],out:[],n:0,lu:0,J:[],f:.92,vn:{},regA:E.t<30?1:q<182?an:an+1,j0:jour(E),sin:-1};
@@ -13,9 +13,9 @@ const naitre=E=>{const q=jour(E)%AN,an=M.annee(E);E.riv={seul:1,hote:1,moi:"Vous
 const SUITE=["spec","parc","spec","spec","rech","parc","prox"];
 const niveaux=(E,d)=>{const n={};let k=Math.min(SUITE.length,Math.floor((E.t-(d.j0>30?d.j0-240:60))/(250/d.f)));for(const v of SUITE.slice(0,Math.max(0,k)))n[v]=(n[v]||0)+1;for(const u in d.un||{})if(d.un[u].o=="l")n[VO.UNI[u].v]=4;return n};
 function portrait(E,d){const a=E.t/AN,f=d.f,y=Math.min(a,8),so=lim(700+430*y,0,2900)*f*(.94+.12*de(E,"s"+Math.floor(E.t/28)))*(CQ.fermee(E)?.82:1),ra=.085/f,at=.03/f,fa=35/f,soi=lim(58*f,20,90),ec=lim((5+8*y)*f,0,90),ma=.035*f*(.6+.8*de(E,"m"+M.annee(E))),n=d.vn,q=d.R?.q||Object.fromEntries(Object.keys(MA.QUARTIERS).map(k=>[k,0])),usa=lim(54*f+6-(CQ.fermee(E)?5:0)+2*CQ.elleA(E).length,20,92);
- return{t:E.t,X:{so,tr:so*ra,pa:0,gr:0,at,soi,fa,ma},usa,med:lim(64*f,20,92),tut:lim(56*f,20,92),soi,fa,lits:Math.round(50+22*y),eff:Math.round(80+38*y),ch:[],q,vo:{n,sp:"coeur"},rg:0,z:{ar:0,vig:0,cp:0},
+ return{t:E.t,X:{so,tr:so*ra,pa:0,gr:0,at,soi,fa,ma},usa,med:lim(64*f,20,92),tut:lim(56*f,20,92),soi,fa,lits:Math.round(50+22*y),eff:Math.round(80+38*y),ch:[],q,vo:{n,sp:"coeur",q:Object.fromEntries(Object.keys(n).filter(v=>n[v]).map(v=>[v,[Math.round(d.qaS?.[v]??80),d.qaO?.[v]!=null?1:0]]))},rg:0,z:{ar:0,vig:0,cp:0},
   mq:{at,ima:3,eff:Math.round(80+38*y),age:y>2?1:0,tr:.07/f,usa:Math.round(usa),soi:Math.round(soi),des:1,med:Math.round(64*f),ma,mat:0,qua:Math.round(lim(76*f,30,95)),mor:0,mai:48,gre:1,eco:ec,cam:0},
-  k:{so:Math.round(so*10)/10,ra,at,fa,soi,va:.07/f,ma,vq:d.R?MA.tenus(E,-1).length:0,ec,vp:VO.KV.map(v=>{const z=n[v]||0;return z?VO.PTSN[Math.min(z,5)]:0}),cx:CX.epreuve(E),am:d.amK?.an==M.annee(E)?d.amK.k:0,aw:10}}}
+  k:{so:Math.round(so*10)/10,ra,at,fa,soi,va:.07/f,ma,vq:d.R?MA.tenus(E,-1).length:0,ec,vp:VO.KV.map(v=>{const z=n[v]||0;return(z&&d.qaO?.[v]==null?VO.PTSN[Math.min(z,5)]:0)+(d.qaP?.[v]?VO.PTSN[Math.min(3,VO.niv(E,v))]/2:0)}),cx:CX.epreuve(E),am:d.amK?.an==M.annee(E)?d.amK.k:0,aw:10}}}
 
 /* ---------- ses réponses. Chacune attend un peu : personne ne répond dans la seconde */
 const plus=(E,d,j,m)=>(d.at??=[]).push({j:E.t+j,m}),recu=(E,m)=>D.message(E,m);
@@ -27,6 +27,7 @@ const lit=(E,d,m)=>{const j=jour(E);
  else if(m.k=="susp")recu(E,{k:"suspok"});
  else if(m.k=="dqg")recu(E,{k:"dqr",n:m.n,g:1});
  else if(m.k=="mur"){const q=d.R?.q;if(q)q[m.q]=Math.max(-20,q[m.q]-12)}
+ else if(m.k=="raid"){const S=d.qaS??={};S[m.v]=(S[m.v]??80)-34/d.f;const n=`${QA.QUA[m.v].t.replace(/^./,c=>c.toLowerCase())}`;if(S[m.v]<=0){S[m.v]=0;(d.qaO??={})[m.v]=E.t;recu(E,{k:"qpris",v:m.v,r:1})}else if(S[m.v]<40)D.ditA(E,`À la clinique, ${n} a éteint la moitié de ses lumières. Encore un effort, et il change d'enseigne.`)}
  else if(m.k=="grogne"){const q=d.R?.q;if(q)for(const k of Object.keys(q).sort((a,b)=>q[b]-q[a]).slice(0,3))q[k]-=10}
  else if(m.k=="vote")recu(E,{k:"vote",n:m.n,s:Object.fromEntries(Object.entries(d.R?.q||{})),e:0,p:0,m:46+Math.round(de(E,"mv"+m.n)*12)});
  else if(m.k=="uni"&&!d.un?.[m.u]?.l&&de(E,"u"+m.u+j)<.3+.08*M.annee(E))plus(E,d,16,{k:"uni",u:m.u,t:E.t+16,f:Math.round((74+7*M.annee(E)+26*de(E,"uf"+j))*d.f)});
@@ -39,6 +40,9 @@ export function passe(E){if(E.duo||!E.riv&&E.t<2)return;if(!E.riv)naitre(E);cons
  /* elle se spécialise */
  const N=niveaux(E,d);for(const v in N)if(N[v]>(d.vn[v]||0)){const n=N[v],av=d.vn[v]||0;if(n==4&&av<4&&!Object.values(d.un||{}).some(u=>u.o=="l"))continue;d.vn[v]=n;if(E.t>d.j0+3&&n<4)recu(E,{k:"voie",v,n,sp:"coeur"})}
  const u="u_coeur";if((d.vn.spec||0)>=3&&!d.un?.[u]?.l&&!d.un?.[u]?.o&&E.t>4*AN&&(E.t>6*AN||(d.pal.at(-1)?.moi||0)>=(d.pal.at(-1)?.lui||0)))recu(E,{k:"uni",u,t:E.t,f:Math.round((82+6*an+18*de(E,"uc"))*d.f)});
+ /* ses quartiers se remettent, et elle recrute devant le vôtre, le plus fragile d'abord */
+ for(const v in d.qaS||{})if(d.qaO?.[v]==null)d.qaS[v]=Math.min(80,d.qaS[v]+.12);for(const v in d.qaO||{})if(E.t>d.qaO[v]+170){delete d.qaO[v];d.qaS[v]=60;recu(E,{k:"qrend",v,r:1})}
+ if(j>300&&j>(d.raJ??0)){d.raJ=j+110+Math.floor(70*de(E,"rj"+j));const p=Object.keys(QA.QUA).filter(v=>d.vn[v]>0).map(v=>QA.quartier(E,v)).filter(p=>p?.ok&&!p.oc).sort((a,b)=>a.so-b.so)[0];if(p)recu(E,{k:"raid",v:p.k.slice(2)})}
  D.passeSeul(E);
  /* la situation du moment : sa réponse, cachée jusqu'à la vôtre */
  const s=d.si;if(s&&!s.fini&&s.b==null&&j>=s.t+2){const S=RV.SIT[s.k],c=Math.floor(de(E,"st"+s.n)*S.c.length);recu(E,{k:"sit",n:s.n,c,A:S.v?Math.round((30+42*de(E,"sv"+s.n))*d.f*10)/10:0})}

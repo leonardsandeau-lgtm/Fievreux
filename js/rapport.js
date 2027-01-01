@@ -69,13 +69,13 @@ export function obtient(E,k){const D=DOSSIERS[k],p={id:par(E).id++,k,t0:E.t,ok:0
 export function placeP(E,id,x,z){const p=listeP(E).find(p=>p.id==id);if(!p?.att||!libreP(E,x,z))return null;p.att=0;p.x=x;p.z=z;p.g=VI.taille(E);p.f=E.t+DOSSIERS[p.k].par.j;for(let j=0;j<TP;j++)for(let i=0;i<TP;i++)E.g[(z+j)*N+x+i]=CASE;E.carte=null;E.netV=(E.netV||0)+1;return p}
 export const enP=(E,x,z)=>listeP(E).find(p=>p.x!=null&&x>=p.x&&x<p.x+TP&&z>=p.z&&z<p.z+TP)||null;
 /* ce que la carte dessine : la taille de la ville quand le lieu fut choisi, le mois, l'avancement des travaux */
-export const aspect=(E,p)=>({g:p.g??VI.taille(E),m:M.mois(E),e:p.ok?1:Math.max(0,Math.min(1,1-(p.f-E.t)/DOSSIERS[p.k].par.j))});
+export const aspect=(E,p)=>({g:p.n??p.g??VI.taille(E),m:M.mois(E),q:p.n?[p.oc?3:p.so<40?2:p.so<70?1:0,p.rd>E.t?p.rc||1:0,p.tr||0,p.sp||0,p.oc||0,p.ho||0,p.rc||0]:0,e:p.ok?1:Math.max(0,Math.min(1,1-(p.f-E.t)/DOSSIERS[p.k].par.j))});
 /* l'écran prête son peintre : les règles ne dessinent rien elles-mêmes */
 let peintre=null;export const relie=f=>{peintre=f};
 /* l'image d'un projet : tel qu'il est, ou tel qu'il serait ici s'il était voté */
 export const image=(E,k,p)=>{const D=DOSSIERS[k];if(!D.par||!peintre)return"";const q=p&&!p.att?p:{id:3,k,ok:1},u=peintre(q,D.par.c,aspect(E,q));return u?`<img class="prj" src="${u}" width="640" height="360" alt="${D.t}">`:""};
 export const attente=E=>listeP(E).find(p=>p.att)||null;
-function chantiers(E){for(const p of listeP(E))if(!p.ok&&p.f&&E.t>=p.f){p.ok=1;const D=DOSSIERS[p.k];if(D.par.mer&&E.ile.z0>0){E.ile.z0=Math.max(0,E.ile.z0-4);E.carte=null;E.netV=(E.netV||0)+1}E.ev.push(["dit",D.par.f]);P.journal(E,`${D.t} : ouvert.`,"#197754");for(const q of D.par.L)if(GENS[q[0]])P.bouge(E,q[0],4,`Votre projet commun a ouvert : ${min(D.t)}`)}}
+function chantiers(E){for(const p of listeP(E))if(!p.ok&&p.f&&E.t>=p.f){p.ok=1;const D=DOSSIERS[p.k];if(D.qa){p.anc=0;E.netV=(E.netV||0)+1;continue}if(D.par.mer&&E.ile.z0>0){E.ile.z0=Math.max(0,E.ile.z0-4);E.carte=null;E.netV=(E.netV||0)+1}E.ev.push(["dit",D.par.f]);P.journal(E,`${D.t} : ouvert.`,"#197754");for(const q of D.par.L)if(GENS[q[0]])P.bouge(E,q[0],4,`Votre projet commun a ouvert : ${min(D.t)}`)}}
 export const modifs=E=>listeP(E).filter(p=>p.ok).flatMap(p=>[...DOSSIERS[p.k].ef.map(([cle,v])=>({cle,v})),{cle:"dot",v:-(DOSSIERS[p.k].an+(p.cc||0))}]);
 
 export function jour(E,j){const p=P.pol(E);if(E.seul)return;const d=p.dos;if(d&&!d.v)campagne(E,d,k=>P.siege(E,d.k,k)?P.avis(E,d.k,k):null);const m=p.mo;if(m)campagne(E,m,k=>FRONTS[m.k].L(E).some(z=>z.q==k)?voixM(E,k):null,[...FRONTS[m.k].qui].sort((a,b)=>voixM(E,a)-voixM(E,b))[0]);votation(E);echeances(E);chantiers(E);front(E,j)}

@@ -284,3 +284,5 @@ body.pc :is(#bas,#rang,#but,#alertes,#conf,#vues,#cle,#fiche,#demande,.pqs,.sam)
 @media(max-width:1280px){#pc button{padding:8px 13px}#pc .al button{max-width:165px}#pc .pvn{min-width:170px;padding:0 14px}#pc .pvn strong{font-size:22px}#pc .ex{padding:0 24px;font-size:25px}#pcn{width:330px}}
 @media(prefers-reduced-motion:reduce){.lcr.pan>button,#alertes button.crx{animation:none}}
 .vvx{background:var(--c);padding:10px 14px 12px;color:#fff}.vvx.orienter{color:var(--e)}.lcm .vvx button{background:var(--cl);color:var(--e);display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:6px 12px;margin-top:4px}.lcm .vvx button strong{font-size:17px}.lcm .vvx button:hover{background:#fff;outline-color:var(--e)}
+
+#bas button[data-qv] b,#bas button[data-par] b{display:block;font-weight:800;color:var(--r)}#bas button[data-qv] svg{width:42px;height:42px}
