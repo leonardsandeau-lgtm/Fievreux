@@ -134,8 +134,7 @@ function minutes(E, o, d) {
 const som = (o) => CLES.reduce((s, k) => s + o[k], 0);
 export const besoins = (E) => {
   const m = minutes(E, (k) => orga(E, k), distances(E));
-  /* tout faire dans le même créneau demande plus de bras au même moment */
-  for (const k of CLES) m[k] = (m[k] * (heure(E, k) ? 1.1 : 1)) / UTILE;
+  for (const k of CLES) m[k] /= UTILE;
   return m;
 };
 /* l'équipe comprise dans le budget de fonctionnement. Elle grandit moins vite que l'hôpital : au-delà de 70 malades couchés, c'est l'organisation qui fait la différence */
@@ -148,19 +147,48 @@ export const compris = (E) =>
     ),
   );
 export const equipe = (E) => Math.max(1, compris(E) + (E.lg?.plus || 0));
-/* l'équipe se répartit selon le travail et vos priorités. Au-delà de 1, le circuit a de l'avance, et le reste profite aux autres */
+/* la journée en six créneaux : 5 h, 7 h, 11 h, 14 h, 18 h, nuit */
+const JOURNEE = [0.1, 0.26, 0.2, 0.26, 0.14, 0.04],
+  PRESENCE = [0.05, 0.29, 0.25, 0.21, 0.17, 0.03],
+  CRENEAU = [0, 0, 1, 3, 5];
+/* la part du travail de chaque circuit dans chaque créneau. Brancards et repas suivent les malades, le reste se règle */
+export function profil(E, k) {
+  if (k == "bra") return [0.04, 0.34, 0.2, 0.28, 0.1, 0.04];
+  if (k == "rep") return orga(E, "rep") == 1 ? [0, 0, 0, 0, 0, 1] : [0, 0.33, 0.36, 0, 0.31, 0];
+  const h = heure(E, k);
+  return h ? JOURNEE.map((_, i) => +(i == CRENEAU[h])) : JOURNEE;
+}
+/* à l'aube et la nuit, les heures payées en plus amènent leurs propres bras */
+const paye = (E, k, i) => (i == 0 || i == 5) && (k == "rep" ? orga(E, "rep") == 1 : CIRC[k].h && heure(E, k));
+export function creneaux(E, B = besoins(E)) {
+  const n = equipe(E);
+  return PRESENCE.map((c, i) => {
+    let b = 0,
+      q = c * n;
+    const L = {};
+    for (const k of CLES) {
+      L[k] = B[k] * profil(E, k)[i];
+      b += L[k];
+      if (paye(E, k, i)) q += L[k];
+    }
+    return { b, q, L, manque: Math.max(0, Math.ceil(((b - q) / (c * n)) * n - 0.85)) };
+  });
+}
+/* dans chaque créneau, l'équipe se répartit selon le travail et vos priorités. Au-delà de 1, le circuit a de l'avance, et le reste profite aux autres */
 export function partage(E, B = besoins(E)) {
-  const n = equipe(E),
-    f = (l) => Object.fromEntries(CLES.map((k) => [k, Math.min(1.15, l * POIDS[E.lg?.d[k] ?? 1])]));
-  let a = 0,
-    b = 6;
-  for (let i = 0; i < 24; i++) {
-    const l = (a + b) / 2,
-      r = f(l);
-    if (CLES.reduce((s, k) => s + r[k] * B[k], 0) > n) b = l;
-    else a = l;
+  const P = Object.fromEntries(CLES.map((k) => [k, 0]));
+  for (const [i, c] of creneaux(E, B).entries()) {
+    const f = (l, k) => Math.min(1.15, l * POIDS[E.lg?.d[k] ?? 1]);
+    let a = 0,
+      b = 6;
+    for (let t = 0; t < 20; t++) {
+      const l = (a + b) / 2;
+      if (CLES.reduce((s, k) => s + f(l, k) * c.L[k], 0) > c.q) b = l;
+      else a = l;
+    }
+    for (const k of CLES) P[k] += profil(E, k)[i] * f(a, k);
   }
-  return f(a);
+  return P;
 }
 
 /* ---------- ce que le réseau lit */
@@ -185,6 +213,8 @@ export function croisement(E) {
     v += p * (h == d && h ? 1 : !h || !d ? 0.5 : 0);
   return v * net(E).st.cr * (orga(E, "lin") == 2 ? 0.5 : 1);
 }
+/* ce que le croisement ajoute aux événements indésirables, face à deux circuits séparés */
+export const surcroit = (E) => Math.round((croisement(E) * 0.24 * 100) / 0.88);
 /* la part des repas qui arrivent trop froids */
 export const tiedes = (E, D = distances(E)) =>
   orga(E, "rep") == 1 || aLocal(E, "cui")

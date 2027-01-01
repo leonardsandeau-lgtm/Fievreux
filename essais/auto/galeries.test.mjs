@@ -1,7 +1,6 @@
 /* Les galeries : tracées d'un trait, affectées au propre ou au sale, et ce que le croisement change. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as M from "../../js/moteur.js";
 import * as R from "../../js/reseau.js";
 import * as L from "../../js/logistique.js";
 import { partie, vit } from "./outils.mjs";
@@ -94,4 +93,16 @@ test("une partie avec deux réseaux vit cent jours", () => {
   const { E } = essaie(1);
   vit(E, 100);
   assert.ok(Number.isFinite(E.argent));
+});
+test("un passage superposé laisse se croiser les deux réseaux, trois fois au plus", () => {
+  const E = neuve(),
+    x0 = E.ile.x0 + 3,
+    z0 = E.ile.z0 + 3,
+    c = (x, z) => z * N + x;
+  assert.equal(R.creuseTrace(E, [c(x0, z0)], 4), R.PRIXPONT);
+  R.creuseTrace(E, R.tracee(E, c(x0 - 1, z0), c(x0 + 1, z0), 2), 2);
+  R.creuseTrace(E, R.tracee(E, c(x0, z0 - 1), c(x0, z0 + 1), 3), 3);
+  assert.equal(E.ss.g[c(x0, z0)], 4);
+  for (const i of [3, 5]) assert.ok(R.creuseTrace(E, [c(x0 + i, z0)], 4));
+  assert.equal(R.creuseTrace(E, [c(x0 + 7, z0)], 4), 0);
 });

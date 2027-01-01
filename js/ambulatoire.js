@@ -168,7 +168,7 @@ export function fiche(E, b, eur) {
     G = (k, L) =>
       `<div class="sg${L.length > 2 && L.some((t) => t[1].length > 16) ? " v" : ""}">${L.map(([i, t]) => `<button data-hj="${k}:${i}" aria-pressed="${H[k] == i}">${t}</button>`).join("")}</div>`,
     bi = BILANS[H.n] || BILANS[3];
-  return `<section><h3>${o ? "Ouvert aujourd'hui" : "Fermé aujourd'hui"}</h3><div class="hjs">${JS.map((t, i) => `<i class="${ouvert(E, i) ? "o" : ""}${i == jourSem(E) ? " a" : ""}">${t}</i>`).join("")}</div><dl class="cq gros"><dt>Venues possibles par jour</dt><dd>${Math.round(cap)}</dd><dt>Venues demandées par jour</dt><dd class="${de > cap ? "m" : ""}">${Math.round(de)}</dd><dt>Délai pour un rendez-vous</dt><dd class="${dl > 21 ? "m" : ""}">${dl < 1 ? "aucun" : `${dl} jour${dl > 1 ? "s" : ""}`}</dd></dl>${H.ve ? `<p>Cette année : ${H.ve} venues, ${Math.round(H.abs)} absents, ${H.nuit} ${H.nuit > 1 ? "malades gardés" : "malade gardé"} pour la nuit.</p>` : ""}</section>
+  return `<section><h3>${o ? "Ouvert aujourd'hui" : "Fermé aujourd'hui"}</h3><div class="hjs">${JS.map((t, i) => `<i class="${ouvert(E, i) ? "o" : ""}${i == jourSem(E) ? " a" : ""}">${t}</i>`).join("")}</div><dl class="cq gros"><dt>Venues possibles par jour</dt><dd>${Math.round(cap)}</dd><dt>Venues demandées par jour</dt><dd class="${de > cap ? "m" : ""}">${Math.round(de)}</dd><dt>Délai pour un rendez-vous</dt><dd class="${dl > 21 ? "m" : ""}">${dl < 1 ? "aucun" : `${dl} jour${dl > 1 ? "s" : ""}`}</dd></dl>${H.ve > 60 ? `<p>Cette année : ${H.ve} venues, ${Math.round(H.abs)} absents, ${H.nuit} ${H.nuit > 1 ? "malades gardés" : "malade gardé"} pour la nuit.</p>` : ""}</section>
 <section><h3>Horaires</h3>${G(
     "h",
     HORAIRES.map((z, i) => [i, z[0]]),

@@ -195,7 +195,9 @@ export const LOC = {
   },
 };
 export const PRIXGAL = 45,
-  PRIXTYPE = 8;
+  PRIXTYPE = 8,
+  PRIXPONT = 200,
+  MAXPONT = 3;
 /* à quoi sert une galerie. 1 : tout le monde. 2 : le propre et les personnes. 3 : le sale seul */
 export const GAL = {
   gal: { n: 1, t: "Galerie", c: "#f6f5f0", x: "Tout y passe, le propre comme le sale." },
@@ -206,6 +208,12 @@ export const GAL = {
     x: "Repas, linge propre, médicaments, brancards et équipes. Reliez-la au quai de livraison.",
   },
   gal3: { n: 3, t: "Galerie sale", c: "#c9a24a", x: "Linge sale et déchets. Reliez-la au local des déchets." },
+  gal4: {
+    n: 4,
+    t: "Passage superposé",
+    c: "#7fae9a",
+    x: "Le propre passe au-dessus du sale, sans se toucher. Trois au plus.",
+  },
 };
 export const estGal = (o) => !!GAL[o];
 const ss = (E) => (E.ss ??= { g: {}, r: [], id: 1, pat: 0 });
@@ -327,7 +335,7 @@ export function tracee(E, a, b, n = 1) {
     ok = (L) => L.every((c) => creusable(E, c)),
     G = sous(E).g,
     /* on suit ses propres galeries, on évite de couper celles de l'autre usage */
-    cout = (L) => L.reduce((s, c) => s + (!G[c] ? 1 : G[c] == n ? 0 : 50), 0),
+    cout = (L) => L.reduce((s, c) => s + (!G[c] ? 1 : G[c] == n || G[c] == 4 ? 0 : 50), 0),
     P = [droit(a, b, 1), droit(a, b, 0)].filter(ok).sort((p, q) => cout(p) - cout(q));
   if (P.length) return P[0];
   if (!creusable(E, a)) return [];
@@ -349,15 +357,22 @@ export function tracee(E, a, b, n = 1) {
 }
 export function prixTrace(E, L, n = 1) {
   const G = sous(E).g;
-  return L.reduce((s, c) => s + (c == rampe(E) ? 0 : !G[c] ? PRIXGAL : G[c] != n ? PRIXTYPE : 0), 0);
+  return L.reduce(
+    (s, c) =>
+      s +
+      (c == rampe(E) || G[c] == n || (G[c] == 4 && L.length > 1) ? 0 : n == 4 ? PRIXPONT : !G[c] ? PRIXGAL : PRIXTYPE),
+    0,
+  );
 }
+export const ponts = (E) => Object.values(sous(E).g).filter((v) => v == 4).length;
 export function creuseTrace(E, L, n = 1) {
   const p = prixTrace(E, L, n);
-  if (!L.length || !p || E.argent < p) return 0;
+  if (!L.length || !p || E.argent < p || (n == 4 && ponts(E) + L.length > MAXPONT)) return 0;
   const G = ss(E);
   G.gt ??= {};
   for (const c of L)
-    if (c != rampe(E)) {
+    /* un tracé qui traverse un passage superposé le garde */
+    if (c != rampe(E) && !(G.g[c] == 4 && L.length > 1)) {
       if (!G.g[c]) G.gt[c] = Math.round(E.t);
       G.g[c] = n;
     }
@@ -371,7 +386,7 @@ export function comble(E, x, z) {
   const c = ix(x, z),
     G = sous(E);
   if (!G.g[c]) return 0;
-  if (E.t - (G.gt?.[c] ?? -99) < 3) M.mouv(E, PRIXGAL, "Galerie annulée");
+  if (E.t - (G.gt?.[c] ?? -99) < 3) M.mouv(E, G.g[c] == 4 ? PRIXPONT : PRIXGAL, "Galerie annulée");
   delete G.g[c];
   if (G.gt) delete G.gt[c];
   E.netV = (E.netV || 0) + 1;
@@ -591,7 +606,7 @@ export function net(E) {
       return L;
     },
     /* passer par la galerie des autres reste possible, et coûte un long détour */
-    gene = (d) => (c) => (G.g[c] > 1 && (G.g[c] == 3) != !!d.sa ? 140 : 0);
+    gene = (d) => (c) => (G.g[c] > 1 && G.g[c] < 4 && (G.g[c] == 3) != !!d.sa ? 140 : 0);
   const dessus = (c) => E.g[c] === 1 && M.dansIle(E, c % N, (c / N) | 0),
     dessous = (c) => A.has(c),
     bout = (p, n) =>
@@ -700,13 +715,19 @@ export function net(E) {
       x = 0;
     for (const r of RT)
       if (r.t == "logi" && r.qs && !r.sa) {
-        const k = r.c.filter((c) => (r.niv ? X1 : X0)[c]);
+        const k = r.c.filter((c) => (r.niv ? X1[c] && G.g[c] != 4 : X0[c]));
         v += r.v;
         x += (r.v * k.length) / r.c.length;
         if (r.niv) for (const c of k) cr.add(c);
       }
     st.cr = v ? x / v : 0;
   }
+  /* qui provoque le croisement : le service dont le propre ou le sale emprunte la galerie de l'autre */
+  const fautes = {};
+  if (Object.values(G.g).some((v) => v > 1))
+    for (const r of RT)
+      if (r.t == "logi" && r.niv && r.qs && r.c.some((c) => G.g[c] == (r.sa ? 2 : 3)))
+        (fautes[r.b] ??= [0, 0])[r.sa] = 1;
   st.pas = S ? 3400 + (st.soi.tot / S) * 7 : 0;
   st.vet = vet
     ? O.reduce((s, b) => s + (P2[b.id] != null ? b.s : 0), 0) /
@@ -715,7 +736,7 @@ export function net(E) {
         O.reduce((s, b) => s + b.s, 0),
       )
     : 0;
-  return (E.net = { k, carte: E.carte, Q, Qs, L, Ls, fr, RT, cr, st, nc, A, P, P2, R });
+  return (E.net = { k, carte: E.carte, Q, Qs, L, Ls, fr, RT, cr, fautes, st, nc, A, P, P2, R });
 }
 
 /* un patient couché passe par le bas quand les deux services sont reliés et que vous l'avez décidé */

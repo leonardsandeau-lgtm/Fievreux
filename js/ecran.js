@@ -318,7 +318,7 @@ const vues = () => {
   const loin = E.bats.filter((b) => b.k != "arb").length > 3;
   mets(
     $("vues"),
-    `<button data-plus aria-expanded="${!!plus}" class="pl">${plus ? "Fermer" : "Menu"}</button>${RS.ouvertSS(E) && !plus ? `<button data-niv="${bas1 ? 0 : 1}" class="nv1" title="Touche N">${bas1 ? "Remonter" : "Niveau -1"}</button>` : ""}` +
+    `<button data-plus aria-expanded="${!!plus}" class="pl">${plus ? "Fermer" : "Menu"}</button>${RS.ouvertSS(E) && !plus ? `<button data-niv="${bas1 ? 0 : 1}" class="nv1" title="Touche N">${bas1 ? "Remonter" : "Niveau -1"}</button>` : ""}${bas1 && RS.net(E).cr.size && E.lg ? `<button data-crx class="crx"><b>${RS.net(E).cr.size}</b> ${RS.net(E).cr.size > 1 ? "croisements" : "croisement"}<em>incidents +${LG.surcroit(E)} %</em></button>` : ""}` +
       (!plus
         ? ""
         : `${loin ? `<button data-f="regles">Règles, ${(E.regles || []).length} sur ${V.emplacements(E)}</button>` : ""}${E.jo?.length ? `<button data-f="jo">Nouvelles</button>` : ""}${E.carnet?.length ? `<button data-f="carnet">Carnet, ${E.carnet.length}</button>` : ""}` +
@@ -677,7 +677,7 @@ const enleveJ = (b) => {
 function actes(b) {
   const n = DE.empecheDem(b);
   if (b.dep)
-    return `<section><p><b>Déménagement dans ${nb(Math.max(1, Math.ceil((b.dep.f - E.t) / 7)), "semaine")}.</b> Le service travaille ici jusqu'au dernier jour.</p><button class="bt g" data-a="resteici">Arrêter le déménagement</button></section>`;
+    return `<section><p><b>Déménagement dans ${nb(Math.max(1, Math.ceil((b.dep.f - E.t) / 7 - 0.01)), "semaine")}.</b> Le service travaille ici jusqu'au dernier jour.</p><button class="bt g" data-a="resteici">Arrêter le déménagement</button></section>`;
   if (b.dem)
     return `<section><p><b>Démolition demandée.</b> Elle commence après la sortie du dernier patient.</p><button class="bt g" data-a="reveil">Garder ce bâtiment</button></section>`;
   return `<section class="act">${b.ok && !b.ch ? '<button data-a="dep">Déplacer</button>' : ""}${b.k == "urg" || (n && b.ok) ? "" : `<button data-a="dem">${b.ok ? "Démolir" : "Abandonner le chantier"}</button>`}</section>`;
@@ -770,7 +770,7 @@ function toucheDep(c, id) {
     comptes();
     son("pose");
     choisit(b.id);
-    dit(b.k == "arb" ? "Le jardin a changé de place." : "Le nouveau bâtiment monte. L'ancien continue de travailler.");
+    if (b.k == "arb") dit("Le jardin a changé de place.");
   });
 }
 const surBat = (c, id) => bat(id) || (c && E.bats.find((b) => b.id == -M.caseA(E, ...c))) || null;
@@ -809,7 +809,7 @@ function ficheBat(b) {
   if (b.som) return s + ficheSommeil(b, D);
   const cv = b.k == "urg" ? M.convertis(E, b) : 0;
   if (n) {
-    s += `<section><h3>${b.k == "ima" ? Math.round(IG.occupe(E, b, pl) * pl) : b.occ} ${D.unite == "lits" ? "patients" : b.k == "ima" ? "occupées" : "en cours"}, ${pl} ${D.unite} qui peuvent servir</h3><div class="lits">${Array.from({ length: n }, (_, i) => `<i class="${i < (b.k == "ima" ? Math.round(IG.occupe(E, b, pl) * pl) : b.occ) ? "o" : i < pl ? "" : i < pl + cv ? "a" : i < b.ouv ? "x" : "f"}"></i>`).join("")}</div><p class="leg"><span><i class="o"></i>occupé</span><span><i></i>prêt</span>${cv ? `<span><i class="a"></i>en fauteuils</span>` : ""}<span><i class="x"></i>sans équipe</span><span><i class="f"></i>fermé</span></p>${BA.compte(b.k) ? `<p>Vos patients remplissent en moyenne ${BA.remplis(E)[b.k] || 0} lits de ce type.</p>` : ""}${b.garde > 0 && E.t < E.gardeFin ? `<p><b>${nb(b.garde, "lit")} ${b.garde > 1 ? "gardés vides" : "gardé vide"} pour la grippe.</b></p>` : ""}</section>`;
+    s += `<section><h3>${b.k == "ima" ? Math.round(IG.occupe(E, b, pl) * pl) : b.occ} ${D.unite == "lits" ? "patients" : b.k == "ima" ? "occupées" : "en cours"}, ${pl} ${D.unite} qui peuvent servir</h3><div class="lits">${Array.from({ length: n }, (_, i) => `<i class="${i < (b.k == "ima" ? Math.round(IG.occupe(E, b, pl) * pl) : b.occ) ? "o" : i < pl ? "" : i < pl + cv ? "a" : i < b.ouv ? "x" : "f"}"></i>`).join("")}</div><p class="leg"><span><i class="o"></i>occupé</span><span><i></i>prêt</span>${cv ? `<span><i class="a"></i>en fauteuils</span>` : ""}<span><i class="x"></i>sans équipe</span><span><i class="f"></i>fermé</span></p>${BA.compte(b.k) ? `<p>En moyenne, ${Math.round((b.oc ?? b.occ / Math.max(1, pl)) * pl)} lits servent.</p>` : ""}${b.garde > 0 && E.t < E.gardeFin ? `<p><b>${nb(b.garde, "lit")} ${b.garde > 1 ? "gardés vides" : "gardé vide"} pour la grippe.</b></p>` : ""}</section>`;
   }
   if (b.k == "urg") {
     s += `<section><button class="bt g" data-f="parcours">Comment circule un patient ?</button></section>`;
@@ -833,7 +833,8 @@ function ficheBat(b) {
   s += AP.fiche(E, b, eur);
   if (b.acc?.length)
     s += `<section>${b.acc.map(([t, a]) => `<p><b>${t}</b>, depuis l'année\u00a0${a}.</p>`).join("")}</section>`;
-  if (pq.length)
+  /* rien ne bloque tant que des lits prêts restent libres */
+  if (pq.length && !(D.lits && D.g == "soin" && pl - b.occ > 1 && !b.file.length))
     s += `<section class="pq"><h3>D'où vient le blocage, sur deux semaines</h3><ol>${pq
       .map((z) => {
         const d = bat(z.b);
@@ -1807,7 +1808,18 @@ function etiqBas() {
     if (b.k != "arb") {
       const D = SERV[b.k],
         t = D.t / 2;
-      met("b:" + b.id, b.x + t, b.z + t, D.nom, D.c, n.P[b.id] == null);
+      const f = n.fautes[b.id];
+      met(
+        "b:" + b.id,
+        b.x + t,
+        b.z + t,
+        D.nom +
+          (f
+            ? `<i>${f[0] && f[1] ? "circuits mêlés" : f[1] ? "pas de galerie sale" : "pas de galerie propre"}</i>`
+            : ""),
+        D.c,
+        n.P[b.id] == null && !touches.has(b.id),
+      );
     }
   for (const [k, e] of ETS)
     if (!vus.has(k)) {
@@ -1861,9 +1873,9 @@ function etiquettes() {
       ETQ.set(b.id, e);
     }
     const s = li
-      ? `${D.nom}<i class="${li.d <= 5 ? "p" : li.d <= 10 ? "m" : "l"}">${nb(li.d, "case")}</i>`
-      : (survolB == b.id || sel == b.id || vue == "flux" || !ic ? D.nom : "") +
-        (ic ? (survolB == b.id || sel == b.id || vue == "flux" ? `<i>${ic}</i>` : ic) : "") +
+      ? `${D.nom}<i class="${li.d <= 5 ? "p" : li.d <= 10 ? "m" : "l"}">${nb(li.d, "case")}${li.d0 && li.d0 != li.d ? ` au lieu de ${li.d0}` : ""}</i>`
+      : (survolB == b.id || sel == b.id || vue == "flux" || !ic || ic == "sans équipe" ? D.nom : "") +
+        (ic ? (survolB == b.id || sel == b.id || vue == "flux" || ic == "sans équipe" ? `<i>${ic}</i>` : ic) : "") +
         (sel == b.id && entrable(b) && !E.nuit ? '<i class="en">Entrer</i>' : "");
     e.classList.toggle("li", !!li);
     mets(e, s);
@@ -1899,7 +1911,11 @@ function etiqT() {
       }
       mets(e, t);
       const [a, b] = w.ecran(x, y, z);
-      e.style.transform = `translate(${a.toFixed(0)}px,${b.toFixed(0)}px) translate(-50%,-50%)`;
+      /* une alerte au bord du cadre reste lisible en entier */
+      const l = e.offsetWidth / 2 + 6,
+        W = $("etiq").clientWidth || innerWidth,
+        A = a > -l && a < W + l ? Math.max(l, Math.min(W - l, a)) : a;
+      e.style.transform = `translate(${A.toFixed(0)}px,${b.toFixed(0)}px) translate(-50%,-50%)`;
     };
   if (!E.noir && !E.nuit && !outil && !chezO) {
     for (const n of TJ.KN) {
@@ -2904,6 +2920,11 @@ document.addEventListener("click", (e) => {
     E.netV = (E.netV || 0) + 1;
     V.apprends(E, "f_" + { arm: "soi", vis: "pub", liv: "logi" }[a]);
     return peint();
+  }
+  if (d.crx != null) {
+    PU.type("logi");
+    CH.choisit("dec");
+    return ecran("flux");
   }
   if (d.lg) {
     LG.regle(E, d.lg);
@@ -4083,15 +4104,21 @@ const coin = (k, c) => {
 let vAvant = 0,
   liens = [];
 /* creuser : on appuie n'importe où sur l'île, on glisse, le tracé et son prix suivent, on relâche. Un clic sur une galerie la rebouche, ou change son usage */
-let gal0 = null;
+let gal0 = null,
+  touches = new Set();
 function galerie(i, etat) {
   const n = RS.GAL[outil].n;
   if (etat == 1) gal0 = i;
   if (!RS.creusable(E, i) && gal0 == null) return w.fantomeBas({ x: i % N, z: (i / N) | 0, ok: 0 });
   const a = gal0 ?? i,
-    L = RS.tracee(E, a, i, n),
+    L = n == 4 ? [i] : RS.tracee(E, a, i, n),
     p = RS.prixTrace(E, L, n),
-    ok = L.length && E.argent >= p;
+    ok = L.length && E.argent >= p && !(n == 4 && p && RS.ponts(E) >= RS.MAXPONT);
+  touches = new Set(
+    gal0 == null || etat == 3
+      ? []
+      : E.bats.filter((b) => b.k != "arb" && L.some((c) => E.g[c] == -b.id)).map((b) => b.id),
+  );
   if (etat == 3) {
     const seul = a == i,
       g = RS.sous(E).g[i];
@@ -4107,9 +4134,15 @@ function galerie(i, etat) {
         E.vus.galS = 1;
         dit("Cette galerie n'est pas encore reliée. Prolongez-la jusqu'à la rampe, au bout du pont.");
       }
-    } else if (!L.length || E.argent < p) {
+    } else if (!ok) {
       son("refus");
-      dit(L.length ? "La caisse ne le permet pas." : "On ne peut pas creuser ici.");
+      dit(
+        !L.length
+          ? "On ne peut pas creuser ici."
+          : E.argent < p
+            ? "La caisse ne le permet pas."
+            : "Trois passages superposés au plus.",
+      );
     }
     comptes();
     barre();
@@ -4119,7 +4152,7 @@ function galerie(i, etat) {
   if (s == pose) return;
   pose = s;
   w.fantomeBas({ L: L.length ? L : [i], ok, c: RS.GAL[outil].c, x: i % N, z: (i / N) | 0 });
-  prixGal(gal0 != null && p ? [i, p, ok] : null);
+  prixGal(gal0 != null && p ? [i, p, ok, touches.size] : null);
 }
 /* le prix du tracé, à côté du curseur */
 function prixGal(v) {
@@ -4131,9 +4164,9 @@ function prixGal(v) {
     $("etiq").append(e);
   }
   const [X, Y] = w.ecran(((v[0] % N) + 0.5) * M.T, 1.6, (((v[0] / N) | 0) + 0.5) * M.T);
-  e.textContent = eur(v[1]);
+  e.textContent = (v[3] ? nb(v[3], "service") + ", " : "") + eur(v[1]);
   e.className = v[2] ? "" : "m";
-  e.style.transform = `translate(${X.toFixed(0)}px,${(Y - 34).toFixed(0)}px) translate(-50%,-50%)`;
+  e.style.transform = `translate(${X.toFixed(0)}px,${(Y - (TL.TEL ? 78 : 44)).toFixed(0)}px) translate(-50%,-50%)`;
 }
 /* au clavier : Entrée au départ, Entrée à l'arrivée */
 function clavierGal() {
@@ -4281,6 +4314,10 @@ function bouge(c, etat) {
       tr = ok && b.k != "arb" ? M.trace(E, b.k, x, z) : [];
     const va = ok && tr !== null;
     liens = va && SERV[b.k].g != "appui" ? M.essai(E, b.k, x, z, tr || []) : [];
+    if (liens.length) {
+      const D0 = new Map(M.essai(E, b.k, b.x, b.z, []).map((l) => [l.id, l.d]));
+      for (const l of liens) l.d0 = D0.get(l.id);
+    }
     w.fantome({ k: b.k, mod: b.mod, rot: b.rot, x, z, ok: va && M.peutBatir(E, DE.prix(b)), trace: tr || [], liens });
     return;
   }

@@ -28,7 +28,7 @@ body.tel.fi #but,body.tel.ec #but,body.tel[class*="m-"] #but{display:none}
 body.tel #dit{left:8px;right:8px;width:auto;max-width:none!important;top:calc(var(--ha) + 6px);bottom:auto!important;font-size:15.5px;padding:11px 14px;z-index:6}
 body.tel #lien{top:var(--ha);width:100%}body.tel #sigle{width:auto;left:8px!important;right:8px}
 /* une seule alerte sur la carte, toutes dans l'onglet */
-body.tel #alertes{left:8px;right:8px;width:auto;bottom:calc(var(--hb) + 8px);gap:3px}body.tel #alertes button{padding:9px 14px;font-size:14.5px}body.tel #alertes strong{font-size:16.5px}
+body.tel #alertes{left:8px;right:112px;width:auto;bottom:calc(var(--hb) + 8px);gap:3px}body.tel #alertes button{padding:9px 14px;font-size:14.5px}body.tel #alertes strong{font-size:16.5px}
 body.tel:not(.m-alertes) #alertes button:nth-child(n+2){display:none}
 body.tel.fi #alertes,body.tel.dedans #alertes,body.tel.m-batir #alertes,body.tel.m-ecrans #alertes,body.tel.m-menu #alertes{display:none}
 body.tel.m-alertes #alertes{display:grid;left:0;right:0;bottom:var(--hb);max-height:60%;overflow:auto;background:var(--cl);padding:8px;z-index:5}body.tel.m-alertes #alertes:empty::before{content:"Rien à signaler.";padding:14px;font-weight:700}

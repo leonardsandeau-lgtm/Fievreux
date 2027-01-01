@@ -1,0 +1,26 @@
+# Rejoue les essais automatiques. Lecture seule : ne publie rien.
+name: Essais du jeu
+on:
+  push:
+    branches: ["claude/project-thread-4a8p2k"]
+    paths: ["js/**", "essais/**", "outils/**", ".github/workflows/essais.yml"]
+permissions:
+  contents: read
+jobs:
+  essais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      # pas de courriel d'échec : lire l'étape « Verdict », la pastille verte ne prouve rien
+      - id: analyse
+        continue-on-error: true
+        run: npm install --no-save --no-package-lock eslint@10 @eslint/js@10 globals@17 && npm run analyse
+      - id: essais
+        continue-on-error: true
+        run: node --test essais/auto/*.test.mjs
+      - name: Verdict
+        run: |
+          echo "analyse : ${{ steps.analyse.outcome }}, essais : ${{ steps.essais.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"

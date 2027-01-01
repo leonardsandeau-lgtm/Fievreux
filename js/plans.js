@@ -36,7 +36,7 @@ export function plan(E, type, niv = 0, q = null) {
     for (let q = i.x0; q <= i.x1; q++) {
       const c = z * N + q;
       if (niv ? R.galerieEn(E, c) : E.g[c] == 1)
-        s += `<rect x="${(q - i.x0) * K}" y="${(z - i.z0) * K}" width="${K}" height="${K}" fill="${niv ? (n.cr.has(c) ? "#d8584f" : ["#fff", "#fff", "#b9d4ec", "#e3c67c"][R.sous(E).g[c] || 1]) : n.fr[c] ? "#e9a7a1" : "#fff"}"/>`;
+        s += `<rect x="${(q - i.x0) * K}" y="${(z - i.z0) * K}" width="${K}" height="${K}" fill="${niv ? (n.cr.has(c) ? "#d8584f" : ["#fff", "#fff", "#b9d4ec", "#e3c67c", "#7fae9a"][R.sous(E).g[c] || 1]) : n.fr[c] ? "#e9a7a1" : "#fff"}"/>`;
     }
   for (const b of E.bats)
     if (b.k != "arb") {
@@ -180,7 +180,7 @@ export function ficheOutilSS(E, k, entete, eur) {
     const x = R.net(E).cr.size;
     return (
       entete(R.GAL[k].t, "#7a5a3f") +
-      `<section><p class="gr">${R.GAL[k].x}</p><p>Appuyez n'importe où, glissez, relâchez. Un service se relie quand une galerie passe sous lui.</p><dl class="cq"><dt>Une case</dt><dd>${eur(R.PRIXGAL)}</dd><dt>Changer l'usage d'une case</dt><dd>${eur(R.PRIXTYPE)}</dd><dt>Cases où le propre croise le sale</dt><dd class="${x ? "m" : "p"}">${x}</dd></dl><p>Un clic sur une galerie du même usage la rebouche, et la rembourse pendant trois jours.</p></section>`
+      `<section><p class="gr">${R.GAL[k].x}</p><p>${k == "gal4" ? "Touchez la case où les deux galeries se coupent." : "Appuyez n'importe où, glissez, relâchez. Un service se relie quand une galerie passe sous lui."}</p><dl class="cq">${k == "gal4" ? `<dt>Un passage</dt><dd>${eur(R.PRIXPONT)}</dd><dt>Déjà construits</dt><dd>${R.ponts(E)} sur ${R.MAXPONT}</dd>` : `<dt>Une case</dt><dd>${eur(R.PRIXGAL)}</dd><dt>Changer l'usage d'une case</dt><dd>${eur(R.PRIXTYPE)}</dd>`}<dt>Cases où le propre croise le sale</dt><dd class="${x ? "m" : "p"}">${x}</dd></dl><p>Un clic sur une galerie du même usage la rebouche, et la rembourse pendant trois jours.</p></section>`
     );
   }
   const D = R.LOC[k.slice(2)];
@@ -196,6 +196,7 @@ const S = (d, f) => `<path d="${d}" fill="${f}"/>`,
   DES = {
     gal2: r(4, 20, 66, 22, "#9cc3e6") + S("M30 31l6 6 11-13", "none") + S("M29 30l7 7 12-13-4-3-8 9-4-4z", W),
     gal3: r(4, 20, 66, 22, "#c9a24a") + S("M29 24h16l-2 15H31z", E0) + r(27, 21, 20, 3, E0),
+    gal4: r(4, 20, 66, 22, "#c9a24a") + r(28, 8, 18, 42, "#9cc3e6") + r(26, 8, 3, 42, E0) + r(45, 8, 3, 42, E0),
     gal: r(4, 20, 66, 22, "#f6f5f0") + r(4, 22, 66, 3, C.R) + r(4, 27, 66, 3, C.CI) + r(4, 38, 66, 4, "#d2d1cc"),
     quai:
       r(20, 16, 24, 18, W) +

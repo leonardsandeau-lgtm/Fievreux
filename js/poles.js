@@ -16,19 +16,20 @@ export const POLES = {
 };
 const DE = Object.fromEntries(Object.entries(POLES).flatMap(([p, z]) => z.K.map((k) => [k, p])));
 export const DEBUT = 180,
-  PRIME = 40;
+  PRIME = 40,
+  RODAGE = 56; /* après un remplacement, huit semaines avant le premier effet */
 /* f(q) : l'effet selon l'expérience, de 1 à 3 */
 export const TYPES = {
   orga: {
     t: "Organise tout",
     f: (q) => ({ los: 1 - 0.02 - 0.015 * q, fat: 1 }),
-    e: (q) => [`Séjours ${(2 + 1.5 * q).toLocaleString("fr")} % plus courts`, "Fatigue +1"],
+    e: (q) => [`Séjours −${(2 + 1.5 * q).toLocaleString("fr")} %`, "Fatigue +1"],
     x: ["Connaît l'heure de chaque sortie.", "Ses plannings tiennent sur une page.", "Range même les désaccords."],
   },
   proche: {
     t: "Proche des équipes",
-    f: (q) => ({ fat: -2 - 1.5 * q, dep: 0.9 }),
-    e: (q) => [`Fatigue −${(2 + 1.5 * q).toLocaleString("fr")}`, "Départs −10 %"],
+    f: (q) => ({ fat: -2 - 1.5 * q, los: 1.015 }),
+    e: (q) => [`Fatigue −${(2 + 1.5 * q).toLocaleString("fr")}`, "Séjours +1,5 %"],
     x: ["Prend une garde quand il manque quelqu'un.", "Connaît les prénoms de la nuit.", "Écoute avant de répondre."],
   },
   rigueur: {
@@ -39,8 +40,8 @@ export const TYPES = {
   },
   forme: {
     t: "Forme et fidélise",
-    f: (q) => ({ dep: 1 - 0.12 - 0.11 * q, fat: -0.5 }),
-    e: (q) => [`Départs −${12 + 11 * q} %`, "Fatigue −0,5"],
+    f: (q) => ({ dep: 1 - 0.12 - 0.11 * q, los: 1.02 }),
+    e: (q) => [`Départs −${12 + 11 * q} %`, "Séjours +2 %"],
     x: ["Ses élèves reviennent signer.", "Explique deux fois, sans soupirer.", "Propose une formation par personne."],
   },
 };
@@ -51,7 +52,7 @@ export const ouverts = (E) => Object.keys(POLES).filter((p) => services(E, p).le
 export const cadre = (E, p) => E.po?.L[p] || null;
 M.lien.pole = (E, b) => {
   const c = E.po && cadre(E, DE[b.k]);
-  return c ? TYPES[c.tp].f(c.q) : null;
+  return c && !(E.t < c.de) ? TYPES[c.tp].f(c.q) : null;
 };
 export function candidats(E, p) {
   const n = E.po?.n || 0,
@@ -83,10 +84,10 @@ export function prend(E, p, i) {
   const c = candidats(E, p)[i];
   if (!c || cadre(E, p) || E.t < DEBUT || !services(E, p).length) return null;
   const x = (E.po ??= { L: {}, n: 0 });
-  x.L[p] = { ...c, j: Math.floor(E.t), av: chiffres(E, p) };
+  x.L[p] = { ...c, j: Math.floor(E.t), av: chiffres(E, p), de: x.q?.[p] ? E.t + RODAGE : 0 };
   x.n++;
   apprends(E, "pole");
-  return `${c.n} devient cadre du pôle ${POLES[p].t}. ${TYPES[c.tp].e(c.q).join(", ")}.`;
+  return `${c.n} prend ses fonctions.`;
 }
 export function quitte(E, p) {
   const c = cadre(E, p);
@@ -95,6 +96,7 @@ export function quitte(E, p) {
   conf(E, "soi", -1);
   delete E.po.L[p];
   E.po.n++;
+  (E.po.q ??= {})[p] = 1;
   return `${c.n} quitte le pôle. Trois nouvelles candidatures vous attendent.`;
 }
 export const passe = () => {};
@@ -126,13 +128,18 @@ export function ecran(E, portrait) {
             .map((t) => `<li>${t}</li>`)
             .join(
               "",
-            )}</ul><dl class="cq"><dt>Fatigue</dt><dd>${ecart(c.av.fat, z.fat)}</dd><dt>Postes vides</dt><dd>${ecart(c.av.vac, z.vac)}</dd></dl><p>${S}. ${c.sal} 000 € par an.</p><button class="bt g" data-pol="non:${p}">Changer de cadre, ${PRIME} 000 €</button>`
+            )}</ul><dl class="cq"><dt>Fatigue</dt><dd>${ecart(c.av.fat, z.fat)}</dd><dt>Postes vides</dt><dd>${ecart(c.av.vac, z.vac)}</dd></dl>${E.t < c.de ? `<p><b>Premiers effets dans ${Math.ceil((c.de - E.t) / 7)} semaines.</b></p>` : ""}<p>${S}. ${c.sal} 000 € par an.</p><button class="bt g" data-pol="non:${p}">Changer de cadre, ${PRIME} 000 €</button>`
         : `<p>${S}</p>${
             vu == p
               ? candidats(E, p)
                   .map(
                     (q, i) =>
-                      `<button class="cdb" data-pol="oui:${p}:${i}">${portrait(q.f, "neutre")}<span><b>${h(q.n)}</b>${TYPES[q.tp].t}<br>${TYPES[q.tp].e(q.q).join(", ")}<br>${q.sal} 000 € par an. ${q.x}</span>${et(q.q)}</button>`,
+                      `<button class="cdb" data-pol="oui:${p}:${i}">${portrait(q.f, "neutre")}<span><b>${h(q.n)}</b>${TYPES[q.tp].t}</span>${et(q.q)}<ul class="eff">${TYPES[
+                        q.tp
+                      ]
+                        .e(q.q)
+                        .map((t) => `<li>${t}</li>`)
+                        .join("")}</ul><em>Nommer, ${q.sal} 000 € par an</em></button>`,
                   )
                   .join("")
               : `<dl class="cq"><dt>Fatigue</dt><dd>${z.fat}</dd><dt>Postes vides</dt><dd>${z.vac}</dd></dl><button class="bt" data-pol="vois:${p}">Choisir un cadre</button>`
