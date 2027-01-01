@@ -9,7 +9,7 @@ export class Lot{constructor(){this.a=[];this.b=[]}
  geo(q,c,x=0,y=0,z=0,ry=0,rx=0,rz=0,lum=0){q=q.index?q.toNonIndexed():q;q.deleteAttribute("uv");q.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz,"YXZ")).setPosition(x,y,z));const k=new T.Color(c),n=q.attributes.position.count,f=new Float32Array(n*3);for(let i=0;i<n;i++)k.toArray(f,i*3);q.setAttribute("color",new T.BufferAttribute(f,3));(lum?this.b:this.a).push(q);return this}
  bo(w,h,d,c,x,y,z,ry=0,l=0){return this.geo(new T.BoxGeometry(w,h,d),c,x,y+h/2,z,ry,0,0,l)}
  cy(r,h,c,x,y,z,r2=r,n=16,l=0){return this.geo(new T.CylinderGeometry(r2,r,h,n),c,x,y+h/2,z,0,0,0,l)}
- bl(r,c,x,y,z,n=12,l=0){return this.geo(new T.SphereGeometry(r,n,n*.7|0),c,x,y,z,0,0,0,l)}
+ bl(r,c,x,y,z,n=12,l=0){if(n<9&&(c==V||c==V2))n=9;return this.geo(new T.SphereGeometry(r,n,n*.7|0),c,x,y,z,0,0,0,l)}
  to(r,e,c,x,y,z,ry=0,rx=0,arc=6.284){return this.geo(new T.TorusGeometry(r,e,8,26,arc),c,x,y,z,ry,rx)}
  fo(pts,e,c,x,y,z,ry=0,rx=0){const s=pts instanceof T.Shape?pts:new T.Shape(pts.map(p=>new T.Vector2(...p)));return this.geo(new T.ExtrudeGeometry(s,{depth:e,bevelEnabled:false}),c,x,y,z,ry,rx)}
  fin(p,omb=1,ma=mat){const o=new T.Group;for(const[l,m]of[[this.a,ma],[this.b,lampe]])if(l.length){const q=new T.Mesh(T.mergeGeometries(l),m);l.forEach(g=>g.dispose());q.castShadow=!!omb;q.receiveShadow=true;o.add(q)}p.add(o);return o}}

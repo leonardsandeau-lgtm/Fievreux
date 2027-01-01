@@ -98,3 +98,14 @@ body.tel #colle{width:100%;font:16px/1.4 inherit;padding:10px;border:0;border-ra
 /* si iOS laisse une bande sous la barre du bas, elle en prend la couleur */
 html:has(body.tel),body.tel{background:var(--cl)}
 body.tel #but>button[data-m],body.tel #but>button[data-mf]{display:grid;place-items:center;height:39px;line-height:1}
+
+/* la crise au doigt : le titre et les points sur deux bandes, la carte au milieu, les ordres en feuille du bas */
+body.tel.pc #pouce{display:none}
+body.tel #pct{top:var(--ha);right:0;max-width:none;font-size:21px;padding:10px 14px}body.tel #pcp{top:calc(var(--ha) + 42px);left:0;right:0;text-align:left}body.tel #pcp div{display:flex}body.tel #pcp i{flex:1;width:auto;height:30px;font-size:17px}body.tel #pcp p{font-size:13px;padding:5px 12px}
+body.tel #pc{height:auto;display:none;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}body.tel.pc #pc{display:grid}body.tel #pc .al{grid-column:1/4;display:grid;grid-template-columns:repeat(3,1fr)}
+body.tel #pc .al button,body.tel #pc .mxb{max-width:none;min-height:50px;padding:5px 9px}body.tel #pc strong{font-size:14.5px}body.tel #pc .al em{display:none}
+body.tel #pc .pvn{grid-column:1/3;min-width:0;min-height:58px;padding:0 12px}body.tel #pc .pvn strong{font-size:16.5px}body.tel #pc .pvn span{font-size:13px}body.tel #pc .ex{grid-column:3/5;font-size:23px;padding:0 12px;text-align:center}
+body.tel #pc .mx{left:0;right:0;width:auto;bottom:100%}body.tel #pc .mx button{min-height:50px;padding:7px 14px}
+body.tel #pcn{width:auto;right:0;bottom:calc(108px + env(safe-area-inset-bottom,0px));padding:10px 14px 4px;font-size:15px}body.tel #pcn p{margin-bottom:6px;line-height:1.28}body.tel #pcn:empty{display:none}body.tel #pcn .cho{margin:-10px -14px 0;padding:12px 14px}
+body.tel .lcr>button{padding:6px 9px 8px;min-width:96px;min-height:44px}body.tel .lcr>button b{font-size:15px}body.tel .lcr em{font-size:13px;margin-top:4px}body.tel .ord{font-size:14px}
+body.tel .lcm{position:fixed!important;left:0!important;top:auto!important;bottom:calc(108px + env(safe-area-inset-bottom,0px));width:100vw;transform:none!important;max-height:52vh;overflow-y:auto}body.tel .lcm button{min-height:50px;padding:7px 14px}

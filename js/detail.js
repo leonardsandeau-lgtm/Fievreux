@@ -17,8 +17,8 @@ const MOTIF={
 dalles:`vec2 q=vWp.xz;float px=fwidth(q.x)+fwidth(q.y);px*=.6;float r=mod(floor(q.y/.55),2.)*.275;vec2 id=floor(vec2((q.x+r)/.55,q.y/.55));float d=clamp(1.4-px*9.,0.,1.);c*=1.+(h21(id)-.5)*.13*d;c*=1.-.2*max(joint(q.x+r,.55,.014,px),joint(q.y,.55,.014,px));c*=1.+(bruit(q*9.)-.5)*.05*d;`,
 herbe:`vec2 q=vWp.xz;float px=(fwidth(q.x)+fwidth(q.y))*.6;float d=clamp(1.5-px*10.,0.,1.);float g=bruit(q*.55),e=bruit(q*vec2(7.,3.)+3.);c*=1.+(floor(g*4.)/4.-.4)*.16;c*=1.+(step(.62,e)-.3)*.12*d;c*=1.-.1*d*step(.86,bruit(q*vec2(16.,5.)));`,
 route:`vec2 q=vWp.xz;float px=(fwidth(q.x)+fwidth(q.y))*.6;float d=clamp(1.4-px*8.,0.,1.);c*=1.+(h21(floor(q*14.))-.5)*.07*d;`,
-brique:`vec2 q=plan();if(abs(vWn.y)<.6){float px=(fwidth(q.x)+fwidth(q.y))*.6;float r=mod(floor(q.y/.11),2.)*.16;vec2 id=floor(vec2((q.x+r)/.32,q.y/.11));float d=clamp(1.3-px*18.,0.,1.);c*=1.+(h21(id)-.5)*.26*d;c=mix(c,c*1.28+.05,.6*d*max(joint(q.x+r,.32,.009,px),joint(q.y,.11,.009,px)));}`,
-panneau:`vec2 q=plan();if(abs(vWn.y)<.6){float px=(fwidth(q.x)+fwidth(q.y))*.6;float d=clamp(1.4-px*8.,0.,1.);c*=1.-.13*d*max(joint(q.x,1.1,.012,px),joint(q.y+.18,.5,.012,px));c*=1.+(bruit(q*5.)-.5)*.05*d;c*=.93+.07*smoothstep(0.,.9,vWp.y);}`,
+brique:`vec2 q=plan();if(abs(vWn.y)<.6){float px=(fwidth(q.x)+fwidth(q.y))*.6;float r=mod(floor(q.y/.11),2.)*.16;vec2 id=floor(vec2((q.x+r)/.32,q.y/.11));float d=clamp(1.3-px*18.,0.,1.);c*=1.+(h21(id)-.5)*.26*d;c=mix(c,c*1.28+.05,.6*d*max(joint(q.x+r,.32,.009,px),joint(q.y,.11,.009,px)));c*=.8+.2*smoothstep(0.,1.3,vWp.y);}`,
+panneau:`vec2 q=plan();if(abs(vWn.y)<.6){float px=(fwidth(q.x)+fwidth(q.y))*.6;float d=clamp(1.4-px*8.,0.,1.);c*=1.-.13*d*max(joint(q.x,1.1,.012,px),joint(q.y+.18,.5,.012,px));c*=1.+(bruit(q*5.)-.5)*.05*d;c*=.8+.2*smoothstep(0.,1.3,vWp.y);}`,
 toit:`vec2 q=vWp.xz;float px=(fwidth(q.x)+fwidth(q.y))*.6;float d=clamp(1.4-px*8.,0.,1.);if(vWn.y>.9){c*=1.-.12*d*max(joint(q.x,1.05,.016,px),joint(q.y,2.6,.012,px));c*=1.+(h21(floor(q*11.))-.5)*.07*d;}else if(vWn.y>.2){vec2 u=vec2(vWn.x*vWn.x>vWn.z*vWn.z?q.y:q.x,vWp.y);float r=mod(floor(u.y/.16),2.)*.11;c*=1.+(h21(floor(vec2((u.x+r)/.22,u.y/.16)))-.5)*.16*d;c*=1.-.25*d*max(joint(u.y,.16,.012,px),joint(u.x+r,.22,.008,px));}`,
 feuille:`vec2 q=vWp.xz+vWp.yx*.7;float px=(fwidth(q.x)+fwidth(q.y))*.6;float d=clamp(1.4-px*9.,0.,1.);float e=bruit(q*9.);c*=1.+(floor(e*3.)/3.-.33)*.26*d;c*=.86+.18*clamp(vWn.y*.5+.5,0.,1.);`,
 mer:`vec2 q=vWp.xz;float n1=bruit(q*vec2(.16,.3)+vec2(uT*.12,uT*.05)),n2=bruit(q*vec2(.5,1.1)-vec2(uT*.2,0.));c*=1.+(floor((n1*.6+n2*.4)*5.)/5.-.42)*.1;float px=(fwidth(q.x)+fwidth(q.y))*.6;float v=bruit(q*vec2(.9,3.2)+vec2(uT*.35,sin(uT*.3)));c=mix(c,c*1.2+.03,smoothstep(.84,.87,v)*clamp(1.2-px*9.,.12,.8));`};
@@ -62,3 +62,31 @@ export function toitPres(f,b,ht,y,t){const L=ht*2-.3;rep(4,k=>{const ry=k*Math.P
  f.bo(.62,.16,.62,"#c9c7bf",ht-.75,y,ht-.75).bo(.5,.05,.5,"#8fb6cf",ht-.75,y+.16,ht-.75);
  rep(3,i=>{const x=-ht+.5+hach(b.id,i)*(ht*2-1),z=(i%2?-1:1)*(ht-.42);f.cy(.07,.34,"#9c9b95",x,y,z,.07,7).cy(.12,.08,"#77756e",x,y+.34,z,.04,7)});
  if(t>2){f.bo(.13,.1,ht*1.3,"#b3b0a6",ht-.42,y,-.3).bo(ht*.8,.1,.13,"#b3b0a6",ht*.55,y,-ht+.45);rep(4,i=>f.bo(.2,.14,.06,"#8d8b85",ht-.42,y,-ht*.8+i*.75));f.cy(.018,1.3,FE,-ht+.35,y,-ht+.35,.018,5);rep(3,i=>f.bo(.5-i*.13,.018,.018,FE,-ht+.35,y+.75+i*.2,-ht+.35));f.geo(new T.SphereGeometry(.26,10,5,0,6.3,0,1.1),BL,-ht+1.05,y+.42,-ht+.45,.6,2.2)}}
+
+/* ---------- les vitres : derrière chacune, une pièce meublée selon le service, calculée dans l'image (aucun objet de plus).
+   La couleur de la vitre garde son sens : jaune, place occupée ; blanc, place libre ; sombre, fermé. De loin, elle redevient un aplat. */
+export const PIECE={med:0,ger:0,chir:0,smr:0,mat:6,rea:5,uhcd:0,ped:0,psy:0,pal:0,urg:0,hdj:3,dia:3,lab:1,log:1,dim:2,rh:2,ifsi:2,ima:4,bloc:5};
+export function vitre(m){m.onBeforeCompile=s=>{s.uniforms.uT=HORL;
+ s.vertexShader=s.vertexShader.replace("#include <common>",`#include <common>
+attribute float aP;varying vec3 vLo;varying vec3 vVu;varying float vFa;varying float vP;`).replace("#include <project_vertex>",`#include <project_vertex>
+vLo=position;vFa=normal.z;vP=aP;{mat3 k=mat3(modelMatrix)*mat3(instanceMatrix);vec3 D=-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);vVu=vec3(dot(normalize(k[0]),D),dot(normalize(k[1]),D),dot(normalize(k[2]),D));}`);
+ s.fragmentShader=s.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vLo;varying vec3 vVu;varying float vFa;varying float vP;
+/* un meuble : la boîte a-b, de couleur k. Le dessus est plus clair que les côtés */
+void meuble(vec3 p,vec3 d,vec3 a,vec3 b,vec3 k,inout float t,inout vec3 c){vec3 u=(a-p)/d,v=(b-p)/d,i=min(u,v),j=max(u,v);float n=max(max(i.x,i.y),i.z),f=min(min(j.x,j.y),j.z);if(n<f&&n>0.&&n<t){t=n;c=k*(n==i.y?1.:n==i.z?.8:.64);}}`).replace("#include <color_fragment>",`#include <color_fragment>
+{vec3 c0=diffuseColor.rgb;float px=(fwidth(vLo.x)+fwidth(vLo.y))*.6,pr=clamp(1.9-px*38.,0.,1.);float ty=floor(vP+.001),h=fract(vP);
+if(vFa>.5&&pr>0.&&c0.g>.12&&vVu.z<-.05){vec3 p=vec3(vLo.xy,0.),d=vVu+vec3(.0001,.0001,0.);bool oc=c0.b<.25&&c0.r>.7,ouv=c0.g>.45;
+ float tx=((d.x>0.?.52:-.52)-p.x)/d.x,tz=-1.05/d.z,tb=d.y<0.?(-.31-p.y)/d.y:99.,t=min(tx,min(tb,tz));vec3 c,mu=mix(c0,vec3(1.,.95,.86)*max(c0.r,c0.g),.34);if(!ouv)mu=c0;vec3 q=p+d*t;
+ c=t==tb?mu*(ouv?vec3(.66,.6,.56):vec3(.7)):t==tz?mu*.9:mu*.76;
+ if(t==tb){c*=1.-.12*step(.5,fract(q.z*3.));c*=.72+.28*smoothstep(0.,.25,min(.52-abs(q.x),q.z+1.05));}
+ if(ouv){vec3 bl=vec3(.95),te=h<.25?vec3(.12,.32,.62):h<.5?vec3(.1,.45,.36):h<.75?vec3(.62,.2,.34):vec3(.42,.3,.62),pe=h<.35?vec3(.78,.5,.35):h<.7?vec3(.9,.66,.5):vec3(.3,.16,.1),bo=vec3(.52,.28,.13),gr=vec3(.25,.27,.3);float e=ty==0.&&h>.5?-.14:.1;
+  if(ty==0.||ty==6.){meuble(p,d,vec3(e-.17,-.31,-.82),vec3(e+.17,-.16,-.14),bl,t,c);meuble(p,d,vec3(e-.2,-.31,-.88),vec3(e+.2,-.02,-.82),bo,t,c);if(oc){meuble(p,d,vec3(e-.18,-.3,-.6),vec3(e+.18,-.11,-.13),te,t,c);meuble(p,d,vec3(e-.07,-.16,-.78),vec3(e+.07,-.05,-.64),pe,t,c);}else meuble(p,d,vec3(e-.13,-.16,-.8),vec3(e+.13,-.12,-.66),vec3(.72,.8,.9),t,c);
+   if(ty==6.)meuble(p,d,vec3(-e-.3,-.31,-.5),vec3(-e-.08,-.12,-.22),vec3(.95,.6,.7),t,c);else meuble(p,d,vec3(-e*2.4-.08,-.31,-.84),vec3(-e*2.4+.08,-.14,-.68),bo,t,c);}
+  else if(ty==1.){meuble(p,d,vec3(-.52,-.31,-.72),vec3(.52,-.1,-.36),bl,t,c);for(float i=0.;i<4.;i++){float x=-.42+i*.25+h*.06;vec3 k=mod(i+floor(h*9.),3.)<.5?vec3(.75,.12,.35):mod(i+floor(h*9.),3.)<1.5?vec3(.1,.4,.7):vec3(.95,.6,.05);meuble(p,d,vec3(x-.04,-.1,-.6),vec3(x+.04,.03,-.5),k,t,c);}if(oc){meuble(p,d,vec3(h*.4-.28,-.31,-.3),vec3(h*.4-.1,-.02,-.18),bl,t,c);meuble(p,d,vec3(h*.4-.25,-.02,-.3),vec3(h*.4-.13,.1,-.18),pe,t,c);}}
+  else if(ty==2.){meuble(p,d,vec3(-.3,-.31,-.6),vec3(.3,-.13,-.26),bo,t,c);meuble(p,d,vec3(-.12,-.13,-.42),vec3(.12,.04,-.38),gr,t,c);meuble(p,d,vec3(-.5,-.31,-1.04),vec3(.5,.2,-.9),mix(te,bo,.5),t,c);if(oc){meuble(p,d,vec3(-.1,-.31,-.8),vec3(.1,-.02,-.68),te,t,c);meuble(p,d,vec3(-.065,-.02,-.8),vec3(.065,.1,-.68),pe,t,c);}}
+  else if(ty==3.){meuble(p,d,vec3(-.2,-.31,-.66),vec3(.2,-.17,-.22),te,t,c);meuble(p,d,vec3(-.2,-.31,-.78),vec3(.2,.06,-.66),te*.9,t,c);meuble(p,d,vec3(.32,-.31,-.6),vec3(.36,.2,-.56),gr,t,c);meuble(p,d,vec3(.28,.06,-.62),vec3(.4,.2,-.54),vec3(.6,.8,.95),t,c);if(oc){meuble(p,d,vec3(-.1,-.18,-.64),vec3(.1,.02,-.48),bl,t,c);meuble(p,d,vec3(-.065,.02,-.64),vec3(.065,.14,-.5),pe,t,c);}}
+  else if(ty==4.){meuble(p,d,vec3(-.34,-.31,-.92),vec3(.34,.22,-.6),bl,t,c);if(t<50.){vec3 g=p+d*((-.6-p.z)/d.z);if(abs((p+d*t).z+.6)<.002&&length(g.xy-vec2(0.,-.03))<.16)c=gr;}meuble(p,d,vec3(-.1,-.31,-.66),vec3(.1,-.15,-.12),vec3(.5,.68,.85),t,c);if(oc){meuble(p,d,vec3(-.08,-.15,-.6),vec3(.08,-.08,-.2),bl,t,c);meuble(p,d,vec3(-.055,-.15,-.2),vec3(.055,-.05,-.12),pe,t,c);}}
+  else{meuble(p,d,vec3(-.13,-.31,-.78),vec3(.13,-.13,-.2),vec3(.1,.45,.4),t,c);meuble(p,d,vec3(.26,-.31,-.66),vec3(.42,.02,-.5),gr,t,c);meuble(p,d,vec3(.28,.02,-.62),vec3(.4,.14,-.54),vec3(.25,.85,.5),t,c);if(oc){meuble(p,d,vec3(-.11,-.13,-.66),vec3(.11,-.06,-.22),vec3(.62,.85,.8),t,c);meuble(p,d,vec3(-.06,-.13,-.76),vec3(.06,-.03,-.66),pe,t,c);}meuble(p,d,vec3(-.16,.2,-.6),vec3(.16,.25,-.34),vec3(.98),t,c);}
+ }
+ /* un reflet de ciel, en biais */c=mix(c,vec3(1.),.1*step(.84,fract((vLo.x+vLo.y*.7)*1.1+h)));
+ c=mix(c,c0,ouv?.06:.4);diffuseColor.rgb=mix(c0,c,pr);}}`)};m.customProgramCacheKey=()=>"vitre";return m}
