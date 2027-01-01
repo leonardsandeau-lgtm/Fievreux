@@ -1,7 +1,8 @@
 /* Tout ce qui se règle : services, patients, étapes du mandat. Montants en milliers d'euros, durées en jours. */
 export const SEMAINE=84;          // secondes réelles pour une semaine de gestion, à la vitesse 1 : un cycle jour et nuit
 export const JOUR=SEMAINE/7;
-export const N=50;                // côté de la grille : deux hôpitaux et les terrains entre les deux
+export let N=50;                  // côté de la grille : deux hôpitaux et les terrains entre les deux
+export const N3=76,grille=n=>{N=n}; // à trois, la carte s'allonge d'un hôpital
 export const ILE0={x0:5,x1:18,z0:8,z1:21},PONT=12; // le pont arrive au milieu du bord z1
 export const pont=E=>E.px||PONT; // à deux, le second hôpital a le sien
 export const SAL={S:55,M:128};    // coût annuel chargé d'un soignant, d'un médecin

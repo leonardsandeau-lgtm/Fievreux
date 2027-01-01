@@ -2,7 +2,7 @@
    Droit : neuf ou quinze membres, un tiers d'élus, un tiers du personnel (commission médicale, soignants, syndicats), un tiers de personnalités qualifiées, dont deux usagers (CSP, L. 6143-5 et R. 6143-1 et s. ; page de l'ARS Hauts-de-France, page de la FHF) ;
    il se réunit au moins quatre fois par an, élit son président parmi les élus et les personnalités qualifiées, et délibère sur le compte financier et l'affectation des résultats.
    Dans le jeu : neuf sièges, une grande séance par an, un mandat de maire de deux ans. Candidats et votes inventés. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as P from"./politique.js";import*as VI from"./ville.js";import*as EC from"./ecologie.js";import*as MA from"./mairie.js";import{SYND,VERT,GENS}from"./gens.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as P from"./politique.js";import*as VI from"./ville.js";import*as EC from"./ecologie.js";import*as MA from"./mairie.js";import*as TR from"./trio.js";import{SYND,VERT,GENS}from"./gens.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo||E.riv,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),pl=(n,m)=>`${n} ${m}${n>1&&!m.endsWith("s")?"s":""}`,liste=L=>L.join(", ").replace(/, ([^,]*)$/," et $1");
 let O=null;export const relie=o=>O=o;
 /* p : tourné vers le port et l'emploi. v : écologiste */
@@ -19,8 +19,8 @@ export const prochaine=E=>{let an=M.annee(E);if(!election(an)||jour(E)%AN>SCR)do
 /* les jours de grève de l'année écoulée, locaux et nationaux */
 export const greves=E=>Math.round((E.an.grJ||0)+(E.passe.at(-1)?.grJ||0)*(1-(jour(E)%AN)/AN)+(D(E)?.gn?.moi>20?4:0));
 /* ce qui a pesé, dans l'ordre : positif pour le candidat écologiste */
-function causes(E){const d=D(E),R=d?.R,c=couleur(E),s=c=="v"?1:-1,m2=(a,b)=>b==null?a:(a+b)/2,L=[["l'usure du pouvoir",-3*s*mandats(E).filter(x=>x.c==c).length||-1.5*s],["la transition des hôpitaux",lim((m2(EC.note(E),R?.mq?.eco)-28)*.2,-6,8)],["la satisfaction des habitants",lim((m2(E.conf.usa,R?.usa)-62)*.22,-6,6)*s],["les grèves",-lim(m2(greves(E),R?.mq?.gre)*.5,0,6)*s],["les tramways et les métros",VI.lignesDe(E).filter(x=>x.n>1&&x.f<=E.t).length*2.5]];
- const sou=(v,u)=>v?L.push(["le soutien d'un hôpital",v*(2+u/20)]):0;sou(E.cam?.an==M.annee(E)?E.cam.v:0,E.conf.usa);if(d)sou(R?.mq?.cam||0,R?.usa||60);L.push(["l'humeur du dimanche",(V.de1(E,"mu"+M.annee(E))-.5)*11]);return L}
+function causes(E){const d=D(E),R=d?.R,c=couleur(E),s=c=="v"?1:-1,m2=(a,b)=>b==null?a:(a+b)/2,RR=TR.liens(E).map(l=>l.R).filter(Boolean),m3=(a,f)=>E.tri?RR.reduce((s,r)=>s+(f(r)??a),a)/(1+RR.length):m2(a,R&&f(R)),L=[["l'usure du pouvoir",-3*s*mandats(E).filter(x=>x.c==c).length||-1.5*s],["la transition des hôpitaux",lim((m3(EC.note(E),r=>r.mq?.eco)-28)*.2,-6,8)],["la satisfaction des habitants",lim((m3(E.conf.usa,r=>r.usa)-62)*.22,-6,6)*s],["les grèves",-lim(m3(greves(E),r=>r.mq?.gre)*.5,0,6)*s],["les tramways et les métros",VI.lignesDe(E).filter(x=>x.n>1&&x.f<=E.t).length*2.5]];
+ const sou=(v,u)=>v?L.push(["le soutien d'un hôpital",v*(2+u/20)]):0;sou(E.cam?.an==M.annee(E)?E.cam.v:0,E.conf.usa);if(d)for(const r of E.tri?RR:[R])sou(r?.mq?.cam||0,r?.usa||60);L.push(["l'humeur du dimanche",(V.de1(E,"mu"+M.annee(E))-.5)*11]);return L}
 /* celui qui compte annonce le résultat aux deux : l'hôte, ou le joueur seul */
 function vote(E){const an=M.annee(E),L=causes(E),t=L.reduce((s,z)=>s+z[1],0),v=lim(50+t,31,69),c=v>50?"v":"p",sg=c=="v"?1:-1,W=L.filter(z=>z[1]*sg>1).sort((a,b)=>(b[1]-a[1])*sg).slice(0,2).map(z=>z[0]);VI.ajoute(E,{k:"maire",s:0,n:an,c,j:jour(E),v:Math.round((c=="v"?v:100-v)*10)/10,w:W})}
 function resultat(E,x){const av=E.ma||"p",g=P.pol(E).g.maire,ch=av!=x.c,moi=E.cam?.an==x.n?E.cam.v:null,ok=moi?(moi>0)==(x.c=="v"):0;E.ma=x.c;if(ch){g.r=50;g.m=[];g.vu=-99}
@@ -64,7 +64,7 @@ export const RECU={souf(E,m){D(E).sou=m.an}};
 export function passe(E){const j=jour(E),q=j%AN,an=M.annee(E);if(E.maJ===j)return;E.maJ=j;if(E.ma0==null)E.ma0=E.t<20&&V.de1(E,"ma0")<.5?"v":"p";
  if(E.ma==null)E.ma=couleur(E);
  if(election(an)){if(q>=CAMP&&q<CAMP+20&&E.camA!=an&&!E.nuit&&!E.noir&&!E.seul){E.camA=an;V.pose(E,"campagne")}
-  if(q>=SCR&&!mandats(E).some(x=>x.n==an)&&(!D(E)||D(E).hote))vote(E)}
+  if(q>=SCR&&!mandats(E).some(x=>x.n==an)&&(!D(E)||(E.tri?TR.chef(E):D(E).hote)))vote(E)}
  const x=mandats(E).at(-1);if(x&&E.maN!==x.n){E.maN=x.n;resultat(E,x)}
  if(q>=DEB&&q<DEB+10&&E.cseP!=an&&E.t>300&&!E.nuit&&!E.noir&&!E.seul){E.cseP=an;V.pose(E,"conseil")}
  if(q==SEANCE+2&&E.cseP==an&&E.cseA!=an&&!E.cartes?.some(c=>c.k=="conseil"))E.ev.push(["dit",tient(E,{})])}

@@ -1,6 +1,6 @@
 /* La table de négociation : les deux joueurs composent eux-mêmes un accord, se répondent, promettent, empruntent, et tiennent parole ou non.
    Règles et écran. Une seule négociation à la fois. L'accord vaut dès que l'un accepte ce que l'autre a écrit. Montants, durées et effets : réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as LO from"./lots.js";import*as BE from"./berceau.js";import*as VI from"./ville.js";import{QUARTIERS}from"./mairie.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as LO from"./lots.js";import*as BE from"./berceau.js";import*as VI from"./ville.js";import{QUARTIERS}from"./mairie.js";import*as TR from"./trio.js";
 const D=E=>E.duo,min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`,lui=E=>D(E)?.lui||"L'autre hôpital",KQ=Object.keys(QUARTIERS);
 let O=null;export const relie=o=>O=o;
 const LONG=28,PERIME=45,REPOS=40,TAUX=.1,AMENDE=200;
@@ -16,7 +16,7 @@ ren:{t:"Une équipe prêtée",n:()=>[1],l:()=>"4 mois",x:()=>"une équipe prêt�
 qua:{t:"Le soutien d'un quartier",n:()=>KQ,l:k=>QUARTIERS[k].t,x:k=>`le soutien d'un quartier, ${min(QUARTIERS[k].t)}`,ok:()=>1,don:(E,k)=>{const q=D(E).q??={};q[k]=Math.max(-20,(q[k]||0)-10)},prend:(E,k)=>{const q=D(E).q??={};q[k]=Math.min(60,(q[k]||0)+14)},e:["Soutien −10","Soutien +14"]},
 ter:{t:"Un terrain nu",n:(E,moi)=>moi?nus(E):siens(E),l:i=>LO.LOTS[i].nom,x:i=>`un terrain : ${min(LO.LOTS[i].nom)}`,ok:(E,i)=>LO.cessible(E,+i),don:(E,i)=>LO.cede(E,+i),prend:()=>{}},
 sil:{t:"L'oubli d'une preuve",n:(E,moi)=>moi?preuve(E)?[1]:[]:D(E).vus||(D(E).pris||0)>E.t-364?[1]:[],l:()=>"Une affaire",x:()=>"l'oubli d'une affaire déjà prouvée",ok:E=>!!preuve(E),don:E=>{const a=preuve(E);if(a)a.fin="Oubliée, comme convenu."},prend:()=>{}},
-fer:{t:"Fermer sa maternité",n:(E,moi)=>(moi?matO(E):E.duo&&BE.ouverte(E,1-VI.site(E)))?[1]:[],l:()=>"Mise en sommeil",x:()=>"la fermeture de la maternité de celui qui donne",ok:E=>!!matO(E),don:E=>{const b=matO(E);if(b)M.dort(E,b)},prend:()=>{}},
+fer:{t:"Fermer sa maternité",n:(E,moi)=>(moi?matO(E):E.duo&&BE.ouverte(E,TR.lui(E)))?[1]:[],l:()=>"Mise en sommeil",x:()=>"la fermeture de la maternité de celui qui donne",ok:E=>!!matO(E),don:E=>{const b=matO(E);if(b)M.dort(E,b)},prend:()=>{}},
 paix:{p:182,t:"Promettre : aucun coup",n:()=>[1],l:()=>"6 mois",x:()=>"la promesse de ne préparer aucun coup pendant six mois"},
 stop:{p:273,t:"Promettre : aucun terrain",n:()=>[1],l:()=>"9 mois",x:()=>"la promesse de n'acheter aucun terrain pendant neuf mois"},
 aide:{p:546,t:"Promettre : du renfort",n:()=>[1],l:()=>"Prochaine catastrophe",x:()=>"la promesse d'envoyer du renfort à la prochaine catastrophe commune"},
@@ -33,8 +33,8 @@ export const vide=()=>{br.g={};br.r={};br.der=0};
 export const choisit=(c,k,v)=>{const o=br[c];if(!o||!CL[k])return;if(String(o[k])==v)delete o[k];else o[k]=isNaN(v)?v:+v};
 const ferme=E=>(D(E).tbT||0)>E.t;
 export const empeche=E=>{const d=D(E);return ferme(E)?`${d.lui} s'est levé de table. Retour possible dans ${Math.ceil(d.tbT-E.t)} jours.`:d.neg?.de=="m"?`${d.lui} lit votre proposition.`:!cles(br.g).length&&!cles(br.r).length?"Choisissez au moins une ligne.":!peut(E,br.g)?"Vous ne pouvez pas donner tout cela aujourd'hui.":""};
-const rappelle=E=>{for(const c of E.cartes)if(c.k=="duo_table")c.x=1;E.cartes=E.cartes.filter(c=>c.k!="duo_table")};
-export function envoie(E){const d=D(E);if(empeche(E))return null;if(d.neg?.de=="l"&&d.neg.der)return null;const tour=(d.neg?.tour||0)+1,i=d.neg?.i||`${d.hote}${Math.floor(E.t*100)}`;d.neg={i,de:"m",g:net(E,br.g),r:net(E,br.r),der:br.der?1:0,tour,t:E.t};rappelle(E);O.envoi(E,{k:"tb",a:"of",i,g:d.neg.r,r:d.neg.g,der:d.neg.der,tour});vide();return`Votre ${tour>1?"contre-proposition":"proposition"} est sur le bureau de ${d.lui}.`}
+const rappelle=E=>{const f=c=>c.k=="duo_table"&&(!E.tri||c.l==E.tri.f);for(const c of E.cartes)if(f(c))c.x=1;E.cartes=E.cartes.filter(c=>!f(c))};
+export function envoie(E){const d=D(E);if(empeche(E))return null;if(d.neg?.de=="l"&&d.neg.der)return null;const tour=(d.neg?.tour||0)+1,i=d.neg?.i||`${TR.graine(E)}${Math.floor(E.t*100)}`;d.neg={i,de:"m",g:net(E,br.g),r:net(E,br.r),der:br.der?1:0,tour,t:E.t};rappelle(E);O.envoi(E,{k:"tb",a:"of",i,g:d.neg.r,r:d.neg.g,der:d.neg.der,tour});vide();return`Votre ${tour>1?"contre-proposition":"proposition"} est sur le bureau de ${d.lui}.`}
 const applique=(E,n)=>{for(const k of cles(n.g))CL[k].don(E,n.g[k],n.i);for(const k of cles(n.r))CL[k].prend(E,n.r[k],n.i)};
 export function accepte(E){const d=D(E),n=d.neg;if(!n||n.de!="l"||!peut(E,n.g))return null;d.neg=null;rappelle(E);O.envoi(E,{k:"tb",a:"ok",i:n.i});applique(E,n);O.note(E,`Accord signé. Vous donnez : ${dit(n.g)}. Vous recevez : ${dit(n.r)}.`);return`Accord signé. Vous recevez : ${dit(n.r)}.`}
 export function refuse(E){const d=D(E),n=d.neg;if(!n||n.de!="l")return null;d.neg=null;rappelle(E);if(n.der)d.tbT=E.t+REPOS;O.envoi(E,{k:"tb",a:"non",i:n.i,der:n.der});return n.der?`C'était sa dernière offre. Plus personne à table pendant ${REPOS} jours.`:"Vous repoussez la feuille, sans un mot."}

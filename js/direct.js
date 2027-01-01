@@ -1,6 +1,6 @@
 /* La rivalité en direct : les agents qui traversent la carte, la vente à la criée, et ce que l'on se lance d'un toit à l'autre.
    Les durées sont en vraies secondes. Aucun coup ne vise un patient. */
-import*as M from"./moteur.js";import*as V from"./vie.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as TR from"./trio.js";
 const D=E=>E.duo,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`;
 let O=null;export const relie=o=>O=o;
 
@@ -25,28 +25,29 @@ export const LOTS=[
 {t:"Un vieux tableau, « Port-Clair sous la pluie »",x:"L'ARS le cherche depuis vingt ans. Confiance de l'ARS +6.",p:40,f:E=>V.conf(E,"tut",6)}];
 export const PAS=20,VENTE=22,RELANCE=7;
 const lotDe=(E,n)=>{const r=Math.floor(n/LOTS.length);return LOTS.map((_,i)=>[V.de1(E,"lo"+r+"_"+i),i]).sort((a,b)=>a[0]-b[0])[n%LOTS.length][1]};
-const publie=E=>{const v=D(E).en;O.envoi(E,{k:"en",i:v.i,l:v.l,p:v.p,q:v.q,s:Math.round(v.s*10)/10})};
-export const encheresOk=E=>{const v=D(E)?.en,moi=D(E)?.hote?1:2;return!!v&&!v.fin&&v.q!=moi&&M.peutPayer(E,v.p+(v.q?PAS:0))};
-export function encherit(E){const d=D(E),v=d?.en;if(!encheresOk(E))return 0;const p=v.p+(v.q?PAS:0);if(d.hote)mise(E,1,p);else O.envoi(E,{k:"enb",i:v.i,p});return 1}
+const publie=E=>{const v=D(E).en;O.tous(E,{k:"en",i:v.i,l:v.l,p:v.p,q:v.q,s:Math.round(v.s*10)/10})};
+export const encheresOk=E=>{const v=D(E)?.en,moi=TR.moi(E)+1;return!!v&&!v.fin&&v.q!=moi&&M.peutPayer(E,v.p+(v.q?PAS:0))};
+export function encherit(E){const d=D(E),v=d?.en;if(!encheresOk(E))return 0;const p=v.p+(v.q?PAS:0);if(TR.chef(E))mise(E,1,p);else TR.avec(E,TR.lienDe(E,0),()=>O.envoi(E,{k:"enb",i:v.i,p}));return 1}
 function mise(E,q,p){const v=D(E).en;if(!v||v.fin||v.q==q||p!=v.p+(v.q?PAS:0))return;v.q=q;v.p=p;v.s=Math.max(v.s,RELANCE);publie(E)}
-function adjuge(E){const d=D(E),v=d.en,L=LOTS[v.l],g=v.q&&(v.q==1)==!!d.hote;v.fin=1;v.s=4;d.enR=0;if(!v.q)return O.dit(E,`${L.t} : personne n'a levé la main. Le lot repart sur sa charrette.`);
- if(g){M.verse(E,-v.p,"Vente à la criée");const x=L.f(E,v.i);O.dit(E,`Adjugé pour ${e0(v.p)} : ${min(L.t)}. ${x||L.x}`);E.ev.push(["cug"])}else O.dit(E,`${d.lui} l'emporte pour ${e0(v.p)} : ${min(L.t)}.`)}
+function adjuge(E){const d=D(E),v=d.en,L=LOTS[v.l],g=v.q==TR.moi(E)+1;v.fin=1;v.s=4;d.enR=0;if(!v.q)return O.dit(E,`${L.t} : personne n'a levé la main. Le lot repart sur sa charrette.`);
+ if(g){M.verse(E,-v.p,"Vente à la criée");const x=L.f(E,v.i);O.dit(E,`Adjugé pour ${e0(v.p)} : ${min(L.t)}. ${x||L.x}`);E.ev.push(["cug"])}else O.dit(E,`${TR.nomDe(E,v.q-1)} l'emporte pour ${e0(v.p)} : ${min(L.t)}.`)}
 
 /* ---------- ce que l'on se lance */
 export const JETS={fleurs:"Des fleurs",tarte:"Une tarte",confettis:"Des confettis",poisson:"Un poisson"};
 export const vol=[];/* ce que l'écran doit dessiner : {de:"m" ou "l", k, x} */
 const net=s=>String(s||"").replace(/[<>&"\\]/g,"").replace(/\s+/g," ").trim().slice(0,44);
 let jetT=0;const pret=s=>{const n=Date.now();if(n<jetT)return 0;jetT=n+s*1000;return 1};
-export function jette(E,k){if(!JETS[k]||!pret(2.5))return 0;O.envoi(E,{k:"jet",j:k});vol.push({de:"m",k});return 1}
-export function ecritCiel(E,t){t=net(t);if(!t||!pret(12))return 0;O.envoi(E,{k:"ciel",x:t});vol.push({de:"m",k:"ciel",x:t});O.note(E,`Votre avion : « ${t} »`);return 1}
+export function jette(E,k){if(!JETS[k]||!pret(2.5))return 0;O.envoi(E,{k:"jet",j:k});vol.push({de:"m",k,a:D(E).k});return 1}
+export function ecritCiel(E,t){t=net(t);if(!t||!pret(12))return 0;O.tous(E,{k:"ciel",x:t});vol.push({de:"m",k:"ciel",x:t});O.note(E,`Votre avion : « ${t} »`);return 1}
 
+/* les deux agents entre deux hôpitaux : le mien, et le sien */
+function marche(E,dt){const d=D(E),a=d.ag,b=d.agL;if(a){if(a.b>0)a.b-=dt;else a.r+=dt;if(a.r>TRAJET+1.4)arrive(E,0)}
+ if(b){if(b.pris){b.r1+=dt;if(b.r1>b.r+2.6)d.agL=null}else{if(b.b>0)b.b-=dt;else b.r+=dt;if(b.r>TRAJET+.2)d.agL=null}}}
 /* ---------- à chaque image, en vraies secondes */
 export function tic(E,dt,libre){const d=D(E);if(!d)return;O.figurant?.(E,libre);
- const a=d.ag,b=d.agL,v=d.en;
- if(a){if(a.b>0)a.b-=dt;else a.r+=dt;if(a.r>TRAJET+1.4)arrive(E,0)}
- if(b){if(b.pris){b.r1+=dt;if(b.r1>b.r+2.6)d.agL=null}else{if(b.b>0)b.b-=dt;else b.r+=dt;if(b.r>TRAJET+.2)d.agL=null}}
- if(v){v.s-=dt;if(v.fin){if(v.s<=0)d.en=null}else if(v.s<=0&&d.hote){O.envoi(E,{k:"enf",i:v.i,q:v.q,p:v.p});adjuge(E)}else if(v.s<-8)d.en=null}
- else{d.enR=(d.enR||0)+dt;if(d.hote&&libre&&E.t>60&&d.enR>(d.enP||300)){d.enI=(d.enI||0)+1;const l=lotDe(E,d.enI);d.enR=0;d.enP=380+Math.random()*200;d.en={i:d.enI,l,p:LOTS[l].p,q:0,s:VENTE};publie(E);E.ev.push(["crie"])}}}
+ TR.chacun(E,()=>marche(E,dt));const v=d.en;
+ if(v){v.s-=dt;if(v.fin){if(v.s<=0)d.en=null}else if(v.s<=0&&TR.chef(E)){O.tous(E,{k:"enf",i:v.i,q:v.q,p:v.p});adjuge(E)}else if(v.s<-8)d.en=null}
+ else{d.enR=(d.enR||0)+dt;if(TR.chef(E)&&libre&&E.t>60&&d.enR>(d.enP||300)){d.enI=(d.enI||0)+1;const l=lotDe(E,d.enI);d.enR=0;d.enP=380+Math.random()*200;d.en={i:d.enI,l,p:LOTS[l].p,q:0,s:VENTE};publie(E);E.ev.push(["crie"])}}}
 /* sans écran, pour les essais : un agent arrive au bout de quelques jours */
 export function passe(E){const a=D(E)?.ag;if(a&&a.r<1&&E.t-a.t>6)arrive(E,0)}
 
@@ -54,8 +55,8 @@ export const RECU={
 ag(E,m){D(E).agL={i:m.i,r:0,b:0,rt:"ncs".includes(m.rt)?m.rt:"c"}},
 agb(E,m){const b=D(E).agL;if(b&&b.i==m.i&&!b.pris){b.b=CACHE;b.r=+m.r||b.r}},
 agp(E,m){const a=D(E).ag;if(a&&a.i==m.i){E.ev.push(["duo","coup"]);arrive(E,1)}},
-en(E,m){const d=D(E);if(d.hote||!LOTS[m.l])return;const n=d.en?.i!=m.i;d.en={i:m.i,l:m.l,p:+m.p,q:m.q,s:+m.s};if(n)E.ev.push(["crie"])},
-enb(E,m){const d=D(E);if(d.hote&&d.en?.i==m.i)mise(E,2,+m.p)},
-enf(E,m){const d=D(E);if(d.hote||!d.en||d.en.i!=m.i||d.en.fin)return;d.en.q=m.q;d.en.p=+m.p;adjuge(E)},
-jet(E,m){if(JETS[m.j])vol.push({de:"l",k:m.j})},
-ciel(E,m){const t=net(m.x);if(t){vol.push({de:"l",k:"ciel",x:t});O.note(E,`Son avion : « ${t} »`)}}};
+en(E,m){const d=D(E);if(TR.chef(E)||!LOTS[m.l])return;const n=d.en?.i!=m.i;d.en={i:m.i,l:m.l,p:+m.p,q:m.q,s:+m.s};if(n)E.ev.push(["crie"])},
+enb(E,m){const d=D(E);if(TR.chef(E)&&d.en?.i==m.i)mise(E,TR.lui(E)+1,+m.p)},
+enf(E,m){const d=D(E);if(TR.chef(E)||!d.en||d.en.i!=m.i||d.en.fin)return;d.en.q=m.q;d.en.p=+m.p;adjuge(E)},
+jet(E,m){if(JETS[m.j])vol.push({de:"l",k:m.j,a:D(E).k})},
+ciel(E,m){const t=net(m.x);if(t){vol.push({de:"l",k:"ciel",x:t,a:D(E).k});O.note(E,`Son avion : « ${t} »`)}}};

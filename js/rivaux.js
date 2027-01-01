@@ -1,17 +1,17 @@
 /* Le sel de la partie à deux : situations communes, défis, retournements, aide liée à l'écart, gages.
    Tout est inventé pour s'amuser. Aucun coup ne vise un patient. Une phrase dit ce qui arrive, une autre ce que l'on peut faire. */
-import{requis,existe}from"./propos.js";import{nouvelles}from"./situations.js";import{NEUVES}from"./situations2.js";import{tardives,TARD}from"./situations3.js";import*as PG from"./partage.js";import*as M from"./moteur.js";import*as V from"./vie.js";
+import{requis,existe}from"./propos.js";import{nouvelles}from"./situations.js";import{NEUVES}from"./situations2.js";import{tardives,TARD}from"./situations3.js";import*as PG from"./partage.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as TR from"./trio.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),D=E=>E.duo||E.riv,jour=E=>Math.floor(E.t),min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`;
 let O=null;/* duo.js donne ici ses outils : envoi, dit, note, score */
 export const relie=o=>O=o;
-const envoi=(E,m)=>O.envoi(E,m),dit=(E,t)=>O.dit(E,t),prive=(E,s)=>V.de1(E,D(E).hote+s);
+const envoi=(E,m)=>O.envoi(E,m),dit=(E,t)=>O.dit(E,t),prive=(E,s)=>V.de1(E,TR.graine(E)+s);
 const paye=(E,k)=>M.verse(E,-k,E.pol?.ctx||(k>0?`Défi ou imprévu avec ${D(E).lui}`:`Gagné face à ${D(E).lui}`)),usa=(E,v)=>V.conf(E,"usa",v),soi=(E,v)=>V.conf(E,"soi",v),tut=(E,v)=>V.conf(E,"tut",v),fat=(E,v,j=21)=>V.effet(E,"fat",v,j);
 export const points=(E,v)=>PG.gagne(E,v);
 const faute=(E,v)=>{D(E).pen=(D(E).pen||0)+v};
 export const nom=(E,moi)=>D(E)[moi?"hM":"hL"];
 
 /* ---------- l'écart : qui est derrière reçoit de l'aide, d'autant plus que l'écart est grand */
-export const ecart=E=>D(E).ec||0;
+export const ecart=E=>E.tri?E.tri.L.reduce((s,d)=>s+(d.ec||0),0)/2:D(E).ec||0;
 /* avec le nouveau classement, l'écart est en part des points distribués ; l'aide permet de revenir, sans effacer l'avance */
 export const aide=E=>PG.actif(E)?lim((ecart(E)-6)/30)*.55:lim((ecart(E)-4)/18);
 export function modifs(E){const a=aide(E);return a>.02?[{cle:"rec",v:1+.4*a},{cle:"usa",v:5*a},{cle:"fat",v:-5*a},{cle:"dot",v:(E.duo?1000:300)*a}]:[]}
@@ -132,7 +132,7 @@ const gagneMaire=E=>{V.effet(E,"usa",4,150);M.verse(E,180,"Aide du maire");dit(E
 /* ---------- chaque jour */
 export function passe(E){const d=D(E),j=jour(E),qj=j%AN;if(d.pjR==j)return;d.pjR=j;
  const S=d.R&&O.scores(E);if(S&&qj>40){const g=PG.actif(E)?100*(S[1].v-S[0].v)/Math.max(60,S[0].v+S[1].v):S[1].v-S[0].v;d.ec=(d.ec||0)+(g-(d.ec||0))*.05}
- const n=moment(E);if(n>=0&&(d.sin??-1)<n){d.sin=n;d.si={n,k:convient(E,n),t:j};const y=d.siL?.[n];if(y){d.si.b=y.c;d.si.B=y.A}V.pose(E,"duo_sit")}
+ const n=moment(E);if(n>=0&&(d.sin??-1)<n&&TR.tourDe(E,n)){d.sin=n;d.si={n,k:convient(E,n),t:j};const y=d.siL?.[n];if(y){d.si.b=y.c;d.si.B=y.A}V.pose(E,"duo_sit")}
  if(d.si&&!d.si.fini&&(d.si.a!=null&&d.si.b!=null||j>d.si.t+30))denoue(E);
  finDefi(E);
  /* la chirurgienne est réputée changeante : un indice, puis le départ si les médecins sont mieux en face */
@@ -141,14 +141,14 @@ export function passe(E){const d=D(E),j=jour(E),qj=j%AN;if(d.pjR==j)return;d.pjR
  if(d.espV&&j>=d.espV){d.espV=0;V.pose(E,"duo_double")}
  if(d.dbl&&!d.dbI&&E.t>d.dbl-110){d.dbI=1;dit(E,"Votre espion porte des chaussures neuves. Elles sont très chères.")}if(d.dbl&&E.t>d.dbl)d.dbl=d.dbI=0;
  /* le maire suit le vent, puis le contraire du vent */
- if(qj==226&&ecart(E)<-7){V.pose(E,"duo_maire")}
+ if(qj==226&&ecart(E)<-7&&!(E.tri&&E.tri.f!=TR.principal(E))){V.pose(E,"duo_maire")}
  if(qj==258&&d.mai){const ret=d.mai==2&&prive(E,"ma"+j)<.6;d.mai=0;envoi(E,{k:"maire",v:ret?0:1});if(ret)dit(E,"Le maire reste votre ami. Le dîner était très bon.");else{V.conf(E,"usa",-2);dit(E,`Retournement : le maire soutient maintenant ${d.hL}. Il parle d'équilibre.`)}}
  /* les affaires jamais découvertes remontent avant le classement */
  if(qj==300&&d.sec>0)dit(E,"Quelqu'un fouille vos poubelles, avec méthode et un carnet.");
- if(qj==314&&d.sec>0){d.sec=0;V.pose(E,"duo_archive")}
+ if(qj==314&&d.sec>0&&!(E.tri&&E.cartes.some(c=>c.k=="duo_archive"))){d.sec=0;V.pose(E,"duo_archive")}
  /* la dernière ligne droite */
- if(qj==326)V.pose(E,"duo_pari");
- if(qj==354){const p=d.pa;d.pa=0;if(p){let v=0,x="";if(p=="gros"){const ok=prive(E,"pr"+j)<.5;v=ok?gain(E)[0]:-gain(E)[1];x=ok?`Vos portes ouvertes font salle comble : +${v} points d'influence.`:`Il a plu sur vos portes ouvertes, et le buffet a glissé dans le port : ${v} points d'influence.`;envoi(E,{k:"pari",ok:ok?1:0})}else if(p=="contre"){d.pc=j+4}if(v){points(E,v);dit(E,x);E.ev.push(["duo","suite"])}}}
+ if(qj==326&&(!E.tri||E.tri.f==TR.principal(E)))V.pose(E,"duo_pari");
+ if(qj==354){const p=d.pa;d.pa=0;if(p){let v=0,x="";if(p=="gros"){const ok=prive(E,"pr"+j)<.5;v=ok?gain(E)[0]:-gain(E)[1];x=ok?`Vos portes ouvertes font salle comble : +${v} points d'influence.`:`Il a plu sur vos portes ouvertes, et le buffet a glissé dans le port : ${v} points d'influence.`;O.tous(E,{k:"pari",ok:ok?1:0})}else if(p=="contre"){d.pc=j+4}if(v){points(E,v);dit(E,x);E.ev.push(["duo","suite"])}}}
  if(d.pc&&(d.paL||j>=d.pc)){const y=d.paL;d.pc=0;if(!y)dit(E,`${d.lui} n'a rien tenté. Votre pari contre lui tombe à l'eau.`);else{const v=y.ok?-2:4;points(E,v);dit(E,y.ok?`${d.lui} a réussi son pari. Vous aviez misé contre lui : ${String(v).replace("-","−")} points d'influence.`:`${d.lui} a raté son pari, et vous aviez misé dessus : +${v} points d'influence.`)}E.ev.push(["duo","suite"])}
  if(qj==360&&d.paL&&!d.pc)d.paL=0;}
 const gain=E=>{const e=ecart(E);return e>6?[8,3]:e<-6?[3,5]:[5,4]};
@@ -172,7 +172,7 @@ duo_archive:{t:"Un ancien complice vend ses souvenirs",j:9,d:1,txt:E=>`Il a gard
  {t:"Acheter les photos",e:"130 000 €. Trois fois sur quatre, il n'en a pas de double.",f:E=>{M.verse(E,-130);if(prive(E,"ar"+jour(E))<.25){O.une(E,"photo");return"Il avait un double. Le journal aussi, maintenant."}return"Vous brûlez les photos sur le toit. La fumée sent la victoire."}},
  {t:"Tout avouer avant lui",e:"2 points d'influence de moins. L'affaire s'arrête là.",f:E=>{faute(E,2);return"La salle de presse a applaudi, un peu surprise."}},
  {t:"Tout nier",e:"Gratuit. Une chance sur deux de perdre 5 points d'influence.",f:E=>{if(prive(E,"ni"+jour(E))<.5){faute(E,5);usa(E,-3);return"Vous niez. Derrière vous, l'écran projette les photos."}return"Vous niez avec un tel calme que lui-même a des doutes."}}]},
-duo_pari:{t:"La dernière ligne droite",j:12,d:0,txt:E=>{const g=ecart(E);return`L'année se termine dans cinq semaines. ${g>3?`${L(E)} est devant, mais rien n'est joué.`:g<-3?`Vous êtes devant. ${L(E)} n'a pas dit son dernier mot.`:"Vous êtes au coude à coude."}`},c:[
+duo_pari:{t:"La dernière ligne droite",j:12,d:0,txt:E=>{const g=D(E).ec||0;return`L'année se termine dans cinq semaines. ${g>3?`${L(E)} est devant, mais rien n'est joué.`:g<-3?`Vous êtes devant. ${L(E)} n'a pas dit son dernier mot.`:"Vous êtes au coude à coude."}`},c:[
  {t:"Rester prudent",e:"Rien à gagner, rien à perdre.",f:()=>"Vous surveillez la ligne d'arrivée sans courir."},
  {t:"De grandes portes ouvertes",e:E=>`Une chance sur deux : +${gain(E)[0]} points d'influence, ou −${gain(E)[1]}. L'hôpital en retard gagne plus et perd moins.`,f:E=>{D(E).pa="gros";return"Les invitations sont parties. Il ne reste qu'à prier pour le temps. Résultat dans deux semaines."}},
  {t:"Miser contre l'autre",e:"S'il tente un pari et le rate : +4 points d'influence. S'il le réussit : −2.",f:E=>{D(E).pa="contre";return"Votre enveloppe est chez la boulangère, fermée."}}]}};

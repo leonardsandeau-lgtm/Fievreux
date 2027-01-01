@@ -1,6 +1,6 @@
 /* Les curiosités : des choses étranges qui passent près de l'hôpital, une à la fois. Seul, on les attrape d'un clic. À deux, le premier qui clique décide de la suite.
    Tout est inventé pour s'amuser. Aucune ne vise un patient, un défunt ou un proche. */
-import*as M from"./moteur.js";import*as V from"./vie.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as TR from"./trio.js";
 const D=E=>E.duo,lui=E=>D(E)?.lui||"la clinique",eux=E=>D(E)?.hL||"la clinique du port",AN=364;
 let O=null;export const relie=o=>O=o;
 export const dit=(E,t)=>D(E)?O.dit(E,t):E.ev.push(["dit",t]);
@@ -75,24 +75,24 @@ const etat=E=>E.cz??={i:0,r:20,p:55,n:{},sac:[]};
 export const encours=E=>E.cz?.a||null;
 export const texteDe=(E,k)=>CUR[k].s[Math.min(CUR[k].s.length,E.cz.n[k]||1)-1];
 const montre=(E,i,k)=>{const C=etat(E);C.i=i;C.n[k]=(C.n[k]||0)+1;C.r=0;C.a={i,k,r:0};E.ev.push(["curio",k])};
-function tire(E){const C=etat(E);if(!C.sac.length){C.sac=Object.keys(CUR);for(let i=C.sac.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[C.sac[i],C.sac[j]]=[C.sac[j],C.sac[i]]}if(C.sac.at(-1)==C.der)C.sac.unshift(C.sac.pop())}const k=C.der=C.sac.pop();C.p=70+Math.random()*45;montre(E,C.i+1,k);if(D(E))O.envoi(E,{k:"cu",i:C.i,c:k})}
+function tire(E){const C=etat(E);if(!C.sac.length){C.sac=Object.keys(CUR);for(let i=C.sac.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[C.sac[i],C.sac[j]]=[C.sac[j],C.sac[i]]}if(C.sac.at(-1)==C.der)C.sac.unshift(C.sac.pop())}const k=C.der=C.sac.pop();C.p=70+Math.random()*45;montre(E,C.i+1,k);if(D(E))O.tous(E,{k:"cu",i:C.i,c:k})}
 
 /* ---------- à chaque image, en vraies secondes. libre : rien d'autre ne demande l'attention des deux joueurs */
 export function tic(E,dt,libre){const C=etat(E),a=C.a;
- if(!a){C.r+=dt;if(libre&&C.r>C.p&&E.t>6&&(!D(E)||D(E).hote))tire(E);return}
- a.r+=dt;if(a.m!=null&&!a.fin){a.w-=dt;if(a.l!=null||a.w<=0)tranche(E)}
+ if(!a){C.r+=dt;if(libre&&C.r>C.p&&E.t>6&&(!D(E)||(E.tri?TR.chef(E):D(E).hote)))tire(E);return}
+ a.r+=dt;if((a.m!=null||E.tri&&a.l!=null)&&!a.fin){a.w-=dt;if((E.tri?Object.keys(a.L||{}).length+(a.m!=null)==3:a.l!=null)||a.w<=0)tranche(E)}
  if(a.fin?a.r>a.fin:a.r>CUR[a.k].d){C.a=null;C.r=0}}
-export function clique(E){const a=encours(E);if(!a||a.fin||a.m!=null||a.l!=null)return 0;a.m=a.r;a.w=1.3;if(D(E))O.envoi(E,{k:"cuc",i:a.i,m:a.m});else tranche(E);return 1}
-function tranche(E){const a=E.cz.a,duo=D(E),g=a.m!=null&&(a.l==null||a.m<a.l||a.m==a.l&&duo.hote);a.fin=a.r+2.5;
- if(duo){const an=M.annee(E),s=duo.cuS?.an==an?duo.cuS:duo.cuS={an,m:0,l:0};s[g?"m":"l"]++}
- const c=CUR[a.k];if(!g){dit(E,`${c.t} : ${duo.lui} a été plus rapide${a.m!=null?`, de ${(a.m-a.l).toLocaleString("fr",{maximumFractionDigits:1,minimumFractionDigits:1})} seconde`:""}.`);return}
- E.ev.push(["cug"]);if(c.c){E.cuC={k:a.k};V.pose(E,"curio")}else{applique(E,c.g,"Curiosité");dit(E,`${texteDe(E,a.k)} ${c.r} ${decrit(c.g,1)}`)}}
+export function clique(E){const a=encours(E);if(!a||a.fin||a.m!=null||a.l!=null)return 0;a.m=a.r;a.w=1.3;if(D(E))O.tous(E,{k:"cuc",i:a.i,m:a.m});else tranche(E);return 1}
+function tranche(E){const a=E.cz.a,duo=D(E),R3=E.tri?TR.rangs(E,k=>k==E.tri.moi?a.m==null?-1e9:-a.m:-(a.L?.[k]??1e9)):null,g=R3?R3[0].l<0:a.m!=null&&(a.l==null||a.m<a.l||a.m==a.l&&duo.hote);a.fin=a.r+2.5;
+ if(duo){const an=M.annee(E),s=duo.cuS?.an==an?duo.cuS:duo.cuS={an,m:0,l:0};if(R3){const S=s.S??={},k=R3[0].k;S[k]=(S[k]||0)+1;s.m=S[E.tri.moi]||0;s.l=Math.max(...E.tri.L.map(l=>S[l.k]||0))}else s[g?"m":"l"]++}
+ const c=CUR[a.k];if(!g){dit(E,`${c.t} : ${R3?TR.nomDe(E,R3[0].k):duo.lui} a été plus rapide${a.m!=null?`, de ${(a.m-a.l).toLocaleString("fr",{maximumFractionDigits:1,minimumFractionDigits:1})} seconde`:""}.`);return}
+ E.ev.push(["cug"]);if(c.c){E.cuC={k:a.k};TR.avec(E,TR.principal(E),()=>V.pose(E,"curio"))}else{applique(E,c.g,"Curiosité");dit(E,`${texteDe(E,a.k)} ${c.r} ${decrit(c.g,1)}`)}}
 /* la fin de l'année : qui en a attrapé le plus */
-export function passe(E){const d=D(E),q=Math.floor(E.t)%AN,s=d?.cuS;if(!s||s.fini||q<346||s.an!=M.annee(E))return;s.fini=1;if(s.m==s.l)return;const g=s.m>s.l;if(g)O.points(E,3);dit(E,g?`Vous avez attrapé ${s.m} curiosités cette année, contre ${s.l} pour ${d.lui} : 3 points d'influence.`:`${d.lui} a attrapé ${s.l} curiosités cette année, contre ${s.m} pour vous : 3 points d'influence pour ${d.hL}.`)}
+export function passe(E){const d=D(E),q=Math.floor(E.t)%AN,s=d?.cuS;if(!s||s.fini||q<346||s.an!=M.annee(E))return;s.fini=1;if(s.m==s.l)return;const g=s.m>s.l;if(E.tri){const r=TR.rangs(E,k=>s.S?.[k]||0);if(r[0].v==r[1].v)return;if(g)O.points(E,3);return dit(E,`Curiosités attrapées cette année : ${r.map(z=>`${z.l<0?"vous":TR.nomDe(E,z.k)}, ${z.v}`).join(" ; ")}. 3 points d'influence pour ${g?"vous":TR.nomDe(E,r[0].k)}.`)}if(g)O.points(E,3);dit(E,g?`Vous avez attrapé ${s.m} curiosités cette année, contre ${s.l} pour ${d.lui} : 3 points d'influence.`:`${d.lui} a attrapé ${s.l} curiosités cette année, contre ${s.m} pour vous : 3 points d'influence pour ${d.hL}.`)}
 
 export const RECU={
 cu(E,m){if(CUR[m.c])montre(E,m.i,m.c)},
-cuc(E,m){const a=encours(E);if(!a||a.i!=m.i||a.fin)return;a.l=+m.m||0;if(a.m==null)tranche(E)},
+cuc(E,m){const a=encours(E);if(!a||a.i!=m.i||a.fin)return;if(E.tri){(a.L??={})[D(E).k]=+m.m||0;a.l=Math.min(...Object.values(a.L));a.w??=1.3;return}a.l=+m.m||0;if(a.m==null)tranche(E)},
 cuL(E,m){const c=CUR[m.c]?.c?.[m.i]?.[1]?.L;if(!c)return;applique(E,c,CUR[m.c].t);dit(E,`${c.x} ${decrit({...c,a:0},1)}`);E.ev.push(["duo","suite"])}};
 const ch=(E,i)=>CUR[E.cuC?.k||"vache"].c?.[i],val=z=>z[1].L?null:z[1];
 export const CARTE={curio:{t:E=>CUR[E.cuC.k].t,j:14,d:0,txt:E=>texteDe(E,E.cuC.k),c:[0,1,2].map(i=>({si:E=>!!ch(E,i),t:E=>{const z=ch(E,i);return z?typeof z[0]=="function"?z[0](E):z[0]:""},e:E=>{const z=ch(E,i);return!z?"":val(z)?decrit(z[1]):D(E)?`Gratuit. ${lui(E)} devra s'en occuper.`:"Gratuit. Confiance des habitants +1."},

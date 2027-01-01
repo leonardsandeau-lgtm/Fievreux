@@ -1,7 +1,7 @@
 /* La vie de l'hôpital : ce qui arrive, ce que l'on décide, et ce que cela change dans les flux.
    Une carte laisse du temps. Sans réponse à l'échéance, son choix par défaut s'applique. */
 import*as NO from"./nouveau.js";import*as CX from"./annee.js";import{SERV,PAT,SAL}from"./donnees.js";
-import*as M from"./moteur.js";import*as SV from"./services.js";import*as CS from"./crises.js";import*as Q from"./metier.js";import*as P from"./politique.js";import*as LV from"./leviers.js";import*as RS from"./reseau.js";import*as DC from"./deces.js";import*as TE from"./terrains.js";import*as SN from"./station.js";import*as EN from"./entrees.js";import*as AC from"./acces.js";import*as RP from"./rapport.js";import*as AP from"./appuis.js";import*as GD from"./grande.js";import*as RG from"./rang.js";import*as CO from"./coop.js";import*as VO from"./voies.js";import*as DU from"./duo.js";import*as SO from"./seul.js";import*as CA from"./cadres.js";import*as GR from"./grands.js";import*as VI from"./ville.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as EC from"./ecologie.js";import*as MR from"./maire.js";import*as SJ from"./duree.js";import{DOSSIERS}from"./gens.js";import{HIST}from"./histoires.js";
+import*as TR from"./trio.js";import*as M from"./moteur.js";import*as SV from"./services.js";import*as CS from"./crises.js";import*as Q from"./metier.js";import*as P from"./politique.js";import*as LV from"./leviers.js";import*as RS from"./reseau.js";import*as DC from"./deces.js";import*as TE from"./terrains.js";import*as SN from"./station.js";import*as EN from"./entrees.js";import*as AC from"./acces.js";import*as RP from"./rapport.js";import*as AP from"./appuis.js";import*as GD from"./grande.js";import*as RG from"./rang.js";import*as CO from"./coop.js";import*as VO from"./voies.js";import*as DU from"./duo.js";import*as SO from"./seul.js";import*as CA from"./cadres.js";import*as GR from"./grands.js";import*as VI from"./ville.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as EC from"./ecologie.js";import*as MR from"./maire.js";import*as SJ from"./duree.js";import{DOSSIERS}from"./gens.js";import{HIST}from"./histoires.js";
 const AN=364,B=(E,k)=>E.bats.filter(b=>b.k==k&&b.ok),a=(E,k)=>B(E,k).some(b=>M.actif(E,b)),soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok);
 const nb=(n,m)=>`${n} ${m}${n>1?"s":""}`;
 /* les lits qui ne servent pas : la moyenne de chaque service, avec une marge d'un quart. Un service ouvert depuis moins de sept semaines n'est pas compté */
@@ -209,8 +209,10 @@ export function vie(E,dt){const j=Math.floor(E.t);E.cartes??=[];E.fait??={};if(E
   /* à deux, une carte attend au moins trente-six vraies secondes : c.r les compte */for(const c of[...E.cartes])if(E.t>=c.fin&&(!E.duo||(c.r??99)>=36))repond(E,c,CARTES[c.k].d,1)}
  if(E.nuit)veille(E)}
 const calmeE=E=>E.argent>-1200;
-export function pose(E,k){if(E.duo&&DU.SANS.has(k))return;if(CA.traite(E,k))return;const c={id:E.nid++,k,t0:E.t,fin:E.t+CARTES[k].j};CARTES[k].avant?.(E);E.cartes.push(c);E.ev.push(["carte",c.id])}
-export function repond(E,c,i,oblige){const C=CARTES[c.k],o=C.c[i];if(!oblige&&o.si&&!o.si(E))return null;P.pol(E).ctx=texte(C.t,E)+" : "+texte(o.t,E).replace(/^./,z=>z.toLowerCase());E.cartes=E.cartes.filter(z=>z!=c);const r=o.f(E);P.pol(E).ctx="";calcule(E);apprends(E,c.k);(E.memo??=[]).push({t:E.t,k:c.k,i,r});E.ev.push(["reponse",texte(C.t,E),r]);return r}
+/* à trois, une carte garde le rival dont elle parle : c.l */
+export function pose(E,k){if(E.duo&&DU.SANS.has(k))return;if(CA.traite(E,k))return;const c={id:E.nid++,k,t0:E.t,fin:E.t+CARTES[k].j,...(E.tri?{l:E.tri.f}:{})};CARTES[k].avant?.(E);E.cartes.push(c);E.ev.push(["carte",c.id])}
+export function repond(E,c,i,oblige){return TR.avec(E,c.l,()=>repond1(E,c,i,oblige))}
+function repond1(E,c,i,oblige){const C=CARTES[c.k],o=C.c[i];if(!oblige&&o.si&&!o.si(E))return null;P.pol(E).ctx=texte(C.t,E)+" : "+texte(o.t,E).replace(/^./,z=>z.toLowerCase());E.cartes=E.cartes.filter(z=>z!=c);const r=o.f(E);P.pol(E).ctx="";calcule(E);apprends(E,c.k);(E.memo??=[]).push({t:E.t,k:c.k,i,r});E.ev.push(["reponse",texte(C.t,E),r]);return r}
 
 /* ---------- la nuit sans lit : l'heure remplace la semaine, sur l'hôpital tel qu'il est bâti */
 export const heure=E=>17+(E.t-E.nuit.t0)*24;

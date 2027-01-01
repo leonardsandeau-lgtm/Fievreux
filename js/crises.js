@@ -1,14 +1,14 @@
 /* Les crises en plusieurs temps. Elles se jouent sur la carte pendant que l'hôpital continue : des équipes trop peu nombreuses, des lieux qui se dégradent, une cause parfois cachée, et des choix sans bonne réponse évidente.
    L'horloge de la crise suit le temps de la partie, mais jamais plus vite qu'en vitesse 1 : on a toujours le temps de lire.
    Vitesses, seuils, coûts et probabilités sont des réglages du jeu. Les repères réels sont dans SAVOIR, avec leur source. */
-import{SERV,pont}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as Q from"./metier.js";import*as VI from"./ville.js";import{existe,requis}from"./propos.js";import{FAM,RIEN,B,soin}from"./familles.js";
+import*as TR from"./trio.js";import{SERV,pont}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as Q from"./metier.js";import*as VI from"./ville.js";import{existe,requis}from"./propos.js";import{FAM,RIEN,B,soin}from"./familles.js";
 export{FAM};
 const AN=364,lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,min=s=>s.replace(/^./,c=>c.toLowerCase());
 let O=null,R=1;export const relie=o=>O=o;
 /* l'affichage dit à quelle vitesse va la partie : au-delà de la vitesse 1, la crise garde son rythme */
 export const rythme=v=>{R=v>1?1/v:1};
 const H=E=>E.csH??={n:0,L:[],vu:[],gu:{},eq:0};
-const de=(E,s)=>V.de1(E,`cs${E.cs?.duo?"":E.duo?.hote?"h":"i"}${E.cs?.n??H(E).n}${s}`);
+const de=(E,s)=>V.de1(E,`cs${E.cs?.duo?"":E.tri?"t"+E.tri.moi:E.duo?.hote?"h":"i"}${E.cs?.n??H(E).n}${s}`);
 export const heure=c=>{const h=c.h0+c.h;return`${h>=24?`Jour ${Math.floor(h/24)+1}, `:""}${Math.floor(h%24)} h`};
 const note=(c,t)=>{c.lg.unshift([Math.round(c.h*10)/10,heure(c),t]);if(c.lg.length>60)c.lg.pop()};
 /* la taille de la maison : elle apporte des équipes, des lieux à tenir, et des ennuis à plusieurs étages */
@@ -38,7 +38,7 @@ export function commence(E,k,o={}){const F=FAM[k];if(!F||E.cs||E.inc)return 0;co
  c.cp=[.3+R0("c1")*.12,...(e>1?[.62+R0("c2")*.12]:[])].map(z=>z*c.dur);
  F.av?.(E);note(c,F.deb[Math.floor(R0("d")*F.deb.length)]);const v=h.L.filter(z=>z.k==k);if(v.length)note(c,v.at(-1).g>1?"Vos équipes se souviennent de la dernière fois. Elles préféreraient l'oublier.":"Vos équipes ont déjà vécu cela. La cause, elle, a peut-être changé.");
  if(E.csP?.pr==1)note(c,"La vérification demandée a servi : les équipes ont pris de l'avance.");E.csP=null;
- if(o.duo&&O){const d=E.duo;d.cs={an:o.an,s:3,env:0,dev:0,recu:0,lui:null,fin:0}}
+ if(o.duo&&O){const d=E.duo;d.cs={an:o.an,s:E.tri?4:3,env:0,dev:0,recu:0,lui:null,fin:0,...(E.tri?{L:{},E:{},D:{},et:{}}:{})}}
  E.ev.push(["crise",1]);return 1}
 export const titre=E=>{const F=FAM[E.cs.k];return F.tt?.(E)||F.t};
 
@@ -157,7 +157,7 @@ function termine(E){const c=E.cs,F=FAM[c.k],h=H(E),x=outils(E,c);if(c.fini)retur
  else if(G==3){V.effet(E,"usa",-4,AN);c.su="La ville en parlera pendant un an. La confiance des habitants reste plus basse."}
  else if(G==2){V.effet(E,"fat",4,90);c.su="Les équipes sont éprouvées. Il faudra trois mois pour récupérer."}
  h.L.push({k:c.k,t:Math.floor(E.t),g:G,ca:F.m=="enq"?c.S[c.ca].n:"",mo:c.mo,c:c.co2,d:c.duo});if(h.L.length>40)h.L.shift();h.der=E.t;V.apprends(E,F.not);
- if(c.duo&&O){const x=E.duo.cs;x.moi=G;x.mh=c.hr;x.mp=Math.round((c.px||0)/Math.max(1,c.h)*10)/10;O.envoi(E,{k:"cs",a:"fin",an:x.an,g:G,hr:c.hr,px:x.mp,env:x.env,dev:x.dev});solde(E)}E.ev.push(["crise",9])}
+ if(c.duo&&O){const x=E.duo.cs;x.moi=G;if(E.tri){x.mh=c.hr;x.mp=Math.round((c.px||0)/Math.max(1,c.h)*10)/10;TR.chacun(E,()=>{const k=E.duo.k;O.envoi(E,{k:"cs",a:"fin",an:x.an,g:G,hr:c.hr,px:x.mp,env:x.E[k]||0,dev:x.D[k]||0})});solde(E);E.ev.push(["crise",9]);return}x.mh=c.hr;x.mp=Math.round((c.px||0)/Math.max(1,c.h)*10)/10;O.envoi(E,{k:"cs",a:"fin",an:x.an,g:G,hr:c.hr,px:x.mp,env:x.env,dev:x.dev});solde(E)}E.ev.push(["crise",9])}
 /* le joueur a lu le bilan : reste la leçon à tirer */
 export function range(E){const c=E.cs;if(!c?.fini)return;E.cs=null;H(E).rx={k:c.k,g:c.g,e:c.e};if(!E.seul)V.pose(E,"cs_rex")}
 
@@ -193,18 +193,25 @@ export const jourC=(E,an)=>112+Math.floor(V.de1(E,"cj"+an)*140);
 const COMMUNES=["car","chlore","ferry","tribune","rail","nuage","crue"];
 export function commune(E){const an=M.annee(E),d=E.duo,V0=(d.csV??=[]),L=COMMUNES.filter(k=>FAM[k].m=="aff"&&(k!="tribune"&&k!="rail"||FAM[k].si(E))),K=L.sort((a,b)=>V.de1(E,"cx"+a)-V.de1(E,"cx"+b));return K[(an-1)%K.length]}
 /* demander une équipe des pompiers ou du SAMU : elles sont peu nombreuses, et servent aux deux hôpitaux */
-export function secours(E){const c=E.cs,d=E.duo?.cs;if(!c?.duo||c.fini||!d||d.s<1)return 0;d.s--;d.pr=(d.pr||0)+1;c.act=c.h;outils(E,c).plus(1,2);O.envoi(E,{k:"cs",a:"sec",an:d.an});note(c,"Les pompiers et le SAMU vous détachent une équipe. Elle manquera en face.");return 1}
-export function prete(E){const c=E.cs,d=E.duo?.cs;if(!c?.duo||c.fini||!d||c.U<2)return 0;c.act=c.h;outils(E,c).moins(1);d.env++;O.envoi(E,{k:"cs",a:"env",an:d.an});note(c,`Une de vos équipes part aider ${E.duo.lui}.`);return 1}
-export function devie(E){const c=E.cs,d=E.duo?.cs;if(!c?.duo||c.fini||!d||d.dev>1)return 0;c.act=c.h;d.dev++;outils(E,c).site(0,-26);O.envoi(E,{k:"cs",a:"dev",an:d.an});note(c,`Un convoi est renvoyé vers l'hôpital de ${E.duo.lui}. Le registre du SAMU garde la trace.`);return 1}
-export function recu(E,m){const d=E.duo,c=E.cs,x=d.cs;if(!x||x.an!=m.an){(d.csQ??=[]).push(m);return}const v=c?.duo&&!c.fini;
+export function secours(E){const c=E.cs,d=E.duo?.cs;if(!c?.duo||c.fini||!d||d.s<1)return 0;d.s--;d.pr=(d.pr||0)+1;c.act=c.h;outils(E,c).plus(1,2);O.tous(E,{k:"cs",a:"sec",an:d.an});note(c,"Les pompiers et le SAMU vous détachent une équipe. Elle manquera ailleurs.");return 1}
+/* à trois : le renfort part vers l'hôpital le plus sous pression, le convoi vers le plus calme */
+const vers=(E,s)=>{const x=E.duo.cs,p=l=>x.et?.[l.k]??50,L=E.tri.L;return(p(L[1])-p(L[0]))*s>0?1:0};
+export function prete(E){if(E.tri&&E.duo.cs&&!E.duo.cs.ici)return TR.avec(E,vers(E,1),()=>{const x=E.duo.cs;x.ici=1;try{const r=prete(E);if(r)x.E[E.duo.k]=(x.E[E.duo.k]||0)+1;return r}finally{x.ici=0}});const c=E.cs,d=E.duo?.cs;if(!c?.duo||c.fini||!d||c.U<2)return 0;c.act=c.h;outils(E,c).moins(1);d.env++;O.envoi(E,{k:"cs",a:"env",an:d.an});note(c,`Une de vos équipes part aider ${E.duo.lui}.`);return 1}
+export function devie(E){if(E.tri&&E.duo.cs&&!E.duo.cs.ici)return TR.avec(E,vers(E,-1),()=>{const x=E.duo.cs;x.ici=1;try{const r=devie(E);if(r)x.D[E.duo.k]=(x.D[E.duo.k]||0)+1;return r}finally{x.ici=0}});const c=E.cs,d=E.duo?.cs;if(!c?.duo||c.fini||!d||d.dev>1)return 0;c.act=c.h;d.dev++;outils(E,c).site(0,-26);O.envoi(E,{k:"cs",a:"dev",an:d.an});note(c,`Un convoi est renvoyé vers l'hôpital de ${E.duo.lui}. Le registre du SAMU garde la trace.`);return 1}
+export function recu(E,m){const d=E.duo,c=E.cs,x=d.cs;if(!x||x.an!=m.an){(d.csQ??=[]).push(E.tri?{...m,f:E.tri.f}:m);return}const v=c?.duo&&!c.fini;
  if(m.a=="sec"){x.s=Math.max(0,x.s-1);if(v)note(c,`${d.lui} obtient une équipe des secours. ${x.s?`Il en reste ${x.s}`:"Il n'en reste aucune"}.`)}
  if(m.a=="env"){x.recu++;if(v){outils(E,c).plus(1,2);note(c,`${d.lui} vous envoie une équipe.`)}}
  if(m.a=="dev"){if(v){outils(E,c).site(0,26);for(let i=0;i<2;i++)M.arrive(E,"bobo","amb");note(c,`Un convoi prévu pour ${d.lui} arrive chez vous. Personne ne vous avait prévenu.`)}}
- if(m.a=="etat")x.et=m.v;if(m.a=="fin")x.lui=m;if(v)E.ev.push(["crise",2]);solde(E)}
-export function passeC(E,q,an,j){const d=E.duo,x=d.cs;if(!E.seul&&j>90&&q>=jourC(E,an)&&q<jourC(E,an)+12&&d.csA!=an&&!E.inc&&!E.nuit){if(E.cs){if(E.cs.fini)range(E);else if(q<jourC(E,an)+10)return;else E.cs=null}d.csA=an;E.csP=null;commence(E,commune(E),{duo:1,an});const Q0=(d.csQ||[]).filter(m=>m.an==an);d.csQ=[];for(const m of Q0)recu(E,m)}
- if(x&&!x.fin&&E.cs?.duo&&!E.cs.fini)O.envoi(E,{k:"cs",a:"etat",an:x.an,v:Math.round(Math.max(...E.cs.S.map(s=>s.v)))});solde(E)}
+ if(m.a=="etat"){if(E.tri)x.et[d.k]=m.v;else x.et=m.v}if(m.a=="fin"){if(E.tri)x.L[d.k]=m;else x.lui=m}if(v)E.ev.push(["crise",2]);solde(E)}
+export function passeC(E,q,an,j){const d=E.duo,x=d.cs;if(!E.seul&&j>90&&q>=jourC(E,an)&&q<jourC(E,an)+12&&d.csA!=an&&!E.inc&&!E.nuit){if(E.cs){if(E.cs.fini)range(E);else if(q<jourC(E,an)+10)return;else E.cs=null}d.csA=an;E.csP=null;commence(E,commune(E),{duo:1,an});const Q0=(d.csQ||[]).filter(m=>m.an==an);d.csQ=[];for(const m of Q0)TR.avec(E,m.f,()=>recu(E,m))}
+ if(x&&!x.fin&&E.cs?.duo&&!E.cs.fini)O.tous(E,{k:"cs",a:"etat",an:x.an,v:Math.round(Math.max(...E.cs.S.map(s=>s.v)))});solde(E)}
+/* à trois : ce que chacun a fait pour chacun, puis un seul gagnant */
+function solde3(E){const d=E.duo,x=d.cs,L0=E.tri.L;if(!x||x.fin||x.moi==null||!L0.every(l=>x.L[l.k]))return;x.fin=1;const T=[],c=(k,v)=>V.conf(E,k,v),F=(g,h,p)=>g*100+h*10+(p||0)/20,nE=L0.filter(l=>x.E[l.k]).length,rec=L0.filter(l=>x.L[l.k].env),dv=L0.reduce((s,l)=>s+(x.D[l.k]||0),0);
+ if(nE){c("usa",3+nE);c("tut",3);T.push(`Vous avez prêté une équipe à ${L0.filter(l=>x.E[l.k]).map(l=>l.lui).join(" et ")}. Cela s'est vu`)}if(rec.length){T.push(`${rec.map(l=>l.lui).join(" et ")} vous ${rec.length>1?"ont":"a"} prêté une équipe`);if(!nE)c("usa",-3)}if(dv){c("usa",-3*dv);c("tut",-3*dv);T.push("Le registre du SAMU montre les convois que vous avez renvoyés")}
+ const r=TR.rangs(E,k=>k==E.tri.moi?-F(x.moi,x.mh,x.mp):-F(x.L[k].g,x.L[k].hr,x.L[k].px),V.de1(E,"csR"+x.an));if(r[0].l<0)d.bo=(d.bo||0)+2;T.push(`${TR.hopDe(E,r[0].k)} a le mieux tenu, devant ${TR.hopDe(E,r[1].k)} et ${TR.hopDe(E,r[2].k)}. Deux points d'influence pour ${r[0].l<0?"vous":TR.nomDe(E,r[0].k)}`);
+ TR.chacun(E,()=>{if(x.E[E.duo.k])O.tenue(E,"aide");else O.viole(E,"aide")});O.dit(E,T.join(". ")+".");E.ev.push(["duo","suite"])}
 /* les deux bilans sont connus : la ville compare */
-function solde(E){const d=E.duo,x=d.cs,l=x?.lui,g=x?.moi;if(!x||x.fin||!l||g==null)return;x.fin=1;const L=[],c=(k,v)=>V.conf(E,k,v);
+function solde(E){if(E.tri)return solde3(E);const d=E.duo,x=d.cs,l=x?.lui,g=x?.moi;if(!x||x.fin||!l||g==null)return;x.fin=1;const L=[],c=(k,v)=>V.conf(E,k,v);
  if(x.env&&l.env){c("usa",4);c("tut",4);L.push(`Vous vous êtes prêté des équipes. La ville applaudit ${d.hM} et ${d.hL}`)}else if(x.env){c("usa",6);c("tut",3);L.push(`Vous avez prêté une équipe, ${d.lui} non. Cela s'est vu`)}else if(l.env){c("usa",-3);L.push(`${d.lui} vous a prêté une équipe. Vous n'avez rien rendu`)}
  if(x.dev){c("usa",-3*x.dev);c("tut",-3*x.dev);L.push("Le registre du SAMU montre les convois que vous avez renvoyés")}if(l.dev){c("usa",2);L.push(`Le registre montre aussi ceux que ${d.lui} vous a envoyés`)}
  /* à dégâts égaux, celui dont les services ont été le moins sous pression l'emporte */const a=g*100+x.mh*10+(x.mp||0)/20,b=l.g*100+l.hr*10+(l.px||0)/20;if(Math.abs(a-b)>.02){if(a<b)d.bo=(d.bo||0)+2;L.push(a<b?`${d.hM} a mieux tenu que ${d.hL} : deux points d'influence`:`${d.hL} a mieux tenu que ${d.hM} : deux points pour ${d.lui}`)}else L.push("Les deux hôpitaux ont tenu de la même façon");

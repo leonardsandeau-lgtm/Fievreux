@@ -9,27 +9,28 @@ const nS=n=>({t:`${n} services ouverts`,v:E=>`${vifs(E).length} aujourd'hui`,ok:
 /* ---------- un seul CHU. La première convention signée l'emporte. Tous les trois ans, l'université compare les deux dossiers.
    Réalité : la convention entre un CHU et son université est révisée tous les cinq ans (Code de la santé publique, article L. 6142-3). Trois ans ici, pour que l'on voie plusieurs révisions.
    c.m, c.l : le jour où chacun a obtenu le titre, 0 sinon. Seul, l'autre candidat est un hôpital de la région. */
+import*as TR from"./trio.js";
 const AN=364,D=E=>E.duo||E.riv,C=E=>D(E)?.titu,titre=E=>!D(E)||!!C(E)?.m,tenuL=E=>!!C(E)?.l&&!C(E).m,mois=j=>{const n=Math.max(1,Math.ceil(j/30.4));return`${n} mois`},REV=3*AN,lim=x=>Math.max(0,Math.min(100,x));
-const chez=E=>E.duo?`chez ${E.duo.lui}`:"dans un autre hôpital de la région";
+const chez=E=>E.duo?`chez ${E.tri&&C(E)?.lk!=null?TR.nomDe(E,C(E).lk):E.duo.lui}`:"dans un autre hôpital de la région";
 let O=null;export const relie=o=>{O=o};
 export const PARTS=[["La confiance des médecins",.25,E=>E.conf.med],["Le nombre de médecins",.2,E=>E.bats.reduce((s,b)=>s+(b.m||0),0)/.7],["La recherche",.25,E=>25*(E.vo?.n?.rech||0)],["Le score de qualité",.15,E=>Q.score(E)],["La confiance de l'ARS",.15,E=>E.conf.tut]];
 export const dossier=E=>Math.round(PARTS.reduce((s,[,p,v])=>s+p*lim(v(E)),0)+(faculte(E)?5:0));
 const candidat=E=>titre(E)||rang(E)>=3&&RANGS[4].q.slice(0,3).every(q=>q.ok(E));
 /* chacun annonce sa signature, puis son dossier au jour de la révision. Les deux ordinateurs tirent la même conclusion */
-function convention(E){const d=D(E);if(!d||E.duo&&!d.R)return;const c=d.titu??={m:0,l:0,rv:0,n:0,s:{}},f=E.par?.L.find(p=>p.k=="univ"),j=Math.floor(E.t);
- if(!c.vu&&f&&!c.m){c.vu=1;const vieux=E.rang==4;if(!c.l||vieux){c.m=vieux?(E.rangs?.[4]||j):f.t0;c.x=vieux?1:0;O.envoi(E,{k:"chu",t:c.m,x:c.x});c.rv||=Math.floor(c.m)+REV;while(c.rv<=j)c.rv+=REV;if(vieux&&c.l)c.rv=Math.min(c.rv,j+AN)}else{E.chuP=1;O.dit(E,`L'université avait déjà signé ${chez(E)}. Votre faculté ouvre comme antenne : une partie des avantages, et 5 points de plus à la prochaine révision.`)}}
+function convention(E){const d=D(E);if(!d||E.duo&&!TR.liens(E).every(l=>l.R))return;const c=d.titu??={m:0,l:0,rv:0,n:0,s:{}},f=E.par?.L.find(p=>p.k=="univ"),j=Math.floor(E.t);
+ if(!c.vu&&f&&!c.m){c.vu=1;const vieux=E.rang==4;if(!c.l||vieux){c.m=vieux?(E.rangs?.[4]||j):f.t0;c.x=vieux?1:0;O.tous(E,{k:"chu",t:c.m,x:c.x});c.rv||=Math.floor(c.m)+REV;while(c.rv<=j)c.rv+=REV;if(vieux&&c.l)c.rv=Math.min(c.rv,j+AN)}else{E.chuP=1;O.dit(E,`L'université avait déjà signé ${chez(E)}. Votre faculté ouvre comme antenne : une partie des avantages, et 5 points de plus à la prochaine révision.`)}}
  if(E.rang==4&&!titre(E))perd(E);
  if(!c.m&&!c.l||!c.rv)return;if(j==c.rv-90&&(c.m||rang(E)>=3))O.dit(E,`L'université rejuge le titre de CHU dans trois mois. ${candidat(E)?`Votre dossier : ${dossier(E)} sur 100.`:`Pour concourir, il vous manque : ${RANGS[4].q.slice(0,3).filter(q=>!q.ok(E)).map(q=>q.t.replace(/^./,z=>z.toLowerCase())).join(", ")}.`} Détail sous le nom de votre hôpital, en haut à droite.`);
- if(j<c.rv)return;if(c.s.m==null){c.s.m=candidat(E)?dossier(E):0;O.envoi(E,{k:"chuS",n:c.n,s:c.s.m});if(!E.duo)c.s.l=Math.round(44+22*V.de1(E,"chu"+c.n))}juge(E)}
-function juge(E){const d=D(E),c=d.titu;if(c.s.m==null||c.s.l==null)return;const seul1=!!c.m!=!!c.l,a=c.s.m+(seul1&&c.m?6:0),b=c.s.l+(seul1&&c.l?6:0),moi=a>b||a==b&&(V.de1(E,"chue"+c.n)<.5)==!!d.hote,av=!!c.m,j=c.rv;c.s={};c.n++;c.rv+=REV;const sc=`${a} contre ${b}`;
- if(!a&&!b)return;c.m=moi?c.m||j:0;c.l=moi?0:c.l||j;if(moi&&!av){c.g=1;E.chuP=0;if(rang(E)==3){E.rang=4;(E.rangs??={})[4]=j}}if(!moi&&av)perd(E);
+ if(j<c.rv)return;if(c.s.m==null){c.s.m=candidat(E)?dossier(E):0;O.tous(E,{k:"chuS",n:c.n,s:c.s.m});if(!E.duo)c.s.l=Math.round(44+22*V.de1(E,"chu"+c.n))}juge(E)}
+function juge(E){const d=D(E),c=d.titu;let G=null;if(E.tri){if(c.s.m==null||!E.tri.L.every(l=>c.s.L?.[l.k]!=null))return;const B=k=>k==E.tri.moi?c.s.m+(c.m?6:0):c.s.L[k]+(c.l&&c.lk==k?6:0);G=TR.rangs(E,B,V.de1(E,"chue"+c.n));c.s.l=G.find(z=>z.l>=0).v-(c.l&&!c.m?6:0)}if(c.s.m==null||c.s.l==null)return;const seul1=!!c.m!=!!c.l,a=c.s.m+(seul1&&c.m?6:0),b=c.s.l+(seul1&&c.l?6:0),moi=G?G[0].l<0:a>b||a==b&&(V.de1(E,"chue"+c.n)<.5)==!!d.hote,av=!!c.m,j=c.rv;c.s={};c.n++;c.rv+=REV;const sc=`${a} contre ${b}`;
+ if(!a&&!b)return;if(G)c.lk=moi?null:G[0].k;c.m=moi?c.m||j:0;c.l=moi?0:c.l||j;if(moi&&!av){c.g=1;E.chuP=0;if(rang(E)==3){E.rang=4;(E.rangs??={})[4]=j}}if(!moi&&av)perd(E);
  if(moi)PG.gagne(E,3);if(moi||av||rang(E)>=3)O.dit(E,moi?`Titre de CHU : ${av?"vous le gardez":"il est à vous"}, ${sc}. L'université revient dans trois ans. 3 points d'influence.`:`Titre de CHU : ${av?"vous le perdez":"il reste "+chez(E)}, ${sc}. ${av?`Il part ${chez(E)}. Votre faculté devient son antenne, et une partie des avantages reste.`:"L'université revient dans trois ans."}`);E.ev.push(["duo","suite"])}
 function perd(E){E.rang=3;E.chuP=1;V.conf(E,"med",-3)}
-export const RECU={chu(E,m){const d=D(E),c=d.titu??={m:0,l:0,rv:0,n:0,s:{}};c.l=m.t;c.rv=c.rv?Math.min(c.rv,Math.floor(m.t)+REV):Math.floor(m.t)+REV;const j=Math.floor(E.t);while(c.rv<=j)c.rv+=REV;
+export const RECU={chu(E,m){const d=D(E),c=d.titu??={m:0,l:0,rv:0,n:0,s:{}};if(E.tri){if(c.l&&c.l<=m.t)return;c.lk=d.k}c.l=m.t;c.rv=c.rv?Math.min(c.rv,Math.floor(m.t)+REV):Math.floor(m.t)+REV;const j=Math.floor(E.t);while(c.rv<=j)c.rv+=REV;
   /* deux signatures presque le même jour : la plus ancienne l'emporte. Deux CHU d'une partie ancienne se départagent à la révision */
-  if(c.m&&!c.x&&!m.x){const moi=c.m<m.t||c.m==m.t&&!!d.hote;if(moi)c.l=0;else{c.m=0;E.chuP=1;if(E.rang==4)perd(E)}O.dit(E,moi?`Vous avez signé avec l'université avant ${d.lui}. Le titre de CHU est à vous.`:`${d.lui} a signé avec l'université avant vous. Votre faculté devient une antenne.`);return}
+  if(c.m&&!c.x&&!m.x){const moi=c.m<m.t||c.m==m.t&&!!d.hote;if(moi){c.l=0;c.lk=null}else{c.m=0;E.chuP=1;if(E.rang==4)perd(E)}O.dit(E,moi?`Vous avez signé avec l'université avant ${d.lui}. Le titre de CHU est à vous.`:`${d.lui} a signé avec l'université avant vous. Votre faculté devient une antenne.`);return}
   if(!c.m)O.dit(E,`${d.lui} signe avec l'université : ${d.hL} portera seul le titre de CHU. Prochaine révision dans ${mois(c.rv-E.t)}. D'ici là, préparez votre dossier.`);else O.dit(E,"Il y a deux CHU dans la même ville. L'université n'en gardera qu'un, à la prochaine révision.")},
-chuS(E,m){const c=D(E).titu;if(!c)return;if(m.n!=c.n)return;c.s.l=m.s;if(c.s.m!=null)juge(E)}};
+chuS(E,m){const c=D(E).titu;if(!c)return;if(m.n!=c.n)return;if(E.tri)(c.s.L??={})[D(E).k]=m.s;else c.s.l=m.s;if(c.s.m!=null)juge(E)}};
 /* m : effets, une fois le rang atteint. Ils remplacent ceux du rang précédent */
 export const RANGS=[
 {t:"Hôpital de proximité",c:"#6f7f8c",x:"Des urgences, et bientôt de la médecine. Le reste traverse le pont.",e:"",m:[],q:[]},

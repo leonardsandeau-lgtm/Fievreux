@@ -1,14 +1,19 @@
 /* La partie à deux. Chacun dirige son hôpital sur son ordinateur ; les deux s'envoient un résumé et des messages.
    Règles seulement : rien ici ne touche à l'écran ni au réseau. Une partie à un joueur n'a pas de E.duo et n'entre jamais dans ce fichier.
    Les effets chiffrés et les coups sont des inventions du jeu. */
-import{requis,existe}from"./propos.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as CO from"./coulisses.js";import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as DI from"./direct.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as MR from"./maire.js";import*as VI from"./ville.js";import*as CS from"./crises.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";import*as SO from"./seul.js";import*as RG from"./rang.js";import*as TB from"./table.js";import*as RU from"./ruses.js";
+import{requis,existe}from"./propos.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as CO from"./coulisses.js";import{SERV,N3,grille}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as CZ from"./curieux.js";import*as MJ from"./minijeux.js";import*as DI from"./direct.js";import*as P from"./politique.js";import*as NA from"./nationale.js";import*as LO from"./lots.js";import*as MR from"./maire.js";import*as VI from"./ville.js";import*as CS from"./crises.js";import*as AS from"./appels.js";import{SYND}from"./gens.js";import*as SO from"./seul.js";import*as RG from"./rang.js";import*as TB from"./table.js";import*as RU from"./ruses.js";import*as TR from"./trio.js";
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,AN=364,jour=E=>Math.floor(E.t);
 export const eur=k=>Math.abs(k)>=1000?`${(k/1000).toLocaleString("fr",{maximumFractionDigits:1})} M€`:`${Math.round(k)} 000 €`;
 export const commence=(E,{id,hote,moi,lui,hM,hL})=>{E.duo={v60:1,id,hote:hote?1:0,moi,lui,hM:hM||"Hôpital de "+moi,hL:hL||"Hôpital de "+lui,R:null,vig:0,prud:1,acc:1,pt:1,rc:1,af:[],enC:null,coT:0,fait:{},pac:{},pal:[],out:[],n:0,lu:0,pr:0,rem:0,J:[]};E.cartes??=[];E.fait??={};E.pem=-1;return LO.commun(E)};
+/* à trois : J, les trois joueurs dans l'ordre de la carte ; moi, mon numéro */
+export const commence3=(E,{id,moi,J})=>{const hop=k=>J[k].hop||"Hôpital de "+J[k].nom;grille(N3);const L=[0,1,2].filter(k=>k!=moi).map(k=>({id,k,hote:moi<k?1:0,lui:J[k].nom,hL:hop(k),R:null,acc:1,fait:{},pac:{},out:[],n:0,lu:0,pr:0,rem:0}));
+ TR.fonde(E,moi,{id,v60:1,moi:J[moi].nom,hM:hop(moi),vig:0,prud:1,pt:1,rc:1,af:[],enC:null,coT:0,pal:[],J:[],regA:1},L);E.cartes??=[];E.fait??={};E.pem=-1;return LO.commun(E)};
 const D=E=>E.duo||E.riv,note=(E,t)=>{const L=D(E).J;L.unshift({t:E.t,x:t});if(L.length>40)L.pop()},dit=(E,t)=>{t=accorde(E,t);if(!E.duo)t=SO.mots(t);D(E).der={t:"Du nouveau",x:t};note(E,t);E.ev.push(["dit",t])};
 /* les noms choisis entrent dans la phrase : « l'Hôpital de… », « du Centre… » */
 const art=n=>/^h[ôo]pital/i.test(n)?"l'"+n:/^(clinique|maison|villa|fondation|polyclinique)\b/i.test(n)?"la "+n:/^(centre|groupe|chu|ch|pavillon|palais|ch[âa]teau)\b/i.test(n)?"le "+n:n;
-export function accorde(E,t){for(const n of[D(E).hM,D(E).hL])if(art(n)!=n)t=t.split(n).map((s,i,T)=>i<T.length-1&&!/[«'] ?\u00a0?$|l'$/.test(s)?s+art(n).slice(0,art(n).length-n.length):s).join(n);for(const n of[D(E).moi,D(E).lui])if(/^[aeiouyéèêëàâîïôœ]/i.test(n))t=t.split(" de "+n).join(" d'"+n).split(" que "+n).join(" qu'"+n);return t.replace(/ ([%€])/g,"\u00a0$1").replace(/\bde le (?![a-zéè]+(?:er|ir|re)\b)/g,"du ").replace(/\bà le /g,"au ").replace(/(^|[.!?:»] )(l'|la |le )/g,(m,a,b)=>a.endsWith(": ")||a.endsWith("» ")?m:a+b[0].toUpperCase()+b.slice(1))}
+export function accorde(E,t){const TL=TR.liens(E);for(const n of[D(E).hM,...TL.map(d=>d.hL)])if(art(n)!=n)t=t.split(n).map((s,i,T)=>i<T.length-1&&!/[«'] ?\u00a0?$|l'$/.test(s)?s+art(n).slice(0,art(n).length-n.length):s).join(n);for(const n of[D(E).moi,...TL.map(d=>d.lui)])if(/^[aeiouyéèêëàâîïôœ]/i.test(n))t=t.split(" de "+n).join(" d'"+n).split(" que "+n).join(" qu'"+n);return t.replace(/ ([%€])/g,"\u00a0$1").replace(/\bde le (?![a-zéè]+(?:er|ir|re)\b)/g,"du ").replace(/\bà le /g,"au ").replace(/(^|[.!?:»] )(l'|la |le )/g,(m,a,b)=>a.endsWith(": ")||a.endsWith("» ")?m:a+b[0].toUpperCase()+b.slice(1))}
+/* le même message à tous ses rivaux */
+export const tous=(E,m)=>TR.chacun(E,()=>envoi(E,m));
 /* un message garde son numéro jusqu'à ce que l'autre l'ait reçu : une coupure ne fait rien perdre */
 export const envoi=(E,m)=>{const d=D(E);d.out.push({n:++d.n,m})};
 export function recoit(E,n,m){const d=D(E);if(n<=d.lu)return 0;d.lu=n;R[m.k]?.(E,m);/* la position dans un mini-jeu arrive neuf fois par seconde : rien à enregistrer ni à redessiner */return m.k=="mjp"?0:1}
@@ -18,7 +23,14 @@ export const accuse=(E,n)=>{const d=D(E);d.out=d.out.filter(o=>o.n>n)};
 const effectif=E=>E.bats.reduce((s,b)=>s+b.s+b.m,0),vides=E=>E.bats.reduce((s,b)=>s+(b.ok?Math.max(0,M.cible(b,"S")-b.s):0),0);
 export const mesures=(E,A=E.an)=>{const so=Math.max(1,A.sorties||0),re=A.rec+A.dot;return{so:Math.round(A.sorties||0),tr:A.transf,pa:A.partis,gr:A.graves,at:E.attU,soi:E.conf.soi,fa:E.fm||30,ma:re>50?M.resultat({...E,an:A})/re:0,tu:D(E)?.tut==M.annee(E)?1:0,pe:D(E)?.pen||0,bo:D(E)?.bo||0}};
 export function resume(E){const d=D(E),X=mesures(E);return{t:E.t,X,usa:E.conf.usa,med:E.conf.med,tut:E.conf.tut,soi:E.conf.soi,fa:E.fm||30,lits:E.bats.reduce((s,b)=>s+(SERV[b.k].g=="soin"?M.places(E,b):0),0),nb:E.bats.filter(b=>b.k!="arb"&&b.ok).length,eff:effectif(E),vac:vides(E),file:E.bats.filter(b=>b.k=="urg").reduce((s,b)=>s+b.file.length,0),ch:E.bats.filter(b=>!b.ok||b.ch).map(b=>b.k),acc:d.acc,q:MA.etat(E),vo:VO.resume(E),mq:MA.vu(E),k:PG.etat(E,MA.tenus(E).length),sc:PG.envoiS(E),rg:E.rang||0,lo:LO.miens(E),vi:VI.vi(E),
- /* ce que seul un espion voit */z:{ar:Math.round(E.argent),vig:d.vig,cp:d.enC?d.enC.c:0}}}
+ ...(E.tri?{hM:d.hM,gm:TR.liens(E).find(l=>l.gaM)?.gaM||0,tt:moyenne(E),lt:LO.partout(E)}:{}),
+ /* ce que seul un espion voit */z:{ar:Math.round(E.argent),vig:d.vig,cp:pourLui(E)?d.enC.c:0}}}
+/* le coup en préparation vise-t-il le rival regardé ? */
+export const pourLui=E=>{const c=D(E).enC;return!!c&&(!E.tri||c.l===E.tri.f)};
+/* à trois, les points de l'année sont la moyenne des deux face-à-face */
+export const moyenne=E=>{const T=TR.liens(E).filter(d=>d.sc);let s=0;TR.chacun(E,()=>{s+=PG.totaux(E)[0]});return Math.round(s/(E.tri?2:1))};
+/* les points de chacun, en une phrase */
+export const pointsDe=E=>{if(!E.tri){const[u,v]=PG.totaux(E);return`${u} points pour vous, ${v} pour ${D(E).lui}`}return`${moyenne(E)} points pour vous, ${E.tri.L.map(d=>`${d.R?.tt||0} pour ${d.lui}`).join(", ")}`};
 export const espionne=E=>(D(E).esp||0)>E.t;
 
 /* ---------- le score de l'année, sur cent. Un hôpital seulement riche ne gagne pas */
@@ -29,11 +41,11 @@ export const scores=E=>{const d=D(E);if(!d.R)return null;if(PG.actif(E)){const[u
 
 /* ---------- le territoire : les habitants et les soignants choisissent entre les deux maisons */
 const envie=(usa,at)=>(.25+usa/100)*(1-.35*lim(at/.2)),maison=(soi,fa)=>(.3+soi/100)*(1-fa/220);
-export function modifs(E){const d=E.duo;if(!d)return E.riv?.R?[...RV.modifs(E),...MA.modifs(E),...PG.modifs(E)]:[];const L=[{cle:"vague",v:d.pt*bassin(E)},{cle:"prog",v:d.pt*bassin(E)},{cle:"rec",v:d.rc}];for(const k in d.pac)for(const[c,v]of PACTES[k].m)L.push({cle:c,v});if(d.vig==2)L.push({cle:"fat",v:2});L.push(...RV.modifs(E),...MA.modifs(E),...LO.modifs(E),...PG.modifs(E));return L}
+export function modifs(E){const d=E.duo;if(!d)return E.riv?.R?[...RV.modifs(E),...MA.modifs(E),...PG.modifs(E)]:[];const L=[{cle:"vague",v:d.pt*bassin(E)},{cle:"prog",v:d.pt*bassin(E)},{cle:"rec",v:d.rc}];for(const l of TR.liens(E))for(const k in l.pac)for(const[c,v]of PACTES[k].m)L.push({cle:c,v});if(d.vig==2)L.push({cle:"fat",v:2});L.push(...RV.modifs(E),...MA.modifs(E),...LO.modifs(E),...PG.modifs(E));return L}
 /* deux grands hôpitaux sur une même côte : dès la deuxième année, la clinique privée du littoral ferme ses urgences et ses patients se répartissent entre les deux.
    Puis les communes voisines grandissent, de 8 % par an, jusqu'à la septième année : deux joueurs bâtissent plus qu'un seul */
 const BASSIN=.2;export const bassin=E=>1+BASSIN*lim((E.t-AN)/60)+(E.crV??.08)*lim((E.t-1.3*AN)/AN,0,5);
-export const partDe=E=>Math.round(50*D(E).pt);
+export const partDe=E=>Math.round((E.tri?100/3:50)*D(E).pt);
 
 /* ---------- les coups. b : bas, donc secret. d : la chance d'être découvert. j : le temps de préparation */
 export const VIG=[["Personne ne surveille",0],["Un gardien curieux",60],["Une cellule de veille",150]];
@@ -62,14 +74,14 @@ const gauche=E=>{const a=D(E).pal.at(-1);return a&&a.moi<a.lui&&a.an==M.annee(E)
 export const prix=(E,k)=>{const d=D(E),C=COUPS[k];return Math.round(C.c*(C.b?PRUD[d.prud][1]:1)*Math.min(gauche(E)?.7:1,1-.4*RV.aide(E))*(d.rem>E.t?.5:1))};
 export const empeche=(E,k)=>{const d=D(E),C=COUPS[k];if(d.enC)return"Un coup est déjà en préparation.";if(d.coT>E.t)return`Prochain coup dans ${nb(Math.ceil(d.coT-E.t),"jour")}.`;if((d.fait[k]||-999)>E.t-150)return`Encore ${nb(Math.ceil(d.fait[k]+150-E.t),"jour")} avant de recommencer celui-ci.`;if(C.si&&!C.si(E))return C.no;if(!M.peutPayer(E,prix(E,k)))return"La caisse ne le permet pas.";return""};
 export const chance=(E,k)=>{const d=D(E),C=COUPS[k];return C.b?lim(C.d*PRUD[d.prud][3]*(1+.12*Math.min(4,d.vus||0))*(d.rem>E.t?.4:1),0,.95):0};
-export function lance(E,k){if(empeche(E,k))return null;const d=D(E),C=COUPS[k],z=CO.plan(E),fp=C.b&&z.fp&&CO.suspects({c:k}).includes(z.fp)?z.fp:"",c=prix(E,k)+(fp?CO.FAUSSE:0);if(!M.peutPayer(E,c))return null;M.verse(E,-c,`Coup préparé : ${C.t.replace(/^./,c=>c.toLowerCase())}`);d.enC={c:k,f:E.t+Math.max(1,C.j*(C.b?PRUD[d.prud][2]:1)),ch:chance(E,k),r:CO.reussite(E,k),rt:z.rt,fp};d.fait[k]=E.t;note(E,`Vous préparez : ${C.t.replace(/^./,c=>c.toLowerCase())}.`);return C.b?`C'est lancé. L'agent partira ${CO.CHEMIN[z.rt].t.toLowerCase()}. Vous pourrez le cacher en route.`:"C'est lancé. Celui-ci portera votre nom."}
-const PIOCHE=(E,s)=>V.de1(E,D(E).hote+s+jour(E));
+export function lance(E,k){if(empeche(E,k))return null;const d=D(E),C=COUPS[k],z=CO.plan(E),fp=C.b&&z.fp&&CO.pistes(E,k).includes(z.fp)?z.fp:"",c=prix(E,k)+(fp?CO.FAUSSE:0);if(!M.peutPayer(E,c))return null;M.verse(E,-c,`Coup préparé : ${C.t.replace(/^./,c=>c.toLowerCase())}`);d.enC={c:k,f:E.t+Math.max(1,C.j*(C.b?PRUD[d.prud][2]:1)),ch:chance(E,k),r:CO.reussite(E,k),rt:z.rt,fp,l:E.tri?.f};d.fait[k]=E.t;note(E,`Vous préparez : ${C.t.replace(/^./,c=>c.toLowerCase())}.`);return C.b?`C'est lancé. L'agent partira ${CO.CHEMIN[z.rt].t.toLowerCase()}. Vous pourrez le cacher en route.`:"C'est lancé. Celui-ci portera votre nom."}
+const PIOCHE=(E,s)=>V.de1(E,TR.graine(E)+s+jour(E));
 
 /* ---------- les affaires : ce que la victime voit, cherche et prouve */
-const affaire=(E,c,vrai,ch,x)=>{const d=D(E),a={id:++d.n+"a",c,ca:vrai?"l":"panne",fp:"",x,t:E.t,ind:[],q:0};d.af.unshift(a);if(d.af.length>8)d.af.pop();return a};
+const affaire=(E,c,vrai,ch,x)=>{const d=D(E),a={id:(E.tri?(d.afN=(d.afN||0)+1):++d.n)+"a",c,ca:vrai?CO.luiJ(E):"panne",fp:"",x,t:E.t,ind:[],q:0};d.af.unshift(a);if(d.af.length>8)d.af.pop();return a};
 export const enquete=CO.enquete;export const accuseSans=(E,id)=>CO.conclut(E,id,"l");
 export const PEINES={plainte:{t:"Porter plainte",e:"Il paie 250 000 €, dont 150 000 € pour vous. La police pose des scellés chez lui : seize cases où rien ne se construit pendant dix semaines."},presse:{t:"Tout raconter au journal",e:"Les habitants perdent confiance en lui pendant six mois."},chantage:{t:"Garder la preuve, et négocier",e:"300 000 € contre votre silence. S'il refuse, le journal saura tout."}};
-export function punit(E,id,p){const d=D(E),a=d.af.find(z=>z.id==id);if(!a||!a.pr||a.fin)return null;a.fin={plainte:"Plainte déposée.",presse:"Affaire publiée.",chantage:"Votre silence est à vendre."}[p];envoi(E,{k:"peine",p,c:a.c});if(p=="plainte"){M.verse(E,150,"Dommages et intérêts");return"Le tribunal a tranché vite, pour une fois. Vous recevez 150 000 €."}if(p=="presse"){V.conf(E,"usa",3);return"L'affaire fait la une. On vous plaint au marché."}return`${d.lui} a dix jours pour répondre.`}
+export function punit(E,id,p){const d=D(E),a=d.af.find(z=>z.id==id);if(!a||!a.pr||a.fin)return null;const l=CO.auteur(E,a);if(E.tri&&l!=E.tri.f)return TR.avec(E,l,()=>punit(E,id,p));a.fin={plainte:"Plainte déposée.",presse:"Affaire publiée.",chantage:"Votre silence est à vendre."}[p];envoi(E,{k:"peine",p,c:a.c});if(p=="plainte"){M.verse(E,150,"Dommages et intérêts");return"Le tribunal a tranché vite, pour une fois. Vous recevez 150 000 €."}if(p=="presse"){V.conf(E,"usa",3);return"L'affaire fait la une. On vous plaint au marché."}return`${d.lui} a dix jours pour répondre.`}
 
 /* ---------- les alliances : bonnes pour les deux, tentantes à trahir */
 export const PACTES={
@@ -85,8 +97,10 @@ const APPELS=[["un scanner de nouvelle génération",900,"tut"],["une équipe de
 /* seul, les sommes sont plus petites : la caisse doit monter lentement */
 export const appel=E=>{const L=E.duo?APPELS:APPELS.filter(z=>requis(z[0]).every(k=>existe(E,k))),p=L[Math.floor(V.de1(E,"ap"+(D(E).ap||0))*L.length)];return E.duo?p:[p[0],Math.round(p[1]*.04)*10,p[2]]};
 const qualite=E=>score(mesures(E),D(E).R?.X||mesures(E)).L[1][2];
-const depose=(E,ef)=>{const d=D(E),v=ef<0?-1:Math.round(E.conf.tut*.4+qualite(E)+ef+PIOCHE(E,"ap")*14);d.off={n:d.ap,v};envoi(E,{k:"offre",n:d.ap,v});return v};
-function juge(E){const d=D(E),a=d.off?.n==d.ap?d.off.v:-1,b=d.offL?.n==d.ap?d.offL.v:-1,p=appel(E);d.apT=0;if(a<0&&b<0)return dit(E,`Personne n'a présenté de dossier pour ${p[0]}. L'ARS garde son argent.`);
+const depose=(E,ef)=>{const d=D(E),v=ef<0?-1:Math.round(E.conf.tut*.4+qualite(E)+ef+PIOCHE(E,"ap")*14);d.off={n:d.ap,v};tous(E,{k:"offre",n:d.ap,v});return v};
+function juge3(E){const d=D(E),v=x=>x?.n==d.ap?x.v:-1,p=appel(E);d.apT=0;const L=TR.rangs(E,k=>k==E.tri.moi?v(d.off):v(E.tri.L[TR.lienDe(E,k)].offL),V.de1(E,"apE"+d.ap)),g=L[0];if(g.v<0)return dit(E,`Personne n'a présenté de dossier pour ${p[0]}. L'ARS garde son argent.`);const pts=L.filter(z=>z.v>=0).map(z=>`${z.l<0?"vous":TR.nomDe(E,z.k)}, ${z.v} points`).join(" ; ");
+ if(g.l<0){M.verse(E,p[1],"Appel à projets de l'ARS");V.conf(E,p[2],3);d.gag=(d.gag||0)+1}dit(E,`L'ARS choisit ${TR.hopDe(E,g.k)} pour ${p[0]}${g.l<0?` : ${eur(p[1])}`:""}. Les dossiers : ${pts}.`)}
+function juge(E){if(E.tri)return juge3(E);const d=D(E),a=d.off?.n==d.ap?d.off.v:-1,b=d.offL?.n==d.ap?d.offL.v:-1,p=appel(E);d.apT=0;if(a<0&&b<0)return dit(E,`Personne n'a présenté de dossier pour ${p[0]}. L'ARS garde son argent.`);
  if(a>b||a==b&&(V.de1(E,"apE"+d.ap)<.5)==!!d.hote){M.verse(E,p[1],"Appel à projets de l'ARS");V.conf(E,p[2],3);d.gag=(d.gag||0)+1;dit(E,`L'ARS choisit ${d.hM} pour ${p[0]} : ${eur(p[1])}.${b>=0?` ${a} points, contre ${b} pour ${d.hL}.`:` ${d.hL} n'avait pas de dossier.`}`)}
  else dit(E,`L'ARS choisit ${d.hL} pour ${p[0]}.${a>=0?` ${b} points, contre ${a} pour vous.`:""}`)}
 
@@ -118,18 +132,25 @@ trahi(E,m){const d=D(E);if(!d.pac[m.p])return;delete d.pac[m.p];PACTES[m.p].lui(
 tr(E,m){const d=D(E);if(!d.acc)return;for(let i=0;i<m.n;i++)M.arrive(E,["infection","chute","fracture"][(jour(E)+i)%3]);d.recu=(d.recu||0)+m.n},
 offre(E,m){D(E).offL={n:m.n,v:m.v}},crise(E,m){const d=D(E);(d.crL??={})[m.an]=m.c},
 an(E,m){const d=D(E);(d.anL??={})[m.an]=m.X;classe(E)},mot(E,m){dit(E,`${D(E).lui} : « ${MOTS[m.i]} »`);E.ev.push(["duo","mot"])},
+tot(E,m){const t=E.tri,d=D(E);if(!t||!Array.isArray(m.v))return;(d.totL??={})[m.an]=m.v.map(Number);classe3(E,+m.an)},
 tut(E){PG.sanction(E,"l");dit(E,`${D(E).hL} passe sous administration provisoire. L'ARS remplit sa caisse. ${D(E).lui} perd soixante points sur l'épreuve des comptes.`)}};
 function une(E,c){const d=D(E);V.effet(E,"usa",-9,180);d.pen=(d.pen||0)+3;dit(E,`« ${COUPS[c]?.t||"Vieilles photos"} » : ${d.hM} fait la une, avec votre photo.`)}
 export const MOTS=["Bien dormi ? Votre salle d'attente, non.","Si vous cherchez vos patients, ils sont ici.","On se voit au tribunal.","Trêve ? J'apporte le café.","Joli coup. Je note.","Besoin d'un directeur ? J'en connais un bon."];
 export const parle=(E,i)=>{const d=D(E);if((d.motT||-9)>E.t-2)return 0;d.motT=E.t;envoi(E,{k:"mot",i});return 1};
 
 /* ---------- le classement de chaque année */
-function classe(E){const d=D(E);for(const an in d.anM||{})if(d.anL?.[an]&&!d.pal.some(p=>p.an==an)){const nv=an>=(d.regA??1),A=d.anM[an],B=d.anL[an];if(nv){const x=d.hote?A.sc:{a:B.sc.b,b:B.sc.a,m:B.sc.l,l:B.sc.m};const L=c=>PG.NOMS().map((t,i)=>[t,0,c[i]||0]);d.pal.push({an:+an,nv:1,moi:x.a,lui:x.b,a:{L:L(x.m),p:0},b:{L:L(x.l),p:0}})}else{const a=score(A,B),b=score(B,A);d.pal.push({an:+an,moi:a.v,lui:b.v,a,b})}const y=d.pal.at(-1);if(y.moi<y.lui&&!nv){M.verse(E,300,"Aide de l'ARS à l'hôpital en retard");note(E,"L'ARS verse 300 000 € à l'hôpital en retard, pour l'équilibre du territoire. Vos coups coûtent 30 % de moins cette année.")}RV.nouvelAn(E,y);if(PG.actif(E,+an+1))PG.nouvelAn(E,y);E.ev.push(["duo","an",+an]);delete d.anM[an];delete d.anL[an]}}
-export const titres=E=>D(E).pal.reduce((s,p)=>[s[0]+(p.moi>p.lui),s[1]+(p.lui>p.moi)],[0,0]);
+function classe(E){const d=D(E);for(const an in d.anM||{})if(d.anL?.[an]&&!d.pal.some(p=>p.an==an)&&!d.res?.[an]){const nv=an>=(d.regA??1),A=d.anM[an],B=d.anL[an];if(nv){const x=d.hote?A.sc:{a:B.sc.b,b:B.sc.a,m:B.sc.l,l:B.sc.m};if(E.tri){(d.res??={})[an]=x.m;delete d.anM[an];delete d.anL[an];classe3(E,+an);continue}const L=c=>PG.NOMS().map((t,i)=>[t,0,c[i]||0]);d.pal.push({an:+an,nv:1,moi:x.a,lui:x.b,a:{L:L(x.m),p:0},b:{L:L(x.l),p:0}})}else{const a=score(A,B),b=score(B,A);d.pal.push({an:+an,moi:a.v,lui:b.v,a,b})}const y=d.pal.at(-1);if(y.moi<y.lui&&!nv){M.verse(E,300,"Aide de l'ARS à l'hôpital en retard");note(E,"L'ARS verse 300 000 € à l'hôpital en retard, pour l'équilibre du territoire. Vos coups coûtent 30 % de moins cette année.")}RV.nouvelAn(E,y);if(PG.actif(E,+an+1))PG.nouvelAn(E,y);E.ev.push(["duo","an",+an]);delete d.anM[an];delete d.anL[an]}}
+export const titres=E=>D(E).pal.reduce((s,p)=>[s[0]+(p.moi>p.lui),s[1]+(E.tri?p.r[0].k==E.duo.k:p.lui>p.moi)],[0,0]);
+/* à trois : chacun fait la moyenne de ses deux face-à-face, l'annonce, et les trois ordinateurs tirent le même classement des trois totaux */
+const som=L=>L.reduce((s,v)=>s+v,0);
+function classe3(E,an){const t=E.tri,c=t.c;if(c.pal.some(p=>p.an==an)||!t.L.every(d=>d.res?.[an]))return;const m=t.L[0].res[an].map((v,i)=>Math.round((v+(t.L[1].res[an][i]||0))*5)/10);if(!(c.totE??={})[an]){c.totE[an]=1;tous(E,{k:"tot",an,v:m})}if(!t.L.every(d=>d.totL?.[an]))return;
+ const V0=k=>k==t.moi?m:t.L[TR.lienDe(E,k)].totL[an],r=TR.rangs(E,k=>som(V0(k)),V.de1(E,"cl"+an)).map(z=>({k:z.k,v:Math.round(z.v),L:V0(z.k)}));/* jamais d'égalité affichée : le premier a toujours un point de plus */for(let i=1;i>=0;i--)if(r[i].v<=r[i+1].v)r[i].v=r[i+1].v+1;
+ const M0=PG.NOMS(),T=L=>({L:M0.map((n,i)=>[n,0,L[i]||0]),p:0}),moi=r.find(z=>z.k==t.moi),b=r.find(z=>z.k!=t.moi),y={an,nv:1,moi:moi.v,lui:b.v,r,a:T(moi.L),b:T(b.L)};c.pal.push(y);for(const d of t.L){delete d.res[an];delete d.totL[an]}
+ /* le premier choisit le gage du dernier */t.L.forEach((d,i)=>TR.avec(E,i,()=>RV.nouvelAn(E,{an,moi:r[0].k==t.moi&&r[2].k==d.k?1:0,lui:0})));TR.avec(E,TR.lienDe(E,moi==r[0]?r[1].k:r[0].k),()=>PG.nouvelAn(E,y));E.ev.push(["duo","an",an])}
 
 /* la clinique du littoral. Les parties commencées avant cette règle ont gardé trop longtemps des équipes sans patients : la même somme est rendue aux deux, une fois */
 const RENDU=400;
-function clinique(E,d,j){if(d.cli||j<AN)return;d.cli=1;let t=`La clinique privée du littoral ferme ses urgences. Ses patients se partagent entre ${d.hM} et ${d.hL} : jusqu'à ${Math.round(BASSIN*100)} % de patients en plus pour chacun.`;if(!d.v60){d.v60=1;M.verse(E,RENDU,"Aide de l'ARS aux deux hôpitaux");t+=` L'ARS verse ${eur(RENDU)} à chacun, pour les accueillir.`}dit(E,t)}
+function clinique(E,d,j){if(d.cli||j<AN)return;d.cli=1;let t=`La clinique privée du littoral ferme ses urgences. Ses patients se partagent entre ${[d.hM,...TR.liens(E).map(l=>l.hL)].join(", ").replace(/, ([^,]*)$/," et $1")} : jusqu'à ${Math.round(BASSIN*100)} % de patients en plus pour chacun.`;if(!d.v60){d.v60=1;M.verse(E,RENDU,"Aide de l'ARS aux deux hôpitaux");t+=` L'ARS verse ${eur(RENDU)} à chacun, pour les accueillir.`}dit(E,t)}
 
 /* le coup arrive chez l'autre. ar : son agent a été attrapé en chemin, le coup ne porte pas */
 function porte(E,c,ar){const d=D(E),C=COUPS[c.c],sur=ar||C.b&&d.dbl>E.t?1:0;if(sur&&!ar)d.dbl=d.dbI=0;envoi(E,{k:"coup",c:c.c,ch:c.ch,r:c.r,rt:c.rt,fp:c.fp,sur,ar:ar?1:0});if(C.b)d.sec=(d.sec||0)+1;if(ar)return;if(!C.b)TB.viole(E,"paix");if(C.syn&&PIOCHE(E,"sy")<.2){tend(E,12);dit(E,"Retournement : "+REVIENT[c.c].replace(/^(Le|Vos) /,m=>m.toLowerCase()));E.ev.push(["duo","suite"])}if(c.c=="affiches")V.effet(E,"usa",6,120);note(E,`Coup joué : ${C.t.replace(/^./,c=>c.toLowerCase())}.`)}
@@ -139,8 +160,18 @@ export const message=(E,m)=>R[m.k]?.(E,m);
 export function passeSeul(E){const d=E.riv,j=jour(E),an=M.annee(E),q=j%AN;RV.passe(E);MA.passe(E);NA.passe(E);PG.passe(E,MA.tenus(E).length);VO.passe(E);
  if(an>1&&[70,300].includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+30;d.offL={n:d.ap,v:SO.offre(E)};V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
  if(q==0&&j>0&&d.anJ!=j){d.anJ=j;const A=E.passe.at(-1);if(A&&PG.actif(E,an-1)){(d.anM??={})[an-1]={...mesures(E,A),sc:PG.clot(E)};envoi(E,{k:"an",an:an-1,X:d.anM[an-1]})}}}
+/* ---------- une fois par jour, à trois : ce qui est propre à chaque rival passe deux fois, ce qui est propre au joueur une seule */
+function passe3(E){const t=E.tri,d=E.duo,j=jour(E),an=M.annee(E),q=j%AN,vq=MA.tenus(E).length;TR.chacun(E,()=>{RV.passe(E);DI.passe(E);TB.passe(E);RU.passe(E)});MA.passe(E);NA.passe(E);AS.passe(E);PG.passe(E,vq);CZ.passe(E);
+ if(t.L.every(l=>l.R)){const R=t.L.map(l=>l.R),part=(a,b,c)=>lim(3*a/(a+b[0]+b[1]),...c),a=envie(E.conf.usa,E.attU)*VI.envie(E),b=R.map((r,i)=>envie(r.usa,r.X.at)*TR.avec(E,i,()=>VI.envie(E,1)));d.pt+=(part(a,b,[.7,1.35])-d.pt)*.03;d.rc+=(part(maison(E.conf.soi,E.fm||30),R.map(r=>maison(r.soi,r.fa)),[.65,1.4])-d.rc)*.06}
+ const n=E.transf-(d.tr0??E.transf);d.tr0=E.transf;clinique(E,d,j);/* ses transferts partent là où l'on accepte, puis là où l'on attend le moins */if(n>0){const L=t.L.map((l,i)=>[l.R?.acc?0:1,l.R?.X.at||0,i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);TR.avec(E,L[0][2],()=>envoi(E,{k:"tr",n:Math.min(2,n)}))}
+ if(j%90==0&&d.vus)d.vus--;const cv=VIG[d.vig][1]/AN;if(cv){E.argent-=cv;E.an.ch+=cv}
+ TR.chacun(E,()=>{if(pourLui(E)&&E.t>=d.enC.f&&!E.duo.ag){const c=d.enC;d.enC=null;d.coT=E.t+21;const C=COUPS[c.c];if(!C.b||!RV.retourne(E,C)){if(C.b)DI.envoie(E,{c:c.c,ch:c.ch,r:c.r,rt:c.rt||"c",fp:c.fp||""});else porte(E,c)}}CO.passe(E)});
+ if((an>5?[70,300]:[70,190,300]).includes(q)&&d.apJ!=j){d.apJ=j;d.ap=(d.ap||0)+1;d.apT=j+30;V.pose(E,"duo_appel")}if(d.apT&&j>=d.apT)juge(E);
+ CS.passeC(E,q,an,j);
+ if(E.fini){E.fini=0;M.verse(E,900-E.argent,"Reprise en main par l'ARS");d.tut=an;V.conf(E,"tut",-15);E.cartes=E.cartes.filter(c=>c.k!="plan");TR.chacun(E,()=>PG.sanction(E,"m"));tous(E,{k:"tut"});dit(E,"Administration provisoire : l'ARS remplit votre caisse, et vous perdez soixante points sur l'épreuve des comptes.")}
+ if(q==0&&j>0&&d.anJ!=j){d.anJ=j;const A=E.passe.at(-1);if(A){const X=mesures(E,A);TR.chacun(E,()=>{const l=E.duo;(l.anM??={})[an-1]={...X};if(l.hote)l.anM[an-1].sc=PG.clot(E);else l.sc=null;l.sec=0;envoi(E,{k:"an",an:an-1,X:l.anM[an-1]});classe(E)})}}}
 /* ---------- une fois par jour */
-export function passe(E){const d=E.duo;if(!d)return;RV.passe(E);MA.passe(E);NA.passe(E);AS.passe(E);PG.passe(E,MA.tenus(E).length);CZ.passe(E);DI.passe(E);TB.passe(E);RU.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,r=d.R;
+export function passe(E){const d=E.duo;if(!d)return;if(E.tri)return passe3(E);RV.passe(E);MA.passe(E);NA.passe(E);AS.passe(E);PG.passe(E,MA.tenus(E).length);CZ.passe(E);DI.passe(E);TB.passe(E);RU.passe(E);const j=jour(E),an=M.annee(E),q=j%AN,r=d.R;
  if(r){const a=envie(E.conf.usa,E.attU)*VI.envie(E),b=envie(r.usa,r.X.at)*VI.envie(E,1);d.pt+=(lim(2*a/(a+b),.75,1.25)-d.pt)*.03;const x=maison(E.conf.soi,E.fm||30),y=maison(r.soi,r.fa);d.rc+=(lim(2*x/(x+y),.7,1.35)-d.rc)*.06}
  const n=E.transf-(d.tr0??E.transf);d.tr0=E.transf;clinique(E,d,j);if(n>0)envoi(E,{k:"tr",n:Math.min(2,n)});
  if(j%90==0&&d.vus)d.vus--;const cv=VIG[d.vig][1]/AN;if(cv){E.argent-=cv;E.an.ch+=cv}
@@ -172,7 +203,7 @@ duo_chantage:{t:"Une preuve, et une offre",j:10,d:1,txt:E=>`${lui(E)} a la preuv
 duo_pacte:{t:"Une proposition d'alliance",j:14,d:1,txt:E=>{const p=PACTES[D(E)?.pq]||PACTES.achats;return`${lui(E)} vous propose : ${p.t.replace(/^./,c=>c.toLowerCase())}. ${p.x} Chacun pourra y mettre fin, ou trahir l'autre.`},c:[
  {t:"Accepter",e:"L'alliance commence aujourd'hui.",f:E=>{const d=D(E);d.pac[d.pq]=1;envoi(E,{k:"oui",p:d.pq});return"Vous vous serrez la main. Chacun recompte ses doigts."}},
  {t:"Refuser",e:"",f:E=>{envoi(E,{k:"non",p:D(E).pq});return"Vous répondez que vous allez y réfléchir. Tout le monde comprend."}}]},
-duo_appel:{t:"Un seul gagnant",j:14,d:2,txt:E=>`L'ARS finance ${appel(E)[0]} : ${eur(appel(E)[1])}, pour un seul des deux hôpitaux. Comptent la confiance de l'ARS, la qualité des soins et le dossier.`,c:[
+duo_appel:{t:"Un seul gagnant",j:14,d:2,txt:E=>`L'ARS finance ${appel(E)[0]} : ${eur(appel(E)[1])}, pour un seul des ${TR.mot(E,"deux","trois")} hôpitaux. Comptent la confiance de l'ARS, la qualité des soins et le dossier.`,c:[
  {t:"Un dossier complet, avec maquette",e:"120 000 €. 25 points de plus.",f:E=>{M.verse(E,-120);depose(E,25);return"La maquette s'ouvre en deux. Il y a même des petites ambulances. Réponse dans quelques jours."}},
  {t:"Un dossier simple",e:"30 000 €. 10 points de plus.",f:E=>{M.verse(E,-30);depose(E,10);return"Douze pages, dont quatre utiles. Réponse dans quelques jours."}},
  {t:"Passer son tour",e:"L'argent ira peut-être en face.",f:E=>{depose(E,-1);return"Vous regardez passer le train de l'ARS."}}]},
@@ -185,7 +216,7 @@ duo_pma:{t:"Où trier les victimes ?",j:1,d:1,crise:1,txt:()=>"Le commandant des
  {t:"Laisser chacun venir par ses moyens",e:"Aucun véhicule à engager.",f:E=>{trie(E);return"Des voitures bloquent l'accès des ambulances. Le commandant ne vous a pas remercié."}}]}};
 const trie=E=>{const c=D(E).cr;if(c)c.pm=1};
 const retard=(E,j)=>{const b=E.bats.find(b=>b.ch);if(b)b.ch.f+=j};
-Object.assign(CARTE,PG.CARTE,VO.CARTE,RV.CARTE,MA.CARTE,NA.CARTE,LO.CARTE,MJ.CARTE,TB.CARTE,RU.CARTE);Object.assign(R,PG.RECU,VO.RECU,CO.RECU,RG.RECU,RV.RECU,MA.RECU,NA.RECU,MR.RECU,LO.RECU,AS.RECU,{cs:CS.recu},CZ.RECU,DI.RECU,MJ.RECU,TB.RECU,RU.RECU);const outils={points:PG.gagne,envoi,dit,note,scores,qualite,une,eur,quartiers:E=>MA.tenus(E).length};outils.porte=porte;outils.COUPS=COUPS;outils.prix=prix;outils.chance=chance;CO.relie(outils);outils.figurant=CO.figurant;PG.relie(outils);outils.tient=E=>MA.tenus(E);outils.priorite=E=>PG.avantage(E)?.k=="priorite";outils.gagne=PG.gagne;outils.perdQ=MA.perdQ;VO.relie(outils);RG.relie(outils);outils.affaire=affaire;outils.viole=TB.viole;TB.relie(outils);RU.relie(outils);CZ.relie(outils);DI.relie(outils);MJ.relie(outils);LO.relie(outils);AS.relie(outils);CS.relie(outils);outils.tenue=TB.tenue;RV.relie(outils);MA.relie(outils);NA.relie(outils);MR.relie(outils);
+Object.assign(CARTE,PG.CARTE,VO.CARTE,RV.CARTE,MA.CARTE,NA.CARTE,LO.CARTE,MJ.CARTE,TB.CARTE,RU.CARTE);Object.assign(R,PG.RECU,VO.RECU,CO.RECU,RG.RECU,RV.RECU,MA.RECU,NA.RECU,MR.RECU,LO.RECU,AS.RECU,{cs:CS.recu},CZ.RECU,DI.RECU,MJ.RECU,TB.RECU,RU.RECU);const outils={points:PG.gagne,envoi,tous,pointsDe,moyenne,dit,note,scores,qualite,une,eur,quartiers:E=>MA.tenus(E).length};outils.porte=porte;outils.COUPS=COUPS;outils.prix=prix;outils.chance=chance;CO.relie(outils);outils.figurant=CO.figurant;PG.relie(outils);outils.tient=E=>MA.tenus(E);outils.priorite=E=>PG.avantage(E)?.k=="priorite";outils.gagne=PG.gagne;outils.perdQ=MA.perdQ;VO.relie(outils);RG.relie(outils);outils.affaire=affaire;outils.viole=TB.viole;TB.relie(outils);RU.relie(outils);CZ.relie(outils);DI.relie(outils);MJ.relie(outils);LO.relie(outils);AS.relie(outils);CS.relie(outils);outils.tenue=TB.tenue;RV.relie(outils);MA.relie(outils);NA.relie(outils);MR.relie(outils);
 /* ce qui n'a plus de sens quand l'autre hôpital est dirigé par quelqu'un */
 /* seul, les cartes parlent de la clinique */
 {const f=z=>z==null?z:E=>{const t=V.texte(z,E);return E.duo||typeof t!="string"?t:SO.mots(accorde(E,t))};for(const k in CARTE)if(k.startsWith("duo_")){const C=CARTE[k];C.t=f(C.t);C.txt=f(C.txt);C.c=C.c.map(o=>({...o,t:f(o.t),e:f(o.e),f:E=>{const r=o.f(E);return E.duo||typeof r!="string"?r:SO.mots(accorde(E,r))}}))}}

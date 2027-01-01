@@ -2,7 +2,7 @@
    Les événements se recalculent à partir du grain de la partie ; ce que font les hôpitaux est inscrit dans E.vi.X (k:"pop"). Deux ordinateurs voient donc la même ville.
    Bornes promises à Léonard : 6 % au plus pour un événement, 12 % pour une épidémie très mal tenue (dont moins de 1 % de décès), jamais moins de 70 % de la population de départ.
    Tous les chiffres sont des réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as VI from"./ville.js";
+import*as TR from"./trio.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as VI from"./ville.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),nf=n=>n.toLocaleString("fr"),doux=x=>{x=lim(x);return x*x*(3-2*x)};
 export const PLANCHER=.7;
 /* v : part des habitants, d : jours pour que l'effet soit complet, c : la carte qui permet d'agir, te : territoires où cela n'a pas de sens */
@@ -35,7 +35,7 @@ export function evenements(E,j=E.t){const j0=debut(E);if(j0==Infinity)return[];c
   CA.set(E,c={k,L})}return c.L.filter(z=>z.j<=j)}
 /* ce que chaque hôpital a fait gagner ou perdre à la ville. À deux, chacun pèse la moitié */
 const POP=E=>(E.vi?.X||[]).filter(x=>x.k=="pop");
-export const poids=E=>E.duo?.5:1;
+export const poids=E=>E.tri?.34:E.duo?.5:1;
 /* tout ce qui a joué, du plus récent au plus ancien */
 export const causes=(E,j=E.t)=>[...evenements(E,j).map(z=>({j:z.j,v:z.v,d:z.d,t:EVEN[z.e].t})),...POP(E).filter(x=>x.j<=j).map(x=>({j:x.j,v:x.v,d:x.d,t:x.t,s:x.s,c:x.c}))].sort((a,b)=>b.j-a.j);
 /* le facteur appliqué à la population au jour t */
@@ -102,4 +102,4 @@ ep_equipes:{t:"Les équipes n'en peuvent plus",j:12,d:2,txt:"Sept semaines d'ép
 /* la courbe, depuis le premier jour */
 export function courbe(E){const T=Math.max(28,E.t),n=48,Y=Array.from({length:n+1},(_,i)=>VI.popu(E,T*i/n)),a=Math.min(...Y)*.92,b=Math.max(...Y)*1.02,w=640,h=150,x=i=>i/n*w,y=v=>h-(v-a)/(b-a)*h,A=Math.floor(T/AN),d=Y.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
  return`<svg viewBox="0 0 680 190" class="sk" role="img" aria-label="Population depuis le début : de ${nf(Math.round(Y[0]))} à ${nf(Math.round(Y[n]))} habitants"><g transform="translate(20 6)"><path d="${d}L${w} ${h}L0 ${h}Z" fill="#8fc7e6"/><path d="${d}" fill="none" stroke="#152a63" stroke-width="5"/>${Array.from({length:A+1},(_,i)=>i*AN/T*w<w-46?`<text x="${i*AN/T*w}" y="${h+24}" fill="currentColor">An ${i+1}</text>`:"").join("")}</g></svg>`}
-export function ecran(E){const L=causes(E).filter(z=>Math.abs(z.v)>=.001).slice(0,6);return`<section class="pan"><h2>La population depuis votre arrivée</h2>${courbe(E)}${L.length?`<dl class="cq">${L.map(z=>`<dt>${z.t}${E.duo&&z.s!=null?` (${z.s==VI.site(E)?E.duo.hM:E.duo.hL})`:""}</dt><dd><b>${z.v>0?"+":"−"}${(Math.abs(z.v)*100).toLocaleString("fr",{maximumFractionDigits:1})}\u00a0%</b></dd>`).join("")}</dl>`:""}</section>`}
+export function ecran(E){const L=causes(E).filter(z=>Math.abs(z.v)>=.001).slice(0,6);return`<section class="pan"><h2>La population depuis votre arrivée</h2>${courbe(E)}${L.length?`<dl class="cq">${L.map(z=>`<dt>${z.t}${E.duo&&z.s!=null?` (${TR.hopDe(E,z.s)})`:""}</dt><dd><b>${z.v>0?"+":"−"}${(Math.abs(z.v)*100).toLocaleString("fr",{maximumFractionDigits:1})}\u00a0%</b></dd>`).join("")}</dl>`:""}</section>`}
