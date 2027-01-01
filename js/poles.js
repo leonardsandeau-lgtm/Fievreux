@@ -1,5 +1,5 @@
 /* Un cadre par pôle, choisi par son nom. Son caractère change les chiffres des services qu'il suit, et l'écran montre l'écart depuis son arrivée.
-   Réalité : les pôles regroupent des services sous l'autorité d'un chef de pôle médecin, assisté notamment d'un cadre (Code de la santé publique, art. L. 6146-1 et R. 6146-8).
+   Réalité : les pôles regroupent des services sous l'autorité d'un chef de pôle (Code de la santé publique, art. L. 6146-1).
    Les personnes sont inventées. Salaires et effets : réglages du jeu. Module de règles : aucun dessin importé. */
 import { SERV } from "./donnees.js";
 import { personne } from "./cadres.js";
@@ -168,7 +168,7 @@ export function geste(E, s) {
 export const SAVOIR = {
   pole: [
     "Le pôle",
-    "Un hôpital public regroupe ses services en pôles. Chacun est dirigé par un praticien chef de pôle, que peuvent assister un cadre, une sage-femme ou un gestionnaire. Les effets chiffrés sont des réglages du jeu.",
-    "Code de la santé publique, art. L. 6146-1 et R. 6146-8",
+    "Un hôpital public regroupe ses services en pôles. Chacun est dirigé par un praticien chef de pôle. Dans le jeu, un cadre de santé l'épaule au quotidien, et vous le choisissez. Les effets chiffrés sont des réglages du jeu.",
+    "Code de la santé publique, art. L. 6146-1",
   ],
 };

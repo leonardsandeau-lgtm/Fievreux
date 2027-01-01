@@ -780,3 +780,21 @@ Avis de Léonard : en vitesse rapide, « les messages et décisions qui enchaîn
 Choix de conception : le joueur choisit l'endroit et l'aménagement, le maire signe ; les routes elles-mêmes ne se tracent pas à la main.
 
 Essais : essais/quartiers.mjs, essais/trajets.mjs, et les joueurs automatiques qui défendent leurs quartiers et aménagent l'avenue.
+
+## 96. Version 20 : organiser les flux, du tracé des galeries à l'heure des chariots
+
+Principe de Léonard : organiser les flux fait partie du jeu.
+
+**Le sous-sol se dessine** (js/reseau.js, js/sous.js). Une galerie se trace d'un glissé, depuis n'importe où ; le tracé, son prix et les services touchés se lisent avant de relâcher. Trois usages : commune, propre, sale. Le propre et le sale se séparent en construisant deux vrais réseaux, du quai de livraison et du local des déchets jusqu'à chaque service. Un chariot sans galerie à lui passe par celle de l'autre : la case devient rouge, et le service dit ce qui lui manque. Trois passages superposés au plus. Un compteur donne l'effet sur les événements indésirables. Solutions d'attente : heures différentes, chariots fermés.
+
+**Cinq circuits** (js/logistique.js, js/chariots.js) : brancards, repas, médicaments, linge propre, sale et déchets. Une seule équipe les porte, et chaque créneau de la journée a sa limite. Les sacs s'entassent devant les services quand le ramassage prend du retard.
+
+**Hôpital de jour** (js/ambulatoire.js) : ouvert en semaine, rendez-vous, absents, bilans de plusieurs examens, nuits imprévues.
+
+**Cadres de pôle** (js/poles.js) : trois candidats par pôle, un point fort et une contrepartie chacun. Après un remplacement, huit semaines avant le premier effet.
+
+**Déplacer et démolir** (js/demenage.js) : on bâtit au nouvel endroit pendant que l'ancien travaille, pour 35 % du prix de construction. La distance aux services liés s'affiche avant et après.
+
+**Code** : règles sans dessin et sans dépendance circulaire, mise en forme par prettier, analyse par eslint, essais automatiques (`npm run verifie`, rejoués sur GitHub). L'analyse a retrouvé un défaut de la version 18 : les lignes de couleur au sol vers les urgences avaient disparu.
+
+**Juges extérieurs** : interface et gameplay, sur captures, sans connaître le jeu. Gameplay : 11 sur 20 avant corrections. Retenu : croisements expliqués sur la carte, aperçu du tracé, limite de l'équipe par créneau, contrepartie pour chaque cadre, distance avant et après un déménagement, rouge réservé aux vrais blocages. Non retenu pour l'instant : hôpital de jour en une seule image, barre du niveau -1 en groupes.
