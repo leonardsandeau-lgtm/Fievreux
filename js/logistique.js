@@ -232,6 +232,7 @@ export function passe(E) {
   if (!vu(E, "logi")) return;
   if (!E.lg) {
     E.lg = neuf();
+    E.netV = (E.netV || 0) + 1;
     /* les parties commencées avant gardent leurs heures de livraison */
     const F = regl(E),
       h = [0, 1, 4][F.liv] || 0;

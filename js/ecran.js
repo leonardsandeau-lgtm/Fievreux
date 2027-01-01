@@ -1487,7 +1487,7 @@ function prend(o) {
   w.main(TL.TEL ? TL.peinture(o) : !!o);
   w.fantome(null);
   trait = null;
-  aide = o && o != "allee" && TL.TEL ? +(!SERV[o] || o == "arb" || !M.peutBatir(E, SERV[o].cout)) : 0;
+  aide = o && o != "allee" && !RS.estGal(o) && TL.TEL ? +(!SERV[o] || o == "arb" || !M.peutBatir(E, SERV[o].cout)) : 0;
   document.body.classList.toggle("aide", !!aide);
   barre();
   but();
@@ -4089,7 +4089,7 @@ function galerie(i, etat) {
   if (etat == 1) gal0 = i;
   if (!RS.creusable(E, i) && gal0 == null) return w.fantomeBas({ x: i % N, z: (i / N) | 0, ok: 0 });
   const a = gal0 ?? i,
-    L = RS.tracee(E, a, i),
+    L = RS.tracee(E, a, i, n),
     p = RS.prixTrace(E, L, n),
     ok = L.length && E.argent >= p;
   if (etat == 3) {

@@ -199,7 +199,12 @@ export const PRIXGAL = 45,
 /* à quoi sert une galerie. 1 : tout le monde. 2 : le propre et les personnes. 3 : le sale seul */
 export const GAL = {
   gal: { n: 1, t: "Galerie", c: "#f6f5f0", x: "Tout y passe, le propre comme le sale." },
-  gal2: { n: 2, t: "Galerie propre", c: "#9cc3e6", x: "Repas, linge propre, médicaments, brancards et équipes." },
+  gal2: {
+    n: 2,
+    t: "Galerie propre",
+    c: "#9cc3e6",
+    x: "Repas, linge propre, médicaments, brancards et équipes. Reliez-la au quai de livraison.",
+  },
   gal3: { n: 3, t: "Galerie sale", c: "#c9a24a", x: "Linge sale et déchets. Reliez-la au local des déchets." },
 };
 export const estGal = (o) => !!GAL[o];
@@ -299,7 +304,7 @@ export const creusable = (E, c) => {
   return M.dansIle(E, x, z) && M.caseA(E, x, z) < 5 && !localEn(E, c);
 };
 /* le tracé entre deux cases, depuis n'importe où : tout droit avec un seul coude si possible, sinon le plus court détour */
-export function tracee(E, a, b) {
+export function tracee(E, a, b, n = 1) {
   const droit = (c, d, parX) => {
       const L = [c];
       let [x, z] = [c % N, (c / N) | 0];
@@ -320,8 +325,10 @@ export function tracee(E, a, b) {
       return L;
     },
     ok = (L) => L.every((c) => creusable(E, c)),
-    deja = (L) => L.filter((c) => galerieEn(E, c)).length,
-    P = [droit(a, b, 1), droit(a, b, 0)].filter(ok).sort((p, q) => deja(q) - deja(p));
+    G = sous(E).g,
+    /* on suit ses propres galeries, on évite de couper celles de l'autre usage */
+    cout = (L) => L.reduce((s, c) => s + (!G[c] ? 1 : G[c] == n ? 0 : 50), 0),
+    P = [droit(a, b, 1), droit(a, b, 0)].filter(ok).sort((p, q) => cout(p) - cout(q));
   if (P.length) return P[0];
   if (!creusable(E, a)) return [];
   const av = new Map([[a, -1]]),

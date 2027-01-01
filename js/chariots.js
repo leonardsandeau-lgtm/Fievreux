@@ -83,7 +83,7 @@ export function ecran(E, { eur, plan, onglets, encombre }) {
       `<button class="n" data-lgs="${k}" aria-pressed="${cur == k}" style="--c:${LO.CIRC[k].c};--i:${clair(k)}">${LO.CIRC[k].nom}</button>${bande(E, k)}<b class="${LO.ponctualite(E, k) < 93 ? "m" : ""}">${pc(LO.ponctualite(E, k))}</b>`,
   ).join("")}</div><p>${
     x > 0.62
-      ? "<b>Les déchets croisent le linge propre ou les repas.</b> Déplacez l'un des deux."
+      ? "<b>Le sale croise le linge propre ou les repas.</b> Construisez-leur deux galeries séparées au niveau -1. En attendant, changez leurs heures."
       : x < 0.3
         ? "Le propre et le sale ne se croisent plus. Événements indésirables en baisse."
         : "Touchez une case pour regrouper les médicaments, le linge ou les déchets à cette heure. Touchez-la encore pour revenir à toute la journée."
@@ -94,5 +94,5 @@ export function ecran(E, { eur, plan, onglets, encombre }) {
       : "L'équipe suffit aujourd'hui."
   } ${LO.compris(E)} sont compris dans votre budget. Un de plus coûte ${eur(LO.AGENT)} par an.</p><dl class="cq"><dt>Dépense ajoutée par vos choix</dt><dd class="${c > 0 ? "" : "p"}">${eur(Math.round(c))} par an</dd><dt>Chariots sur le chemin des malades</dt><dd class="${st.x > 0.7 ? "m" : ""}">${pc(Math.min(100, st.x * 100))}</dd>${bas ? `<dt>Chariots par le niveau -1</dt><dd>${pc(st.logi.bas * 100)}</dd>` : ""}</dl></section>`;
   const k = cur == "bra" ? "pat" : "logi";
-  return `${onglets}<div class="g2 lg"><div>${jour}${detail(E, D)}</div><div>${eq}<section class="pan"><h3>${LO.CIRC[cur].nom} sur la carte</h3><div class="pls">${plan(E, k, 0, cur)}${bas ? plan(E, k, 1, cur) : ""}</div><button class="bt" data-fxv="${k}">Voir sur la carte</button></section>${encombre(E)}</div></div>`;
+  return `${onglets}<div class="g2 lg"><div>${jour}${detail(E, D)}</div><div>${eq}<section class="pan"><h3>${LO.CIRC[cur].nom} sur la carte</h3><div class="pls">${plan(E, k, 0, cur)}${bas ? plan(E, k, 1, cur) : ""}</div>${bas ? `<p class="leg"><span><i style="background:#b9d4ec"></i>galerie propre</span><span><i style="background:#e3c67c"></i>galerie sale</span><span><i style="background:#d8584f"></i>croisement</span></p>` : ""}<button class="bt" data-fxv="${k}">Voir sur la carte</button></section>${encombre(E)}</div></div>`;
 }
