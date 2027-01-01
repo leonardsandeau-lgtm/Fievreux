@@ -39,9 +39,18 @@ const joue = ([nom, ...args], i) =>
   new Promise((fini) => {
     const h = createHash("sha256");
     const sauve = join(tmp, `${i}.json`);
-    const p = spawn(process.execPath, ["--import", join(dossier, "graine.mjs"), join(dossier, nom + ".mjs"), ...args.map((a) => (a === PARTIE ? partie : a))], {
-      env: { ...process.env, CAISSE: "1", SAUVE: sauve },
-    });
+    const p = spawn(
+      process.execPath,
+      [
+        "--import",
+        join(dossier, "graine.mjs"),
+        join(dossier, nom + ".mjs"),
+        ...args.map((a) => (a === PARTIE ? partie : a)),
+      ],
+      {
+        env: { ...process.env, CAISSE: "1", SAUVE: sauve },
+      },
+    );
     let erreur = "";
     p.stdout.on("data", (d) => h.update(d));
     p.stderr.on("data", (d) => (erreur += d));
@@ -55,7 +64,7 @@ const file = ESSAIS.map((e, i) => [e, i]);
 const resultats = [];
 await Promise.all(
   Array.from({ length: Math.max(2, cpus().length) }, async () => {
-    for (let t; (t = file.shift()); ) resultats.push(await joue(...t));
+    for (let t; (t = file.shift());) resultats.push(await joue(...t));
   }),
 );
 rmSync(tmp, { recursive: true });
@@ -65,9 +74,16 @@ let ecarts = 0;
 for (const { cle, code, erreur, empreinte } of resultats.sort((a, b) => a.cle.localeCompare(b.cle))) {
   const meme = avant[cle] === empreinte && !code;
   if (!meme) ecarts++;
-  console.log(meme ? "oui" : "NON", cle, code ? `arrêté, code ${code}\n${erreur.slice(0, 600)}` : meme ? "" : `${avant[cle]} puis ${empreinte}`);
+  console.log(
+    meme ? "oui" : "NON",
+    cle,
+    code ? `arrêté, code ${code}\n${erreur.slice(0, 600)}` : meme ? "" : `${avant[cle]} puis ${empreinte}`,
+  );
 }
 if (process.argv.includes("--enregistre")) {
-  writeFileSync(fichier, JSON.stringify(Object.fromEntries(resultats.map((r) => [r.cle, r.empreinte]).sort()), null, 1) + "\n");
+  writeFileSync(
+    fichier,
+    JSON.stringify(Object.fromEntries(resultats.map((r) => [r.cle, r.empreinte]).sort()), null, 1) + "\n",
+  );
   console.log("Témoins enregistrés.");
 } else process.exit(ecarts ? 1 : 0);

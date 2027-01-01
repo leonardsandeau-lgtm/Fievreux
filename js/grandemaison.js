@@ -1,61 +1,622 @@
 /* Vingt-huit histoires de grande maison, à partir de la quatrième année : l'hôpital a grandi, la ville aussi, et tout le monde a un avis.
    Inventées et plausibles. Même forme que les surprises de js/histoires.js : si, la condition ; f, le visage ; s, le lieu ; o, l'objet. */
-import{existe}from"./propos.js";
-const T0=3*364,T=(o,si)=>({si:(E,P)=>E.t>T0&&(!si||si(E,P)),...o}),nS=E=>E.bats.filter(b=>b.ok&&b.k!="arb").length,av=k=>E=>existe(E,k),dir=E=>Object.keys(E.cad?.L||{}).length;
-export const MAISON={
-m_perdu:T({n:"Un interne perdu depuis mardi",f:["#e8b28c","court","#3a2418","#fff","#23479a","badge"],s:"couloir",o:"fleche",t:"Un nouvel interne cherche la sortie depuis mardi. Il a mangé, dormi et soigné onze personnes. Il pensait que c'était l'accueil prévu.",c:[
- ["Lui remettre un plan, et refaire la signalisation",0,"K-9 note+4 P+2","Les flèches sont neuves. Une seule ramène au point de départ. Il l'a gardée en souvenir."],["Nommer un parrain par nouvel arrivant",1,"R+3 E+3","Son parrain est arrivé lundi. Ils cherchent ensemble."],["Le féliciter pour sa semaine",0,"E-2 D+1","Il a demandé si les heures comptaient. Le silence a duré un peu."]]},E=>nS(E)>8),
-m_quinze:T({n:"Quinze noms pour un couloir",f:["#f0c9a8","carre","#9b9b95","#6a3f9c","#fff","lunettes"],s:"reunion",o:"pile",t:"Le grand couloir a quinze noms selon les services. Pour certains, c'est « l'autoroute ». Pour d'autres, « chez Michel ». Michel est parti en 2011.",l:"Des noms de lieux différents selon les équipes font perdre du temps quand il faut se retrouver vite.",c:[
- ["Un seul nom, voté par les équipes",0,"E+4 P+3","« Chez Michel » l'emporte avec 71 % des voix. Michel est venu couper le ruban."],["Un numéro",0,"J+2 E-1","Le couloir s'appelle C-04. Tout le monde dit « C-04, chez Michel »."],["Laisser les quinze",0,"us+1 P-2","Deux brancards se sont donné rendez-vous au même endroit, dans deux couloirs."]]},E=>nS(E)>7),
-m_reunion:T({n:"La réunion qui ne finit pas",f:["#c98d63","chignon","#1e1512","#197754","#fff","badge"],s:"reunion",o:"horloge",t:"Une réunion commencée en mars continue. Les participants se relaient. Plus personne ne connaît le sujet, mais le compte rendu fait 340 pages.",c:[
- ["Entrer, et demander qui décide",1,"E+5 V+2 us-2","Personne n'a levé la main. Le sujet était : comment réduire le nombre de réunions."],["Retirer les chaises",0,"K+3 E+1","Elle s'est terminée en onze minutes. Trois décisions, toutes utiles."],["Demander un point d'étape",0,"us+3 E-2","Une seconde réunion prépare le point d'étape."]]},E=>nS(E)>8),
-m_fresque:T({n:"La fresque ressemble à quelqu'un",f:["#f0c9a8","long","#c22d25","#f0b91e","#fff",""],s:"hall",o:"cadre",t:"Une artiste a peint l'histoire de l'hôpital sur le mur du hall. Le grand méchant de la troisième scène vous ressemble beaucoup. Il tient un tableau de chiffres.",c:[
- ["Poser devant, le jour de l'ouverture",1,"D+6 note+4 E+3","La photo a fait le tour de la région. On vous demande maintenant de tenir le tableau."],["Demander une moustache au personnage",0,"D+2 E+2","Elle l'a ajoutée. Il vous ressemble davantage."],["Faire repeindre la scène",0,"K-5 D-5 E-3","Tout le monde a gardé une photo de l'avant."]]}),
-m_wifi:T({n:"Le réseau s'appelle « directeur nul »",f:["#e8b28c","court","#e0a020","#e0752d","#fff","tel"],s:"attente",o:"tel",t:"Quelqu'un a créé un réseau sans fil nommé « Directeur nul ». Il fonctionne mieux que celui de l'hôpital. Quatre cents personnes s'y connectent.",l:"Un réseau inconnu peut lire ce que l'on y tape. À l'hôpital, on n'y ouvre jamais un dossier.",c:[
- ["Améliorer le vrai réseau",0,"K-12 note+5 P+2","Le vrai réseau tient enfin la charge. L'autre a été renommé « Directeur moyen »."],["Retrouver l'auteur",1,"J+3 P+2","C'était un patient de quatorze ans, en chambre 9. Il a laissé une note de six points pour améliorer la sécurité."],["Interdire de s'y connecter",0,"D-2 note-2","Six cents personnes connectées le soir même."]]}),
-m_autocar:T({n:"Un car de touristes",f:["#f0c9a8","queue","#f0b91e","#4fae88","#fff","sac"],s:"parvis",o:"foule",t:"Un guide a mis l'hôpital dans son circuit, entre le phare et la conserverie. Quarante personnes photographient les urgences.",l:"Une personne soignée ne peut pas être photographiée sans son accord.",c:[
- ["Proposer une vraie visite, loin des patients",0,"K-2 D+5 note+2","La chaufferie a eu un grand succès. Quelqu'un a pleuré devant la blanchisserie."],["Demander au guide de changer de circuit",0,"note+3 J+1","Il a remplacé l'hôpital par le rond-point. Les avis sont meilleurs."],["Faire payer l'entrée",0,"K+6 D-5","L'idée a tenu une matinée. Le journal l'a gardée une semaine."]]}),
-m_brique:T({n:"Un homme achète la première pierre",f:["#e8b28c","barbe","#d2d1cc","#44443f","#fff","sac"],s:"bureau",o:"mallette",t:"Un collectionneur propose 60 000 euros pour la première pierre de l'hôpital. Personne ne sait laquelle c'est.",c:[
- ["Chercher la pierre avec les anciens",1,"E+4 D+3 K+4","On a trouvé une pierre, une capsule et un sandwich de l'époque. Il a pris le sandwich."],["Lui vendre une pierre",0,"K+12 J-4","Il en a acheté une deuxième, pour comparer. Elles viennent du même magasin de bricolage."],["Refuser",0,"D+2","Il est reparti avec un gravier. Il n'a rien dit, la caméra non plus."]]}),
-m_pain:T({n:"Le pain de Madame Riou",f:["#c98d63","chignon","#d2d1cc","#c2409a","#fff","lunettes"],s:"chambre",o:"assiette",t:"Madame Riou a tenu une boulangerie quarante ans. Le pain de l'hôpital lui fait de la peine. Elle propose de l'arranger, à condition qu'on la laisse se lever à trois heures.",l:"Dans les hôpitaux, une partie importante des repas servis est jetée. Le goût et l'heure du repas comptent.",c:[
- ["Lui ouvrir la cuisine un matin",0,"note+6 E+4 P+1","L'équipe de nuit n'a jamais été aussi ponctuelle. Il n'est rien resté."],["Changer de boulanger",0,"K-7 note+4 D+2","Le nouveau est son ancien apprenti. Elle l'a appelé pour lui parler de la croûte."],["Lui expliquer le marché public",0,"J+1 note-3","Elle a lu les quarante pages. Le mot « pain » y figure une fois."]]}),
-m_statistique:T({n:"Un hôpital sans aucun lundi",f:["#f0c9a8","court","#6b3f22","#55554f","#fff","lunettes"],s:"bureau",o:"ordi",t:"D'après le logiciel, il ne s'est rien passé un seul lundi depuis deux ans. Un analyste en conclut que l'on pourrait fermer le lundi.",l:"Un chiffre surprenant vient plus souvent d'une erreur de saisie que d'un phénomène nouveau.",c:[
- ["Vérifier comment les lundis sont saisis",0,"P+4 J+3 V+1","Les lundis étaient enregistrés le mardi, « pour laisser les gens arriver »."],["Passer un lundi avec l'analyste",1,"E+5 P+2","Il a porté des plateaux jusqu'à 21 heures. Son rapport tient en un mot : « Non. »"],["Publier le chiffre",0,"D-4 J-2","Un comité de soutien aux lundis s'est formé."]]}),
-m_plante:T({n:"La plante a un matricule",f:["#e8b28c","carre","#6b3f22","#197754","#fff","badge"],s:"standard",o:"pile",t:"La paie signale un agent très régulier : jamais absent, jamais en retard, jamais de question. C'est le ficus du standard. Il a droit à une promotion.",c:[
- ["Corriger la paie, et chercher d'autres ficus",0,"K+8 J+3 V+2","On a trouvé deux ficus et un collègue parti depuis 2016, qui a remboursé avec un mot charmant."],["Lui remettre une médaille",0,"E+6 D+3","Discours bref. L'intéressé est resté digne."],["Fermer les yeux",0,"K-6 J-3","Il est passé cadre à l'ancienneté."]]}),
-m_silence:T({n:"L'heure sans bruit",f:["#c98d63","tresses","#1e1512","#fff","#8fd0c4","montre"],s:"couloir",o:"horloge",t:"Une aide-soignante a mesuré le bruit la nuit : autant qu'un restaurant plein. Elle propose une heure sans chariot, sans clé et sans « Bonjour ! » à cinq heures du matin.",l:"L'Organisation mondiale de la santé conseille des nuits très calmes dans les chambres d'hôpital. Le bruit mesuré y est presque toujours plus élevé.",c:[
- ["Adopter l'heure, dans tous les services",0,"note+6 E+3 us-2","On entend maintenant la machine à glaçons. Elle est devenue l'ennemie commune."],["Essayer dans un service",0,"note+3 E+2","Les voisins ont demandé la même chose, par écrit, à voix basse."],["Distribuer des bouchons d'oreille",0,"K-2 note+1 P-2","Trois patients n'ont pas entendu le petit déjeuner. Ils en sont très contents."]]}),
-m_double:T({n:"Votre remplaçant est meilleur",f:["#e8b28c","ras","#3a2418","#23479a","#fff","badge"],s:"bureau",o:"cadre",t:"Pendant vos congés, un collègue vous a remplacé deux semaines. Il a dit bonjour, réparé la porte et fini à dix-huit heures. On vous demande s'il peut revenir.",c:[
- ["L'inviter à raconter comment il a fait",1,"E+5 us-3 V+1","Il n'ouvrait pas ses courriels le matin. Vous avez essayé. Il s'est passé beaucoup de choses, toutes réglées."],["Garder l'idée des dix-huit heures",0,"us-2 E+2","Tenue trois jours. Un record."],["Changer de sujet",0,"E-2","La porte grince de nouveau."]]}),
-m_velo:T({n:"Le kiné livre à vélo",f:["#f0c9a8","queue","#6b3f22","#4fae88","#fff","sac"],s:"parvis",o:"fleche",t:"Un kinésithérapeute transporte les plis urgents à vélo entre les bâtiments. Il va plus vite que le courrier interne, et plus vite que certains courriels.",c:[
- ["Lui donner une remorque et des heures",0,"z.k-1 P+4 us-2","Les plis arrivent en quatre minutes. Le service courrier a demandé un vélo à son tour."],["Comprendre pourquoi le courrier traîne",0,"V+2 P+3 K-2","Une armoire à mi-chemin gardait tout « pour le tri du vendredi »."],["Lui rappeler sa fiche de poste",0,"E-3 J+1","Le pli contenant votre rappel est arrivé le lendemain."]]}),
-m_jury:T({n:"Un jury dans la salle d'attente",f:["#f0c9a8","long","#9b9b95","#c22d25","#fff","lunettes"],s:"attente",o:"foule",t:"Quatre retraités viennent chaque jeudi noter l'accueil. Ils ont un tampon, une grille et des coussins. Leur classement compte plus que le vôtre au marché.",c:[
- ["Les nommer officiellement",0,"D+5 note+4 J+2","Ils ont exigé une réunion préparatoire. Elle a été notée 14 sur 20."],["Répondre à chaque remarque",1,"note+7 D+3 P+2","Remarque 31 : « Le directeur vient trop souvent. » Suivie d'un point d'exclamation."],["Les prier d'attendre ailleurs",0,"D-6 note-2","Ils notent maintenant depuis le trottoir, avec des jumelles."]]}),
-m_mannequin:T({n:"Le mannequin a reçu une facture",f:["#c98d63","court","#1e1512","#fff","#23479a","stetho"],s:"bureau",o:"papier",t:"Le mannequin d'exercice a été enregistré par erreur. Il a trois séjours, une allergie et une facture de 1 240 euros. Son dossier est le mieux tenu de l'hôpital.",l:"Une identité mal enregistrée peut mêler les dossiers de deux personnes. La vérifier est un soin.",c:[
- ["Revoir l'enregistrement de tous les arrivants",0,"K-8 J+5 P+4","Onze doublons corrigés, dont vous. Vous aviez soixante-douze ans."],["Annuler son dossier",0,"J+2","Il est officiellement sorti contre avis médical."],["Relancer la facture",0,"D-1 K-1","Il ne répond pas aux courriers. L'huissier l'a trouvé très calme."]]}),
-m_anniv:T({n:"Cent un ans, et une condition",f:["#f0c9a8","chignon","#fff","#6a3f9c","#fff","lunettes"],s:"chambre",o:"bouquet",t:"Augustine fête ses cent un ans dans votre hôpital. Elle accepte le gâteau à une condition : que le maire ne parle pas.",c:[
- ["Respecter sa condition",0,"note+6 E+4 D+2","Le maire a mimé son discours. C'était le meilleur."],["Demander une phrase, une seule",0,"note+3 D+3","La phrase a duré quatre minutes. Augustine a éteint les bougies au milieu."],["Laisser faire le protocole",0,"note-3 D-1","Elle s'est endormie au deuxième paragraphe. On ne l'a jamais vue aussi reposée."]]}),
-m_corbeau:T({n:"Quelqu'un corrige vos notes",f:["#e8b28c","carre","#c22d25","#23479a","#fff","lunettes"],s:"couloir",o:"papier",t:"Chaque note de service affichée est corrigée au stylo rouge pendant la nuit. Orthographe, style, et parfois le fond. La dernière a eu 8 sur 20.",c:[
- ["Lui proposer de relire avant l'affichage",0,"E+4 P+3 V+1","C'est l'agent de nuit du bâtiment B, ancien instituteur. Les notes tiennent maintenant en cinq lignes."],["Écrire mieux",1,"E+3 note+2","14 sur 20. « En progrès. Éviter “dans le cadre de”. »"],["Mettre les notes sous verre",0,"K-3 E-2","La note sous verre a été corrigée sur le verre."]]}),
-m_ascenseur:T({n:"L'ascenseur parle breton",f:["#c98d63","barbe","#6b3f22","#d06a12","#fff","badge"],s:"couloir",o:"tournevis",t:"Depuis la dernière mise à jour, l'ascenseur annonce les étages en breton. Le fournisseur dit que c'est une langue disponible. Personne ne sait comment revenir.",c:[
- ["Faire venir le technicien",0,"K-6 note+2","Il a rétabli le français. Trois pétitions demandent maintenant les deux."],["Annoncer les deux langues",0,"K-3 D+5 E+2","L'accent est jugé correct par le chœur des retraités, sauf au troisième étage."],["Apprendre les nombres",0,"E+3 note-1","Unan, daou, tri. Les visiteurs s'arrêtent tous au deuxième."]]}),
-m_chantier:T({n:"Le grutier voit tout",f:["#c98d63","barbe","#3a2418","#e0752d","#fff","casque"],s:"parvis",o:"cadre",t:"Le grutier du chantier voisin voit l'hôpital depuis quarante mètres. Il a dessiné le trajet réel des brancards. Il manque une porte, selon lui, « à l'endroit où tout le monde se cogne ».",l:"Dessiner le trajet réel d'un patient montre souvent des détours que personne n'avait choisis.",c:[
- ["Ouvrir la porte",0,"K-10 us-3 P+3 note+2","Quarante secondes gagnées par trajet. Il a klaxonné depuis là-haut."],["L'inviter à présenter son dessin",1,"E+3 P+3","Première présentation faite en harnais. Beaucoup de questions, dont une sur le vertige."],["Le remercier",0,"D+1","Il continue à noter. Il est au quatrième carnet."]]}),
-m_livre:T({n:"Un roman se passe chez vous",f:["#f0c9a8","long","#6b3f22","#2f6f8f","#fff","lunettes"],s:"journal",o:"journal",t:"Un roman policier se déroule dans votre hôpital. Le coupable est le directeur. Le livre se vend très bien à la boutique du hall.",c:[
- ["Organiser une signature",0,"D+5 K+4 E+2","Vous avez signé aussi. Dédicace préférée : « Ce n'était pas moi. »"],["Demander le nom du coupable dans la suite",1,"D+3 E+3","Dans le tome deux, le directeur est la victime. Page 6."],["Protester",0,"D-3 J-1","Les ventes ont doublé."]]}),
-m_chauffage:T({n:"La guerre du thermostat",f:["#e8b28c","ras","#9b9b95","#197754","#fff","badge"],s:"reunion",o:"horloge",t:"Le premier étage a trop chaud, le deuxième trop froid. Chacun règle le thermostat de l'autre. On a compté quatre-vingt-douze passages en une nuit.",c:[
- ["Régler les vannes, vraiment",0,"K-9 E+4 us-1","Le problème venait d'un radiateur monté à l'envers en 1998."],["Un seul réglage, verrouillé",0,"K+4 E-3","Le verrou a tenu deux jours. Le tournevis était au deuxième étage."],["Réunir les deux étages",1,"E+4 D+1","Ils se sont entendus contre le troisième."]]}),
-m_stagiaire:T({n:"Le stagiaire de troisième a compris",f:["#e8b28c","court","#b5651d","#f0b91e","#fff",""],s:"bureau",o:"papier",t:"Un élève de troisième a passé cinq jours chez vous. Son rapport de stage tient en une page. Il explique mieux l'hôpital que votre projet d'établissement.",c:[
- ["Afficher sa page dans le hall",0,"D+4 E+4 note+2","Phrase la plus lue : « Tout le monde court, mais personne n'est pressé de rentrer. »"],["Lui demander de relire le projet",1,"P+3 V+2 D+1","Il a barré « synergie » neuf fois. Il ne savait pas ce que c'était. Nous non plus."],["Le noter 16 sur 20",0,"","Il espérait 17."]]}),
-m_dir1:T({n:"Vos directions se réunissent sans vous",f:["#f0c9a8","chignon","#6b3f22","#152a63","#fff","badge"],s:"reunion",o:"vitre",t:"Vos directions déjeunent ensemble le mardi. Des décisions sont prises au dessert. Elles sont bonnes. On a oublié de vous prévenir.",c:[
- ["Venir, et ne rien dire",1,"E+4 V+2 P+2","Vous avez apporté le dessert. Il y a eu deux décisions de plus."],["Laisser faire",0,"us-3 E+2","Un compte rendu arrive désormais, avec le menu."],["Demander un ordre du jour",0,"J+2 E-2","L'ordre du jour contient un seul point : « Divers. »"]]},E=>dir(E)>1),
-m_dir2:T({n:"Deux directions, un seul bureau",f:["#c98d63","court","#1e1512","#7a2f52","#fff","badge"],s:"bureau",o:"cadre",t:"Deux de vos directions veulent le bureau d'angle. L'une a déposé ses affaires, l'autre a changé la serrure. La plante est prise en otage.",c:[
- ["En faire une salle de repos",0,"E+6 us-2 D+1","Les deux directions y prennent leur café, chacune à un bout du canapé."],["Tirer au sort",0,"E+1","Le perdant a obtenu la plante."],["Le prendre pour vous",0,"E-3 D-1","Vous avez maintenant deux bureaux, et deux plantes qui vous jugent."]]},E=>dir(E)>1),
-m_gp:T({n:"La maquette du grand projet",f:["#e8b28c","carre","#9b9b95","#d06a12","#fff","lunettes"],s:"hall",o:"cadre",t:"La maquette du grand projet est exposée dans le hall. Chaque nuit, quelqu'un y ajoute un détail : un banc, un chat, une baraque à frites.",c:[
- ["Garder les ajouts, et en bâtir un",0,"K-6 D+6 E+3","Le banc sera construit. La baraque à frites fait l'objet d'une étude."],["Mettre la maquette sous cloche",0,"D-2 P+1","Le chat est resté à l'intérieur. Il a l'air content."],["Attendre la nuit pour voir",1,"E+4 D+2","C'était l'architecte."]]},E=>!!E.grd?.k),
-m_fusion:T({n:"Un consultant propose de fusionner",f:["#f0c9a8","court","#3a2418","#262624","#fff","lunettes"],s:"reunion",o:"ordi",t:"Un consultant propose de fusionner deux services pour gagner douze postes. Ils sont à quatre cents mètres l'un de l'autre. Il a dessiné une flèche entre les deux.",c:[
- ["Lui faire parcourir la flèche, dix fois",1,"E+5 V+1 D+2","Il a retiré la flèche. Il a gardé les ampoules."],["Mettre en commun ce qui peut l'être",0,"K+7 P+2 E-1","Les commandes sont communes. Les cafetières résistent."],["Signer",0,"K+12 E-7 us+3","Douze postes gagnés, onze recrutés le mois suivant pour porter les dossiers."]]},E=>nS(E)>8),
-m_labo:T({n:"Le laboratoire a découvert quelque chose",f:["#c98d63","tresses","#1e1512","#fff","#6a3f9c","lunettes"],s:"hall",o:"goutte",t:"Votre laboratoire a trouvé une levure inconnue dans un frigo oublié. Elle est sans danger et fait lever le pain en vingt minutes.",c:[
- ["Publier la découverte",0,"R+4 D+4 J+2","Elle porte le nom du frigo. L'équipe a fêté cela avec des brioches."],["La confier à la boulangerie",0,"K+6 D+3","Les brioches portent le nom du frigo."],["Nettoyer le frigo",0,"J+3 P+2","Propre. On a aussi retrouvé un yaourt, dont l'étude continue."]]},av("lab")),
-m_pharma:T({n:"Le robot de la pharmacie range par couleur",f:["#f0c9a8","queue","#6b3f22","#fff","#197754","lunettes"],s:"reserve",o:"vitre",t:"Le robot de la pharmacie a changé de logique dans la nuit. Il range par couleur. C'est magnifique, et personne ne trouve rien.",l:"Des boîtes qui se ressemblent sont une cause connue d'erreur de médicament. On les éloigne, au lieu de les rapprocher.",c:[
- ["Arrêter, et vérifier chaque tiroir",0,"K-9 P+5 us+2","Deux boîtes presque identiques étaient côte à côte. Elles ne le seront plus jamais."],["Rétablir l'ancien réglage",0,"K-3 P+1","Tout est revenu en ordre, sauf les vitamines, qui boudent en jaune."],["Photographier d'abord",0,"D+2 P-1","La photo a gagné un prix. Elle est accrochée à l'envers, dans la réserve."]]},av("log"))};
+import { existe } from "./propos.js";
+const T0 = 3 * 364,
+  T = (o, si) => ({ si: (E, P) => E.t > T0 && (!si || si(E, P)), ...o }),
+  nS = (E) => E.bats.filter((b) => b.ok && b.k != "arb").length,
+  av = (k) => (E) => existe(E, k),
+  dir = (E) => Object.keys(E.cad?.L || {}).length;
+export const MAISON = {
+  m_perdu: T(
+    {
+      n: "Un interne perdu depuis mardi",
+      f: ["#e8b28c", "court", "#3a2418", "#fff", "#23479a", "badge"],
+      s: "couloir",
+      o: "fleche",
+      t: "Un nouvel interne cherche la sortie depuis mardi. Il a mangé, dormi et soigné onze personnes. Il pensait que c'était l'accueil prévu.",
+      c: [
+        [
+          "Lui remettre un plan, et refaire la signalisation",
+          0,
+          "K-9 note+4 P+2",
+          "Les flèches sont neuves. Une seule ramène au point de départ. Il l'a gardée en souvenir.",
+        ],
+        [
+          "Nommer un parrain par nouvel arrivant",
+          1,
+          "R+3 E+3",
+          "Son parrain est arrivé lundi. Ils cherchent ensemble.",
+        ],
+        [
+          "Le féliciter pour sa semaine",
+          0,
+          "E-2 D+1",
+          "Il a demandé si les heures comptaient. Le silence a duré un peu.",
+        ],
+      ],
+    },
+    (E) => nS(E) > 8,
+  ),
+  m_quinze: T(
+    {
+      n: "Quinze noms pour un couloir",
+      f: ["#f0c9a8", "carre", "#9b9b95", "#6a3f9c", "#fff", "lunettes"],
+      s: "reunion",
+      o: "pile",
+      t: "Le grand couloir a quinze noms selon les services. Pour certains, c'est « l'autoroute ». Pour d'autres, « chez Michel ». Michel est parti en 2011.",
+      l: "Des noms de lieux différents selon les équipes font perdre du temps quand il faut se retrouver vite.",
+      c: [
+        [
+          "Un seul nom, voté par les équipes",
+          0,
+          "E+4 P+3",
+          "« Chez Michel » l'emporte avec 71 % des voix. Michel est venu couper le ruban.",
+        ],
+        ["Un numéro", 0, "J+2 E-1", "Le couloir s'appelle C-04. Tout le monde dit « C-04, chez Michel »."],
+        [
+          "Laisser les quinze",
+          0,
+          "us+1 P-2",
+          "Deux brancards se sont donné rendez-vous au même endroit, dans deux couloirs.",
+        ],
+      ],
+    },
+    (E) => nS(E) > 7,
+  ),
+  m_reunion: T(
+    {
+      n: "La réunion qui ne finit pas",
+      f: ["#c98d63", "chignon", "#1e1512", "#197754", "#fff", "badge"],
+      s: "reunion",
+      o: "horloge",
+      t: "Une réunion commencée en mars continue. Les participants se relaient. Plus personne ne connaît le sujet, mais le compte rendu fait 340 pages.",
+      c: [
+        [
+          "Entrer, et demander qui décide",
+          1,
+          "E+5 V+2 us-2",
+          "Personne n'a levé la main. Le sujet était : comment réduire le nombre de réunions.",
+        ],
+        ["Retirer les chaises", 0, "K+3 E+1", "Elle s'est terminée en onze minutes. Trois décisions, toutes utiles."],
+        ["Demander un point d'étape", 0, "us+3 E-2", "Une seconde réunion prépare le point d'étape."],
+      ],
+    },
+    (E) => nS(E) > 8,
+  ),
+  m_fresque: T({
+    n: "La fresque ressemble à quelqu'un",
+    f: ["#f0c9a8", "long", "#c22d25", "#f0b91e", "#fff", ""],
+    s: "hall",
+    o: "cadre",
+    t: "Une artiste a peint l'histoire de l'hôpital sur le mur du hall. Le grand méchant de la troisième scène vous ressemble beaucoup. Il tient un tableau de chiffres.",
+    c: [
+      [
+        "Poser devant, le jour de l'ouverture",
+        1,
+        "D+6 note+4 E+3",
+        "La photo a fait le tour de la région. On vous demande maintenant de tenir le tableau.",
+      ],
+      ["Demander une moustache au personnage", 0, "D+2 E+2", "Elle l'a ajoutée. Il vous ressemble davantage."],
+      ["Faire repeindre la scène", 0, "K-5 D-5 E-3", "Tout le monde a gardé une photo de l'avant."],
+    ],
+  }),
+  m_wifi: T({
+    n: "Le réseau s'appelle « directeur nul »",
+    f: ["#e8b28c", "court", "#e0a020", "#e0752d", "#fff", "tel"],
+    s: "attente",
+    o: "tel",
+    t: "Quelqu'un a créé un réseau sans fil nommé « Directeur nul ». Il fonctionne mieux que celui de l'hôpital. Quatre cents personnes s'y connectent.",
+    l: "Un réseau inconnu peut lire ce que l'on y tape. À l'hôpital, on n'y ouvre jamais un dossier.",
+    c: [
+      [
+        "Améliorer le vrai réseau",
+        0,
+        "K-12 note+5 P+2",
+        "Le vrai réseau tient enfin la charge. L'autre a été renommé « Directeur moyen ».",
+      ],
+      [
+        "Retrouver l'auteur",
+        1,
+        "J+3 P+2",
+        "C'était un patient de quatorze ans, en chambre 9. Il a laissé une note de six points pour améliorer la sécurité.",
+      ],
+      ["Interdire de s'y connecter", 0, "D-2 note-2", "Six cents personnes connectées le soir même."],
+    ],
+  }),
+  m_autocar: T({
+    n: "Un car de touristes",
+    f: ["#f0c9a8", "queue", "#f0b91e", "#4fae88", "#fff", "sac"],
+    s: "parvis",
+    o: "foule",
+    t: "Un guide a mis l'hôpital dans son circuit, entre le phare et la conserverie. Quarante personnes photographient les urgences.",
+    l: "Une personne soignée ne peut pas être photographiée sans son accord.",
+    c: [
+      [
+        "Proposer une vraie visite, loin des patients",
+        0,
+        "K-2 D+5 note+2",
+        "La chaufferie a eu un grand succès. Quelqu'un a pleuré devant la blanchisserie.",
+      ],
+      [
+        "Demander au guide de changer de circuit",
+        0,
+        "note+3 J+1",
+        "Il a remplacé l'hôpital par le rond-point. Les avis sont meilleurs.",
+      ],
+      ["Faire payer l'entrée", 0, "K+6 D-5", "L'idée a tenu une matinée. Le journal l'a gardée une semaine."],
+    ],
+  }),
+  m_brique: T({
+    n: "Un homme achète la première pierre",
+    f: ["#e8b28c", "barbe", "#d2d1cc", "#44443f", "#fff", "sac"],
+    s: "bureau",
+    o: "mallette",
+    t: "Un collectionneur propose 60 000 euros pour la première pierre de l'hôpital. Personne ne sait laquelle c'est.",
+    c: [
+      [
+        "Chercher la pierre avec les anciens",
+        1,
+        "E+4 D+3 K+4",
+        "On a trouvé une pierre, une capsule et un sandwich de l'époque. Il a pris le sandwich.",
+      ],
+      [
+        "Lui vendre une pierre",
+        0,
+        "K+12 J-4",
+        "Il en a acheté une deuxième, pour comparer. Elles viennent du même magasin de bricolage.",
+      ],
+      ["Refuser", 0, "D+2", "Il est reparti avec un gravier. Il n'a rien dit, la caméra non plus."],
+    ],
+  }),
+  m_pain: T({
+    n: "Le pain de Madame Riou",
+    f: ["#c98d63", "chignon", "#d2d1cc", "#c2409a", "#fff", "lunettes"],
+    s: "chambre",
+    o: "assiette",
+    t: "Madame Riou a tenu une boulangerie quarante ans. Le pain de l'hôpital lui fait de la peine. Elle propose de l'arranger, à condition qu'on la laisse se lever à trois heures.",
+    l: "Dans les hôpitaux, une partie importante des repas servis est jetée. Le goût et l'heure du repas comptent.",
+    c: [
+      [
+        "Lui ouvrir la cuisine un matin",
+        0,
+        "note+6 E+4 P+1",
+        "L'équipe de nuit n'a jamais été aussi ponctuelle. Il n'est rien resté.",
+      ],
+      [
+        "Changer de boulanger",
+        0,
+        "K-7 note+4 D+2",
+        "Le nouveau est son ancien apprenti. Elle l'a appelé pour lui parler de la croûte.",
+      ],
+      [
+        "Lui expliquer le marché public",
+        0,
+        "J+1 note-3",
+        "Elle a lu les quarante pages. Le mot « pain » y figure une fois.",
+      ],
+    ],
+  }),
+  m_statistique: T({
+    n: "Un hôpital sans aucun lundi",
+    f: ["#f0c9a8", "court", "#6b3f22", "#55554f", "#fff", "lunettes"],
+    s: "bureau",
+    o: "ordi",
+    t: "D'après le logiciel, il ne s'est rien passé un seul lundi depuis deux ans. Un analyste en conclut que l'on pourrait fermer le lundi.",
+    l: "Un chiffre surprenant vient plus souvent d'une erreur de saisie que d'un phénomène nouveau.",
+    c: [
+      [
+        "Vérifier comment les lundis sont saisis",
+        0,
+        "P+4 J+3 V+1",
+        "Les lundis étaient enregistrés le mardi, « pour laisser les gens arriver ».",
+      ],
+      [
+        "Passer un lundi avec l'analyste",
+        1,
+        "E+5 P+2",
+        "Il a porté des plateaux jusqu'à 21 heures. Son rapport tient en un mot : « Non. »",
+      ],
+      ["Publier le chiffre", 0, "D-4 J-2", "Un comité de soutien aux lundis s'est formé."],
+    ],
+  }),
+  m_plante: T({
+    n: "La plante a un matricule",
+    f: ["#e8b28c", "carre", "#6b3f22", "#197754", "#fff", "badge"],
+    s: "standard",
+    o: "pile",
+    t: "La paie signale un agent très régulier : jamais absent, jamais en retard, jamais de question. C'est le ficus du standard. Il a droit à une promotion.",
+    c: [
+      [
+        "Corriger la paie, et chercher d'autres ficus",
+        0,
+        "K+8 J+3 V+2",
+        "On a trouvé deux ficus et un collègue parti depuis 2016, qui a remboursé avec un mot charmant.",
+      ],
+      ["Lui remettre une médaille", 0, "E+6 D+3", "Discours bref. L'intéressé est resté digne."],
+      ["Fermer les yeux", 0, "K-6 J-3", "Il est passé cadre à l'ancienneté."],
+    ],
+  }),
+  m_silence: T({
+    n: "L'heure sans bruit",
+    f: ["#c98d63", "tresses", "#1e1512", "#fff", "#8fd0c4", "montre"],
+    s: "couloir",
+    o: "horloge",
+    t: "Une aide-soignante a mesuré le bruit la nuit : autant qu'un restaurant plein. Elle propose une heure sans chariot, sans clé et sans « Bonjour ! » à cinq heures du matin.",
+    l: "L'Organisation mondiale de la santé conseille des nuits très calmes dans les chambres d'hôpital. Le bruit mesuré y est presque toujours plus élevé.",
+    c: [
+      [
+        "Adopter l'heure, dans tous les services",
+        0,
+        "note+6 E+3 us-2",
+        "On entend maintenant la machine à glaçons. Elle est devenue l'ennemie commune.",
+      ],
+      ["Essayer dans un service", 0, "note+3 E+2", "Les voisins ont demandé la même chose, par écrit, à voix basse."],
+      [
+        "Distribuer des bouchons d'oreille",
+        0,
+        "K-2 note+1 P-2",
+        "Trois patients n'ont pas entendu le petit déjeuner. Ils en sont très contents.",
+      ],
+    ],
+  }),
+  m_double: T({
+    n: "Votre remplaçant est meilleur",
+    f: ["#e8b28c", "ras", "#3a2418", "#23479a", "#fff", "badge"],
+    s: "bureau",
+    o: "cadre",
+    t: "Pendant vos congés, un collègue vous a remplacé deux semaines. Il a dit bonjour, réparé la porte et fini à dix-huit heures. On vous demande s'il peut revenir.",
+    c: [
+      [
+        "L'inviter à raconter comment il a fait",
+        1,
+        "E+5 us-3 V+1",
+        "Il n'ouvrait pas ses courriels le matin. Vous avez essayé. Il s'est passé beaucoup de choses, toutes réglées.",
+      ],
+      ["Garder l'idée des dix-huit heures", 0, "us-2 E+2", "Tenue trois jours. Un record."],
+      ["Changer de sujet", 0, "E-2", "La porte grince de nouveau."],
+    ],
+  }),
+  m_velo: T({
+    n: "Le kiné livre à vélo",
+    f: ["#f0c9a8", "queue", "#6b3f22", "#4fae88", "#fff", "sac"],
+    s: "parvis",
+    o: "fleche",
+    t: "Un kinésithérapeute transporte les plis urgents à vélo entre les bâtiments. Il va plus vite que le courrier interne, et plus vite que certains courriels.",
+    c: [
+      [
+        "Lui donner une remorque et des heures",
+        0,
+        "z.k-1 P+4 us-2",
+        "Les plis arrivent en quatre minutes. Le service courrier a demandé un vélo à son tour.",
+      ],
+      [
+        "Comprendre pourquoi le courrier traîne",
+        0,
+        "V+2 P+3 K-2",
+        "Une armoire à mi-chemin gardait tout « pour le tri du vendredi ».",
+      ],
+      ["Lui rappeler sa fiche de poste", 0, "E-3 J+1", "Le pli contenant votre rappel est arrivé le lendemain."],
+    ],
+  }),
+  m_jury: T({
+    n: "Un jury dans la salle d'attente",
+    f: ["#f0c9a8", "long", "#9b9b95", "#c22d25", "#fff", "lunettes"],
+    s: "attente",
+    o: "foule",
+    t: "Quatre retraités viennent chaque jeudi noter l'accueil. Ils ont un tampon, une grille et des coussins. Leur classement compte plus que le vôtre au marché.",
+    c: [
+      [
+        "Les nommer officiellement",
+        0,
+        "D+5 note+4 J+2",
+        "Ils ont exigé une réunion préparatoire. Elle a été notée 14 sur 20.",
+      ],
+      [
+        "Répondre à chaque remarque",
+        1,
+        "note+7 D+3 P+2",
+        "Remarque 31 : « Le directeur vient trop souvent. » Suivie d'un point d'exclamation.",
+      ],
+      [
+        "Les prier d'attendre ailleurs",
+        0,
+        "D-6 note-2",
+        "Ils notent maintenant depuis le trottoir, avec des jumelles.",
+      ],
+    ],
+  }),
+  m_mannequin: T({
+    n: "Le mannequin a reçu une facture",
+    f: ["#c98d63", "court", "#1e1512", "#fff", "#23479a", "stetho"],
+    s: "bureau",
+    o: "papier",
+    t: "Le mannequin d'exercice a été enregistré par erreur. Il a trois séjours, une allergie et une facture de 1 240 euros. Son dossier est le mieux tenu de l'hôpital.",
+    l: "Une identité mal enregistrée peut mêler les dossiers de deux personnes. La vérifier est un soin.",
+    c: [
+      [
+        "Revoir l'enregistrement de tous les arrivants",
+        0,
+        "K-8 J+5 P+4",
+        "Onze doublons corrigés, dont vous. Vous aviez soixante-douze ans.",
+      ],
+      ["Annuler son dossier", 0, "J+2", "Il est officiellement sorti contre avis médical."],
+      ["Relancer la facture", 0, "D-1 K-1", "Il ne répond pas aux courriers. L'huissier l'a trouvé très calme."],
+    ],
+  }),
+  m_anniv: T({
+    n: "Cent un ans, et une condition",
+    f: ["#f0c9a8", "chignon", "#fff", "#6a3f9c", "#fff", "lunettes"],
+    s: "chambre",
+    o: "bouquet",
+    t: "Augustine fête ses cent un ans dans votre hôpital. Elle accepte le gâteau à une condition : que le maire ne parle pas.",
+    c: [
+      ["Respecter sa condition", 0, "note+6 E+4 D+2", "Le maire a mimé son discours. C'était le meilleur."],
+      [
+        "Demander une phrase, une seule",
+        0,
+        "note+3 D+3",
+        "La phrase a duré quatre minutes. Augustine a éteint les bougies au milieu.",
+      ],
+      [
+        "Laisser faire le protocole",
+        0,
+        "note-3 D-1",
+        "Elle s'est endormie au deuxième paragraphe. On ne l'a jamais vue aussi reposée.",
+      ],
+    ],
+  }),
+  m_corbeau: T({
+    n: "Quelqu'un corrige vos notes",
+    f: ["#e8b28c", "carre", "#c22d25", "#23479a", "#fff", "lunettes"],
+    s: "couloir",
+    o: "papier",
+    t: "Chaque note de service affichée est corrigée au stylo rouge pendant la nuit. Orthographe, style, et parfois le fond. La dernière a eu 8 sur 20.",
+    c: [
+      [
+        "Lui proposer de relire avant l'affichage",
+        0,
+        "E+4 P+3 V+1",
+        "C'est l'agent de nuit du bâtiment B, ancien instituteur. Les notes tiennent maintenant en cinq lignes.",
+      ],
+      ["Écrire mieux", 1, "E+3 note+2", "14 sur 20. « En progrès. Éviter “dans le cadre de”. »"],
+      ["Mettre les notes sous verre", 0, "K-3 E-2", "La note sous verre a été corrigée sur le verre."],
+    ],
+  }),
+  m_ascenseur: T({
+    n: "L'ascenseur parle breton",
+    f: ["#c98d63", "barbe", "#6b3f22", "#d06a12", "#fff", "badge"],
+    s: "couloir",
+    o: "tournevis",
+    t: "Depuis la dernière mise à jour, l'ascenseur annonce les étages en breton. Le fournisseur dit que c'est une langue disponible. Personne ne sait comment revenir.",
+    c: [
+      [
+        "Faire venir le technicien",
+        0,
+        "K-6 note+2",
+        "Il a rétabli le français. Trois pétitions demandent maintenant les deux.",
+      ],
+      [
+        "Annoncer les deux langues",
+        0,
+        "K-3 D+5 E+2",
+        "L'accent est jugé correct par le chœur des retraités, sauf au troisième étage.",
+      ],
+      ["Apprendre les nombres", 0, "E+3 note-1", "Unan, daou, tri. Les visiteurs s'arrêtent tous au deuxième."],
+    ],
+  }),
+  m_chantier: T({
+    n: "Le grutier voit tout",
+    f: ["#c98d63", "barbe", "#3a2418", "#e0752d", "#fff", "casque"],
+    s: "parvis",
+    o: "cadre",
+    t: "Le grutier du chantier voisin voit l'hôpital depuis quarante mètres. Il a dessiné le trajet réel des brancards. Il manque une porte, selon lui, « à l'endroit où tout le monde se cogne ».",
+    l: "Dessiner le trajet réel d'un patient montre souvent des détours que personne n'avait choisis.",
+    c: [
+      [
+        "Ouvrir la porte",
+        0,
+        "K-10 us-3 P+3 note+2",
+        "Quarante secondes gagnées par trajet. Il a klaxonné depuis là-haut.",
+      ],
+      [
+        "L'inviter à présenter son dessin",
+        1,
+        "E+3 P+3",
+        "Première présentation faite en harnais. Beaucoup de questions, dont une sur le vertige.",
+      ],
+      ["Le remercier", 0, "D+1", "Il continue à noter. Il est au quatrième carnet."],
+    ],
+  }),
+  m_livre: T({
+    n: "Un roman se passe chez vous",
+    f: ["#f0c9a8", "long", "#6b3f22", "#2f6f8f", "#fff", "lunettes"],
+    s: "journal",
+    o: "journal",
+    t: "Un roman policier se déroule dans votre hôpital. Le coupable est le directeur. Le livre se vend très bien à la boutique du hall.",
+    c: [
+      [
+        "Organiser une signature",
+        0,
+        "D+5 K+4 E+2",
+        "Vous avez signé aussi. Dédicace préférée : « Ce n'était pas moi. »",
+      ],
+      [
+        "Demander le nom du coupable dans la suite",
+        1,
+        "D+3 E+3",
+        "Dans le tome deux, le directeur est la victime. Page 6.",
+      ],
+      ["Protester", 0, "D-3 J-1", "Les ventes ont doublé."],
+    ],
+  }),
+  m_chauffage: T({
+    n: "La guerre du thermostat",
+    f: ["#e8b28c", "ras", "#9b9b95", "#197754", "#fff", "badge"],
+    s: "reunion",
+    o: "horloge",
+    t: "Le premier étage a trop chaud, le deuxième trop froid. Chacun règle le thermostat de l'autre. On a compté quatre-vingt-douze passages en une nuit.",
+    c: [
+      ["Régler les vannes, vraiment", 0, "K-9 E+4 us-1", "Le problème venait d'un radiateur monté à l'envers en 1998."],
+      [
+        "Un seul réglage, verrouillé",
+        0,
+        "K+4 E-3",
+        "Le verrou a tenu deux jours. Le tournevis était au deuxième étage.",
+      ],
+      ["Réunir les deux étages", 1, "E+4 D+1", "Ils se sont entendus contre le troisième."],
+    ],
+  }),
+  m_stagiaire: T({
+    n: "Le stagiaire de troisième a compris",
+    f: ["#e8b28c", "court", "#b5651d", "#f0b91e", "#fff", ""],
+    s: "bureau",
+    o: "papier",
+    t: "Un élève de troisième a passé cinq jours chez vous. Son rapport de stage tient en une page. Il explique mieux l'hôpital que votre projet d'établissement.",
+    c: [
+      [
+        "Afficher sa page dans le hall",
+        0,
+        "D+4 E+4 note+2",
+        "Phrase la plus lue : « Tout le monde court, mais personne n'est pressé de rentrer. »",
+      ],
+      [
+        "Lui demander de relire le projet",
+        1,
+        "P+3 V+2 D+1",
+        "Il a barré « synergie » neuf fois. Il ne savait pas ce que c'était. Nous non plus.",
+      ],
+      ["Le noter 16 sur 20", 0, "", "Il espérait 17."],
+    ],
+  }),
+  m_dir1: T(
+    {
+      n: "Vos directions se réunissent sans vous",
+      f: ["#f0c9a8", "chignon", "#6b3f22", "#152a63", "#fff", "badge"],
+      s: "reunion",
+      o: "vitre",
+      t: "Vos directions déjeunent ensemble le mardi. Des décisions sont prises au dessert. Elles sont bonnes. On a oublié de vous prévenir.",
+      c: [
+        ["Venir, et ne rien dire", 1, "E+4 V+2 P+2", "Vous avez apporté le dessert. Il y a eu deux décisions de plus."],
+        ["Laisser faire", 0, "us-3 E+2", "Un compte rendu arrive désormais, avec le menu."],
+        ["Demander un ordre du jour", 0, "J+2 E-2", "L'ordre du jour contient un seul point : « Divers. »"],
+      ],
+    },
+    (E) => dir(E) > 1,
+  ),
+  m_dir2: T(
+    {
+      n: "Deux directions, un seul bureau",
+      f: ["#c98d63", "court", "#1e1512", "#7a2f52", "#fff", "badge"],
+      s: "bureau",
+      o: "cadre",
+      t: "Deux de vos directions veulent le bureau d'angle. L'une a déposé ses affaires, l'autre a changé la serrure. La plante est prise en otage.",
+      c: [
+        [
+          "En faire une salle de repos",
+          0,
+          "E+6 us-2 D+1",
+          "Les deux directions y prennent leur café, chacune à un bout du canapé.",
+        ],
+        ["Tirer au sort", 0, "E+1", "Le perdant a obtenu la plante."],
+        ["Le prendre pour vous", 0, "E-3 D-1", "Vous avez maintenant deux bureaux, et deux plantes qui vous jugent."],
+      ],
+    },
+    (E) => dir(E) > 1,
+  ),
+  m_gp: T(
+    {
+      n: "La maquette du grand projet",
+      f: ["#e8b28c", "carre", "#9b9b95", "#d06a12", "#fff", "lunettes"],
+      s: "hall",
+      o: "cadre",
+      t: "La maquette du grand projet est exposée dans le hall. Chaque nuit, quelqu'un y ajoute un détail : un banc, un chat, une baraque à frites.",
+      c: [
+        [
+          "Garder les ajouts, et en bâtir un",
+          0,
+          "K-6 D+6 E+3",
+          "Le banc sera construit. La baraque à frites fait l'objet d'une étude.",
+        ],
+        ["Mettre la maquette sous cloche", 0, "D-2 P+1", "Le chat est resté à l'intérieur. Il a l'air content."],
+        ["Attendre la nuit pour voir", 1, "E+4 D+2", "C'était l'architecte."],
+      ],
+    },
+    (E) => !!E.grd?.k,
+  ),
+  m_fusion: T(
+    {
+      n: "Un consultant propose de fusionner",
+      f: ["#f0c9a8", "court", "#3a2418", "#262624", "#fff", "lunettes"],
+      s: "reunion",
+      o: "ordi",
+      t: "Un consultant propose de fusionner deux services pour gagner douze postes. Ils sont à quatre cents mètres l'un de l'autre. Il a dessiné une flèche entre les deux.",
+      c: [
+        [
+          "Lui faire parcourir la flèche, dix fois",
+          1,
+          "E+5 V+1 D+2",
+          "Il a retiré la flèche. Il a gardé les ampoules.",
+        ],
+        [
+          "Mettre en commun ce qui peut l'être",
+          0,
+          "K+7 P+2 E-1",
+          "Les commandes sont communes. Les cafetières résistent.",
+        ],
+        ["Signer", 0, "K+12 E-7 us+3", "Douze postes gagnés, onze recrutés le mois suivant pour porter les dossiers."],
+      ],
+    },
+    (E) => nS(E) > 8,
+  ),
+  m_labo: T(
+    {
+      n: "Le laboratoire a découvert quelque chose",
+      f: ["#c98d63", "tresses", "#1e1512", "#fff", "#6a3f9c", "lunettes"],
+      s: "hall",
+      o: "goutte",
+      t: "Votre laboratoire a trouvé une levure inconnue dans un frigo oublié. Elle est sans danger et fait lever le pain en vingt minutes.",
+      c: [
+        [
+          "Publier la découverte",
+          0,
+          "R+4 D+4 J+2",
+          "Elle porte le nom du frigo. L'équipe a fêté cela avec des brioches.",
+        ],
+        ["La confier à la boulangerie", 0, "K+6 D+3", "Les brioches portent le nom du frigo."],
+        ["Nettoyer le frigo", 0, "J+3 P+2", "Propre. On a aussi retrouvé un yaourt, dont l'étude continue."],
+      ],
+    },
+    av("lab"),
+  ),
+  m_pharma: T(
+    {
+      n: "Le robot de la pharmacie range par couleur",
+      f: ["#f0c9a8", "queue", "#6b3f22", "#fff", "#197754", "lunettes"],
+      s: "reserve",
+      o: "vitre",
+      t: "Le robot de la pharmacie a changé de logique dans la nuit. Il range par couleur. C'est magnifique, et personne ne trouve rien.",
+      l: "Des boîtes qui se ressemblent sont une cause connue d'erreur de médicament. On les éloigne, au lieu de les rapprocher.",
+      c: [
+        [
+          "Arrêter, et vérifier chaque tiroir",
+          0,
+          "K-9 P+5 us+2",
+          "Deux boîtes presque identiques étaient côte à côte. Elles ne le seront plus jamais.",
+        ],
+        [
+          "Rétablir l'ancien réglage",
+          0,
+          "K-3 P+1",
+          "Tout est revenu en ordre, sauf les vitamines, qui boudent en jaune.",
+        ],
+        [
+          "Photographier d'abord",
+          0,
+          "D+2 P-1",
+          "La photo a gagné un prix. Elle est accrochée à l'envers, dans la réserve.",
+        ],
+      ],
+    },
+    av("log"),
+  ),
+};
