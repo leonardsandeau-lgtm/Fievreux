@@ -4,7 +4,7 @@ import { N, ILE0, pont, voisEst } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as RS from "./reseau.js";
 import * as SN from "./station.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as LO from "./lots.js";
 import { rep, R, J, BL, FE, CI } from "./formes.js";
 import * as T from "./trois.js";

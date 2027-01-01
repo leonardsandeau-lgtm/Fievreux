@@ -1,7 +1,7 @@
 /* La rivalité en direct : les agents qui traversent la carte, la vente à la criée, et ce que l'on se lance d'un toit à l'autre.
    Les durées sont en vraies secondes. Aucun coup ne vise un patient. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as TR from "./trio.js";
 import * as QU from "./quidam.js";
 const D = (E) => E.duo,

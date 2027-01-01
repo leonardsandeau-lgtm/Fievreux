@@ -4,7 +4,7 @@
    L'île est petite : le jeu fait apparaître ces effets dès huit services. Seuils et effets : réglages du jeu. */
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import * as CQ from "./clinique.js";
 const AN = 364,

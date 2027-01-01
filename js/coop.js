@@ -3,7 +3,7 @@
 import { qui as leQui } from "./gens.js";
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import { RANGS, rang } from "./rang.js";
 import * as CQ from "./clinique.js";

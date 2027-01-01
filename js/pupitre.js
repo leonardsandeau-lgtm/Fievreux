@@ -9,7 +9,7 @@ import * as BA from "./bassin.js";
 import { SERV, PAT, SAL, TRI } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as SJ from "./duree.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as Q from "./metier.js";
 import * as FX from "./plans.js";
 import * as RS from "./reseau.js";

@@ -7,7 +7,7 @@ import * as P from "./politique.js";
 import * as AC from "./acces.js";
 import * as VI from "./ville.js";
 import * as TR from "./trio.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   D = (E) => E.duo || E.riv,
   jour = (E) => Math.floor(E.t),

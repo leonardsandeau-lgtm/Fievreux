@@ -4,7 +4,7 @@
    grève : préavis de cinq jours francs et négociation (C. trav., art. L. 2512-2) ; accord valable à 50 % des suffrages exprimés (CGFP, art. L. 223-1 ; fiche justice.fr). */
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import { effet, conf, pose, apprends, de1, CARTES } from "./vie.js";
+import { effet, conf, pose, apprends, de1, CARTES } from "./socle.js";
 import {
   SYND,
   GENS,

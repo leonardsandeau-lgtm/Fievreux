@@ -3,7 +3,7 @@
    Réalité : le directeur d'un hôpital public peut déléguer sa signature (Code de la santé publique, article D. 6143-33). Il reste responsable de ce qui est signé.
    Les personnes sont inventées. Salaires, loyautés et effets : réglages du jeu. Module de règles : aucun dessin importé. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import { PRENOMS, NOMS } from "./gens.js";
 const AN = 364,

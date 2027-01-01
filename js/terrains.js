@@ -3,7 +3,7 @@
    un bien du domaine public se vend une fois désaffecté et déclassé (code général de la propriété des personnes publiques, L. 2141-1). */
 import { N, C } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import { galerieEn, localEn } from "./reseau.js";
 import * as VI from "./ville.js";

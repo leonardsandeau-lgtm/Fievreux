@@ -2,7 +2,7 @@
    Six épreuves de base, puis des voies qui se contredisent : recevoir plus de monde use les équipes, embaucher pèse sur les comptes, courtiser la ville prend de l'argent aux soins.
    Chaque joueur en choisit une chaque année, qui pèse plus lourd pour les deux. Poids et formules : réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as VO from "./voies.js";
 import * as EC from "./ecologie.js";
 import * as CX from "./annee.js";

@@ -1,7 +1,7 @@
 /* Les mini-jeux qui départagent les deux joueurs : qui peut les proposer, ce que l'on gagne, qui a gagné.
    L'hôte arbitre. Chacun joue sur sa propre horloge et n'envoie que son temps : le délai du Wi-Fi ne compte pas. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as TR from "./trio.js";
 const D = (E) => E.duo,
   e0 = (k) => `${Math.round(k)}\u00a0000\u00a0€`;

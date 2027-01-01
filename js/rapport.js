@@ -3,7 +3,7 @@
    Seuils, durées et effets : réglages du jeu. */
 import { SERV, N } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import { GENS, DOSSIERS } from "./gens.js";
 import * as VI from "./ville.js";
 import * as P from "./politique.js";

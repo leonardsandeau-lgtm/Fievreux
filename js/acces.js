@@ -3,7 +3,7 @@
    Prix, délais, capacités et effets : réglages du jeu. */
 import { N, ILE0, pont, voisEst, SERV, ALLEE } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as RS from "./reseau.js";
 import * as VI from "./ville.js";
 import * as SN from "./station.js";

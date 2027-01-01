@@ -1,7 +1,7 @@
 /* La grève nationale : le même jour dans les deux hôpitaux, avec une participation calculée sur les chiffres de chacun.
    Le mouvement, les syndicats et les taux sont inventés. Le préavis de cinq jours francs est réel (C. trav., art. L. 2512-2). */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import { SERV } from "./donnees.js";
 import * as TR from "./trio.js";

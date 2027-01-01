@@ -3,7 +3,7 @@
    Annoncé le 5 décembre, jugé le 10 décembre suivant. Effets, seuils et sommes : réglages du jeu.
    Réalité : la certification par la Haute Autorité de santé procède par visites et suit des patients pendant leur séjour (HAS, sixième cycle ouvert en 2025). */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import * as EC from "./ecologie.js";
 const AN = 364,

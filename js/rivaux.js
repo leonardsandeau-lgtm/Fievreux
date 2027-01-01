@@ -6,7 +6,7 @@ import { NEUVES } from "./situations2.js";
 import { tardives, TARD } from "./situations3.js";
 import * as PG from "./partage.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as TR from "./trio.js";
 const AN = 364,
   lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),

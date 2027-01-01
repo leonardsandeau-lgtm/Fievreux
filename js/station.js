@@ -1,7 +1,7 @@
 /* La station de métro : elle sort de terre sur l'hôpital, à la place que le joueur lui donne. Prix, distances et effets sont des réglages du jeu. */
 import { N } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as VI from "./ville.js";
 import * as TE from "./terrains.js";
 import { pignon } from "./decor.js";

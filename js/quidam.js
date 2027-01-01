@@ -3,7 +3,7 @@
    En vraies secondes, sur l'écran de chacun, rien n'est enregistré. Réglages du jeu. */
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as TR from "./trio.js";
 import * as DI from "./direct.js";
 const D = (E) => E.duo,

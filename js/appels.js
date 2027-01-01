@@ -2,7 +2,7 @@
    En vrai, c'est le médecin régulateur du SAMU qui oriente chaque patient vers l'établissement adapté (code de la santé publique, R. 6311-2). Ici, le jeu en fait une course. */
 import { PAT } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as TR from "./trio.js";
 export const PAS = 14,
   DUREE = 6,

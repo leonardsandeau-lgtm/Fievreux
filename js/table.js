@@ -1,7 +1,7 @@
 /* La table de négociation : les deux joueurs composent eux-mêmes un accord, se répondent, promettent, empruntent, et tiennent parole ou non.
    Règles et écran. Une seule négociation à la fois. L'accord vaut dès que l'un accepte ce que l'autre a écrit. Montants, durées et effets : réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as LO from "./lots.js";
 import * as BE from "./berceau.js";
 import * as VI from "./ville.js";

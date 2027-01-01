@@ -3,7 +3,7 @@
    L'effet direct d'une maternité sur le nombre de naissances n'est démontré par aucune étude trouvée : il est réglé à 2 %, et l'écran le dit.
    Tout se recalcule à partir des décisions inscrites dans E.vi.X : deux ordinateurs voient les mêmes naissances. Chiffres : réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as VI from "./ville.js";
 import * as TR from "./trio.js";
 const sites = (E) => [0, 1, 2].slice(0, TR.nombre(E)),

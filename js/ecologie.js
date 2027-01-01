@@ -5,7 +5,7 @@
    bilan des émissions et plan de transition tous les trois ans au-delà de 250 agents (C. env., L. 229-25) ; bâtiments de plus de 1 000 m² : −40 % d'énergie en 2030 (CCH, L. 174-1).
    L'année 4 du jeu est 2026. Prix, vitesses, points et sanctions chiffrées : réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import * as MR from "./maire.js";
 import * as VI from "./ville.js";

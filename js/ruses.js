@@ -2,7 +2,7 @@
    la statue se renvoie, l'agent dormant mûrit et se fait démasquer, le faux dossier piège celui qui attaque, le pari se gagne sur un chiffre que l'autre peut corriger.
    Aucun ne vise un patient. Prix, délais et effets : réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as TB from "./table.js";
 import * as TR from "./trio.js";
 const D = (E) => E.duo,

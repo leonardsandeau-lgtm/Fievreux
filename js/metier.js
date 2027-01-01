@@ -2,7 +2,7 @@
    À 100 % et sans réglage, rien ne change : c'est le point neutre de l'équilibre. */
 import { SERV, SAL } from "./donnees.js";
 import * as M from "./moteur.js";
-import { effet, conf, pose, apprends, de1 } from "./vie.js";
+import { effet, conf, pose, apprends, de1 } from "./socle.js";
 import { aLocal } from "./reseau.js";
 import * as INC from "./incendie.js";
 const AN = 364,

@@ -3,7 +3,7 @@
    Ici, un automate répond à la place du second joueur. Pas de coups bas, pas de négociation, pas de carte commune : il faudrait un vrai directeur en face.
    Ses résultats sont une courbe simple, plus ou moins forte selon qui a gagné l'année d'avant. Réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as D from "./duo.js";
 import * as RV from "./rivaux.js";
 import * as MA from "./mairie.js";

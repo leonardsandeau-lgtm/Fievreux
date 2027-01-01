@@ -3,7 +3,7 @@
    Les deux ordinateurs appliquent la même règle aux mêmes messages : ils arrivent toujours au même propriétaire. Prix et effets : réglages du jeu. */
 import { N, ILE0, PONT } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as RS from "./reseau.js";
 import * as TR from "./trio.js";
 export const DX = 26,

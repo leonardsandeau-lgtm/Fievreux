@@ -4,7 +4,7 @@
    Tous les chiffres sont des réglages du jeu. */
 import * as TR from "./trio.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as VI from "./ville.js";
 const AN = 364,
   lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),

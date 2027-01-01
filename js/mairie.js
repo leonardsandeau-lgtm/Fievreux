@@ -1,7 +1,7 @@
 /* La ville partagée : cinq quartiers que les deux hôpitaux courtisent, un conseil municipal qui n'aide que le mieux entouré.
    Quartiers, élus et effets sont inventés. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as VI from "./ville.js";
 import * as MR from "./maire.js";
 import * as EC from "./ecologie.js";

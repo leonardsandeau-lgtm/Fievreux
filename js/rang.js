@@ -4,7 +4,7 @@
    Les seuils et les effets chiffrés sont des réglages du jeu. */
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import * as Q from "./metier.js";
 import * as PG from "./partage.js";

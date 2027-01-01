@@ -2,7 +2,7 @@
    Les trajets sont calculés sur le vrai plan de l'hôpital. Ce que l'on voit marcher est ce qui est compté. */
 import { SERV, N, pont, C } from "./donnees.js";
 import * as M from "./moteur.js";
-import { conf, effet, apprends } from "./vie.js";
+import { conf, effet, apprends } from "./socle.js";
 const AN = 364,
   CELL = 12,
   lim = (x, a, b) => Math.max(a, Math.min(b, x)),

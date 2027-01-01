@@ -3,7 +3,7 @@
    L'aide à l'investissement est conditionnée à des mesures d'efficience et à la mutualisation des fonctions support (instruction DGOS/FIP3/DSS/1A/2026/23 du 11 mai 2026).
    Les montants, les délais et les seuils sont des réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import { SERV } from "./donnees.js";
 import { eur } from "./contrat.js";
 import { rendement } from "./acces.js";

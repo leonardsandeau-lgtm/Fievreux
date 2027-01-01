@@ -1,7 +1,7 @@
 /* Les curiosités : des choses étranges qui passent près de l'hôpital, une à la fois. Seul, on les attrape d'un clic. À deux, le premier qui clique décide de la suite.
    Tout est inventé pour s'amuser. Aucune ne vise un patient, un défunt ou un proche. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as TR from "./trio.js";
 const D = (E) => E.duo,
   lui = (E) => D(E)?.lui || "la clinique",

@@ -3,7 +3,7 @@
    il se réunit au moins quatre fois par an, élit son président parmi les élus et les personnalités qualifiées, et délibère sur le compte financier et l'affectation des résultats.
    Dans le jeu : neuf sièges, une grande séance par an, un mandat de maire de deux ans. Candidats et votes inventés. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import * as VI from "./ville.js";
 import * as EC from "./ecologie.js";

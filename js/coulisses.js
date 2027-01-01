@@ -2,7 +2,7 @@
    En face, on ne voit qu'un incident, le même que ceux qui arrivent tout seuls : une panne, une négligence, la clinique, un syndicat, un élu, ou l'autre hôpital. L'enquête réunit des indices, dont certains trompent.
    Aucun coup ne vise un patient. Chances, prix, délais : réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import * as TR from "./trio.js";
 import { N } from "./donnees.js";

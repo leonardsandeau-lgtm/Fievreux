@@ -4,7 +4,7 @@
 import * as TR from "./trio.js";
 import { SERV, pont } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as Q from "./metier.js";
 import * as VI from "./ville.js";
 import { existe, requis } from "./propos.js";

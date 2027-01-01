@@ -3,7 +3,7 @@
    Les vitesses, les probabilités et les délais sont des réglages du jeu. Des patients peuvent mourir. */
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as Q from "./metier.js";
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)),
   nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;

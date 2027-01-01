@@ -2,7 +2,7 @@
    Dans la réalité, le contrat pluriannuel d'objectifs et de moyens dure cinq ans au plus, et ses pénalités sont proportionnées au manquement (guide CPOM, ARS Île-de-France, 2019).
    Le nombre d'objectifs, les montants et les paliers sont des réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import { SERV, SAL } from "./donnees.js";
 const AN = 364,
   pc = (v) => (v * 100).toLocaleString("fr", { maximumFractionDigits: 1 }).replace("-", "−") + " %",

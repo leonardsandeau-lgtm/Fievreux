@@ -3,7 +3,7 @@
    Aucune plaisanterie ici ne porte sur les défunts ni sur leurs proches. */
 import { PAT, SERV, C } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import { aLocal, net } from "./reseau.js";
 const AN = 364,
   lim = (x, a, b) => Math.max(a, Math.min(b, x)),

@@ -8,7 +8,7 @@ import { MAISON } from "./grandemaison.js";
 import { HISTOIRES } from "./services.js";
 import * as M from "./moteur.js";
 import { SERV } from "./donnees.js";
-import { effet, conf } from "./vie.js";
+import { effet, conf } from "./socle.js";
 import { pol, bouge, courant, journal } from "./politique.js";
 import { GENS, CAMPS } from "./gens.js";
 

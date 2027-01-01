@@ -2,7 +2,7 @@
    Au quatrième niveau, un grand projet unique : un seul des deux hôpitaux le bâtit. Points, seuils, prix et effets : réglages du jeu. */
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as RF from "./rapport.js";
 import * as EC from "./ecologie.js";
 import { N } from "./donnees.js";

@@ -3,7 +3,7 @@
    Deux ordinateurs qui ont les mêmes décisions voient donc la même ville, et une partie commencée avant cette règle retrouve la sienne.
    Populations, seuils, prix et effets : réglages du jeu. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as BA from "./bassin.js";
 import * as BE from "./berceau.js";
 import * as MR from "./maire.js";

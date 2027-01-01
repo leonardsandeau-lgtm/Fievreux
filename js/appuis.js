@@ -4,7 +4,7 @@
    Prix, délais et effets chiffrés : réglages du jeu. */
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 const nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
 /* c : k€ une fois. a : k€ par an. j : jours de mise en place. ap : ce qui doit exister avant. si : condition */
 export const AM = {

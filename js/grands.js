@@ -2,7 +2,7 @@
    Chaque étape pose une question. Les réponses font la solidité du projet, donc ce qu'il apportera pour toujours.
    Repères réels dans SAVOIR, avec leur source. Coûts, durées et effets : réglages du jeu. Module de règles : aucun dessin importé. */
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as P from "./politique.js";
 import * as RF from "./rapport.js";
 import * as PG from "./partage.js";

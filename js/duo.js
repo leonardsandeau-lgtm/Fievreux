@@ -7,7 +7,7 @@ import * as VO from "./voies.js";
 import * as CO from "./coulisses.js";
 import { SERV, N3, grille } from "./donnees.js";
 import * as M from "./moteur.js";
-import * as V from "./vie.js";
+import * as V from "./socle.js";
 import * as RV from "./rivaux.js";
 import * as MA from "./mairie.js";
 import * as CZ from "./curieux.js";

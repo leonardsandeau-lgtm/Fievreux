@@ -36,6 +36,8 @@ import { DOSSIERS } from "./gens.js";
 import { DOS as DOSQ } from "./quartiers.js";
 import * as TJ from "./trajets.js";
 import { HIST } from "./histoires.js";
+import { CARTES, NOTIONS, apprends, calcule, conf, de1, effet, emplacements, inscrit, pose, texte } from "./socle.js";
+export * from "./socle.js";
 const AN = 364,
   B = (E, k) => E.bats.filter((b) => b.k == k && b.ok),
   a = (E, k) => B(E, k).some((b) => M.actif(E, b)),
@@ -105,53 +107,44 @@ export const PROJETS = {
     r: "Le cap est voté. Tout service qui évite une nuit sera le premier bâti, ou le premier débordé.",
   },
 };
+/* les modules appelés une fois par jour de jeu, dans cet ordre */
+const CHAQUE_JOUR = [LV, DC, TE, SN, EN, SJ, AC, TJ, AP, GD, RG, CO, DU, VI, MR, EC, CX, CA, GR];
+/* ---------- l'assemblage des règles. L'ordre compte : il fixe celui des calculs */
+inscrit({
+  effets: [
+    Q,
+    P,
+    RS,
+    LV,
+    DC,
+    TE,
+    SN,
+    EN,
+    AC,
+    TJ,
+    RP,
+    AP,
+    GD,
+    RG,
+    CO,
+    VO,
+    DU,
+    VI,
+    EC,
+    CX,
+    CA,
+    GR,
+    SV,
+    SJ,
+    { modifs: (E) => reglesDeTravail(E) },
+  ],
+  avantCarte: [(E, k) => E.duo && DU.SANS.has(k), CA.traite],
+  confiance: [P.echo],
+});
+const reglesDeTravail = (E) =>
+  actives(E).flatMap((r) => Object.entries(REGLES[r.k].m(E, r)).map(([cle, v]) => ({ cle, v })));
 /* les projets uniques se bâtissent comme les partenariats */
 Object.assign(DOSSIERS, VO.UNI, DOSQ);
-const PTS = new Set(["fat", "tut", "soi", "med", "usa", "dot", "decl"]);
-export function effet(E, cle, v, j = 9999) {
-  (E.tmp ??= []).push({ cle, v, fin: E.t + j });
-  calcule(E);
-}
-function calcule(E) {
-  E.tmp = (E.tmp || []).filter((z) => z.fin > E.t);
-  const m = {};
-  for (const { cle, v } of [
-    ...E.tmp,
-    ...Q.modifs(E),
-    ...P.modifs(E),
-    ...RS.modifs(E),
-    ...LV.modifs(E),
-    ...DC.modifs(E),
-    ...TE.modifs(E),
-    ...SN.modifs(E),
-    ...EN.modifs(E),
-    ...AC.modifs(E),
-    ...TJ.modifs(E),
-    ...RP.modifs(E),
-    ...AP.modifs(E),
-    ...GD.modifs(E),
-    ...RG.modifs(E),
-    ...CO.modifs(E),
-    ...VO.modifs(E),
-    ...DU.modifs(E),
-    ...VI.modifs(E),
-    ...EC.modifs(E),
-    ...CX.modifs(E),
-    ...CA.modifs(E),
-    ...GR.modifs(E),
-    ...SV.modifs(E),
-    ...SJ.modifs(E),
-    ...actives(E).flatMap((r) => Object.entries(REGLES[r.k].m(E, r)).map(([cle, v]) => ({ cle, v }))),
-  ])
-    m[cle] = PTS.has(cle) ? (m[cle] || 0) + v : (m[cle] ?? 1) * v;
-  E.m = m;
-}
-export const conf = (E, k, v) => {
-  if (k == "med" && E.medH != null) E.medH = Math.max(0, Math.min(100, E.medH + v));
-  if (k == "usa" && E.usaH != null) E.usaH = Math.max(0, Math.min(100, E.usaH + v));
-  E.conf[k] = Math.max(0, Math.min(100, E.conf[k] + v));
-  P.echo(E, k, v);
-};
 const abs = (E, v, j) => {
   E.absT = E.t + j;
   soin(E)
@@ -213,7 +206,6 @@ export const REGLES = {
   },
 };
 const actives = (E) => (E.regles || []).filter((r) => E.t >= r.t0 + 28);
-export const emplacements = (E) => Math.min(4, 1 + M.annee(E));
 export function regle(E, k) {
   const L = (E.regles ??= []),
     i = L.findIndex((r) => r.k == k);
@@ -320,8 +312,7 @@ const demande = (i) => ({
     return `Accordé ${SERV[q.b.k].de}. Les autres chefs de service demanderont pourquoi.`;
   },
 });
-export const texte = (z, E) => (typeof z == "function" ? z(E) : z);
-export const CARTES = {
+Object.assign(CARTES, {
   ete: {
     t: "Les congés d'été",
     j: 21,
@@ -1071,10 +1062,10 @@ export const CARTES = {
       },
     ],
   },
-};
+});
 Object.assign(CARTES, Q.CART);
 /* le carnet : la notion de cours derrière chaque moment vécu, avec son unité d'enseignement */
-export const NOTIONS = {
+Object.assign(NOTIONS, {
   projet: [
     "Un cap, cinq ans au plus",
     "Le projet d'établissement fixe la politique générale de l'hôpital, pour cinq ans au maximum, et s'appuie sur un projet médical. Il sert à refuser autant qu'à choisir. Le jeu le réduit à un seul indicateur.",
@@ -1235,7 +1226,7 @@ export const NOTIONS = {
     "L'EPRD part au plus tard le 1er janvier. Sans réponse de l'ARS sous trente jours, il est approuvé. Un hôpital sous plan de redressement attend, lui, un accord exprès. Le seuil de déficit est de 3 % des produits, et de 2 % pour les CHU et les établissements dirigés par un emploi fonctionnel. Le compte financier vient en juin.",
     "UE 07.05",
   ],
-};
+});
 Object.assign(
   NOTIONS,
   SV.SAVOIR,
@@ -1281,14 +1272,6 @@ Object.assign(
   HIST,
   CS.CARTE,
 );
-export const apprends = (E, k) => {
-  E.carnet ??= [];
-  if (NOTIONS[k] && !E.carnet.includes(k)) {
-    E.carnet.push(k);
-    return 1;
-  }
-  return 0;
-};
 /* le calendrier du mandat : [année, jour, carte, condition] */
 const CAL = [
   [1, 152, "ete", (E) => soin(E).length > 1],
@@ -1405,13 +1388,6 @@ export function territoire(E, g = (Math.random() * 1e6) | 0) {
   return E;
 }
 /* un tirage stable, propre à la partie : le même mot donne toujours la même valeur, entre 0 et 1 */
-export const de1 = (E, s) => {
-  let h = E.grain || 0;
-  for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  h ^= h >>> 13;
-  h = Math.imul(h, 1274126177) >>> 0;
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
 const LIBRE = new Set(["sauvegarde", "banderole", "normes", "eau", "cyber", "panne", "canicule", "demandes", "projet"]);
 const quand = (E, y, q, k) =>
   E.grain && LIBRE.has(k)
@@ -1451,25 +1427,7 @@ export function vie(E, dt) {
     P.jour(E, j);
     RP.jour(E, j);
     RS.jour(E);
-    LV.passe(E);
-    DC.passe(E);
-    TE.passe(E);
-    SN.passe(E);
-    EN.passe(E);
-    SJ.passe(E);
-    AC.passe(E);
-    TJ.passe(E);
-    AP.passe(E);
-    GD.passe(E);
-    RG.passe(E);
-    CO.passe(E);
-    DU.passe(E);
-    VI.passe(E);
-    MR.passe(E);
-    EC.passe(E);
-    CX.passe(E);
-    CA.passe(E);
-    GR.passe(E);
+    for (const m of CHAQUE_JOUR) m.passe(E);
     SV.passe(E, apprends);
     MJ.passe(E);
     NO.passe(E);
@@ -1592,14 +1550,6 @@ export function vie(E, dt) {
 }
 const calmeE = (E) => E.argent > -1200;
 /* à trois, une carte garde le rival dont elle parle : c.l */
-export function pose(E, k) {
-  if (E.duo && DU.SANS.has(k)) return;
-  if (CA.traite(E, k)) return;
-  const c = { id: E.nid++, k, t0: E.t, fin: E.t + CARTES[k].j, ...(E.tri ? { l: E.tri.f } : {}) };
-  CARTES[k].avant?.(E);
-  E.cartes.push(c);
-  E.ev.push(["carte", c.id]);
-}
 export function repond(E, c, i, oblige) {
   return TR.avec(E, c.l, () => repond1(E, c, i, oblige));
 }
@@ -2094,41 +2044,6 @@ export function visite(E) {
 }
 
 /* ---------- le budget prévisionnel : un pari, comparé un an plus tard */
-export function prevoit(E) {
-  const p = E.passe.at(-1);
-  if (!p)
-    return null; /* la base part d'une année pleine : ce qu'un service ouvert en cours d'année a rapporté et coûté est ramené à douze mois */
-  let rec = p.rec,
-    pers = p.pers + p.int,
-    med = p.med,
-    ch = p.ch;
-  const t0 = E.t - AN;
-  for (const b of E.bats) {
-    const d = (b.dates || [])[0];
-    if (!b.ok || d == null || d <= t0 + 7 || !b.c0 || b.k == "arb") continue;
-    const f = Math.min(4, AN / Math.max(60, E.t - d)) - 1;
-    rec += b.c0.rec * f;
-    pers += b.c0.pers * f;
-    med += b.c0.vari * f;
-    ch += SERV[b.k].ch * b.niv * (1 - (E.t - d) / AN);
-  }
-  return {
-    act: 0,
-    pers: 0,
-    dep: 0,
-    base: {
-      rec,
-      dot: M.DOT(E) + (E.m?.dot || 0),
-      pers,
-      dep: med + ch,
-      am: Math.max(
-        p.am,
-        E.bats.reduce((s, b) => s + (b.val || 3000) / 28, 0),
-      ),
-      fin: E.dette.reduce((s, d) => s + d.reste * 0.035, 0),
-    },
-  };
-}
 export const totalPrevu = (B) => {
   const b = B.base;
   return b.rec * (1 + B.act / 100) + b.dot - b.pers * (1 + B.pers / 100) - b.dep * (1 + B.dep / 100) - b.am - b.fin;
