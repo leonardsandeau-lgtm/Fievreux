@@ -18,7 +18,7 @@ essais:{r:4,t:"Des essais cliniques avec d'autres CHU",p:"Quatre CHU",x:"Des pat
 rares:{r:4,t:"Un centre de référence pour une maladie rare",p:"Le ministère et les associations de patients",x:"Quarante patients viennent de toute la France. Certains voient un médecin qui connaît leur maladie pour la première fois.",an:-200,m:[["usa",2],["tut",2],["fat",1]],e:"200 000 € par an, confiance des habitants et de l'ARS +2. Fatigue +1.",c:"#c22d25"}};
 const L=E=>E.coop??=[];
 export const places=E=>[0,2,3,5,7][rang(E)],ouvert=E=>rang(E)>0,signes=E=>E.coop||[];
-export const peut=(E,k)=>{const C=COOP[k];return rang(E)>=C.r&&signes(E).length<places(E)&&!signes(E).some(z=>z.k==k)&&(!C.s||a(E,C.s))&&P.pol(E).ag>=1&&E.t>=(E.coopR?.[k]??-1)};
+export const peut=(E,k)=>{const C=COOP[k];return rang(E)>=C.r&&signes(E).length<places(E)&&!signes(E).some(z=>z.k==k)&&(!C.s||a(E,C.s))&&P.pol(E).ag>=1&&!(P.pol(E).parT>E.t)&&E.t>=(E.coopR?.[k]??-1)};
 export function signe(E,k){if(!peut(E,k))return null;P.pol(E).ag--;L(E).push({k,t0:E.t,x:0});V.apprends(E,"coop");P.journal(E,`${COOP[k].t} : accord signé.`,COOP[k].c);return`${COOP[k].p} : accord signé pour un an au moins.`}
 export function rompt(E,k,parEux){const z=signes(E).find(z=>z.k==k);if(!z||!parEux&&E.t<z.t0+AN)return null;E.coop=E.coop.filter(y=>y!=z);(E.coopR??={})[k]=E.t+182;if(!parEux)V.conf(E,"tut",-2);P.journal(E,`${COOP[k].t} : accord terminé.`,"#8f1f19");return`${COOP[k].t} : accord terminé.`}
 export const modifs=E=>signes(E).flatMap(z=>[...COOP[z.k].m.map(([cle,v])=>({cle,v})),{cle:"dot",v:-COOP[z.k].an-z.x}]);

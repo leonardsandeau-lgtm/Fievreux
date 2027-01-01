@@ -75,7 +75,7 @@ const etat=E=>E.cz??={i:0,r:20,p:55,n:{},sac:[]};
 export const encours=E=>E.cz?.a||null;
 export const texteDe=(E,k)=>CUR[k].s[Math.min(CUR[k].s.length,E.cz.n[k]||1)-1];
 const montre=(E,i,k)=>{const C=etat(E);C.i=i;C.n[k]=(C.n[k]||0)+1;C.r=0;C.a={i,k,r:0};E.ev.push(["curio",k])};
-function tire(E){const C=etat(E);if(!C.sac.length){C.sac=Object.keys(CUR);for(let i=C.sac.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[C.sac[i],C.sac[j]]=[C.sac[j],C.sac[i]]}if(C.sac.at(-1)==C.der)C.sac.unshift(C.sac.pop())}const k=C.der=C.sac.pop();C.p=70+Math.random()*45;montre(E,C.i+1,k);if(D(E))O.tous(E,{k:"cu",i:C.i,c:k})}
+function tire(E){const C=etat(E);if(!C.sac.length){C.sac=Object.keys(CUR);for(let i=C.sac.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[C.sac[i],C.sac[j]]=[C.sac[j],C.sac[i]]}if(C.sac.at(-1)==C.der)C.sac.unshift(C.sac.pop())}const k=C.der=C.sac.pop();C.p=240+Math.random()*150;montre(E,C.i+1,k);if(D(E))O.tous(E,{k:"cu",i:C.i,c:k})}
 
 /* ---------- à chaque image, en vraies secondes. libre : rien d'autre ne demande l'attention des deux joueurs */
 export function tic(E,dt,libre){const C=etat(E),a=C.a;

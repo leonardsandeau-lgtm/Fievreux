@@ -32,7 +32,7 @@ const mots=(E,n)=>{const D=E.duo;if(D){const L=[`${D.hL} salue ${D.hM}`,`${D.lui
 let nA=0,vise=[0,0];
 let msg=[];const lance=(k,t,E)=>{const m=k=="avion"&&msg.shift();ev={k,t,x:Math.random(),c:m?[m[1][0],m[1][2]]:vise};der=k;if(k=="avion")ecrit(m?m[0]:mots(E,nA++))};
 /* op.vu : la carte est visible et rien ne la recouvre */
-function image(E,t,op){const c=E.mid&&!E.px?E.ile.x0*P-15:(E.ile.x1+1)*P,z1=(E.ile.z1+1)*P,cx=(E.ile.x0+E.ile.x1+1)*P/2,cz=(E.ile.z0+E.ile.z1+1)*P/2,a=E.t/364|0;np=0;vise=op.c;
+function image(E,t,op){const c=E.mid&&!E.px?E.ile.x0*P-15:E.mid&&E.tri?.moi==1?39*P:(E.ile.x1+1)*P,z1=(E.ile.z1+1)*P,cx=(E.ile.x0+E.ile.x1+1)*P/2,cz=(E.ile.z0+E.ile.z1+1)*P/2,a=E.t/364|0;np=0;vise=op.c;
  if(vu!=E){vu=E;an=a;pro=t+75;file=[];feuA=E.inc?.vrai&&!E.inc.fini?1:0}
  if(a>an){if(a==an+1&&!file.includes("feu"))file.unshift("feu");an=a}
  const f=E.inc?.vrai&&!E.inc.fini?1:0;if(feuA&&!f&&!E.duo?.gaM)file.push("pompe");feuA=f;

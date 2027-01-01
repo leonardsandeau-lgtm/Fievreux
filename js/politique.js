@@ -125,7 +125,7 @@ function raconte(E,j){const P=pol(E);if(j<P.hT||E.cartes?.length||P.gr||E.nuit||
  if(s){P.suite.splice(P.suite.indexOf(s),1);k=s.k}else{P.hN=(P.hN||0)+1;const type=["ev","pa","ev","ag"][P.hN%4],pas=z=>!P.vu.includes(z),choisit=(L)=>L.sort((a,b)=>tire(E,"h"+a)-tire(E,"h"+b))[0];
   const L={pa:()=>choisit(Object.keys(PATIENTS).filter(z=>pas(z)&&apropos(E,PATIENTS[z])&&lieu(E,PATIENTS[z].u)&&(!PATIENTS[z].si||PATIENTS[z].si(E)))),ev:()=>choisit(Object.keys(EVENTS).filter(z=>pas(z)&&apropos(E,EVENTS[z])&&(!EVENTS[z].si||EVENTS[z].si(E,P)))),ag:()=>P.suite.length>1?null:choisit(["gwen1","dylan1","fabrice1","gaspard1","hortense1","moussa1","yvette1","edmond1"].filter(z=>pas(z)&&apropos(E,[RECITS[z],AGENTS[RECITS[z].q]])&&lieu(E,RECITS[z].u)))};
   for(const t of[type,"pa","ev","ag"])if(k=L[t]())break}
- /* avec les années, les affaires connues se répètent : les histoires neuves se rapprochent */P.hT=j+(k?(E.t>3*AN?11:18):12)+Math.floor(tire(E,"ht"+j)*(E.t>3*AN?8:12));if(!k||!CARTES["h:"+k])return;P.vu.push(k);const u=(PATIENTS[k]||RECITS[k]||{}).u,b=u&&lieu(E,u);if((PATIENTS[k]||RECITS[k])&&!b)return;pose(E,"h:"+k);const c=E.cartes.at(-1);c.p=1;if(b)c.b=b.id;if(PATIENTS[k]&&b){const q=E.pats.find(p=>p.b==b.id&&p.et!="marche");if(q){q.nom=PATIENTS[k].n;c.pt=q.id}}}
+ /* cinq histoires par an environ */P.hT=j+(k?56:20)+Math.floor(tire(E,"ht"+j)*26);if(!k||!CARTES["h:"+k])return;P.vu.push(k);const u=(PATIENTS[k]||RECITS[k]||{}).u,b=u&&lieu(E,u);if((PATIENTS[k]||RECITS[k])&&!b)return;pose(E,"h:"+k);const c=E.cartes.at(-1);c.p=1;if(b)c.b=b.id;if(PATIENTS[k]&&b){const q=E.pats.find(p=>p.b==b.id&&p.et!="marche");if(q){q.nom=PATIENTS[k].n;c.pt=q.id}}}
 
 /* ---------- chaque jour */
 export function jour(E,j){const P=pol(E),d=j%AN,an=M.annee(E);

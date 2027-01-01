@@ -4,6 +4,8 @@ export const JOUR=SEMAINE/7;
 export let N=50;                  // côté de la grille : deux hôpitaux et les terrains entre les deux
 export const N3=76,grille=n=>{N=n}; // à trois, la carte s'allonge d'un hôpital
 export const ILE0={x0:5,x1:18,z0:8,z1:21},PONT=12; // le pont arrive au milieu du bord z1
+/* un voisin à l'est : à deux, l'hôpital de gauche ; à trois, les deux premiers */
+export const voisEst=E=>!!E.mid&&(!E.px||N>50&&E.px<PONT+52);
 export const pont=E=>E.px||PONT; // à deux, le second hôpital a le sien
 export const SAL={S:55,M:128};    // coût annuel chargé d'un soignant, d'un médecin
 export const C={R:"#c22d25",B:"#23479a",J:"#f0b91e",V:"#197754",V2:"#4fae88",VI:"#6a3f9c",OR:"#d9662a",RO:"#e88aa8",CI:"#5b9bcf",MA:"#c2409a",GR:"#8d8b85"};
@@ -14,7 +16,7 @@ med:{nom:"Médecine",de:"en médecine",c:C.B,t:3,lits:24,S:23,M:4,cout:5200,j:70
 ger:{nom:"Gériatrie",de:"en gériatrie",c:C.J,t:3,lits:24,S:25,M:3,cout:5000,j:70,ch:240,nivs:3,quoi:"Une équipe formée au grand âge. Les patients rentrent plus souvent chez eux. Dans le jeu, le séjour y est aussi plus court.",unite:"lits",g:"soin"},
 chir:{ars:45,nom:"Chirurgie",de:"en chirurgie",c:C.V,t:3,lits:20,S:19,M:3,cout:5000,j:70,ch:250,nivs:3,quoi:"Les lits après l'opération. Sans bloc, ils ne servent à rien.",unite:"lits",g:"soin"},
 bloc:{nom:"Bloc opératoire",de:"au bloc",c:C.V2,t:3,lits:2,S:14,M:6,cout:7800,j:100,ch:700,nivs:3,quoi:"Les salles d'opération. Elles coûtent cher à équiper et à faire fonctionner : une salle vide perd de l'argent.",unite:"salles",g:"tech"},
-ima:{nom:"Imagerie",de:"en imagerie",c:C.CI,t:2,lits:5,S:7,M:2,cout:2600,j:45,ch:260,nivs:3,quoi:"Radio et scanner. Placez-la près des urgences : le patient garde son box pendant l'aller-retour.",unite:"créneaux",g:"tech"},
+ima:{nom:"Imagerie",de:"en imagerie",c:C.CI,t:2,lits:3,S:7,M:2,cout:2600,j:45,ch:260,nivs:3,quoi:"Une radio, un scanner, une échographie. Urgences, hospitalisés et ville se les partagent : l'attente est la règle. Placez-la près des urgences.",unite:"salles",g:"tech"},
 lab:{nom:"Laboratoire",de:"au laboratoire",c:C.MA,t:2,lits:6,S:6,M:1,cout:1500,j:35,ch:180,nivs:2,quoi:"Il analyse le sang et les prélèvements. Sans lui, le patient attend plus longtemps le diagnostic.",unite:"paillasses",g:"tech"},
 smr:{ars:45,nom:"Réadaptation (SMR)",de:"en réadaptation",c:C.OR,t:3,lits:30,S:22,M:2,cout:4400,j:65,ch:220,nivs:3,quoi:"Les soins médicaux et de réadaptation, après l'hôpital. Il accueille les patients qui ne peuvent pas encore rentrer chez eux, et libère les lits de gériatrie et de chirurgie.",unite:"lits",g:"soin"},
 hdj:{nom:"Hôpital de jour",de:"en hôpital de jour",c:C.CI,t:2,lits:10,S:8,M:2,cout:2200,j:40,ch:120,nivs:3,quoi:"Entré le matin, sorti le soir. Une place sert plusieurs fois par semaine.",unite:"places",g:"soin"},
@@ -34,12 +36,12 @@ export const ALLEE=12; // une case d'allée
 /* étapes : [service, durée]. un ? marque la suite facultative et sa probabilité */
 export const PAT={
 bobo:{nom:"Petite blessure",p:54,urg:1,e:[["urg",.13]],r:.13,cv:.02,col:"#ffffff"},
-radio:{nom:"Entorse",p:26,urg:1,e:[["urg",.16],["ima",.06]],r:.24,cv:.04,col:"#ffffff"},
-infection:{nom:"Infection",p:17,urg:1,e:[["urg",.26],["lab",.06],["med",6]],r:3.9,cv:.75,col:C.CI,g:1},
-chute:{nom:"Chute à domicile",p:11,urg:1,e:[["urg",.3],["ima",.06],["ger",9],["smr",20,.4]],r:5.3,cv:.8,col:C.J,g:1},
-fracture:{nom:"Fracture",p:6,urg:1,e:[["urg",.2],["ima",.06],["bloc",.16],["chir",5],["smr",20,.25]],r:5.3,cv:1.5,col:C.OR,g:1},
-peritonite:{nom:"Péritonite",p:0,urg:1,e:[["urg",.05],["bloc",.16],["chir",5]],r:4.6,cv:1.4,col:C.OR,g:2},
-coeur:{nom:"Infarctus",p:3,urg:1,e:[["urg",.1],["lab",.05],["rea",3],["med",5]],r:8.8,cv:2.3,col:C.R,g:2},
+radio:{nom:"Entorse",p:26,urg:1,e:[["urg",.16],["ima",.045]],r:.24,cv:.04,col:"#ffffff"},
+infection:{nom:"Infection",p:17,urg:1,e:[["urg",.26],["lab",.06],["ima",.04,.6],["med",6]],r:3.9,cv:.75,col:C.CI,g:1},
+chute:{nom:"Chute à domicile",p:11,urg:1,e:[["urg",.3],["ima",.045],["ger",9],["smr",20,.4]],r:5.3,cv:.8,col:C.J,g:1},
+fracture:{nom:"Fracture",p:6,urg:1,e:[["urg",.2],["ima",.045],["bloc",.16],["chir",5],["smr",20,.25]],r:5.3,cv:1.5,col:C.OR,g:1},
+peritonite:{nom:"Péritonite",p:0,urg:1,e:[["urg",.05],["ima",.04],["bloc",.16],["chir",5]],r:4.6,cv:1.4,col:C.OR,g:2},
+coeur:{nom:"Infarctus",p:3,urg:1,e:[["urg",.1],["lab",.05],["ima",.04],["rea",3],["med",5]],r:8.8,cv:2.3,col:C.R,g:2},
 poly:{nom:"Blessé grave de la route",p:0,urg:1,e:[["urg",.04],["ima",.04],["bloc",.22],["rea",5],["chir",7],["smr",24,.6]],r:17,cv:5,col:C.VI,g:3},
 hanche:{nom:"Prothèse de hanche",prog:1.5,e:[["bloc",.2],["chir",4],["smr",20,.3]],r:6.6,cv:2.4,col:C.V},
 cataracte:{nom:"Chirurgie d'un jour",prog:3.2,e:[["bloc",.07],["hdj",.3]],r:1.55,cv:.4,col:C.V2},
@@ -47,7 +49,7 @@ chimio:{nom:"Séance de chimiothérapie",prog:4,e:[["hdj",.35]],r:.62,cv:.12,col
 naissance:{nom:"Naissance",prog:1.9,e:[["mat",3.8]],r:3.3,cv:.45,col:C.RO},
 dialyse:{nom:"Séance de dialyse",prog:16,e:[["dia",.42]],r:.34,cv:.06,col:C.VI},
 /* nv : les malades des services récents. s, le service ; n, combien par jour ; m, les mois chargés. Voir js/services.js */
-malaise:{nom:"Malaise à surveiller",nv:{s:"uhcd",n:1.7},e:[["urg",.2],["lab",.05],["uhcd",.9]],r:1.2,cv:.18,col:"#a8442f",g:1},
+malaise:{nom:"Malaise à surveiller",nv:{s:"uhcd",n:1.7},e:[["urg",.2],["lab",.05],["ima",.04,.5],["uhcd",.9]],r:1.2,cv:.18,col:"#a8442f",g:1},
 crise:{nom:"Crise psychique",nv:{s:"psy",n:1.2},e:[["urg",.3],["psy",10]],r:.4,cv:.3,col:"#5a5fb0",g:1},
 enfant:{nom:"Enfant qui respire mal",nv:{s:"ped",n:2.1,m:[1.7,1.2,.8,.7,.6,.6,.5,.5,.8,1.3,1.8,1.9]},e:[["urg",.18],["ped",2.8]],r:2.35,cv:.3,col:"#1f8a99",g:1},
 fin:{nom:"Accompagnement en fin de vie",prog:.42,e:[["pal",13]],r:8.6,cv:.9,col:"#6f8050"}};

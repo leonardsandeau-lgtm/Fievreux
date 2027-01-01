@@ -8,15 +8,16 @@ const ip=()=>ESSAI?Promise.resolve(ESSAI):new Promise(r=>{const u=dgram.createSo
 const STYLE='<meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{margin:0;min-height:100vh;background:#152a63;color:#fff;font:20px/1.5 "Avenir Next",Avenir,"Segoe UI",sans-serif;display:grid;place-content:center;padding:40px;box-sizing:border-box}main{max-width:620px}h1{font-size:56px;line-height:1;margin:0 0 24px}</style>';
 const page=(t,p)=>`<!DOCTYPE html><html lang="fr"><title>Plan blanc</title>${STYLE}<main><h1>${t}</h1><p>${p}</p></main></html>`;
 const PRIVE=/^(127|10|192\.168|169\.254|172\.(1[6-9]|2\d|3[01]))\./;
-function boite(R,sid,lui,corps){const T=Date.now()/1000;let b=B[R];
+/* à trois (l'hôte écrit "tri":1), les invités ont deux places, i et j ; l'hôte lit les deux boîtes, chaque invité ne lit que la sienne et celle de l'hôte */
+function boite(R,sid,lui,corps){const T=Date.now()/1000,vif=b=>b&&T-b.t<75;if(R=="i"&&vif(B.h)&&/"tri":1[,}]/.test(B.h.m)){const a=B.i,c=B.j;R=c&&(c.sid==sid||c.vieux.has(sid))?"j":a&&(a.sid==sid||a.vieux.has(sid)||a.ip==lui)?"i":c?.ip==lui?"j":!a||T-a.t>=20?"i":"j"}else if(R=="i"&&B.j&&!B.i&&B.j.sid==sid){B.i=B.j;delete B.j}let b=B[R];
  /* le dernier onglet ouvert l'emporte ; un troisième ordinateur attend que l'invité soit parti */
  if(b&&b.sid!=sid&&(b.vieux.has(sid)||b.ip!=lui&&T-b.t<20))return'{"r":"occupe","m":null}';
  if(!b||b.sid!=sid)b=B[R]={sid,ip:lui,vieux:new Set(b&&b.ip==lui?[...b.vieux,b.sid]:[])};
- b.t=T;b.m=corps;const a=B[R=="h"?"i":"h"];return`{"r":"ok","m":${a&&T-a.t<75?a.m:"null"}}`}
+ b.t=T;b.m=corps;const a=B[R=="h"?"i":"h"];return`{"r":"ok","m":${vif(a)?a.m:"null"}${R=="h"?`,"L":[${vif(B.i)?B.i.m:"null"},${vif(B.j)?B.j.m:"null"}]`:""}}`}
 async function traite(q,r){const rend=(code,type,corps="",plus={})=>{r.writeHead(code,{"Content-Type":type,"Content-Length":Buffer.byteLength(corps),"Cache-Control":"no-store",Connection:"close","X-Content-Type-Options":"nosniff",...plus});r.end(q.method=="HEAD"?"":corps)};
- const v4=a=>(a||"").replace(/^::ffff:/,""),lui=v4(q.socket.remoteAddress),ici=v4(q.socket.localAddress),hote=(q.headers.host||"").toLowerCase().replace(/:\d+$/,""),R=(ESSAI?hote=="localhost":lui==ici||lui.startsWith("127."))?"h":"i",ch=q.url.split("?")[0];
+ const v4=a=>(a||"").replace(/^::ffff:/,""),lui0=v4(q.socket.remoteAddress),ici=v4(q.socket.localAddress),hote=(q.headers.host||"").toLowerCase().replace(/:\d+$/,""),lui=ESSAI&&hote!="localhost"?"10.0.0."+(hote.length+[...hote].reduce((a,c)=>(a*31+c.charCodeAt(0))%200,7)):lui0,R=(ESSAI?hote=="localhost":lui==ici||lui.startsWith("127."))?"h":"i",ch=q.url.split("?")[0];
  /* seulement le réseau de la maison, et seulement sous nos propres noms */
- if(!PRIVE.test(lui)||!["localhost","127.0.0.1",ici,nom&&nom.toLowerCase()+".local"].includes(hote))return rend(403,"text/plain");
+ if(!PRIVE.test(lui)||!ESSAI&&!["localhost","127.0.0.1",ici,nom&&nom.toLowerCase()+".local"].includes(hote))return rend(403,"text/plain");
  if(ch=="/version")return rend(200,"text/plain","plan-blanc "+version);
  if(q.method=="POST"){if(q.headers["x-plan"]!="1")return rend(403,"text/plain");if(ch=="/ouvre"&&R=="h"){await ouvre();return rend(204,"text/plain")}if(ch!="/w")return rend(404,"text/plain");
   let c="";q.setEncoding("utf8");for await(const x of q){c+=x;if(c.length>60000)return q.destroy()}
@@ -25,7 +26,7 @@ async function traite(q,r){const rend=(code,type,corps="",plus={})=>{r.writeHead
   if(R=="h")await ouvre();return rend(200,"application/json",boite(R,sid,lui,c))}
  if(q.method!="GET"&&q.method!="HEAD")return rend(405,"text/plain");
  if(ch=="/"){if(R=="h"&&hote!="localhost")return rend(302,"text/plain","",{Location:`http://localhost:${port}/`});
-  const a=await ip(),IP=a&&`http://${a}:${port}`,w=JSON.stringify({de:R,adr:nom?`http://${nom}.local:${port}`:IP||"Aucun réseau",ip:nom?IP:"",jeton}).replace(/</g,"\\u003c");
+  const a=await ip(),IP=a&&`http://${a}:${port}`,w=JSON.stringify({de:R,adr:nom?`http://${nom}.local:${port}`:IP||"Aucun réseau",ip:nom?IP:"",jeton,trois:1}).replace(/</g,"\\u003c");
   return rend(200,"text/html; charset=utf-8",jeu.replace("<head>",()=>`<head><script>window.__WIFI=${w}</script>`),{"X-Frame-Options":"DENY"})}
  if(ch=="/passage")return rend(200,"text/html; charset=utf-8",page("Partie de l'ancien fichier","Une partie jouée avec l'ancien fichier se récupère avec « Jouer ensemble », pas avec l'application."));
  if(ch=="/ailleurs")return rend(200,"text/html; charset=utf-8",page("Le jeu continue dans l'autre onglet","Vous pouvez fermer celui-ci."));

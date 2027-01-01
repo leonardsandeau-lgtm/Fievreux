@@ -29,7 +29,7 @@ function pas(P){const E=P.E;/* aussi souvent que le jeu le permet, sur le quarti
  /* LIRE=1 : tout ce que le premier joueur doit lire, dans l'ordre */
  if(process.env.LIRE&&P.nom=="Ana"){for(const c of E.cartes)if(!(P.lu??=new Set).has(c.id)){P.lu.add(c.id);const C=V.CARTES[c.k],f=x=>typeof x=="function"?x(E,c):x;let t="";try{t=[f(C.t),f(C.txt),...(C.c||[]).map(z=>`   > ${f(z.t)} : ${f(z.e)}`)].join("\n")}catch(e){t="? "+e.message}P.log.push(`${E.t|0} CARTE ${c.k} (${t.split(/\s+/).length} mots) ${t}`)}for(const e of E.ev)if(e[0]=="dit")P.log.push(`${E.t|0} DIT ${e[1]}`)}
  for(const e of E.ev)if(e[0]=="dit"&&process.env.DIT)P.log.push(`${E.t|0} ${e[1]}`);E.ev=[]}
-const fin=364*ans+9;/* un lien dans chaque sens, comme entre les ordinateurs ; RETARD=1 : les messages arrivent avec du retard, dans l'ordre */
+const fin=+process.env.FIN||364*ans+9;/* un lien dans chaque sens, comme entre les ordinateurs ; RETARD=1 : les messages arrivent avec du retard, dans l'ordre */
 const livre=(P,Q)=>{const i=TR.lienDe(P.E,Q.k),j=TR.lienDe(Q.E,P.k),o=JSON.parse(JSON.stringify(P.E.tri.L[i].out));if(process.env.RETARD&&A()<.7)return;for(const{n,m}of o)TR.avec(Q.E,j,()=>D.recoit(Q.E,n,m));TR.avec(P.E,i,()=>D.accuse(P.E,Q.E.tri.L[j].lu));if(!P.r[i]||P.E.t-P.r[i]>.2){P.r[i]=P.E.t;const R=TR.avec(P.E,i,()=>JSON.parse(JSON.stringify(D.resume(P.E))));TR.avec(Q.E,j,()=>{Q.E.duo.R=R;LO.accorde(Q.E,R.lo);VI.accorde(Q.E,R.vi)})}};
 /* REPRISE=1 : chacun enregistre et rouvre sa partie tous les cent jours */
 while(J.some(P=>P.E.t<fin)){if(process.env.REPRISE)for(const P of J)if(P.E.t>(P.sv0??=100)){P.sv0+=100;P.E=M.rouvre(M.range(P.E))}for(const P of J){if(J.every(Q=>Q==P||D.permis(P.E,{t:Q.E.t})))pas(P);for(const Q of J)if(Q!=P)livre(P,Q)}}
@@ -44,3 +44,5 @@ if(process.env.MESURE)for(const P of J)for(const[an,m]of Object.entries(P.me))co
 
 if(process.env.TROUS)for(const P of J){const o={};for(let i=1;i<P.T.length;i++){const a=1+Math.floor(P.T[i-1]/364),g=P.T[i]-P.T[i-1];(o[a]??=[]).push(g)}console.log("TROUS",JSON.stringify(P.Te),P.nom,Object.entries(o).map(([a,g])=>`année ${a} : max ${Math.max(...g).toFixed(0)} j, ${g.filter(x=>x>10).length} de plus de 10 j`).join(" | "))}
 if(process.env.CAPS)for(const P of J)console.log("CAPS",P.nom,P.E.pol?.jo?.length||"",(P.caps||[]).join(" | "));
+/* SAUVE=préfixe : les trois parties, pour les rouvrir dans le jeu */
+if(process.env.SAUVE){const fs=await import("fs");J.forEach((P,i)=>fs.writeFileSync(process.env.SAUVE+i+".json",M.range(P.E)))}

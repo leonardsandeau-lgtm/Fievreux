@@ -20,7 +20,7 @@ export const qui=(E,id)=>D(E)?.lots?.[id]?.o||"",sur=(E,id)=>!!D(E)?.lots?.[id]?
 export const miens=E=>LOTS.filter(l=>qui(E,l.id)=="m"&&sur(E,l.id)).map(l=>l.id);
 export const siens=E=>LOTS.filter(l=>qui(E,l.id)=="l").map(l=>l.id);
 /* la maison de chacun, sans le milieu */
-export const maison=(E,autre)=>{const t=E.tri;if(t){const k=autre?E.duo.k:t.moi,i=E.ile,a=ILE0.x0+DX*k,b=ILE0.x1+DX*k;return autre?{x0:a,x1:b,z0:ILE0.z0,z1:ILE0.z1}:{...i,x0:k?a:i.x0,x1:k<2?b:i.x1}}const g=!!E.px!=!!autre,i=E.ile;return autre?{x0:g?ILE0.x0+DX:ILE0.x0,x1:g?ILE0.x1+DX:ILE0.x1,z0:ILE0.z0,z1:ILE0.z1}:g?{...i,x0:ILE0.x0+DX}:{...i,x1:ILE0.x1}};
+export const maison=(E,autre)=>{const t=E.tri;if(t||N>50){const k=!t?E.px?Math.round((E.px-PONT)/DX):0:autre?E.duo.k:t.moi,i=E.ile,a=ILE0.x0+DX*k,b=ILE0.x1+DX*k;return autre?{x0:a,x1:b,z0:ILE0.z0,z1:ILE0.z1}:{...i,x0:k?a:i.x0,x1:k<2?b:i.x1}}const g=!!E.px!=!!autre,i=E.ile;return autre?{x0:g?ILE0.x0+DX:ILE0.x0,x1:g?ILE0.x1+DX:ILE0.x1,z0:ILE0.z0,z1:ILE0.z1}:g?{...i,x0:ILE0.x0+DX}:{...i,x1:ILE0.x1}};
 const cases=(E,l)=>{const T=[],o=Math.max(0,bande(E))*DX;for(let z=l.z;z<l.z+l.h;z++)for(let x=l.x+o;x<l.x+o+l.w;x++)T.push(z*N+x);return T};
 /* l'argent d'un terrain est un investissement : il ne compte ni dans les recettes ni dans les dépenses de l'année */
 const rend=(E,m)=>M.mouv(E,m,"Terrain : remboursement ou cession");

@@ -2,7 +2,7 @@
    Un modèle n'existe que le temps de son passage : rien ne s'accumule. */
 import*as T from"./trois.js";import{N,SERV}from"./donnees.js";
 import{R,B,J,V,V2,BL,G2,FE,OR,RO,MA,CI,VI,PEAU,rep,ease,Lot,groupe,vide}from"./formes.js";
-import{maison,lotEn,qui}from"./lots.js";import{TRAJET}from"./direct.js";
+import{maison,lotEn,qui}from"./lots.js";import*as TR from"./trio.js";import{TRAJET}from"./direct.js";
 const lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),TAU=6.283,NP=300,COUL=[R,J,V2,BL,"#c2409a","#4f7be0"];
 const sph=(r,x=1,y=1,z=1,n=16)=>new T.SphereGeometry(r,n,n*.7|0).scale(x,y,z),cone=(r,h,n=12)=>new T.ConeGeometry(r,h,n),cyl=(a,b,h,n=14)=>new T.CylinderGeometry(a,b,h,n),tore=(r,e,a=TAU)=>new T.TorusGeometry(r,e,8,24,a);
 /* une personne debout, tournée vers +x */
@@ -87,7 +87,7 @@ export function bizarre(S,P,ecran,cam){
   /* le chemin choisi : par la grève, tout droit ou par le quai. On passe par deux cases libres de cette rangée */const zv={n:8,c:14,s:21}[rt]??14,pr=f=>{const x0=Math.round(a[0]+(z[0]-a[0])*f);for(let e=0;e<14;e++)for(const[p,q]of[[x0,zv],[x0+e,zv],[x0-e,zv],[x0,zv+(rt=="n"?e:-e)]])if(p>=xa&&p<=xb&&q>=8&&q<=21&&!bloc(p,q))return[p,q];return null};
   if(E.mid&&rt!="c"){const u=pr(.22),v=pr(.78),A=u&&v&&va(a,u),M=A&&va(u,v),Z=M&&va(v,z);if(Z)return[...A,...M.slice(1),...Z.slice(1)]}
   return va(a,z)||[[a[0]*P,a[1]*P],[(a[0]+z[0])/2*P,20.5*P],[z[0]*P,z[1]*P]]}
- function agent(E,G,q,a,t){let o=AG[q];if(!a){if(o){vide(o.m.g);S.remove(o.m.g);delete AG[q]}return}if(!o||o.i!=a.i){if(o)agent(E,G,q,null);o=AG[q]={i:a.i,m:batA(),C:chemin(E,G,q=="ag",a.rt)}}
+ function agent(E,G,q,a,t){let o=AG[q];if(!a){if(o){vide(o.m.g);S.remove(o.m.g);delete AG[q]}return}if(!o||o.i!=a.i){if(o)agent(E,G,q,null);o=AG[q]={i:a.i,m:batA(),C:chemin(E,G,!q.startsWith("agL"),a.rt)}}
   const{g,h,j,b,f}=o.m,n=o.C.length-1,k=lim(a.r/TRAJET)*n,i=Math.min(n-1,Math.floor(k)),e=k-i,A=o.C[i],Z=o.C[Math.min(n,i+1)],bu=a.b>0;g.position.set(A[0]+(Z[0]-A[0])*e,0,A[1]+(Z[1]-A[1])*e);const w=-Math.atan2(Z[1]-A[1],Z[0]-A[0]);g.rotation.y+=Math.atan2(Math.sin(w-g.rotation.y),Math.cos(w-g.rotation.y))*.2;h.visible=!bu;f.visible=bu;if(bu)f.scale.setScalar(1+Math.sin(t*5)*.03);
   if(a.pris){const s=lim(a.r1-a.r,0,2.6);h.position.y=Math.abs(Math.sin(s*9))*.9*(1-s/2.6);h.rotation.y=s*7;j.forEach(z=>z.rotation.z=0);rep(24,i=>{const A=i*.262+t*3;point(g.position.x+Math.cos(A)*1.1,3.2+Math.sin(i*3+t*5)*.2+h.position.y,g.position.z+Math.sin(A)*1.1,i%2?J:BL,.9)});return}
   /* sur la pointe des pieds, avec un arrêt pour regarder derrière lui */
@@ -102,4 +102,4 @@ export function bizarre(S,P,ecran,cam){
    const s=o.u-1.9;g.position.set(...Z);g.rotation.set(0,.6,0);g.scale.set(1.7,o.k=="tarte"?1.7*(.55+.45*ease(lim(s*4))):1.7,1.7);if(o.k=="confettis")g.visible=s<.1;if(o.k=="poisson"&&s<9){g.position.y+=Math.abs(Math.sin(s*7))*Math.max(0,1-s/5);g.rotation.z=Math.sin(s*13)*.5*Math.max(0,1-s/6)}
    if(s<(o.k=="confettis"?4:1.6)){const L=o.k=="confettis"?90:36,C=o.k=="tarte"?[BL,"#f6ecd9"]:o.k=="poisson"?["#bfe0f2",BL]:o.k=="fleurs"?[R,RO,J,V2]:COUL;rep(L,i=>{const a=i*2.4,r=(.8+i%7*.42)*Math.min(s,1.1)*2,y=o.k=="confettis"?(3+i%6)*Math.min(s,.8)-1.1*Math.max(0,s-.8)*1.4:(3+i%5)*s-4*s*s;point(Z[0]+Math.cos(a)*r+Math.sin(t*3+i)*.2,Math.max(.1,Z[1]+.6+y),Z[2]+Math.sin(a)*r,C[i%C.length],1.3*(1-lim(s/(o.k=="confettis"?4:1.6))*.8))})}
    if(s>14){J3.splice(J3.indexOf(o),1);finJ(o)}else if(s>13)g.scale.setScalar(1.7*(14-s))}}
- return{image(E,G,op,dt,t){np=0;if(op.vu){curio(E,op.curio,t);agent(E,G,"ag",op.ag,t);agent(E,G,"agL",op.agL,t);jets(dt,t)}g0.visible=!!op.vu;for(const k in AG)AG[k].m.g.visible=!!op.vu;pt.count=np;if(np){pt.instanceMatrix.needsUpdate=true;pt.instanceColor.needsUpdate=true}},pos,posA,cherche,lance,compte:()=>[g0.children.length,J3.length,Object.keys(AG).length]}}
+ return{image(E,G,op,dt,t){np=0;if(op.vu){curio(E,op.curio,t);if(op.ags)op.ags.forEach(z=>TR.avec(E,z.i,()=>{const n=z.i||"";agent(E,z.G,"ag"+n,z.ag,t);agent(E,z.G,"agL"+n,z.agL,t)}));else{agent(E,G,"ag",op.ag,t);agent(E,G,"agL",op.agL,t)}jets(dt,t)}g0.visible=!!op.vu;for(const k in AG)AG[k].m.g.visible=!!op.vu;pt.count=np;if(np){pt.instanceMatrix.needsUpdate=true;pt.instanceColor.needsUpdate=true}},pos,posA,cherche,lance,compte:()=>[g0.children.length,J3.length,Object.keys(AG).length]}}

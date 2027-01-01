@@ -1,7 +1,7 @@
 /* L'accès à l'île, agrandi par le joueur : un second pont pour les ambulances, et un parc de stationnement sur l'eau.
    Séparer l'accès des piétons et celui des véhicules : recommandations de la SFMU sur l'architecture des structures de médecine d'urgence, 2024.
    Prix, délais, capacités et effets : réglages du jeu. */
-import{N,ILE0,pont,SERV,ALLEE}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RS from"./reseau.js";import*as VI from"./ville.js";import*as SN from"./station.js";
+import{N,ILE0,pont,voisEst,SERV,ALLEE}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as RS from"./reseau.js";import*as VI from"./ville.js";import*as SN from"./station.js";
 export const PRIX2=1200,DUR2=112,CH2=30,SEUIL=6;
 export const PRIXP=380,DURP=56,PLACES=60,CHP=[0,25,42,56],MAXP=3;
 export const acc=E=>E.acc??={};
@@ -14,7 +14,7 @@ export const etages=E=>E.acc?.pk?.n||0;
 /* ---------- le second pont. Il arrive où le joueur le veut, au sud ou à l'est */
 const urgences=E=>E.bats.find(b=>b.k=="urg"&&b.ok);
 /* une case de rive convient si elle est au sud, à droite du premier pont (le parc de stationnement est à gauche), ou à l'est */
-const rive=(E,c)=>{const x=c%N,z=c/N|0,i=E.ile;if(E.mid&&!E.px)return z==i.z1&&x>=pont(E)+3&&x<=ILE0.x1?1:0;return z==i.z1&&x>=pont(E)+3&&x<i.x1?1:x==i.x1&&z>i.z0&&z<i.z1?2:0};
+const rive=(E,c)=>{const x=c%N,z=c/N|0,i=E.ile;if(voisEst(E))return z==i.z1&&x>=pont(E)+3&&x<=ILE0.x1+(E.px?E.px-12:0)?1:0;return z==i.z1&&x>=pont(E)+3&&x<i.x1?1:x==i.x1&&z>i.z0&&z<i.z1?2:0};
 export function trace(E,s){const u=urgences(E),R=E.vr||{},v0=E.g[s];if(!u||!rive(E,s)||v0!==0&&v0!==1)return null;
  const t=SERV.urg.t,but=c=>{const a=c%N-u.x,b=(c/N|0)-u.z;return a>=0&&a<t&&(b==-1||b==t)||b>=0&&b<t&&(a==-1||a==t)},D=new Map([[s,0]]),av=new Map,F=new Set([s]);
  while(F.size){let c=-1;for(const f of F)if(c<0||D.get(f)<D.get(c))c=f;F.delete(c);if(but(c)){const L=[c];while(av.has(L[0]))L.unshift(av.get(L[0]));return L}const X=c%N,Z=c/N|0;for(const[a,b]of[[X+1,Z],[X-1,Z],[X,Z+1],[X,Z-1]]){const v=M.caseA(E,a,b),n=ix(a,b);if(v!==0&&v!==1)continue;const w=D.get(c)+(v===0||R[n]=="amb"?1:R[n]?6:3);if(w<(D.get(n)??1e9)){D.set(n,w);av.set(n,c);F.add(n)}}}return null}

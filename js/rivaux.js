@@ -80,7 +80,7 @@ const TOUT=[...CLES,...TARD];
 const pioche=(E,n)=>{if(n%14==11)return"elec";/* les anciennes d'abord, dans leur ordre d'origine : une partie en cours n'en revoit aucune. Puis les nouvelles, puis toutes */const V1=CLES.filter(k=>!NEUVES.includes(k)),a=V1.length,b=NEUVES.length,c=TARD.length,m=n-a-b-c,[P,r,i]=n<a?[V1,0,n]:n<a+b?[NEUVES,"n",n-a]:m<0?[TARD,"t",n-a-b]:[TOUT,1+Math.floor(m/TOUT.length),m%TOUT.length];return P.map((k,i)=>[V.de1(E,"st"+r+"_"+i),k]).sort((x,y)=>x[0]-y[0])[i][1]};
 /* sept par an, à des jours fixes, loin des appels à projets et du bilan */
 const DATES=[28,96,128,160,222,262,322];
-const moment=E=>{const j=jour(E),i=DATES.indexOf(j%AN);return i<0||j<20?-1:Math.floor(j/AN)*DATES.length+i};
+const moment=E=>{const j=jour(E),i=DATES.indexOf(j%AN);/* une situation par trimestre. Les sept dates restent, pour que les parties en cours gardent leur ordre */return i<0||i%2||j<20?-1:Math.floor(j/AN)*DATES.length+i};
 /* seul, une situation qui parle d'un service absent laisse sa place à une autre, jamais vue si possible. À deux, le tirage reste commun */
 const mot2=S=>[S.t,S.txt,S.v,S.res,JSON.stringify(S.c||""),JSON.stringify(S.film||"")].map(String).join(" ");
 function convient(E,n){const k0=pioche(E,n);if(E.duo)return k0;const d=D(E),vu=d.siV??=[],ok=k=>requis(mot2(SIT[k])).every(z=>existe(E,z));let k=ok(k0)&&!vu.includes(k0)?k0:null;if(!k){const L=[...new Set(Array.from({length:60},(_,i)=>pioche(E,n+i+1)))].filter(ok);k=L.find(z=>!vu.includes(z))||L[0]||k0}vu.push(k);d.siV=vu.slice(-40);return k}

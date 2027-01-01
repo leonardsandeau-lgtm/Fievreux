@@ -5,13 +5,13 @@ const hach=(x,z,s=1)=>{const v=Math.sin(x*127.1+z*311.7+s*74.7)*43758.5453;retur
 const Z0=22*P+36.5,C0=12.5*P,DU=26*P,RUE=14,RZ=[8,20.2,31,42,53],PROF=58.5,TUI="#b5532f",ARD="#6f7f8c",VIT="#5c7ea6",CLA="#f5dc9a";
 const MU=["#f3e6d0","#f1d5c6",BL,"#dfe7ea","#f0dc9a","#e6b8a2","#cfdcc4"],TO=[TUI,"#8f3f26",ARD,"#c9764f"];
 /* seul ou à deux, la ville compte onze colonnes : elle est aussi grande dans les deux cas */
-const COLS=[[-47.2,-37.6,-28,-19,-10.2,10.2,19,28.6,38.2,47.7,57.2],[-28,-19,-10.2,9.5,19,28.6,38.2,47.7,67.4,76.2,85.2]];
+const COLS=[[-47.2,-37.6,-28,-19,-10.2,10.2,19,28.6,38.2,47.7,57.2],[-28,-19,-10.2,9.5,19,28.6,38.2,47.7,67.4,76.2,85.2],[-28,-19,-10.2,9.5,19,28.6,38.2,61.5,71,80.6,90.2,113.5,122.7,132.2]];
 /* à quel quartier appartient une parcelle : c la colonne, r le rang */
-const quartier=(c,r)=>r>2?"hauts":c<2?"port":c<4?"vieille":c<7?"halles":"campus";
+const quartier=(c,r,n)=>r>2?"hauts":n>1?c<3?"port":c<5?"vieille":c<9?"halles":"campus":c<2?"port":c<4?"vieille":c<7?"halles":"campus";
 /* une parcelle par quartier garde son monument */
-const MON={port:[0,0],vieille:[2,0],halles:[5,0],campus:[8,1],hauts:[1,4]};
+const MON={port:[0,0],vieille:[2,0],halles:[5,0],campus:[8,1],hauts:[1,4]},MON3={...MON,vieille:[3,0],halles:[6,0],campus:[10,1]};
 const plans={};
-export function parcelles(duo){if(plans[+duo])return plans[+duo];const L={};COLS[+duo].forEach((x,c)=>RZ.forEach((z,r)=>{const q=quartier(c,r),m=MON[q];(L[q]??=[]).push({x:C0+x,z:Z0+z,c,r,q,mon:m[0]==c&&m[1]==r,d:r*6+Math.min(Math.abs(x),duo?Math.abs(x-DU):99)*.5+hach(c,r)*4})}));
+export function parcelles(duo){if(plans[+duo])return plans[+duo];const L={};COLS[+duo].forEach((x,c)=>RZ.forEach((z,r)=>{const q=quartier(c,r,+duo),m=(duo>1?MON3:MON)[q];(L[q]??=[]).push({x:C0+x,z:Z0+z,c,r,q,mon:m[0]==c&&m[1]==r,d:r*6+Math.min(Math.abs(x),duo?Math.abs(x-DU):99,duo>1?Math.abs(x-2*DU):99)*.5+hach(c,r)*4})}));
  /* l'ordre de construction : d'abord près des ponts, puis on bâtit plus haut là où c'est déjà bâti */
  for(const q in L){const A=L[q].filter(p=>!p.mon).sort((a,b)=>a.d-b.d),n=A.length;L[q]={A,M:L[q].find(p=>p.mon),S:A.flatMap((p,i)=>(p.r?[1,2,3]:[1,2]).map(l=>({i,l,k:i+(l-1)*n*.72}))).sort((a,b)=>a.k-b.k)}}return plans[+duo]=L}
 export const etats=(q,n)=>{const h=q.A.map(()=>0);for(const s of q.S.slice(0,n))h[s.i]=s.l;return h};
@@ -129,8 +129,8 @@ export function chemin(duo,s,p2){const m=laMairie(duo,p2),ax=C0+s*DU+2.7,rz=m.r?
 export function sous(x,z,duo,p2){let b=null,d=5.2;const L=parcelles(duo),M=laMairie(duo,p2);for(const k in L)for(const p of[...L[k].A,L[k].M]){const e=lieu(p),q=Math.hypot(e[0]-x,e[2]-z);if(q<d){d=q;b={k,mairie:p==M}}}return b}
 export function cite(S,ombres){const G=groupe(0,0,0,S),gSol=groupe(0,0,0,G),gRue=groupe(0,0,0,G),gQ={},cl={},VEH=[],AUT=[],EO=[];let rien=1,ROUE=null,forets={},mTer=null,terT=null;
  const mH=new T.MeshLambertMaterial({color:"#8fc26c"}),mTronc=new T.MeshLambertMaterial({color:MA}),mFeu=new T.MeshLambertMaterial({color:BL});
- const bout=(duo,s)=>duo?s?[C0+29,C0+DU+31]:[C0-31,C0+DU/2]:[C0-50,C0+59.5];
- const axes=v=>v.duo?[C0,C0+DU]:[C0],bords=v=>v.duo?[C0-33.5,C0+DU+33.5]:[C0-52.6,C0+62.5],/* le port garde sa place au bout ouest du quai */ouest=v=>bords(v)[0]+33.5;
+ const bout=(duo,s)=>duo>1?[[C0-31,C0+DU/2],[C0+29,C0+DU+24],[C0+DU+29,C0+2*DU+31]][s]:duo?s?[C0+29,C0+DU+31]:[C0-31,C0+DU/2]:[C0-50,C0+59.5];
+ const axes=v=>v.duo>1?[C0,C0+DU,C0+2*DU]:v.duo?[C0,C0+DU]:[C0],bords=v=>v.duo?[C0-33.5,C0+v.duo*DU+33.5]:[C0-52.6,C0+62.5],/* le port garde sa place au bout ouest du quai */ouest=v=>bords(v)[0]+33.5;
  /* la limite nord de la terre : le quai est droit, la plage à l'est avance dans la mer */
  const plage=v=>bords(v)[1]-(v.duo?13:11),jetee=v=>v.duo?C0+28.6:C0+14.5;
  /* distance à la côte, positive à l'intérieur des terres */

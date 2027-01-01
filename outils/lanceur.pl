@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Plan blanc, jeu à deux sur le même Wi-Fi. Double-cliquez : le jeu s'ouvre ici, l'autre joueur ouvre l'adresse affichée.
+# Plan blanc, jeu à deux ou à trois sur le même Wi-Fi. Double-cliquez : le jeu s'ouvre ici, l'autre joueur ouvre l'adresse affichée.
 # Ce programme ne donne que le jeu contenu dans ce fichier, aucun autre fichier du Mac. Fermer la fenêtre l'arrête.
 use strict; use warnings; use IO::Socket::INET; use IO::Select; use Socket qw(SOMAXCONN);
 $| = 1; $SIG{PIPE} = 'IGNORE';
@@ -28,7 +28,7 @@ my $jeton = ''; if (open(my $h, '<:raw', '/dev/urandom')) { read $h, my $b, 16; 
 my $dehors = $nom ? "http://$nom.local:$PORT" : 'http://' . ip() . ":$PORT";
 if (!$MUET && -x '/usr/bin/caffeinate') { my $p = fork; if (defined $p && !$p) { close $S; exec '/usr/bin/caffeinate', '-i', '-w', getppid; exit } }
 
-print "\n\nPLAN BLANC, JEU À DEUX\n\nSur l'autre Mac, ouvrez cette adresse dans Chrome :\n\n    $dehors\n\n",
+print "\n\nPLAN BLANC, JEU À DEUX OU À TROIS\n\nSur chaque autre Mac, ouvrez cette adresse dans Chrome :\n\n    $dehors\n\n",
   ($nom && ip() ? "Si elle ne s'ouvre pas : http://" . ip() . ":$PORT\n\n" : ''),
   "Laissez cette fenêtre ouverte pendant la partie. Pour arrêter, fermez-la.\n\n";
 ouvre("$local/");
@@ -55,21 +55,27 @@ sub traite { my ($c, $met, $url, $tete, $corps) = @_; my ($hote) = $tete =~ /^Ho
   my $ici = $c->sockhost; my $lui = $c->peerhost; my $mac = $lui eq $ici || $lui =~ /^127\./; my $R = $mac ? 'h' : 'i'; $R = 'i' if $ENV{PLAN_ESSAI} && $hote ne 'localhost';
   # seulement le réseau de la maison, et seulement sous nos propres noms
   return rend($c, '403 Forbidden', 'text/plain', '') unless $lui =~ /^(127|10|192\.168|169\.254|172\.(1[6-9]|2\d|3[01]))\./;
-  return rend($c, '403 Forbidden', 'text/plain', '') unless $hote eq 'localhost' || $hote eq '127.0.0.1' || $hote eq $ici || $nom && $hote eq lc "$nom.local";
+  $lui = $hote if $ENV{PLAN_ESSAI} && $R eq 'i';
+  return rend($c, '403 Forbidden', 'text/plain', '') unless $ENV{PLAN_ESSAI} || $hote eq 'localhost' || $hote eq '127.0.0.1' || $hote eq $ici || $nom && $hote eq lc "$nom.local";
   $actif = time; my ($ch) = split /\?/, $url;
   return rend($c, '200 OK', 'text/plain', "plan-blanc $VERSION") if $ch eq '/version';
   if ($met eq 'POST') { return rend($c, '403 Forbidden', 'text/plain', '') unless $tete =~ /^X-Plan: *1/mi;
-    if ($ch eq '/w') { my ($sid) = $tete =~ /^X-Sid: *([a-z0-9]{1,12})/mi; return rend($c, '400 Bad Request', 'text/plain', '') unless $sid && $corps =~ /\A\{.*\}\z/s; my $b = $B{$R};
+    if ($ch eq '/w') { my ($sid) = $tete =~ /^X-Sid: *([a-z0-9]{1,12})/mi; return rend($c, '400 Bad Request', 'text/plain', '') unless $sid && $corps =~ /\A\{.*\}\z/s;
+      # à trois (l'hôte écrit "tri":1), les invités ont deux places, i et j ; l'hôte lit les deux boîtes
+      my $vif = sub { my $x = $B{$_[0]}; $x && time - $x->{t} < 75 ? $x->{m} : 'null' }; my $mien = sub { my $x = $B{$_[0]}; $x && ($x->{sid} eq $sid || $x->{vieux}{$sid}) };
+      if ($R eq 'i' && $vif->('h') =~ /"tri":1[,}]/) { $R = $mien->('j') ? 'j' : $mien->('i') || $B{i} && $B{i}{ip} eq $lui ? 'i' : $B{j} && $B{j}{ip} eq $lui ? 'j' : !$B{i} || time - $B{i}{t} >= 20 ? 'i' : 'j' }
+      elsif ($R eq 'i' && !$B{i} && $mien->('j')) { $B{i} = delete $B{j} }
+      my $b = $B{$R};
       # le dernier onglet ouvert l'emporte ; un troisième ordinateur attend que l'invité soit parti
       if ($b && $b->{sid} ne $sid && ($b->{vieux}{$sid} || $b->{ip} ne $lui && time - $b->{t} < 20)) { return rend($c, '200 OK', 'application/json', '{"r":"occupe","m":null}') }
       if (!$b || $b->{sid} ne $sid) { my %v = $b && $b->{ip} eq $lui ? (%{$b->{vieux}}, $b->{sid} => 1) : (); $b = $B{$R} = {sid => $sid, ip => $lui, vieux => \%v} }
-      $b->{t} = time; $b->{m} = $corps; my $a = $B{$R eq 'h' ? 'i' : 'h'};
-      return rend($c, '200 OK', 'application/json', '{"r":"ok","m":' . ($a && time - $a->{t} < 75 ? $a->{m} : 'null') . '}') }
+      $b->{t} = time; $b->{m} = $corps;
+      return rend($c, '200 OK', 'application/json', '{"r":"ok","m":' . $vif->($R eq 'h' ? 'i' : 'h') . ($R eq 'h' ? ',"L":[' . $vif->('i') . ',' . $vif->('j') . ']' : '') . '}') }
     if ($ch eq '/passage' && $R eq 'h') { my $f = ($ENV{TMPDIR} || '/tmp') . "/passer-la-partie-$jeton.html"; open(my $h, '>:raw', $f) or return rend($c, '500 Error', 'text/plain', ''); print $h passage($local); close $h; ouvre($f); return rend($c, '200 OK', 'text/plain', 'ok') }
     return rend($c, '404 Not Found', 'text/plain', '') }
   return rend($c, '405 Method Not Allowed', 'text/plain', '') if $met ne 'GET' && $met ne 'HEAD';
   if ($ch eq '/') { return rend($c, '302 Found', 'text/plain', '', "Location: $local/") if $R eq 'h' && $hote ne 'localhost';
-    my $w = "<script>window.__WIFI={de:'$R',adr:'$dehors',ip:'" . ($nom && ip() ? 'http://' . ip() . ":$PORT" : '') . "',jeton:'$jeton'}</script>"; my $p = $jeu; $p =~ s/<head>/<head>$w/ or $p = $w . $p; return rend($c, '200 OK', 'text/html; charset=utf-8', $p, 'X-Frame-Options: DENY') }
+    my $w = "<script>window.__WIFI={de:'$R',adr:'$dehors',ip:'" . ($nom && ip() ? 'http://' . ip() . ":$PORT" : '') . "',jeton:'$jeton',trois:1}</script>"; my $p = $jeu; $p =~ s/<head>/<head>$w/ or $p = $w . $p; return rend($c, '200 OK', 'text/html; charset=utf-8', $p, 'X-Frame-Options: DENY') }
   return rend($c, '200 OK', 'text/html; charset=utf-8', passage("http://$hote:$PORT"), 'Content-Disposition: attachment; filename="passer-la-partie.html"') if $ch eq '/passage';
   return rend($c, '200 OK', 'text/html; charset=utf-8', "<!DOCTYPE html><html lang=\"fr\"><title>Plan blanc</title>$STYLE<main><h1>Le jeu continue dans l'autre onglet</h1><p>Vous pouvez fermer celui-ci.</p></main></html>") if $ch eq '/ailleurs';
   return rend($c, '204 No Content', 'text/plain', '') if $ch eq '/favicon.ico';

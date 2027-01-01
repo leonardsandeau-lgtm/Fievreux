@@ -1,6 +1,6 @@
 /* Des entrées de plus sur la rive : des embarcadères où accoste une navette venue de la ville. Chacun sert un public et décharge le premier pont.
    Prix, délais, parts et effets sont des réglages du jeu. */
-import{N,ILE0,pont}from"./donnees.js";import*as M from"./moteur.js";import*as RS from"./reseau.js";import*as SN from"./station.js";import*as V from"./vie.js";import*as LO from"./lots.js";import{rep,R,J,BL,FE,CI}from"./formes.js";import*as T from"./trois.js";
+import{N,ILE0,pont,voisEst}from"./donnees.js";import*as M from"./moteur.js";import*as RS from"./reseau.js";import*as SN from"./station.js";import*as V from"./vie.js";import*as LO from"./lots.js";import{rep,R,J,BL,FE,CI}from"./formes.js";import*as T from"./trois.js";
 const P=M.T,ix=(x,z)=>z*N+x,nb=(n,m)=>`${n.toLocaleString("fr")} ${m}${n>1?"s":""}`;
 export const PRIX=180,DUR=42,CH=18,PART=.65,METRO=.35;
 export const KIND={
@@ -19,7 +19,7 @@ export function rive(E,c){const x=c%N,z=c/N|0,i=E.ile,mi=E.mid?LO.maison(E):null
  const pres=liste(E).some(p=>Math.abs(p.c%N-x)+Math.abs((p.c/N|0)-z)<4),p2=E.acc?.p2;if(pres||p2&&Math.abs(p2.c%N-x)+Math.abs((p2.c/N|0)-z)<4)return 0;
  if(z==z1)return x>=pont(E)+4||mil?1:0;
  /* la pointe décorée de chaque rive garde sa place */
- if(mil)return z==z0?3:0;if(x==i.x1&&!(E.mid&&!E.px))return z<i.z0+6&&(E.traits||[])[1]?0:2;if(x==i.x0&&!(E.mid&&E.px))return z>i.z1-8&&(E.traits||[])[0]?0:4;
+ if(mil)return z==z0?3:0;if(x==i.x1&&!voisEst(E))return z<i.z0+6&&(E.traits||[])[1]?0:2;if(x==i.x0&&!(E.mid&&E.px))return z>i.z1-8&&(E.traits||[])[0]?0:4;
  return z==z0?3:0}
 /* les cases à paver, de la rive à la première allée reliée au pont */
 export function trace(E,s){if(!rive(E,s))return null;if(!E.carte)M.porte(E,E.bats[0]);const D=E.carte?.sortie;if(!D)return null;const av=new Map([[s,-1]]),q=[s];for(let h=0;h<q.length&&h<900;h++){const c=q[h];if(E.g[c]===1&&D[c]>=0&&!E.vr?.[c]){const L=[];for(let k=c;k>=0;k=av.get(k))L.unshift(k);return L}const x=c%N,z=c/N|0;for(const[a,b]of[[x,z-1],[x+1,z],[x-1,z],[x,z+1]]){const n=ix(a,b),v=M.caseA(E,a,b);if(!av.has(n)&&(v===0||v===1&&!E.vr?.[n])){av.set(n,c);q.push(n)}}}return null}
@@ -64,7 +64,7 @@ export function ponton(q,p){const D=KIND[p.k],BO="#b98a52";rep(4,i=>{for(const s
 export function navette(q,c){q.bo(1.7,.55,4.6,BL,0,-.5,0).bo(1.72,.16,4.62,c,0,-.12,0);q.geo(new T.CylinderGeometry(.85,.85,.55,3),BL,0,-.225,2.3,0);q.bo(1.4,.8,2.7,"#9fd0e6",0,.05,-.5).bo(1.6,.12,3,c,0,.85,-.5).bo(1.1,.7,.9,BL,0,.97,.2).bo(1.12,.3,.5,"#33506e",0,1.2,.5).cy(.04,1,FE,0,1.6,.1,.03,5);for(const s of[-1,1])q.to(.2,.07,R,s*.88,-.1,-1.6,1.57)}
 /* la navette part vers le large, contourne l'île, et rejoint la ville au sud. Elle attend au ponton */
 export function route(E,p){const[x,z,a,b]=bord(p),lat=[b,-a],i=E.ile,sud=(i.z1+1)*P+30,A=[x+a*4.6+lat[0]*2.4,z+b*4.6+lat[1]*2.4];if(p.e==1){/* le chenal laisse la grande roue et l'îlot sur le côté */const ch=E.mid?A[0]<78?70:A[0]:Math.max(A[0],66);return Math.abs(ch-A[0])<1?[A,[A[0],sud]]:[A,[A[0],A[1]+6],[ch,A[1]+6],[ch,sud]]}
- const mi=E.mid?LO.maison(E):i,o=p.e==2||p.e==3&&(E.mid?E.px:p.c%N>(i.x0+i.x1)/2)?1:-1,X=p.e==3?o>0?(mi.x1+1)*P+19:mi.x0*P-19:x+a*19,L=[A];if(p.e==3)L.push([A[0],z-9],[X,z-9]);else L.push([X,A[1]]);L.push([X,X<15?sud-14:sud]);L.loin=1;return L}
+ const mi=E.mid?LO.maison(E):i,o=p.e==2||p.e==3&&(E.mid?E.px:p.c%N>(i.x0+i.x1)/2)?1:-1,X=p.e==3?o>0?E.mid&&N>50?(ILE0.x1+53)*P+22:(mi.x1+1)*P+19:mi.x0*P-19:x+a*19,L=[A];if(p.e==3)L.push([A[0],z-9],[X,z-9]);else L.push([X,A[1]]);L.push([X,X<15?sud-14:sud]);L.loin=1;return L}
 /* la place à l'instant t : [x, z, cap, taille] */
 export function place(L,t,VITB=5.5,ATT=9){const l=[];let S=0;for(let i=1;i<L.length;i++){const d=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);l.push(d);S+=d}const D=S/VITB,cy=2*D+2*ATT,u=t%cy;let s=u<ATT?0:u<ATT+D?(u-ATT)*VITB:u<2*ATT+D?S:S-(u-2*ATT-D)*VITB;const dep=Math.min(1,s/9);s=dep<1&&s<9?s*(.35+.65*dep):s;const rev=u>=2*ATT+D;let i=0,r=s;while(i<l.length-1&&r>l[i])r-=l[i++];const f=Math.min(1,r/l[i]),a=L[i],b=L[i+1],v=[b[0]-a[0],b[1]-a[1]];let cap=Math.atan2(v[0],v[1]);
  /* le virage se prend en douceur */
