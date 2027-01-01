@@ -1,1 +1,22 @@
-{"type":"module"}
+{
+  "name": "plan-blanc",
+  "private": true,
+  "type": "module",
+  "description": "Jeu de gestion hospitalière en temps réel",
+  "scripts": {
+    "servir": "npx --yes http-server -c-1",
+    "essais": "node --test essais/auto/",
+    "temoins": "node essais/temoins.mjs",
+    "analyse": "eslint js essais outils && node outils/dependances.mjs",
+    "format": "prettier --write js essais outils",
+    "verifie": "npm run analyse && npm run essais",
+    "paquet": "node outils/paquet.mjs hopital.html \"Jouer ensemble.command\""
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3"
+  }
+}
