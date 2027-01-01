@@ -143,7 +143,7 @@ export const RIVE=E=>E.px?N-1:23;
 /* à deux et à trois, un hôpital ne s'étend pas vers la mer du côté où il a un voisin */
 const voisinDe=(E,c)=>c=="o"?!!E.px:c=="e"&&(E.tri?E.tri.moi<2:!E.px);
 export const prixIle=E=>1500+900*(E.vus.ile||0);
-export function etend(E,c){const i=E.ile,p=prixIle(E);if(!peutPayer(E,p))return 0;if(E.mid&&voisinDe(E,c))return 0;if(c=="o"&&i.x0>0)i.x0=Math.max(0,i.x0-3);else if(c=="e"&&i.x1<RIVE(E)){const a=i.x1,q=E.acc?.p2;i.x1=Math.min(RIVE(E),a+3);/* un pont sur la rive est : sa voie traverse le terrain gagné */if(q?.e)for(let x=a+1;x<=i.x1;x++){q.c=ix(x,q.c/N|0);E.g[q.c]=1;q.v.push(q.c);if(q.ok)(E.vr??={})[q.c]="amb"}}else if(c=="n"&&i.z0>0)i.z0=Math.max(0,i.z0-4);else return 0;mouv(E,-p,"Terrain gagné sur la mer");E.vus.ile=(E.vus.ile||0)+1;E.carte=null;return 1}
+export function etend(E,c){const i=E.ile,p=prixIle(E);if(!peutPayer(E,p))return 0;if(E.mid&&voisinDe(E,c))return 0;if(c=="o"&&i.x0>0)i.x0=Math.max(0,i.x0-3);else if(c=="e"&&i.x1<RIVE(E)){const a=i.x1,q=E.acc?.p2;i.x1=Math.min(RIVE(E),a+3);/* un pont sur la rive est : sa voie traverse le terrain gagné */if(q?.e)for(let x=a+1;x<=i.x1;x++){q.c=ix(x,q.c/N|0);E.g[q.c]=1;q.v.push(q.c);if(q.ok)(E.vr??={})[q.c]="amb"}}else if(c=="n"&&i.z0>0)i.z0=Math.max(0,i.z0-4);else return 0;mouv(E,-p,"Terrain gagné sur la mer");E.vus.ile=(E.vus.ile||0)+1;E.carte=null;lien.rive?.(E);return 1}
 export const annuite=(m,n=20,r=.035)=>m*r/(1-(1+r)**-n);
 export const capEmprunt=E=>Math.max(0,Math.min(15000,Math.round((recettesAn(E)*(E.conf.tut>=40&&!E.redress?.9:.3)-E.dette.reduce((s,d)=>s+d.reste,0))/500)*500));
 export function emprunte(E,m){if(m>capEmprunt(E))return 0;mouv(E,m,"Emprunt reçu");E.dette.push({m,reste:m,an:annuite(m),t:E.t});return 1}

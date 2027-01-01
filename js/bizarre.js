@@ -54,18 +54,18 @@ const ballons=G=>{const Q=[];rep(42,i=>{const h=(a,b=1)=>{const v=Math.sin(i*12.
  return u=>Q.forEach(([o,t0,x,z0,vz,vx,ph])=>{const s=u-t0;o.visible=s>0;if(s<=0)return;const r=.6,z=z0+vz*s;let y;if(z<.2){const T1=1.05;y=s<T1?r+11*(1-(s/T1)**2):(()=>{let q=s-T1,H=3.6,d=1.7;while(q>d&&H>.15){q-=d;H*=.6;d=1.7*Math.sqrt(H/3.6)}return H>.15?r+4*H*(q/d)*(1-q/d):r})()}else{const q=(z-.2)/vz;y=Math.max(-1,r+1.2*q-5*q*q)+(q>1?Math.sin(u*2+ph)*.13:0)}o.position.set(x+vx*s,y,Math.min(z,.2+(z-.2)*.6+(z>.2?0:z*.4-.08)));o.rotation.set(z*1.6,0,-x*.2-s*vx)})};
 const MOD={vache,rein,canard,dino,robot,galion,sousmarin,iceberg,soucoupe,gelule,glacier,phoque,pieuvre,trombe,lama,bonhomme,lit:litvole,crabe,train,ballons};
 
-export function bizarre(S,P,ecran,cam){
+export function bizarre(S,P,ecran,MER){
  const pt=new T.InstancedMesh(new T.BoxGeometry(.2,.2,.2),new T.MeshBasicMaterial({color:BL}),NP),M4=new T.Matrix4,col=new T.Color;pt.frustumCulled=false;pt.count=0;S.add(pt);rep(NP,i=>pt.setColorAt(i,col.set(BL)));let np=0;
  const point=(x,y,z,c,s=1)=>{if(np>=NP||s<=.03)return;M4.makeScale(s,s,s).setPosition(x,y,z);pt.setMatrixAt(np,M4);pt.setColorAt(np++,col.set(c))};
  /* où cela se passe : la plus longue bande libre chez soi, la mer devant l'hôpital, ou le ciel */
  const libre=(E,x,z)=>x>=E.ile.x0&&x<=E.ile.x1&&z>=E.ile.z0&&z<=E.ile.z1&&E.g[z*N+x]===0&&(l=>!l||!E.mid||qui(E,l.id)=="m")(lotEn(x,z));
  function lieu(E,l){const m=E.mid?maison(E):E.ile,cx=(m.x0+m.x1+1)*P/2,cz=(m.z0+m.z1+1)*P/2,zb=(E.ile.z1+1)*P;
-  if(l=="mer")return{x:E.mid?56:47,z:zb+11,l:20,ry:0};if(l=="rive")return{x:cx+11,z:zb,l:20,ry:0};if(l=="ciel"||l=="haut")return{x:cx,z:cz,l:20,ry:l=="ciel"?.785:0};
+  if(l=="mer"){const[x,z]=MER.proche(E.mid?56:47,zb+11,7);return{x,z,l:20,ry:0}}if(l=="rive")return{x:cx+11,z:zb,l:20,ry:0};if(l=="ciel"||l=="haut")return{x:cx,z:cz,l:20,ry:l=="ciel"?.785:0};
   let b={n:0};const bord=(x,z)=>z>=E.ile.z1||x>=E.ile.x1||x<=E.ile.x0||z<=E.ile.z0,deux=(x,z,dx,dz)=>libre(E,x,z)&&libre(E,x+dz,z+dx);for(let z=m.z0;z<=m.z1;z++)for(let x=m.x0;x<=m.x1;x++)for(const[dx,dz]of[[1,0],[0,1]]){let n=0;if(bord(x,z)||bord(x+dz,z+dx))continue;while(n<6&&!bord(x+dx*n,z+dz*n)&&deux(x+dx*n,z+dz*n,dx,dz))n++;const v=n+(z/99+x/99);if(n>2&&v>b.n)b={n:v,k:n,x,z,dx,dz}}
   if(!b.k)return{x:cx+4,z:zb+3.2,l:7,ry:0,eau:1};return{x:(b.x+(b.dx?b.k/2:1))*P,z:(b.z+(b.dz?b.k/2:1))*P,l:b.k*P-2.6,ry:b.dz?-1.571:0}}
 
  /* ---------- les curiosités */
- const g0=groupe(0,0,0,S);let cur=null,fA=null,L=null,rad=null;
+ const g0=groupe(0,0,0,S);g0.userData.flotte=1;let cur=null,fA=null,L=null,rad=null;
  const eteint=()=>{if(cur){vide(g0);cur=null;fA=null;L=null;rad=null}};
  const V3=new T.Vector3;
  function curio(E,a,t){const cle=a?a.k+a.i:"";if(!a)return eteint();

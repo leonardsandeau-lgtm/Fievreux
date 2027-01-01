@@ -26,12 +26,16 @@ export function trace(E,s){if(!rive(E,s))return null;if(!E.carte)M.porte(E,E.bat
 export const prix=(E,L)=>PRIX+L.filter(c=>E.g[c]===0).length*4;
 export function vise(E,[x,z]){const i=E.ile,L=[];for(let a=i.x0;a<=i.x1;a++)L.push([a,i.z1],[a,i.z0]);for(let b=i.z0+1;b<i.z1;b++)L.push([i.x0,b],[i.x1,b]);const d=([a,b])=>Math.hypot(a-x,b-z);for(const[a,b]of L.sort((p,q)=>d(p)-d(q))){if(d([a,b])>7)return null;if(trace(E,ix(a,b)))return ix(a,b)}return null}
 export function batit(E,k,c){if(!KIND[k]||une(E,k))return null;const L=trace(E,c);if(!L)return null;const p=prix(E,L);if(!M.peutPayer(E,p))return null;const e=rive(E,c);for(const n of L)E.g[n]=1;M.investit(E,null,p,KIND[k].t);((E.acc??={}).en??=[]).push({k,c,e,t0:E.t,f:E.t+DUR,ok:0});E.carte=null;E.netV=(E.netV||0)+1;return une(E,k)}
-export function passe(E){/* le terrain a changé de mains : la navette ne vient plus */const perdu=liste(E).filter(p=>E.g[p.c]!==0&&E.g[p.c]!==1);if(perdu.length){E.acc.en=liste(E).filter(p=>!perdu.includes(p));E.carte=null;E.netV=(E.netV||0)+1;E.ev.push(["dit",`${KIND[perdu[0].k].t} : la rive n'est plus à vous. La navette ne vient plus.`])}
+/* la rive avance, l'embarcadère avance avec elle : l'allée se prolonge, le ponton est reposé au bord. Sans passage tout droit, il va à la rive libre la plus proche */
+export function suit(E){for(const p of liste(E)){const[a,b]=[[0,0],[0,1],[1,0],[0,-1],[-1,0]][p.e]||[0,0],i=E.ile;let x=p.c%N,z=p.c/N|0;const mi=E.mid?LO.maison(E):null,mil=mi&&(x<mi.x0||x>mi.x1);const bord=()=>p.e==1?z>=(mil?ILE0.z1:i.z1):p.e==2?x>=i.x1:p.e==3?z<=(mil?ILE0.z0:i.z0):x<=i.x0;if(bord())continue;const L=[];let ok=1;while(!bord()){x+=a;z+=b;const c=ix(x,z);if(E.g[c]!==0&&E.g[c]!==1||E.vr?.[c]){ok=0;break}L.push(c)}
+  if(ok){for(const c of L)E.g[c]=1;p.c=L.at(-1)}else{const en=E.acc.en;E.acc.en=en.filter(q=>q!=p);const c=vise(E,[x,z]),T=c!=null&&trace(E,c);if(T){const e=rive(E,c);for(const n of T)E.g[n]=1;p.c=c;p.e=e}E.acc.en=en;if(!T)continue}
+  E.carte=null;E.netV=(E.netV||0)+1}}
+export function passe(E){suit(E);/* le terrain a changé de mains : la navette ne vient plus */const perdu=liste(E).filter(p=>E.g[p.c]!==0&&E.g[p.c]!==1);if(perdu.length){E.acc.en=liste(E).filter(p=>!perdu.includes(p));E.carte=null;E.netV=(E.netV||0)+1;E.ev.push(["dit",`${KIND[perdu[0].k].t} : la rive n'est plus à vous. La navette ne vient plus.`])}
  for(const p of liste(E))if(!p.ok&&E.t>=p.f){p.ok=1;E.carte=null;E.netV=(E.netV||0)+1;V.apprends(E,"entrees");E.ev.push(["dit",`${KIND[p.k].t} : la première navette accoste. Le capitaine a mis sa casquette.`])}
  if(!E.fait.entr&&E.t>60&&RS.vu(E,"pub")&&visible(E)&&!liste(E).length&&parts(E).some(z=>z.id=="pont"&&z.v>260)){E.fait.entr=1;E.ev.push(["dit","Presque tout le monde entre par le pont. Un embarcadère peut en détourner une partie : Faire tourner, puis Accès à l'île."])}}
 export const modifs=E=>liste(E).filter(p=>p.ok).flatMap(p=>[["dot",-CH],...KIND[p.k].m.filter(([c])=>c!="fat"||!RS.aLocal(E,"vet"))]).map(([cle,v])=>({cle,v}));
 /* les patients qui ont rendez-vous, et tous ceux qui rentrent chez eux */
-M.lien.entree=E=>active(E,"con")?.c??null;
+M.lien.rive=suit;M.lien.entree=E=>active(E,"con")?.c??null;
 
 /* ---------- par où passe chaque flux. Rend [[entrée, part]…] */
 RS.acces.parts=(E,t,b,sort)=>{const L=[];let r=1;if(t!="pat"&&SN.st(E)?.ok&&SN.arrivee(E)!=null){L.push(["sta",METRO]);r-=METRO}
