@@ -768,3 +768,15 @@ Avis de Léonard : en vitesse rapide, « les messages et décisions qui enchaîn
 - À plusieurs, la clinique privée est visible en ville et cliquable. Elle reste un décor.
 - Bâtiments : derrière chaque vitre, une pièce meublée selon le service (js/detail.js, `vitre`), lit, paillasse, bureau, fauteuil, scanner ou bloc. Jaune, place occupée ; blanc, place libre.
 - Corrigé : à la reprise d'une partie à trois, l'ordinateur qui accueille relisait la carte à la mauvaise taille, et son hôpital perdait ses allées (js/ecran.js, `pret`).
+
+## 95. Version 19 : la stratégie et le trafic se lisent sur la carte
+
+**Les voies deviennent des quartiers** (js/quartiers.js, js/faubourgs.js). Six quartiers, trois tailles chacun, à placer depuis la barre « Quartiers et projets ». L'emplacement compte : chaque quartier a ses bons voisins. Un quartier fragile montre des échafaudages, puis des cartons ; il ne se perd jamais moins de soixante jours après le premier signe. Un rival peut venir recruter devant chez vous, et vous devant chez lui. Un quartier perdu se reprend. Mêmes règles seul (la clinique), à deux et à trois. Les voies des parties en cours gardent leurs points et sont à placer.
+
+**Les accords se voient** (js/estacade.js). Chaque accord, dossier voté ou alliance pose un objet sur un ponton, cliquable.
+
+**Le trafic compte** (js/trajets.js, js/chaussee.js). L'avenue a quatre points de passage : porte de l'hôpital, carrefour du quai, rue des Halles, rond-point. Chacun se charge avec l'activité et la ville. Le temps perdu suit la forme de la courbe du Bureau of Public Roads (1964) et pèse sur les séjours, la fatigue, les dépenses et la confiance. Neuf aménagements, un par endroit, signés par le maire contre de l'influence, avec quatorze jours de travaux. Une déviation envoie ses voitures chez les rivaux, qui peuvent l'interdire. Une ambulance bloquée se dégage d'un clic. Les prix, seuils et effets sont des réglages du jeu.
+
+Choix de conception : le joueur choisit l'endroit et l'aménagement, le maire signe ; les routes elles-mêmes ne se tracent pas à la main.
+
+Essais : essais/quartiers.mjs, essais/trajets.mjs, et les joueurs automatiques qui défendent leurs quartiers et aménagent l'avenue.
