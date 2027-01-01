@@ -1,7 +1,8 @@
 /* Fabrique l'application « Plan blanc » pour Mac (puce Apple, Intel) et Windows, autour de docs/index.html (produit par outils/lien.mjs).
-   Usage : node outils/appli/fabrique.mjs dossier-de-sortie [darwin-arm64 darwin-x64 win32-x64]
+   Usage : node outils/appli/fabrique.mjs dossier-de-sortie [darwin-arm64 darwin-x64 win32-x64 darwin-universal]
+   darwin-universal, sur un Mac seulement, donne « Plan blanc.dmg », commun aux puces Apple et Intel
    Inutile de la refaire à chaque version du jeu : elle prend elle-même les suivantes sur GitHub. La refaire si outils/appli change.
-   Demande @electron/packager, zip, makensis pour Windows, et rcodesign pour signer hors d'un Mac : RCODESIGN=chemin.
+   Demande @electron/packager, dmgbuild (pip) pour le .dmg, zip, makensis pour Windows, et rcodesign pour signer hors d'un Mac : RCODESIGN=chemin.
    ELECTRON_ZIP=dossier contenant les electron-vX-système-puce.zip évite de les télécharger ; MODULES=dossier node_modules. */
 import fs from"node:fs";import os from"node:os";import path from"node:path";import{pathToFileURL}from"node:url";import{execFileSync}from"node:child_process";import{createRequire}from"node:module";import{PHRASES,entier,cleDe}from"./maj.mjs";
 const ICI=import.meta.dirname,DOCS=path.join(ICI,"../../docs"),[sortie,...choix]=process.argv.slice(2),ELECTRON="45.8.2",SOURCE="https://raw.githubusercontent.com/leonardsandeau-lgtm/fievreux/HEAD/docs/",req=createRequire(process.env.MODULES?path.join(process.env.MODULES,"x.js"):import.meta.url);
@@ -21,5 +22,8 @@ for(const cible of choix.length?choix:["darwin-arm64","darwin-x64","win32-x64"])
  for(const f of fs.readdirSync(R))if(f.endsWith(".lproj")&&!/^(fr|en)\.lproj$/.test(f))fs.rmSync(path.join(R,f),{recursive:true});
  /* signature locale, sans compte Apple : obligatoire pour qu'une puce Apple accepte de lancer le programme */
  if(process.platform=="darwin")execFileSync("codesign",["--force","--deep","--sign","-",appli],{stdio:"inherit"});else execFileSync(process.env.RCODESIGN||"rcodesign",["sign",appli],{stdio:"inherit"});
+ /* sur un Mac : un seul .dmg pour toutes les puces, avec le raccourci vers Applications */
+ if(process.platform=="darwin"){const f=path.join(S,arch=="universal"?"Plan blanc.dmg":`Plan blanc, ${arch}.dmg`);fs.rmSync(f,{force:true});
+  execFileSync("python3",["-m","dmgbuild","-s",path.join(ICI,"dmg.py"),"-D","app="+appli,"-D","ici="+ICI,"Plan blanc",f],{stdio:"inherit"});console.log(f);continue}
  const f=path.join(S,arch=="arm64"?"Plan blanc, Mac puce Apple.zip":"Plan blanc, Mac Intel.zip");fs.rmSync(f,{force:true});execFileSync("zip",["-qry",f,"Plan blanc.app"],{cwd:d});console.log(f)}
 fs.rmSync(T,{recursive:true});

@@ -7,3 +7,5 @@ await nav.close();const parts=[];for(const[code,t]of[["ic07",128],["ic08",256],[
 const corps=Buffer.concat(parts),tete=Buffer.alloc(8);tete.write("icns");tete.writeUInt32BE(corps.length+8,4);fs.writeFileSync(path.join(ICI,"icone.icns"),Buffer.concat([tete,corps]));
 const L=[16,32,48,256],h=Buffer.alloc(6+16*L.length);h.writeUInt16LE(1,2);h.writeUInt16LE(L.length,4);let o=h.length;L.forEach((t,i)=>{const k=6+16*i;h[k]=h[k+1]=t%256;h.writeUInt16LE(1,k+4);h.writeUInt16LE(32,k+6);h.writeUInt32LE(png[t].length,k+8);h.writeUInt32LE(o,k+12);o+=png[t].length});
 fs.writeFileSync(path.join(ICI,"icone.ico"),Buffer.concat([h,...L.map(t=>png[t])]));
+/* le fond de la fenêtre du .dmg, en taille simple et double */
+const nav2=await chromium.launch();for(const[e,f]of[[1,"fond.png"],[2,"fond@2x.png"]]){const p=await nav2.newPage({viewport:{width:680,height:560},deviceScaleFactor:e});await p.goto("file://"+path.join(ICI,"fond.html"));await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:path.join(ICI,f)})}await nav2.close();

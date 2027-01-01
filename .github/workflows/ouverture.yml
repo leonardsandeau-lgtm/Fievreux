@@ -1,0 +1,24 @@
+# Ouvre le .dmg remis aux joueurs comme s'il avait été téléchargé. Lecture seule : ne publie rien.
+name: Première ouverture sur Mac
+on: workflow_dispatch   # à la demande seulement : l'essai est fait, il ne doit plus partir à chaque envoi
+concurrency: { group: ouverture, cancel-in-progress: true }
+permissions:
+  contents: read
+  actions: read
+env:
+  FABRICATION: "52130040040"   # l'essai qui a produit le .dmg à vérifier
+jobs:
+  ouvre:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [xcode-27, macos-15-intel]
+        marque: ["0083"]   # navigateur ; 0086 = application en bac à sable, déjà essayée
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    continue-on-error: true   # lire le journal : la pastille verte ne prouve rien
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dmg, path: recu, run-id: "${{ env.FABRICATION }}", github-token: "${{ github.token }}" }
+      - run: bash essais/ouverture.sh "recu/Plan blanc.dmg" ${{ matrix.marque }}
