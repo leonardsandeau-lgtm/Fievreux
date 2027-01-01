@@ -1,15 +1,17 @@
 /* La rivalité en direct : les agents qui traversent la carte, la vente à la criée, et ce que l'on se lance d'un toit à l'autre.
    Les durées sont en vraies secondes. Aucun coup ne vise un patient. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as TR from"./trio.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as TR from"./trio.js";import*as QU from"./quidam.js";
 const D=E=>E.duo,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),min=s=>s.replace(/^./,c=>c.toLowerCase()),e0=k=>k>=1000?`${(k/1000).toLocaleString("fr")}\u00a0M€`:`${Math.round(k)}\u00a0000\u00a0€`;
 let O=null;export const relie=o=>O=o;
 
 /* ---------- l'agent : un coup secret part de chez l'un et marche jusque chez l'autre, qui peut l'attraper d'un clic */
-export const TRAJET=24,CACHE=3.6;
-export function envoie(E,x){const d=D(E);d.agN=(d.agN||0)+1;d.ag={...x,i:d.agN,r:0,b:0,n:3,t:E.t};O.envoi(E,{k:"ag",i:d.agN,rt:x.rt||"c"})}
-export const cache=E=>{const a=D(E).ag;if(!a||a.b>0||!a.n||a.r>TRAJET-1)return 0;a.b=CACHE;a.n--;O.envoi(E,{k:"agb",i:a.i,r:a.r});return 1};
+export const TRAJET=32,CACHE=3.6;
+export function envoie(E,x){const d=D(E);d.agN=(d.agN||0)+1;d.ag={...x,i:d.agN,r:0,b:0,n:3,t:E.t};O.envoi(E,{k:"ag",i:d.agN,rt:x.rt||"c",ro:d.ag.ro=d.agN*5+Math.floor(E.t)&7,hs:x.hs||"",h:d.prud==2?1:0})}
+export const cache=E=>{const a=D(E).ag;if(!a||a.b>0||a.q>0||!a.n||a.r>TRAJET-1)return 0;a.b=CACHE;a.n--;O.envoi(E,{k:"agb",i:a.i,r:a.r});return 1};
+/* interrogé : il s'arrête, des deux côtés. L'auteur le voit, et ne peut rien faire */
+export const questionne=(E,q)=>{const a=D(E)?.agL;if(!a||a.pris)return 0;a.q=q;a.b=0;O.envoi(E,{k:"agq",i:a.i,q,r:a.r});return 1};
 /* attrapé : le coup ne porte pas, et la preuve est faite */
-export const attrape=E=>{const a=D(E)?.agL;if(!a||a.pris||a.b>0||a.r>TRAJET)return 0;a.pris=1;a.r1=a.r;if(a.faux){V.conf(E,"usa",-1);O.note(E,"Vous avez arrêté un figurant.");return 2}O.envoi(E,{k:"agp",i:a.i});return 1};
+export const attrape=E=>{const a=D(E)?.agL;if(!a||a.pris||a.b>0||a.r>TRAJET)return 0;a.pris=1;a.r1=a.r;O.envoi(E,{k:"agp",i:a.i});return 1};
 const arrive=(E,ar)=>{const a=D(E).ag;D(E).ag=null;O.porte(E,a,ar)};
 
 /* ---------- la vente à la criée : l'hôte tient le marteau */
@@ -41,10 +43,10 @@ export function jette(E,k){if(!JETS[k]||!pret(2.5))return 0;O.envoi(E,{k:"jet",j
 export function ecritCiel(E,t){t=net(t);if(!t||!pret(12))return 0;O.tous(E,{k:"ciel",x:t});vol.push({de:"m",k:"ciel",x:t});O.note(E,`Votre avion : « ${t} »`);return 1}
 
 /* les deux agents entre deux hôpitaux : le mien, et le sien */
-function marche(E,dt){const d=D(E),a=d.ag,b=d.agL;if(a){if(a.b>0)a.b-=dt;else a.r+=dt;if(a.r>TRAJET+1.4)arrive(E,0)}
- if(b){if(b.pris){b.r1+=dt;if(b.r1>b.r+2.6)d.agL=null}else{if(b.b>0)b.b-=dt;else b.r+=dt;if(b.r>TRAJET+.2)d.agL=null}}}
+function marche(E,dt){const d=D(E),a=d.ag,b=d.agL;if(a){if(a.q>0)a.q-=dt;else if(a.b>0)a.b-=dt;else a.r+=dt;if(a.r>TRAJET+1.4)arrive(E,0)}
+ if(b){if(b.pris){b.r1+=dt;if(b.r1>b.r+4.6)d.agL=null}else{if(b.q>0)b.q-=dt;else if(b.b>0)b.b-=dt;else b.r+=dt;if(b.r>TRAJET+.2)d.agL=null}}}
 /* ---------- à chaque image, en vraies secondes */
-export function tic(E,dt,libre){const d=D(E);if(!d)return;O.figurant?.(E,libre);
+export function tic(E,dt,libre){const d=D(E);if(!d)return;O.figurant?.(E,libre);QU.tic(E,dt,libre);
  TR.chacun(E,()=>marche(E,dt));const v=d.en;
  if(v){v.s-=dt;if(v.fin){if(v.s<=0)d.en=null}else if(v.s<=0&&TR.chef(E)){O.tous(E,{k:"enf",i:v.i,q:v.q,p:v.p});adjuge(E)}else if(v.s<-8)d.en=null}
  else{d.enR=(d.enR||0)+dt;if(TR.chef(E)&&libre&&E.t>60&&d.enR>(d.enP||300)){d.enI=(d.enI||0)+1;const l=lotDe(E,d.enI);d.enR=0;d.enP=380+Math.random()*200;d.en={i:d.enI,l,p:LOTS[l].p,q:0,s:VENTE};publie(E);E.ev.push(["crie"])}}}
@@ -52,8 +54,9 @@ export function tic(E,dt,libre){const d=D(E);if(!d)return;O.figurant?.(E,libre);
 export function passe(E){const a=D(E)?.ag;if(a&&a.r<1&&E.t-a.t>6)arrive(E,0)}
 
 export const RECU={
-ag(E,m){D(E).agL={i:m.i,r:0,b:0,rt:"ncs".includes(m.rt)?m.rt:"c"}},
+ag(E,m){D(E).agL={i:m.i,r:0,b:0,rt:"ncs".includes(m.rt)?m.rt:"c",ro:+m.ro||0,hs:String(m.hs||""),h:m.h?1:0};O.signale?.(E,D(E).agL.rt,1)},
 agb(E,m){const b=D(E).agL;if(b&&b.i==m.i&&!b.pris){b.b=CACHE;b.r=+m.r||b.r}},
+agq(E,m){const a=D(E).ag;if(a&&a.i==m.i){a.q=+m.q||0;a.r=+m.r||a.r;if(a.q)E.ev.push(["duo","coup"])}},
 agp(E,m){const a=D(E).ag;if(a&&a.i==m.i){E.ev.push(["duo","coup"]);arrive(E,1)}},
 en(E,m){const d=D(E);if(TR.chef(E)||!LOTS[m.l])return;const n=d.en?.i!=m.i;d.en={i:m.i,l:m.l,p:+m.p,q:m.q,s:+m.s};if(n)E.ev.push(["crie"])},
 enb(E,m){const d=D(E);if(TR.chef(E)&&d.en?.i==m.i)mise(E,TR.lui(E)+1,+m.p)},

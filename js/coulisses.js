@@ -48,7 +48,7 @@ const force=(E,rt)=>[.7,1,1.4][D(E).vig]*(garde(E)&&garde(E)==rt?1.9:.85);
 
 /* ---------- le coup arrive : la victime tire au sort, puis dit à l'auteur ce qui s'est passé */
 export function arrive(E,m){const d=D(E),C=O.COUPS[m.c],i=Math.floor(prive(E,"ri"+m.c)*8),rend=(res,x={})=>O.envoi(E,{k:"issue",c:m.c,res,i,...x});
- if(m.ar||m.sur||prive(E,"d"+m.c)<lim(m.ch*force(E,m.rt),0,.95)){const a=dossier(E,m.c,luiJ(E),0,m.ar?`Agent intercepté : ${min(C.t)}`:`Pris sur le fait : ${min(C.t)}`);a.pr=1;a.vu=1;a.l=1;E.ev.push(["saynete",{c:m.c,res:"pris",moi:0,i}]);E.ev.push(["duo","coup"]);O.dit(E,`${m.ar?`Vous avez attrapé l'agent de ${d.lui}`:garde(E)==m.rt&&d.vig?`Votre ronde a arrêté l'agent de ${d.lui}, ${CHEMIN[m.rt].x}`:`Votre surveillance a trouvé l'agent de ${d.lui}`}. Il venait pour ceci : ${min(C.t)}. Vous avez la preuve.`);O.envoi(E,{k:"pris",c:m.c});return rend("pris",{g:garde(E)==m.rt?1:0})}
+ if(m.ar||m.sur||prive(E,"d"+m.c)<lim(m.ch*force(E,m.rt),0,.95)){const a=dossier(E,m.c,luiJ(E),0,m.ar?`Agent intercepté : ${min(C.t)}`:`Pris sur le fait : ${min(C.t)}`);a.pr=1;a.vu=1;a.l=1;/* arrêté sur la carte : la scène a lieu là-bas, et le dossier s'ouvre ensuite */if(!m.ar){E.ev.push(["saynete",{c:m.c,res:"pris",moi:0,i}]);E.ev.push(["duo","coup"])}O.dit(E,`${m.ar?`Vous avez attrapé l'agent de ${d.lui}`:garde(E)==m.rt&&d.vig?`Votre ronde a arrêté l'agent de ${d.lui}, ${CHEMIN[m.rt].x}`:`Votre surveillance a trouvé l'agent de ${d.lui}`}. Il venait pour ceci : ${min(C.t)}. Vous avez la preuve.`);O.envoi(E,{k:"pris",c:m.c});return rend("pris",{g:garde(E)==m.rt?1:0})}
  if(prive(E,"re"+m.c)>(m.r??.8)){if(prive(E,"tr"+m.c)<.4)O.dit(E,"Une porte de service est restée ouverte cette nuit. Rien ne manque.");return rend("rate")}
  const dl=4+Math.floor(prive(E,"dl"+m.c)*17);(d.att??=[]).push({c:m.c,ca:luiJ(E),fp:m.fp||"",ch:m.ch,t:jour(E)+dl});rend("ok",{dl})}
 
@@ -105,9 +105,8 @@ export function passe(E){const d=D(E),j=jour(E);
  if(E.mq?.some(m=>m.f<=E.t)){E.mq=E.mq.filter(m=>m.f>E.t);E.netV=(E.netV||0)+1}
  /* ce qui arrive tout seul, à des dates propres à chacun : assez souvent pour que rien ne soit jamais sûr */
  if(!E.tri?.f&&j>70&&j%5==0&&j-(d.haT||0)>62&&prive(E,"ha")<.13){d.haT=j;const K=Object.keys(AUTRES).filter(k=>k!="espion"&&!((d.repi?.[k]||0)>j)&&!d.af.some(a=>a.c==k&&E.t-a.t<120)),k=K[Math.floor(prive(E,"hb")*K.length)];if(k){const A=AUTRES[k];incident(E,k,A[Math.floor(prive(E,"hc")*A.length)],"")}}}
-/* un figurant : quelqu'un marche sur la pointe des pieds, sans rien préparer. L'arrêter à tort coûte un peu */
-export const EXCUSE=["Il répétait le rôle du traître, pour la troupe du port.","Il avait mal au pied. Aux deux pieds.","Il cherchait son chat. Le chat était dans le chapeau.","C'est l'inspecteur des trottoirs. Il est très consciencieux."];
-export function figurant(E,libre){const d=D(E);if(d.agL||d.ag||!libre)return;d.figT??=70+Math.random()*50;if(E.t<d.figT)return;d.figT=E.t+38+Math.random()*50;d.agL={i:-Math.ceil(E.t),r:0,b:0,faux:1,rt:"ncs"[Math.random()*3|0]}}
+/* un faux signalement : la surveillance se trompe parfois, et personne ne marche vers vous avec de mauvaises intentions */
+export function figurant(E,libre){const d=D(E);if(d.agL||!libre)return;d.figT??=70+Math.random()*50;if(E.t<d.figT)return;d.figT=E.t+38+Math.random()*50;O.signale(E,"ncs"[Math.random()*3|0])}
 /* qui a fait le coup, pour ouvrir son dossier avec le bon rival */
 export const auteur=(E,a)=>estJ(a.ca)?lienJ(E,a.ca):E.tri?.f;
 export{luiJ};
