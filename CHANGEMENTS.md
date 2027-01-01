@@ -738,3 +738,12 @@ Avis de Léonard : en vitesse rapide, « les messages et décisions qui enchaîn
 - La vitesse choisie revient quand la dernière fiche est fermée. Avant, elle revenait dès la réponse, pendant la lecture du résultat.
 - Les montants au-dessus des bâtiments paraissent trois fois moins souvent en vitesse rapide.
 - Mesuré sur un an, joueur automatique, un tirage par partie : fiches de décision qui coupent le jeu, 32 à 58 avant, 19 à 29 après, pour un nombre de décisions semblable (33 à 60). Messages affichés, 34 à 57 avant, 0 à 4 après. Fiches « Du nouveau », 19 à 27 avant, aucune après. À la vitesse la plus rapide, une année dure environ neuf minutes.
+
+## 92. Version 16 : trois hôpitaux, imagerie partagée
+
+- Partie à trois en réseau local. Un ordinateur accueille, les deux autres ouvrent son adresse. Une carte agrandie, trois hôpitaux, neuf terrains entre deux voisins, un rival rouge et un rival violet. Le classement de l'année additionne ses deux duels : la moyenne des deux donne les points. Coupure et rechargement : la partie reprend seule (js/trio.js, js/session3.js, js/wifi.js, outils/lanceur.pl, outils/appli/serveur.mjs).
+- Les règles sont les mêmes à deux et à trois. Une partie à deux ou seule reprend sans changement. Le lanceur ou l'application de l'ordinateur qui accueille doit être de la version 16.
+- Imagerie (js/imagerie.js) : trois salles au lieu de cinq créneaux, partagées entre urgences, hospitalisés et rendez-vous de la ville. Infarctus, péritonites, une partie des infections et des malaises y passent aussi. Attendre allonge les séjours (8 % au plus) et lasse les habitants. Choix du joueur : ordre de passage, salle gardée pour les urgences, relecture des demandes, ouverture le soir. Réglages du jeu, sauf les 48 % de postes de radiologue hospitalier vacants au 1er janvier 2024 (Igas, rapport 2024-079R, p. 20).
+- Mesuré, joueur automatique, trois tirages de quatre ans : salles occupées 65 à 91 % du temps, contre 14 à 17 % en version 15. Environ 4 % de patients soignés en moins en année 4.
+- Petits événements : environ cinq histoires avec décision par an, une situation commune par trimestre, curiosités trois fois plus rares, mini-jeux plus espacés.
+- Corrigé : après un vote perdu au conseil, aucun partenariat ne peut plus être signé pendant trois mois, comme annoncé.

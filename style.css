@@ -250,3 +250,5 @@ body.chez .crie{bottom:120px}
 #onglets .riv.r1,#etiq .r1{background:#6a3f9c}#onglets .riv.r1[aria-pressed=true]{background:var(--e)}
 .r3{display:grid;grid-template-columns:52px 1fr auto;align-items:center;color:#fff;padding:10px 16px;font:800 21px/1.15 Jost,sans-serif}.r3 b:last-child{font-size:30px}
 .p3{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0}.p3>div{color:#fff;padding:22px}.p3 h2{margin:0 0 10px;color:#fff;font-size:24px}.p3 b{font:800 72px/.9 Jost,sans-serif}.tb.t4{grid-template-columns:1fr repeat(3,auto)}
+#chez.v{background:#6a3f9c}
+.lots.v .l{background:#6a3f9c}

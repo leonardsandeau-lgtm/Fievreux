@@ -3,7 +3,7 @@ name: Essai de l'application
 on:
   push:
     branches: ["claude/project-thread-3fbnir", "claude/project-thread-4a8p2k"]
-    paths: ["outils/appli/**", "essais/application.cjs", ".github/workflows/application.yml"]
+    paths: ["docs/version.json", "outils/appli/**", "essais/application.cjs", ".github/workflows/application.yml"]
 permissions:
   contents: read
 jobs:
