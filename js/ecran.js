@@ -62,6 +62,7 @@ import * as INC from "./incendie.js";
 import * as DC from "./deces.js";
 import * as TE from "./terrains.js";
 import * as SN from "./station.js";
+import * as DE from "./demenage.js";
 import * as AC from "./acces.js";
 import * as EN from "./entrees.js";
 import { son, muet, coupe } from "./son.js";
@@ -425,7 +426,7 @@ const versQ = (k) => {
 const GR = [
   ["Hospitaliser", ["med", "ger", "chir", "smr", "mat", "rea", "ped", "psy", "pal"]],
   ["Examiner et soigner", ["urg", "uhcd", "ima", "lab", "bloc", "hdj", "dia"]],
-  ["Faire tourner", ["allee", "voie", "dim", "log", "rh", "ifsi", "arb"]],
+  ["Faire tourner", ["allee", "voie", "dep", "dem", "dim", "log", "rh", "ifsi", "arb"]],
   ["Quartiers et projets", []],
 ];
 function barre() {
@@ -456,10 +457,11 @@ function barre() {
     nB = E.bats.filter((b) => b.k != "arb").length,
     L = [
       ...(nB > 2 ? ["allee", "voie"] : []),
+      ...(nB > 1 ? ["dep", "dem"] : []),
       ...Object.keys(SERV).filter((k) => k != "urg" && P.has(k)),
       ...(nB > 4 ? ["urg"] : []),
     ];
-  const G = L.length > 9,
+  const G = L.length > 11,
     mo = (k) => GR.findIndex((g) => g[1].includes(k)),
     V1 = G ? L.filter((k) => mo(k) == grp) : L;
   $("bas").classList.toggle("plein", G);
@@ -475,8 +477,8 @@ function barre() {
       : "") +
       V1.map((k) => {
         const D = SERV[k],
-          ok = k == "allee" || k == "voie" || P.has(k);
-        return `<button data-o="${k}" class="${ok ? "" : "f"}" aria-pressed="${outil == k}">${icone(k, k == "voie" ? VOIE[voieK].c : D?.c, k == "voie" && voieK != "amb")}<span>${D ? D.nom : k == "voie" ? "Voie réservée" : "Allée"}</span></button>`;
+          ok = !D || P.has(k);
+        return `<button data-o="${k}" class="${ok ? "" : "f"}" aria-pressed="${outil == k}">${icone(k, k == "voie" ? VOIE[voieK].c : D?.c, k == "voie" && voieK != "amb")}<span>${D ? D.nom : nomO(k)}</span></button>`;
       }).join("") +
       (G && grp == 3 ? barreQ() : "") +
       (AC.ouvert(E) && G && grp == 1
@@ -555,6 +557,12 @@ function ficheOutil(k) {
           `<section><p>${D.x}</p><p><b>Cliquez sur la carte : il faut un carré libre de ${RF.TP} cases sur ${RF.TP}.</b> Une fois posé, il ne se déplace plus.</p>${p.n ? `<p id="lieuq">Il aime avoir à moins de quatre cases : ${QA.ditLieu(QA.lieu(E, p.k.slice(2), -99, -99)).replace(/^.*Il manque /, "")}</p>` : ""}</section>`
       : "";
   }
+  if (k == "dep") return ficheDep();
+  if (k == "dem")
+    return (
+      entete("Démolir", "#8f1f19") +
+      "<section><p><b>Cliquez sur un bâtiment, un jardin ou une allée.</b></p><p>Rien ne disparaît sans votre confirmation, sauf les allées et les jardins.</p></section>"
+    );
   if (k == "vente") return TE.ficheOutil(E, achT, entete, eur, achN, achC);
   if (k == "station") return SN.ficheOutil(E, entete);
   if (k.startsWith("en:")) return EN.ficheOutil(E, k.slice(3), p2x, entete, eur);
@@ -628,7 +636,7 @@ function ficheSommeil(b, D) {
             : ""
         }`
       : ""
-  }<button class="bt g" data-a="dem" ${v ? "" : "disabled"}>Céder le bâtiment<em>${eur(M.reprise(b))}</em></button></section>`;
+  }</section>`;
 }
 /* ---------- les jardins : le modèle, l'orientation, et le bouton pour l'enlever */
 let modJ = "banc",
@@ -639,7 +647,7 @@ const choixJ = (mod) =>
     .join("")}</div><p>${JARDINS[mod].quoi}</p>`;
 const ficheJardin = (b) =>
   entete(JARDINS[MODJ(b)].nom, SERV.arb.c) +
-  `<section>${b.ok ? "" : `<p><b>Plantation, encore ${nb(Math.max(1, Math.ceil(b.ch.f - E.t)), "jour")}.</b></p>`}${choixJ(MODJ(b))}<button class="bt" data-jr>Pivoter<em>touche T</em></button><button class="bt g" data-a="dem">Enlever<em>touche Suppr</em></button></section>`;
+  `<section>${b.ok ? "" : `<p><b>Plantation, encore ${nb(Math.max(1, Math.ceil(b.ch.f - E.t)), "jour")}.</b></p>`}${choixJ(MODJ(b))}<button class="bt" data-jr>Pivoter<em>touche T</em></button><button class="bt g" data-a="dep">Déplacer<em>${eur(DE.prix(b))}</em></button><button class="bt g" data-a="dem">Enlever<em>touche Suppr</em></button></section>`;
 const pivote = () => {
   const b = ouvert?.b && bat(ouvert.b);
   if (outil == "arb") {
@@ -661,6 +669,117 @@ const enleveJ = (b) => {
   dit("Jardin enlevé. La case est libre.");
   return 1;
 };
+/* déplacer et démolir : toujours en haut de la fiche, avant les comptes */
+function actes(b) {
+  const n = DE.empecheDem(b);
+  if (b.dep)
+    return `<section><p><b>Déménagement dans ${nb(Math.max(1, Math.ceil((b.dep.f - E.t) / 7)), "semaine")}.</b> Le service travaille ici jusqu'au dernier jour.</p><button class="bt g" data-a="resteici">Arrêter le déménagement</button></section>`;
+  if (b.dem)
+    return `<section><p><b>Démolition demandée.</b> Elle commence après la sortie du dernier patient.</p><button class="bt g" data-a="reveil">Garder ce bâtiment</button></section>`;
+  return `<section class="act">${b.ok && !b.ch ? '<button data-a="dep">Déplacer</button>' : ""}${b.k == "urg" || (n && b.ok) ? "" : `<button data-a="dem">${b.ok ? "Démolir" : "Abandonner le chantier"}</button>`}</section>`;
+}
+/* le bâtiment à déplacer ; 0 tant qu'il n'est pas choisi */
+let depB = 0;
+function commenceDep(b) {
+  const n = b.k == "arb" || !b.ok || b.dep ? DE.empecheDep(E, b) : "";
+  if (n) {
+    son("refus");
+    return dit(n);
+  }
+  prend(null);
+  depB = b.id;
+  prend("dep");
+}
+function ficheDep() {
+  const b = depB && bat(depB);
+  if (!b)
+    return (
+      entete("Déplacer", "#1d4b8f") +
+      "<section><p><b>Cliquez sur le bâtiment ou le jardin à déplacer.</b></p></section>"
+    );
+  const D = SERV[b.k],
+    c = DE.prix(b);
+  if (b.k == "arb")
+    return (
+      entete("Déplacer le jardin", D.c) +
+      `<section><p><b>Cliquez sur une case libre.</b></p><dl class="cq"><dt>Prix</dt><dd>${eur(c)}</dd></dl></section>`
+    );
+  return (
+    entete(D.nom, D.c) +
+    `<section><p><b>Cliquez sur le nouvel emplacement.</b></p><dl class="cq"><dt class="t">Déménagement, démolition comprise</dt><dd class="t">${eur(c)}</dd><dt>À la signature</dt><dd>${eur(M.acompte(c))}</dd>${versement(c, DE.duree(b) / 2)}<dt>Chantier</dt><dd>${nb(Math.ceil(DE.duree(b) / 7), "semaine")}</dd></dl><p>Le service continue ici pendant les travaux. Il déménage avec ses patients, puis l'ancien bâtiment est démoli.</p>${M.peutBatir(E, c) ? "" : manqueArgent(M.manque2(E, c))}</section>`
+  );
+}
+function demandeDem(b) {
+  if (b.k == "arb") return enleveJ(b);
+  const n = DE.empecheDem(b);
+  if (n) {
+    son("refus");
+    return dit(n, 7000);
+  }
+  const v = M.vide(E, b),
+    nom = SERV[b.k].nom;
+  demande(
+    b.ok ? "Démolir ce bâtiment ?" : "Abandonner ce chantier ?",
+    b.ok
+      ? `${nom} : ${v ? "il disparaît tout de suite" : "les admissions s'arrêtent, et les travaux attendent le départ du dernier patient"}. Vous l'aviez payé ${eur(b.val > 1 ? b.val : SERV[b.k].cout)}, la revente du matériel rapporte ${eur(M.reprise(b))}. L'équipe rejoint les postes vides. Vous aurez deux semaines de jeu pour revenir en arrière.`
+      : `${nom} : ce qui est déjà payé est perdu. Le second versement n'est pas dû.`,
+    b.ok ? "Démolir" : "Abandonner",
+    () => {
+      const x = DE.demolit(E, b);
+      prend(null);
+      if (!x) return dit("C'est impossible pour l'instant.");
+      if (x[0] == "fait") {
+        choisit(null);
+        comptes();
+        son("pose");
+        dit(
+          b.ok
+            ? `Le bâtiment est démoli. La revente du matériel rapporte ${eur(x[1])}.`
+            : "Le chantier est abandonné. Le terrain est libre.",
+        );
+      } else {
+        choisit(b.id);
+        dit(`${nom} : ${nb(x[1], "patient")} ${x[1] > 1 ? "doivent" : "doit"} encore sortir.`);
+      }
+    },
+  );
+}
+/* le clic, outil en main. id : le bâtiment touché */
+function toucheDep(c, id) {
+  const b = depB && bat(depB);
+  if (!b) {
+    const z = surBat(c, id);
+    return z ? commenceDep(z) : dit("Cliquez sur un bâtiment ou un jardin.");
+  }
+  if (!c) return;
+  const [x, z] = coin(b.k, c);
+  if (!M.peutPoser(E, b.k, x, z) || (b.k != "arb" && !M.trace(E, b.k, x, z))) {
+    son("refus");
+    return dit("La place manque ici. Il faut un terrain libre, relié à une allée.");
+  }
+  prudent(DE.prix(b), DE.duree(b) / 2, () => {
+    if (!DE.deplace(E, b, x, z)) {
+      son("refus");
+      return dit(DE.empecheDep(E, b) || "La place manque ici.");
+    }
+    prend(null);
+    comptes();
+    son("pose");
+    choisit(b.id);
+    dit(b.k == "arb" ? "Le jardin a changé de place." : "Le nouveau bâtiment monte. L'ancien continue de travailler.");
+  });
+}
+const surBat = (c, id) => bat(id) || (c && E.bats.find((b) => b.id == -M.caseA(E, ...c))) || null;
+function toucheDem(c, id) {
+  const b = surBat(c, id);
+  if (b) return demandeDem(b);
+  if (c && M.enleve(E, ...c)) {
+    pose = null;
+    son("pose");
+    return;
+  }
+  dit("Cliquez sur un bâtiment, un jardin ou une allée.");
+}
 let posC = null;
 function ficheBat(b) {
   if (b.k == "arb") return ficheJardin(b);
@@ -675,7 +794,8 @@ function ficheBat(b) {
     entete(D.nom, D.c) +
     (entrable(b) && w.dedans()?.id != b.id
       ? `<button class="ent" data-entrer="${b.id}">Entrer dans le bâtiment</button>`
-      : "");
+      : "") +
+    actes(b);
   if (!b.ok) {
     const r = Math.ceil((b.ch.f - E.t) / 7);
     return (
@@ -733,8 +853,8 @@ function ficheBat(b) {
       : `<button class="bt" data-a="plus" ${M.peutBatir(E, M.coutTotal(b.k, 2)) ? "" : "disabled"}>Construire un niveau, ${D.lits} ${D.unite} de plus<em>${eur(M.coutTotal(b.k, 2))}</em></button><p>${enDeux(M.coutTotal(b.k, 2), D.j * 0.3)}</p>` +
         (M.peutBatir(E, M.coutTotal(b.k, 2)) ? "" : manqueArgent(M.manque2(E, M.coutTotal(b.k, 2))));
   s += `<button class="bt g" data-fac="${b.id}">Changer la façade</button>`;
-  if (b.k != "urg" && !b.ch)
-    s += `<button class="bt ch g" data-a="dort">Mettre en sommeil<small>Jusqu'à ${eur(M.economie(E, b))} de dépenses en moins par an. Vous pourrez rouvrir, reconvertir ou céder.</small></button>`;
+  if (b.k != "urg" && !b.ch && !b.dep)
+    s += `<button class="bt ch g" data-a="dort">Mettre en sommeil<small>Jusqu'à ${eur(M.economie(E, b))} de dépenses en moins par an. Vous pourrez rouvrir ou reconvertir.</small></button>`;
   if (b.k == "urg") s += ficheAmb() + ficheHel();
   return s + "</section>";
 }
@@ -1292,6 +1412,8 @@ const nomO = (o) =>
             par: "Le bâtiment du partenaire",
             vente: "La parcelle à céder",
             station: "Station de métro",
+            dep: "Déplacer",
+            dem: "Démolir",
             pont2: "Second pont",
           }[o] ||
           "Embarcadère";
@@ -1354,6 +1476,7 @@ const PO = TL.pouce({
 function prend(o) {
   if (o && w.dedans()) sortir();
   outil = o;
+  if (o != "dep") depB = 0;
   document.body.classList.toggle("outil", !!o);
   w.main(TL.TEL ? TL.peinture(o) : !!o);
   w.fantome(null);
@@ -1584,7 +1707,7 @@ function previent() {
 function regrets() {
   const c = M.regret(E);
   return c
-    ? `<button data-regret><strong>Annuler la cession</strong>${SERV[c.b.k].nom}. Encore ${nb(Math.max(1, Math.ceil(M.DEDIT - E.t + c.t)), "jour")} pour revenir en arrière.</button>`
+    ? `<button data-regret><strong>Annuler la démolition</strong>${SERV[c.b.k].nom}. Encore ${nb(Math.max(1, Math.ceil(M.DEDIT - E.t + c.t)), "jour")} pour revenir en arrière.</button>`
     : "";
 }
 const AL = new Map();
@@ -2735,7 +2858,7 @@ document.addEventListener("click", (e) => {
     const n = M.annule(E);
     if (n) {
       choisit(n.id);
-      dit(`${SERV[n.k].nom} : la cession est annulée.`);
+      dit(`${SERV[n.k].nom} : le bâtiment est de retour.`);
     }
     return alertes();
   }
@@ -3190,24 +3313,19 @@ document.addEventListener("click", (e) => {
       comptes();
       dit("Les ambulances ont leur voie, du pont au sas.");
     }
-    if (d.a == "dem") {
-      if (B.k == "arb") {
-        enleveJ(B);
-        return;
-      }
+    if (d.a == "dem") return demandeDem(B);
+    if (d.a == "dep") return commenceDep(B);
+    if (d.a == "resteici")
       return demande(
-        "Céder ce bâtiment ?",
-        `${SERV[B.k].nom} : le bâtiment disparaît de l'île. Vous l'aviez payé ${eur(B.val > 1 ? B.val : SERV[B.k].cout)}, vous en récupérez ${eur(M.reprise(B))}. Vous aurez deux semaines de jeu pour revenir en arrière.`,
-        "Céder le bâtiment",
+        "Arrêter le déménagement ?",
+        "Ce qui est déjà payé est perdu. Le service reste où il est, et le terrain réservé redevient libre.",
+        "Arrêter",
         () => {
-          const v = M.cede(E, B);
-          if (v != null) {
-            choisit(null);
-            dit(`Le bâtiment est cédé pour ${eur(v)}.`);
-          } else dit("Des patients y sont encore.");
+          DE.renonce(E, B);
+          comptes();
+          fiche();
         },
       );
-    }
     return fiche();
   }
   if (d.ob) {
@@ -3908,7 +4026,7 @@ document.addEventListener("keydown", (e) => {
     choisit(null);
     parties();
   } else if (k == "t" && !bloque && pivote());
-  else if ((k == "Delete" || k == "Backspace") && !bloque && ouvert?.b && enleveJ(bat(ouvert.b)));
+  else if ((k == "Delete" || k == "Backspace") && !bloque && ouvert?.b && bat(ouvert.b)) demandeDem(bat(ouvert.b));
   else if (k == "n" && !bloque) niveau(bas1 ? 0 : 1);
   else if (k == "a") w.tourne(-Math.PI / 4);
   else if (k == "e") w.tourne(Math.PI / 4);
@@ -4064,6 +4182,34 @@ function bouge(c, etat) {
     }
     return;
   }
+  if (outil == "dem" || (outil == "dep" && !depB)) {
+    const b = E.bats.find((b) => b.id == -M.caseA(E, ...c)),
+      al = !b && outil == "dem" && M.caseA(E, ...c) === 1,
+      s = b ? "b" + b.id : c.join();
+    if (s != pose) {
+      pose = s;
+      w.fantome(
+        b || al
+          ? { ...(b ? { k: b.k, mod: MODJ(b), x: b.x, z: b.z } : { x: c[0], z: c[1] }), ok: outil == "dep" }
+          : null,
+      );
+    }
+    return;
+  }
+  if (outil == "dep") {
+    const b = bat(depB);
+    if (!b) return;
+    const [x, z] = coin(b.k, c),
+      s = x + "," + z;
+    if (s == pose) return;
+    pose = s;
+    const ok = M.peutPoser(E, b.k, x, z),
+      tr = ok && b.k != "arb" ? M.trace(E, b.k, x, z) : [];
+    const va = ok && tr !== null;
+    liens = va && SERV[b.k].g != "appui" ? M.essai(E, b.k, x, z, tr || []) : [];
+    w.fantome({ k: b.k, mod: b.mod, rot: b.rot, x, z, ok: va && M.peutBatir(E, DE.prix(b)), trace: tr || [], liens });
+    return;
+  }
   if (outil == "station") {
     const [x, z] = SN.coin(E, c),
       s = x + "," + z;
@@ -4110,6 +4256,8 @@ let tPl = 0;
 function touche(c, id, e, pa, riv, ri) {
   if (PLC.on()) return PLC.touche(id);
   if (E?.tri && riv && !bas1 && !outil && !id) T3.regarde(E, ri);
+  if (outil == "dem") return toucheDem(c, id);
+  if (outil == "dep" && !depB) return toucheDep(c, id);
   if (TL.TEL && outil && e && !TL.peinture(outil)) {
     if (c) vise(c);
     return;
@@ -4332,6 +4480,7 @@ function touche(c, id, e, pa, riv, ri) {
         },
       );
     }
+    if (outil == "dep") return toucheDep(c, id);
     if (outil == "station") {
       const [x, z] = SN.coin(E, c);
       if (!SN.libre(E, x, z)) {

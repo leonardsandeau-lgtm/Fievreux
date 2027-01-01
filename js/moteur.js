@@ -628,7 +628,7 @@ export function agrandit(E, b) {
   oublie(E);
   const D = SERV[b.k],
     c = coutTotal(b.k, 2);
-  if (!b.ok || b.ch || b.niv >= D.nivs || !peutBatir(E, c)) return 0;
+  if (!b.ok || b.ch || b.dep || b.niv >= D.nivs || !peutBatir(E, c)) return 0;
   mouv(E, -acompte(c), `${D.nom} : début de l'agrandissement`);
   b.du = { t: E.t + D.j * 0.3, m: c - acompte(c) };
   b.val = (b.val || 0) + c;
@@ -680,7 +680,7 @@ export function dort(E, b) {
 export function reveille(E, b) {
   if (!b.som) return 0;
   oublie(E);
-  b.som = 0;
+  b.som = b.dem = 0;
   b.ouv = b.ouv0 || baties(b);
   E.bats.forEach((z) => (z.prio = 0));
   b.prio = 1;
@@ -716,7 +716,7 @@ export function convertit(E, b, k) {
   const c = prixConv(b, k),
     D = SERV[k],
     n = Math.min(b.niv, D.nivs);
-  if (b.k == "urg" || b.ch || !vide(E, b) || !possibles(E, b).includes(k) || !peutBatir(E, c)) return null;
+  if (b.k == "urg" || b.ch || b.dep || !vide(E, b) || !possibles(E, b).includes(k) || !peutBatir(E, c)) return null;
   oublie(E);
   rend(E, b);
   const id = E.nid++;
@@ -767,7 +767,7 @@ export function cede(E, b) {
     if (c == -b.id) g.push(i);
   });
   if (!ferme(E, b)) return null;
-  mouv(E, v, `${SERV[b.k].nom} : bâtiment cédé`);
+  mouv(E, v, `${SERV[b.k].nom} : matériel revendu`);
   if (b.k != "arb") E.cede = { b, g, s, m, v, t: E.t };
   return v;
 }
@@ -782,6 +782,7 @@ export function annule(E) {
   const c = regret(E);
   if (!c) return null;
   const b = c.b;
+  b.dem = 0;
   mouv(E, -c.v, `${SERV[b.k].nom} : bâtiment repris`);
   for (const i of c.g) E.g[i] = -b.id;
   b.file = [];
@@ -2518,7 +2519,10 @@ export function decale(E, dx) {
   if (E.vr) E.vr = cles(E.vr);
   E.ile.x0 += dx;
   E.ile.x1 += dx;
-  for (const b of E.bats) b.x += dx;
+  for (const b of E.bats) {
+    b.x += dx;
+    if (b.dep) b.dep.x += dx;
+  }
   for (const p of E.pats) {
     for (const k of ["c", "n", "but"]) if (p[k] != null) p[k] = f(p[k]);
     if (p.ss) p.ss = p.ss.map(f);

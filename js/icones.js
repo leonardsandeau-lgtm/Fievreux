@@ -60,6 +60,10 @@ export function icone(k, co, d) {
     return `<svg viewBox="0 0 74 58" aria-hidden="true">${r(0, 38, 74, 20, "#4b9cc6")}${r(4, 26, 66, 9, "#5b7fa8")}${r(12, 35, 8, 16, "#8d8b85")}${r(54, 35, 8, 16, "#8d8b85")}${r(24, 14, 22, 12, W)}${r(46, 18, 7, 8, W)}${r(33, 15, 4, 10, "#c22d25")}${r(30, 18, 10, 4, "#c22d25")}${c(30, 27, 4, E)}${c(47, 27, 4, E)}</svg>`;
   if (k == "allee")
     return `<svg viewBox="0 0 74 58" aria-hidden="true">${p("M4 44L32 14h12L70 44z", "#d2d1cc")}${p("M36 18h2l3 7h-8zM31 32h12l3 8H28z", W)}</svg>`;
+  if (k == "dep")
+    return `<svg viewBox="0 0 74 58" aria-hidden="true">${r(4, 26, 24, 32, "#d2d1cc")}${r(46, 14, 24, 44, "#1d4b8f")}${[0, 1].map((i) => r(51 + i * 9, 22, 6, 7, J) + r(51 + i * 9, 35, 6, 7, J)).join("")}${p("M10 14h18V6l12 11-12 11v-8H10z", E)}</svg>`;
+  if (k == "dem")
+    return `<svg viewBox="0 0 74 58" aria-hidden="true">${p("M6 58V28l8 5 7-9 9 10 6-4v28z", "#8f1f19")}${r(12, 42, 6, 7, J)}${r(23, 42, 6, 7, J)}${p("M30 4h34v5H30z", E)}${r(59, 4, 5, 54, E)}${r(40, 8, 3, 14, E)}${c(41.5, 28, 9, "#44443f")}</svg>`;
   if (k == "arb")
     return `<svg viewBox="0 0 74 58" aria-hidden="true">${r(34, 34, 6, 18, "#8a4b12")}${c(37, 24, 16, "#197754")}${c(47, 19, 9, "#4fae88")}</svg>`;
   if (k == "ile")

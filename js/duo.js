@@ -1619,8 +1619,8 @@ const trie = (E) => {
   if (c) c.pm = 1;
 };
 const retard = (E, j) => {
-  const b = E.bats.find((b) => b.ch);
-  if (b) b.ch.f += j;
+  const b = E.bats.find((b) => b.ch || b.dep);
+  if (b) (b.ch || b.dep).f += j;
 };
 Object.assign(CARTE, PG.CARTE, VO.CARTE, RV.CARTE, MA.CARTE, NA.CARTE, LO.CARTE, MJ.CARTE, TB.CARTE, RU.CARTE);
 Object.assign(

@@ -14,6 +14,7 @@ import * as RS from "./reseau.js";
 import * as DC from "./deces.js";
 import * as TE from "./terrains.js";
 import * as SN from "./station.js";
+import * as DE from "./demenage.js";
 import * as EN from "./entrees.js";
 import * as AC from "./acces.js";
 import * as RP from "./rapport.js";
@@ -108,7 +109,7 @@ export const PROJETS = {
   },
 };
 /* les modules appelés une fois par jour de jeu, dans cet ordre */
-const CHAQUE_JOUR = [LV, DC, TE, SN, EN, SJ, AC, TJ, AP, GD, RG, CO, DU, VI, MR, EC, CX, CA, GR];
+const CHAQUE_JOUR = [LV, DC, TE, SN, EN, SJ, AC, TJ, AP, GD, RG, CO, DU, VI, MR, EC, CX, CA, GR, DE];
 /* ---------- l'assemblage des règles. L'ordre compte : il fixe celui des calculs */
 inscrit({
   effets: [

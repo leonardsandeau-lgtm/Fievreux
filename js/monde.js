@@ -1439,10 +1439,20 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     rep(v.userData.rz, () => v.setColorAt(i++, col.set(nv > 0.5 ? "#8296bd" : "#b9d2e6")));
     v.instanceColor.needsUpdate = true;
   }
+  /* un bâtiment qui déménage se voit deux fois : il travaille à sa place, et son chantier monte ailleurs */
+  const avecArrivees = (E) =>
+    E.bats.some((b) => b.dep)
+      ? [
+          ...E.bats,
+          ...E.bats
+            .filter((b) => b.dep)
+            .map((b) => ({ ...b, ...b.dep, id: "d" + b.id, vrai: b.id, ok: 0, ch: { ...b.dep, niv: b.niv } })),
+        ]
+      : E.bats;
   function batiments(E, vue) {
     const m = mois(E),
       vus = new Set();
-    for (const b of E.bats) {
+    for (const b of avecArrivees(E)) {
       vus.add(b.id);
       let o = BAT.get(b.id);
       const t = SERV[b.k].t;
@@ -1468,7 +1478,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
           ci: new T.Mesh(new T.BoxGeometry(t * P - 0.4, 1, t * P - 0.4), mCache),
           nait: der,
         };
-        o.ci.userData.b = b.id;
+        o.ci.userData.b = b.vrai ?? b.id;
         S.add(o.ci);
         CIB.push(o.ci);
         BAT.set(b.id, o);
