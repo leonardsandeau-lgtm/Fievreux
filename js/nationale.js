@@ -2,7 +2,7 @@
    Le mouvement, les syndicats et les taux sont inventés. Le préavis de cinq jours francs est réel (C. trav., art. L. 2512-2). */
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
+import * as P from "./relations.js";
 import { SERV } from "./donnees.js";
 import * as TR from "./trio.js";
 const AN = 364,

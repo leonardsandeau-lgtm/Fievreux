@@ -4,17 +4,14 @@ import * as T from "./trois.js";
 import { fileS, fileN, tic, rue, avenue, CARR } from "./circulation.js";
 import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, VI, PEAU, Lot, groupe, vide, MOIS } from "./formes.js";
 import { maison, pignon, sheds } from "./decor.js";
-import { T as P } from "./moteur.js";
+import { lim, Z0, RUE, C0, DU, doux, relief, bout } from "./trame.js";
+export * from "./trame.js";
 const hach = (x, z, s = 1) => {
-    const v = Math.sin(x * 127.1 + z * 311.7 + s * 74.7) * 43758.5453;
-    return v - Math.floor(v);
-  },
-  lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-export const Z0 = 22 * P + 36.5,
-  RUE = 14;
-const C0 = 12.5 * P,
-  DU = 26 * P,
-  RZ = [8, 20.2, 31, 42, 53],
+  const v = Math.sin(x * 127.1 + z * 311.7 + s * 74.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+const RZ = [8, 20.2, 31, 42, 53],
   PROF = 58.5,
   TUI = "#b5532f",
   ARD = "#6f7f8c",
@@ -95,16 +92,10 @@ export const etats = (q, n) => {
 export const depart = (k, m, n) => Math.round(m * n * (k == "hauts" ? 0.45 : 1));
 
 /* ---------- le terrain : une côte irrégulière, des rues qui ondulent, des collines au sud. zr : distance au front de mer */
-const doux = (a, b, x) => {
-    const t = lim((x - a) / (b - a));
-    return t * t * (3 - 2 * t);
-  },
-  SUD = 112;
+const SUD = 112;
 /* de combien une rue s'écarte de la ligne droite, et de combien le sol monte */
 export const onde = (x, zr) => doux(17, 40, zr) * (2.3 * Math.sin(x * 0.062 + 0.8) + 1.1 * Math.sin(x * 0.131 + 2.2));
-export const relief = (x, zr) =>
-  doux(37, 72, zr) * 3.4 +
-  doux(60, 100, zr) * (2.6 + 2.4 * Math.sin(x * 0.045 + 1) + 1.5 * Math.sin(x * 0.11 + zr * 0.06));
+
 const pente = (x, zr) => -Math.atan(onde(x + 0.5, zr) - onde(x - 0.5, zr));
 /* un repère posé sur le terrain : tout ce qu'on y dessine suit la rue et la pente */
 /* terne : des logements vides, volets fermés, couleurs passées */
@@ -1027,19 +1018,6 @@ const voiture = (g, c) => {
 const FSX = -1.9,
   FNX = 1.95;
 export const RUES = [25.7, 36.5, 47.5];
-/* d'un bout à l'autre de la ligne de chaque hôpital */
-export const bout = (duo, s) =>
-  duo > 1
-    ? [
-        [C0 - 31, C0 + DU / 2],
-        [C0 + 29, C0 + DU + 24],
-        [C0 + DU + 29, C0 + 2 * DU + 31],
-      ][s]
-    : duo
-      ? s
-        ? [C0 + 29, C0 + DU + 31]
-        : [C0 - 31, C0 + DU / 2]
-      : [C0 - 50, C0 + 59.5];
 
 /* les hauts-fonds : l'eau s'éclaircit près du bord, avec un liseré d'écume. dist : distance à la côte, négative dans l'eau */
 const mEau = new T.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false });

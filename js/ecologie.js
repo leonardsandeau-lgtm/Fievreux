@@ -6,9 +6,9 @@
    L'année 4 du jeu est 2026. Prix, vitesses, points et sanctions chiffrées : réglages du jeu. */
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
-import * as MR from "./maire.js";
-import * as VI from "./ville.js";
+import * as P from "./relations.js";
+import * as MR from "./enmairie.js";
+import * as VI from "./territoire.js";
 const AN = 364,
   lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   jour = (E) => Math.floor(E.t),

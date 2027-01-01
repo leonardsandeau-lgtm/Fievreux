@@ -3,7 +3,6 @@
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import * as TR from "./trio.js";
-import * as QU from "./quidam.js";
 const D = (E) => E.duo,
   lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   min = (s) => s.replace(/^./, (c) => c.toLowerCase()),
@@ -233,7 +232,7 @@ export function tic(E, dt, libre) {
   const d = D(E);
   if (!d) return;
   O.figurant?.(E, libre);
-  QU.tic(E, dt, libre);
+  O.passants?.(E, dt, libre);
   TR.chacun(E, () => marche(E, dt));
   const v = d.en;
   if (v) {

@@ -9,7 +9,7 @@ import { HISTOIRES } from "./services.js";
 import * as M from "./moteur.js";
 import { SERV } from "./donnees.js";
 import { effet, conf } from "./socle.js";
-import { pol, bouge, courant, journal } from "./politique.js";
+import { pol, bouge, courant, journal } from "./relations.js";
 import { GENS, CAMPS } from "./gens.js";
 
 /* [nom, métier, service, visage] */

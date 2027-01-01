@@ -4,7 +4,7 @@ import { SERV, PAT } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as P from "./politique.js";
 import * as MA from "./mairie.js";
-import * as VI from "./ville.js";
+import * as VI from "./territoire.js";
 import * as MR from "./maire.js";
 import * as EC from "./ecologie.js";
 import { GENS, PRENOMS, NOMS, qui as leQui } from "./gens.js";

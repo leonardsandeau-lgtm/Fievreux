@@ -5,7 +5,7 @@ import * as V from "./socle.js";
 import * as LO from "./lots.js";
 import * as BE from "./berceau.js";
 import * as VI from "./ville.js";
-import { QUARTIERS } from "./mairie.js";
+import { QUARTIERS } from "./opinion.js";
 import * as TR from "./trio.js";
 const D = (E) => E.duo,
   min = (s) => s.replace(/^./, (c) => c.toLowerCase()),

@@ -4,7 +4,7 @@
    Réalité : la certification par la Haute Autorité de santé procède par visites et suit des patients pendant leur séjour (HAS, sixième cycle ouvert en 2025). */
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
+import * as P from "./relations.js";
 import * as EC from "./ecologie.js";
 const AN = 364,
   jour = (E) => Math.floor(E.t),

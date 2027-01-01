@@ -4,8 +4,8 @@ import { qui as leQui } from "./gens.js";
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
-import { RANGS, rang } from "./rang.js";
+import * as P from "./relations.js";
+import { RANGS, rang } from "./echelons.js";
 import * as CQ from "./clinique.js";
 const AN = 364,
   nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,

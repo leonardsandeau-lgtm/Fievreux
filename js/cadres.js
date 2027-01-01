@@ -4,7 +4,7 @@
    Les personnes sont inventées. Salaires, loyautés et effets : réglages du jeu. Module de règles : aucun dessin importé. */
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
+import * as P from "./relations.js";
 import { PRENOMS, NOMS } from "./gens.js";
 const AN = 364,
   lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),

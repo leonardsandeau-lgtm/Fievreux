@@ -5,6 +5,8 @@ import * as M from "./moteur.js";
 import { effet, conf, pose, apprends, de1 } from "./socle.js";
 import { aLocal } from "./reseau.js";
 import * as INC from "./incendie.js";
+import { comp, exo } from "./formation.js";
+export * from "./formation.js";
 const AN = 364,
   lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),
   nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`,
@@ -40,7 +42,6 @@ export function regleEnv(E, k, v) {
   apprends(E, "enveloppe");
 }
 const L = (E, k) => E.envL?.[k] ?? 100;
-export const comp = (E) => E.comp ?? 55;
 
 /* ---------- l'organisation du travail : ce qu'un poste tenu jour et nuit demande d'agents */
 export const CYCLES = {
@@ -211,7 +212,7 @@ export const EXOS = {
   hyg: ["Remonter à la source d'une contamination", "Les enquêtes et la contagion"],
   flot: ["Recevoir trente blessés d'un coup", "Les afflux et les recherches"],
 };
-export const exoFait = (E, k) => exo(E, k);
+
 export function exerce(E, k) {
   if (E.t < (E.exo?.[k] ?? -999) + AN || E.t < (E.exo0 ?? -99) + 56 || E.argent < 45) return null;
   (E.exo ??= {})[k] = E.t;
@@ -221,7 +222,6 @@ export function exerce(E, k) {
   apprends(E, "exercice");
   return "L'exercice est fait. Les équipes ont trouvé une porte bloquée et deux numéros périmés.";
 }
-const exo = (E, k) => E.t < (E.exo?.[k] ?? -999) + AN;
 
 /* ---------- les réglages des flux */
 export const HEB = ["Jamais", "Quand le service est plein", "Dès l'arrivée"],

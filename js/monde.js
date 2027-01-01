@@ -5,7 +5,7 @@ import { fetes } from "./fetes.js";
 import { listeP as partenaires, aspect, TP } from "./rapport.js";
 import { projet, anime, clinique, matRang, fanion } from "./projets.js";
 import { DOSSIERS } from "./gens.js";
-import { RANGS, rang } from "./rang.js";
+import { RANGS, rang } from "./echelons.js";
 import * as ES from "./estacade.js";
 import * as QU0 from "./quartiers.js";
 import * as T from "./trois.js";

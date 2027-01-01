@@ -5,7 +5,7 @@
 import { SERV, pont } from "./donnees.js";
 import * as M from "./moteur.js";
 import { aLocal } from "./reseau.js";
-import * as VI from "./ville.js";
+import * as VI from "./territoire.js";
 export const B = (E, k) => E.bats.filter((b) => b.k == k && M.actif(E, b)),
   soin = (E) => E.bats.filter((b) => SERV[b.k].g == "soin" && M.actif(E, b));
 const un = (E, ...K) => {

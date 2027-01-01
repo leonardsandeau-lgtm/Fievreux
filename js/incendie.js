@@ -4,7 +4,7 @@
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as Q from "./metier.js";
+import * as Q from "./formation.js";
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)),
   nb = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
 /* deux files de tâches : la sécurité et le téléphone. Une seule à la fois dans chacune */

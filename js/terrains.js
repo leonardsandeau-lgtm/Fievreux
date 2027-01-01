@@ -4,9 +4,9 @@
 import { N, C } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
+import * as P from "./relations.js";
 import { galerieEn, localEn } from "./reseau.js";
-import * as VI from "./ville.js";
+import * as VI from "./territoire.js";
 export const T = 4,
   VENDU = 5,
   MAXT = 3,

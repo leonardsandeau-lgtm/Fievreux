@@ -3,7 +3,7 @@
    Aucun coup ne vise un patient. Chances, prix, délais : réglages du jeu. */
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
+import * as P from "./relations.js";
 import * as TR from "./trio.js";
 import { N } from "./donnees.js";
 const D = (E) => E.duo,

@@ -5,7 +5,7 @@
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
+import * as P from "./relations.js";
 import * as CQ from "./clinique.js";
 const AN = 364,
   lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),

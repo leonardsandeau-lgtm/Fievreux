@@ -26,6 +26,7 @@ import * as PC from "./poste.js";
 import { plan } from "./criseplan.js";
 import { portrait } from "./projets.js";
 import * as RF from "./rapport.js";
+import * as FQ from "./fichequartier.js";
 import * as QA from "./quartiers.js";
 import * as ES from "./estacade.js";
 import * as AP from "./appuis.js";
@@ -988,7 +989,7 @@ function ficheChiffre(k) {
   if (k == "rang") return RG.fiche(E, entete, eur);
   if (k.startsWith("r:")) {
     const p = RF.listeP(E).find((z) => z.id == k.slice(2));
-    return p ? (p.n ? QA.fiche : RF.fiche)(E, p, entete, eur) : "";
+    return p ? (p.n ? FQ.fiche : RF.fiche)(E, p, entete, eur) : "";
   }
   if (k.startsWith("tj:")) return TJ.fiche(E, k.slice(3), entete, eur);
   if (k.startsWith("rt:")) {
@@ -1000,12 +1001,12 @@ function ficheChiffre(k) {
   if (k.startsWith("q:")) {
     const v = k.slice(2),
       p = QA.quartier(E, v);
-    return p ? QA.fiche(E, p, entete, eur) : QA.ficheN(E, v, entete, eur);
+    return p ? FQ.fiche(E, p, entete, eur) : FQ.ficheN(E, v, entete, eur);
   }
   if (k.startsWith("rl:")) {
     const [, i, id] = k.split(":"),
       p = (E.tri ? S2.fants()[i]?.G : S2.fant())?.par?.L.find((z) => z.id == id);
-    return p ? T3.avec(E, E.tri ? +i : null, () => QA.ficheL(E, p, entete, eur)) : "";
+    return p ? T3.avec(E, E.tri ? +i : null, () => FQ.ficheL(E, p, entete, eur)) : "";
   }
   if (k.startsWith("t:")) {
     const p = TE.liste(E).find((z) => z.id == k.slice(2));

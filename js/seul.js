@@ -4,14 +4,16 @@
    Ses résultats sont une courbe simple, plus ou moins forte selon qui a gagné l'année d'avant. Réglages du jeu. */
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as D from "./duo.js";
 import * as RV from "./rivaux.js";
 import * as MA from "./mairie.js";
 import * as PG from "./partage.js";
-import * as VO from "./voies.js";
+import * as VO from "./filieres.js";
 import * as CX from "./annee.js";
 import * as CQ from "./clinique.js";
 import * as QA from "./quartiers.js";
+/* les gestes communs à toutes les parties, donnés par duo.js au démarrage */
+let O = null;
+export const relie = (o) => (O = o);
 const AN = 364,
   lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   jour = (E) => Math.floor(E.t),
@@ -142,7 +144,7 @@ function portrait(E, d) {
 
 /* ---------- ses réponses. Chacune attend un peu : personne ne répond dans la seconde */
 const plus = (E, d, j, m) => (d.at ??= []).push({ j: E.t + j, m }),
-  recu = (E, m) => D.message(E, m);
+  recu = (E, m) => O.message(E, m);
 const lit = (E, d, m) => {
   const j = jour(E);
   if (m.k == "defi") plus(E, d, 2, de(E, "d" + j) < 0.78 ? { k: "doui", m: m.m, s: m.s } : { k: "dnon" });
@@ -174,7 +176,7 @@ const lit = (E, d, m) => {
       (d.qaO ??= {})[m.v] = E.t;
       recu(E, { k: "qpris", v: m.v, r: 1 });
     } else if (S[m.v] < 40)
-      D.ditA(E, `À la clinique, ${n} a éteint la moitié de ses lumières. Encore un effort, et il change d'enseigne.`);
+      O.ditA(E, `À la clinique, ${n} a éteint la moitié de ses lumières. Encore un effort, et il change d'enseigne.`);
   } else if (m.k == "grogne") {
     const q = d.R?.q;
     if (q)
@@ -265,7 +267,7 @@ export function passe(E) {
       .sort((a, b) => a.so - b.so)[0];
     if (p) recu(E, { k: "raid", v: p.k.slice(2) });
   }
-  D.passeSeul(E);
+  O.passeSeul(E);
   /* la situation du moment : sa réponse, cachée jusqu'à la vôtre */
   const s = d.si;
   if (s && !s.fini && s.b == null && j >= s.t + 2) {

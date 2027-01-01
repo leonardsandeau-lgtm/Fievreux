@@ -2,7 +2,7 @@
 import { N } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as VI from "./ville.js";
+import * as VI from "./territoire.js";
 import * as TE from "./terrains.js";
 import { pignon } from "./decor.js";
 import * as T from "./trois.js";

@@ -5,8 +5,8 @@ import { SERV, N } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import { GENS, DOSSIERS } from "./gens.js";
-import * as VI from "./ville.js";
-import * as P from "./politique.js";
+import * as VI from "./territoire.js";
+import * as P from "./relations.js";
 import { galerieEn, localEn } from "./reseau.js";
 const AN = 364,
   lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),

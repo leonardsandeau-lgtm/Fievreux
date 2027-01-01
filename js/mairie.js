@@ -2,63 +2,20 @@
    Quartiers, élus et effets sont inventés. */
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as VI from "./ville.js";
+import * as VI from "./territoire.js";
 import * as MR from "./maire.js";
 import * as EC from "./ecologie.js";
-import { pol } from "./politique.js";
+import { pol } from "./relations.js";
 import * as TR from "./trio.js";
+import { QUARTIERS, Q, tete, diff, SEUIL, tenus } from "./opinion.js";
+export * from "./opinion.js";
 const AN = 364,
   D = (E) => E.duo || E.riv,
   jour = (E) => Math.floor(E.t),
   eur = (k) => `${Math.round(k)}\u00a0000\u00a0€`;
 let O = null;
 export const relie = (o) => (O = o);
-/* w : ce que le quartier regarde, et combien cela pèse. Chaque raison compare les deux hôpitaux tels qu'ils sont */
-export const QUARTIERS = {
-  port: {
-    t: "Le port",
-    x: "6 % de patients en plus",
-    el: "Armelle Quillivic, patronne pêcheuse",
-    c: "#23479a",
-    m: [
-      ["vague", 1.06],
-      ["prog", 1.06],
-    ],
-    w: { at: 22, ima: 12, eff: 12, gre: 8, mai: 8 },
-  },
-  vieille: {
-    t: "La vieille ville",
-    x: "Confiance des habitants +4",
-    el: "Honoré Pinsec, notaire à la retraite",
-    c: "#8f1f19",
-    m: [["usa", 4]],
-    w: { age: 22, tr: 12, usa: 10, mai: 10, eco: 6 },
-  },
-  campus: {
-    t: "Le campus",
-    x: "12 % de candidats en plus",
-    el: "Zélie Marchetti, étudiante en droit",
-    c: "#197754",
-    m: [["rec", 1.12]],
-    w: { soi: 18, des: 14, med: 10, eco: 14, mai: 4 },
-  },
-  halles: {
-    t: "Les halles",
-    x: "200 000 € par an",
-    el: "Bastien Lardon, charcutier",
-    c: "#b9560f",
-    m: [["dot", 200]],
-    w: { eff: 20, ma: 14, des: 10, gre: 10, mai: 6 },
-  },
-  hauts: {
-    t: "Les hauts de la ville",
-    x: "Fatigue −3, l'air y est bon",
-    el: "Marguerite d'Aubrac, qui signe tout",
-    c: "#6a3f9c",
-    m: [["fat", -3]],
-    w: { mat: 20, qua: 14, mor: 8, eco: 14, mai: 4 },
-  },
-};
+
 /* les raisons. f : la valeur pour un hôpital. s : +1 si plus vaut mieux, −1 si moins vaut mieux. e : l'écart qui donne tout. dit : la mesure en clair */
 const dUrg = (v) => {
     const m = Math.round(v * 1440);
@@ -176,22 +133,7 @@ export const ACT = {
 /* plus on chuchote, plus la voix est connue */
 const rumeurs = (E) => (D(E).chu || []).filter((t) => E.t - t < 91),
   risqueV = (E) => Math.min(0.95, 0.3 + 0.25 * rumeurs(E).length);
-const Q = (E) => (D(E).q ??= Object.fromEntries(Object.keys(QUARTIERS).map((k) => [k, 0]))),
-  lui = (E) => D(E).R?.q || {};
-/* à trois : l'avance du premier sur le deuxième, positive s'il s'agit du joueur. Un quartier que deux rivaux se disputent n'est à personne */
-const tete = (E, k) => {
-  const L = TR.rangs(E, (p) => (p == E.tri.moi ? Q(E)[k] || 0 : E.tri.L[TR.lienDe(E, p)].R?.q?.[k] || 0));
-  return { p: L[0], e: L[0].v - L[1].v };
-};
-export const diff = (E, k) => {
-    if (E.tri) {
-      const { p, e } = tete(E, k);
-      return p.l < 0 ? e : -e;
-    }
-    return (Q(E)[k] || 0) - (lui(E)[k] || 0);
-  },
-  SEUIL = 8,
-  tenus = (E, s = 1) => Object.keys(QUARTIERS).filter((k) => diff(E, k) * s >= SEUIL);
+
 /* le rival qui tient ou dispute le quartier */
 export const rival = (E, k) => (E.tri ? Math.max(0, tete(E, k).p.l < 0 ? TR.principal(E) : tete(E, k).p.l) : 0);
 const face = (E, k, f) => TR.avec(E, rival(E, k), f);

@@ -1,6 +1,6 @@
 /* La circulation entre le pont et la ville : mêmes véhicules, mêmes files et mêmes feux d'un bout à l'autre.
    Abscisse zr : distance au front de mer, le long de l'avenue (0 au bout du pont, GI au centre du rond-point). Mesures en unités de la carte. Aucun effet sur les règles. */
-import { relief, RUE, Z0, bout } from "./cite.js";
+import { relief, RUE, Z0, bout } from "./trame.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   doux = (a, b, x) => {
     const t = lim((x - a) / (b - a));

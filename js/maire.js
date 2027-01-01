@@ -4,12 +4,14 @@
    Dans le jeu : neuf sièges, une grande séance par an, un mandat de maire de deux ans. Candidats et votes inventés. */
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
-import * as P from "./politique.js";
-import * as VI from "./ville.js";
+import * as P from "./relations.js";
+import * as VI from "./territoire.js";
 import * as EC from "./ecologie.js";
-import * as MA from "./mairie.js";
+import * as MA from "./opinion.js";
 import * as TR from "./trio.js";
-import { SYND, VERT, GENS } from "./gens.js";
+import { SYND, VERT } from "./gens.js";
+import { COUL, GENS_P, mandats, couleur, nom } from "./enmairie.js";
+export * from "./enmairie.js";
 const AN = 364,
   lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   D = (E) => E.duo || E.riv,
@@ -19,17 +21,7 @@ const AN = 364,
   liste = (L) => L.join(", ").replace(/, ([^,]*)$/, " et $1");
 let O = null;
 export const relie = (o) => (O = o);
-/* p : tourné vers le port et l'emploi. v : écologiste */
-export const COUL = {
-  p: { t: "tourné vers le port", c: "#23479a", nom: GENS_P },
-  v: { t: "écologiste", c: "#197754", nom: () => VERT.n },
-};
-function GENS_P() {
-  return GENS.maire.n;
-}
-const mandats = (E) => VI.vi(E).X.filter((x) => x.k == "maire" && x.j <= E.t);
-export const couleur = (E) => mandats(E).at(-1)?.c || E.ma0 || "p";
-export const nom = (E, c = couleur(E)) => COUL[c].nom();
+
 /* une élection les années impaires, à partir de la troisième */
 const SCR = 86,
   CAMP = 56;

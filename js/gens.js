@@ -1,6 +1,6 @@
 /* Les personnes et les organisations de Port-Clair. Tous les noms sont inventés, les syndicats sont des pastiches.
    Un visage : [peau, coiffure, cheveux, vêtement, second vêtement, accessoire]. */
-import { peutUniv } from "./rang.js";
+import { peutUniv } from "./echelons.js";
 
 /* ---------- les syndicats
    nat : part des voix aux comités sociaux de la fonction publique hospitalière, scrutin du 3 au 10 décembre 2026,

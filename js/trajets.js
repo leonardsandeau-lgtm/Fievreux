@@ -3,9 +3,9 @@
    À plusieurs, dévier sa circulation l'envoie sur l'avenue des autres.
    Le temps perdu suit la forme des courbes du Bureau of Public Roads (États-Unis, 1964) : presque rien tant que la route n'est pas pleine, puis très vite beaucoup. Chiffres, prix et effets : réglages du jeu. */
 import * as M from "./moteur.js";
-import * as P from "./politique.js";
+import * as P from "./relations.js";
 import * as AC from "./acces.js";
-import * as VI from "./ville.js";
+import * as VI from "./territoire.js";
 import * as TR from "./trio.js";
 import * as V from "./socle.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
