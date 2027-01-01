@@ -72,7 +72,8 @@ import * as POL from "./politique.js";
 import * as SV from "./parties.js";
 import * as RS from "./reseau.js";
 import * as FX from "./plans.js";
-import { JARDINS, MODJ, icoJ } from "./jardins.js";
+import { JARDINS, MODJ } from "./jardins.js";
+import { icoJ } from "./jardinage.js";
 import { tribune } from "./tribune.js";
 const $ = (i) => document.getElementById(i),
   h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

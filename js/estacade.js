@@ -1,30 +1,19 @@
 /* L'estacade des accords : chaque accord signé, chaque dossier voté, chaque alliance pose un objet sur un ponton de bois, le long de la rive sud.
    Rien n'est à placer ni à payer : c'est la mémoire des décisions, visible de tous. Un clic rappelle ce qui a été signé. */
 import * as T from "./trois.js";
-import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, Lot } from "./formes.js";
+import { rep, R, B, J, V2, BL, FE, OR, CI, MA, Lot } from "./formes.js";
 import { N, pont } from "./donnees.js";
 import { COOP } from "./coop.js";
 import { DOSSIERS } from "./gens.js";
 import { PACTES } from "./duo.js";
-import * as TR from "./trio.js";
+import { traces } from "./traces.js";
 const G = "#8d8b85",
   BOIS = "#c98d63",
   BOIS2 = "#a8703f",
   ALU = "#dfe3e6",
   P = 2.2,
   PAS = 1.62;
-/* ce qui est signé, dans l'ordre : accords entre maisons, dossiers votés, alliances. Chez un autre joueur, sa liste est reçue toute faite */
-export const MAXT = 12;
-export const traces = (E) => {
-  if (E.vuP) return E.est || [];
-  const L = [];
-  TR.liens(E).forEach((d, i) => {
-    for (const k in d.pac || {}) if (PACTES[k]) L.push({ k: "p_" + k, n: d.lui, i });
-  });
-  for (const z of E.coop || []) L.push({ k: z.k });
-  for (const k in E.pol?.fait || {}) if (DOSSIERS[k] && !DOSSIERS[k].par && OBJ["d_" + k]) L.push({ k: "d_" + k });
-  return L.slice(0, MAXT);
-};
+
 /* les places : à droite du pont d'abord, puis à gauche, jamais devant un embarcadère ni devant le second pont */
 export function places(E, mi) {
   const i = mi || E.ile,
@@ -40,7 +29,7 @@ export function places(E, mi) {
   for (let x = (c0 - 4.6) * P; x > i.x0 * P + 0.4; x -= PAS) if (bon(x)) L.push([x, z]);
   return L;
 }
-const OBJ = {
+export const OBJ = {
   ehpad: (q) => {
     q.bo(0.5, 0.06, 0.45, BOIS, -0.2, 0.4, 0).bo(0.5, 0.55, 0.06, BOIS, -0.2, 0.45, -0.22);
     for (const s of [-0.22, 0.22]) q.to(0.36, 0.025, BOIS2, -0.2 + s, 0.42, 0, 1.571, 0, 6.28);

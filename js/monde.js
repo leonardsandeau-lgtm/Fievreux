@@ -6,6 +6,7 @@ import { listeP as partenaires, aspect, TP } from "./rapport.js";
 import { projet, anime, clinique, matRang, fanion } from "./projets.js";
 import { DOSSIERS } from "./gens.js";
 import { RANGS, rang } from "./echelons.js";
+import { traces } from "./traces.js";
 import * as ES from "./estacade.js";
 import * as QU0 from "./quartiers.js";
 import * as T from "./trois.js";
@@ -47,7 +48,10 @@ import { mer as laMer, surLigne } from "./mer.js";
 import { style, facade, tour, surToit, entree, pignon, sheds, RIVES, allure } from "./decor.js";
 import { cite, tramway, voie, hautsFonds, lieu, chemin, laClinique, sous, parcelles as parcellesV } from "./cite.js";
 import { interieur } from "./interieur.js";
-import { dessineJ, MODJ, HOTES } from "./jardins.js";
+import { MODJ } from "./jardins.js";
+import { dessineJ, HOTES } from "./jardinage.js";
+import * as ME from "./metro.js";
+import * as PNT from "./pontons.js";
 import { passants, rubans } from "./trafic.js";
 import { souterrain } from "./sous.js";
 import { liste as terrains, cote as coteT } from "./terrains.js";
@@ -293,14 +297,14 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       for (const p of L) {
         const g = groupe(0, 0, 0, gEn),
           q = new Lot();
-        EN.ponton(q, p);
+        PNT.ponton(q, p);
         q.fin(g);
         EN.pose(g, p);
         if (p.ok) {
           const b = groupe(0, 0, 0, gEn),
             l = new Lot();
           b.userData.flotte = 1;
-          EN.navette(l, EN.KIND[p.k].c);
+          PNT.navette(l, EN.KIND[p.k].c);
           l.fin(b);
           const R = EN.route(E, p),
             q0 = R.at(-1);
@@ -581,7 +585,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
         (E.sta ? ["s", E.sta.x, E.sta.z, E.sta.ok] : "") +
         "m" +
         rang(E) +
-        JSON.stringify([ES.traces(E), E.acc?.p2?.c, (E.acc?.en || []).map((a) => a.c), E.duo ? 0 : E.riv?.vn, E.px]) +
+        JSON.stringify([traces(E), E.acc?.p2?.c, (E.acc?.en || []).map((a) => a.c), E.duo ? 0 : E.riv?.vn, E.px]) +
         E.ile.x0 +
         E.ile.x1 +
         E.ile.z1;
@@ -591,7 +595,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     if (E.sta) {
       const q = new Lot(),
         k = SN.TS / 2;
-      SN.dessine(q, E.sta, SN.TS * P);
+      ME.dessine(q, E.sta, SN.TS * P);
       q.fin(groupe((E.sta.x + k) * P, 0.02, (E.sta.z + k) * P, gTer));
     }
     for (const p of L) {
@@ -3410,7 +3414,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     if (f.ponton) {
       const l = new Lot(),
         g = groupe(0, 0, 0, gFan);
-      EN.ponton(l, f.ponton);
+      PNT.ponton(l, f.ponton);
       l.fin(g);
       EN.pose(g, f.ponton);
       if (!f.ok)

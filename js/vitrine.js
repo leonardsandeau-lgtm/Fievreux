@@ -2,7 +2,7 @@
    L'argent, les coups préparés et la vigilance ne partent jamais : la liste ci-dessous dit tout ce qui se voit. */
 import * as M from "./moteur.js";
 import { N } from "./donnees.js";
-import { traces } from "./estacade.js";
+import { traces } from "./traces.js";
 import { pourPlan } from "./trajets.js";
 const VU = [
     "ile",
