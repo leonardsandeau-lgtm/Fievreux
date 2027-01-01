@@ -252,3 +252,8 @@ body.chez .crie{bottom:120px}
 .p3{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0}.p3>div{color:#fff;padding:22px}.p3 h2{margin:0 0 10px;color:#fff;font-size:24px}.p3 b{font:800 72px/.9 Jost,sans-serif}.tb.t4{grid-template-columns:1fr repeat(3,auto)}
 #chez.v{background:#6a3f9c}
 .lots.v .l{background:#6a3f9c}
+.cause{background:var(--j);color:var(--e);font-weight:700;padding:10px 14px;margin:0 0 12px;font-size:17px}
+#temps .d{flex:none;white-space:nowrap}#comptes button{flex:none;white-space:nowrap}
+#onglets button{position:relative}#onglets .nv,#onglets .riv>i{position:absolute;top:0;right:0;margin:0;width:0;height:0;background:none;border-radius:0;border:8px solid #f0b91e;border-left-color:transparent;border-bottom-color:transparent}
+#onglets .jc span{display:block;margin-left:5px;font:700 14px/1.1 "Nunito Sans",sans-serif;text-align:left}#onglets .jc span b{display:block;font:800 18px/1.1 Jost,sans-serif}@media(max-width:1300px){#onglets .jc span{display:none}}
+body.gt :is(#fiche,#ecran>*,#alertes,#dit,#but){zoom:1.15}

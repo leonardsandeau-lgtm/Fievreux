@@ -5,7 +5,7 @@
 import{SERV}from"./donnees.js";import*as M from"./moteur.js";
 import{effet,conf,pose,apprends,de1,CARTES}from"./vie.js";
 import{SYND,GENS,LIENS,CAMPS,RIVAL,TRAITS_CHEF,HEURTS,ACCORDS,PRENOMS,NOMS,DOSSIERS,SERVICES,SOURCE_ELECTIONS,qui as leQui}from"./gens.js";
-import*as RP from"./rapport.js";import*as EC from"./ecologie.js";import{RECITS,PATIENTS,EVENTS,AGENTS}from"./histoires.js";import{apropos,existe}from"./propos.js";
+import*as RP from"./rapport.js";import*as EC from"./ecologie.js";import{RECITS,PATIENTS,EVENTS,AGENTS}from"./histoires.js";import{apropos,existe}from"./propos.js";import*as CZ from"./causes.js";import*as CAL from"./calme.js";
 const AN=364,lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),min=s=>s.replace(/^./,c=>c.toLowerCase());
 const soin=E=>E.bats.filter(b=>SERV[b.k].g=="soin"&&b.ok);
 export const eurs=k=>Math.abs(k)>=1000?(Math.abs(k)/1000).toLocaleString("fr",{maximumFractionDigits:1})+"\u00a0M€":Math.round(Math.abs(k))+"\u00a0000\u00a0€";
@@ -121,11 +121,13 @@ function national(E,j){const P=pol(E);P.na??=0;const q=[AN+215,3*AN+95][P.na];if
 /* un texte qui parle du bloc, de la radio ou de la maternité attend qu'ils ouvrent */
 const lieu=(E,u)=>{const K={urg:["urg"],med:["med"],ger:["ger","smr","med"],blo:["chir","bloc","hdj"],mat:["mat"],ima:["ima"],dia:["dia"]}[u]||[u];for(const k of K){const b=E.bats.find(b=>b.k==k&&M.actif(E,b)&&!b.som);if(b)return b}return null};
 function raconte(E,j){const P=pol(E);if(j<P.hT||E.cartes?.length||P.gr||E.nuit||E.noir||E.seul||E.t%AN>352||E.argent<-1200)return;
- const s=P.suite.filter(z=>z.j<=j&&apropos(E,RECITS[z.k]))[0];let k=null;
- if(s){P.suite.splice(P.suite.indexOf(s),1);k=s.k}else{P.hN=(P.hN||0)+1;const type=["ev","pa","ev","ag"][P.hN%4],pas=z=>!P.vu.includes(z),choisit=(L)=>L.sort((a,b)=>tire(E,"h"+a)-tire(E,"h"+b))[0];
-  const L={pa:()=>choisit(Object.keys(PATIENTS).filter(z=>pas(z)&&apropos(E,PATIENTS[z])&&lieu(E,PATIENTS[z].u)&&(!PATIENTS[z].si||PATIENTS[z].si(E)))),ev:()=>choisit(Object.keys(EVENTS).filter(z=>pas(z)&&apropos(E,EVENTS[z])&&(!EVENTS[z].si||EVENTS[z].si(E,P)))),ag:()=>P.suite.length>1?null:choisit(["gwen1","dylan1","fabrice1","gaspard1","hortense1","moussa1","yvette1","edmond1"].filter(z=>pas(z)&&apropos(E,[RECITS[z],AGENTS[RECITS[z].q]])&&lieu(E,RECITS[z].u)))};
-  for(const t of[type,"pa","ev","ag"])if(k=L[t]())break}
- /* cinq histoires par an environ */P.hT=j+(k?56:20)+Math.floor(tire(E,"ht"+j)*26);if(!k||!CARTES["h:"+k])return;P.vu.push(k);const u=(PATIENTS[k]||RECITS[k]||{}).u,b=u&&lieu(E,u);if((PATIENTS[k]||RECITS[k])&&!b)return;pose(E,"h:"+k);const c=E.cartes.at(-1);c.p=1;if(b)c.b=b.id;if(PATIENTS[k]&&b){const q=E.pats.find(p=>p.b==b.id&&p.et!="marche");if(q){q.nom=PATIENTS[k].n;c.pt=q.id}}}
+ const pas=z=>!P.vu.includes(z),bonE=z=>pas(z)&&apropos(E,EVENTS[z])&&(!EVENTS[z].si||EVENTS[z].si(E,P));
+ /* une scène sans enjeu, de temps en temps : elle se lit, elle ne demande rien */
+ if(j>=(P.scT??120)){P.scT=j+75+Math.floor(tire(E,"sc"+j)*40);const S=CZ.SCENES.filter(z=>EVENTS[z]&&bonE(z)),k=S[Math.floor(tire(E,"sd"+j)*S.length)];if(k){P.vu.push(k);CAL.note(E,`${EVENTS[k].n}. ${EVENTS[k].t}`)}}
+ const s=P.suite.filter(z=>z.j<=j&&apropos(E,RECITS[z.k]))[0];let k=null,ca="";
+ if(s){P.suite.splice(P.suite.indexOf(s),1);k=s.k;ca="La suite d'une histoire que vous avez déjà croisée."}else{
+  const L=[...Object.keys(EVENTS).filter(z=>!CZ.scene(z)&&bonE(z)),...Object.keys(PATIENTS).filter(z=>pas(z)&&apropos(E,PATIENTS[z])&&lieu(E,PATIENTS[z].u)&&(!PATIENTS[z].si||PATIENTS[z].si(E))),...(P.suite.length>1?[]:["gwen1","dylan1","fabrice1","gaspard1","hortense1","moussa1","yvette1","edmond1"].filter(z=>pas(z)&&apropos(E,[RECITS[z],AGENTS[RECITS[z].q]])&&lieu(E,RECITS[z].u)))],m=CZ.choisit(E,L,z=>tire(E,"h"+z+P.vu.length),P.hC);if(m){k=m.k;ca=m.x;P.hC=m.c}}
+ /* quatre à six histoires par an. Sans cause visible, on attend */P.hT=j+(k?56:14)+Math.floor(tire(E,"ht"+j)*26);if(!k||!CARTES["h:"+k])return;P.vu.push(k);const u=(PATIENTS[k]||RECITS[k]||{}).u,b=u&&lieu(E,u);if((PATIENTS[k]||RECITS[k])&&!b)return;pose(E,"h:"+k);const c=E.cartes.at(-1);c.p=1;c.ca=ca;if(b)c.b=b.id;if(PATIENTS[k]&&b){const q=E.pats.find(p=>p.b==b.id&&p.et!="marche");if(q){q.nom=PATIENTS[k].n;c.pt=q.id}}}
 
 /* ---------- chaque jour */
 export function jour(E,j){const P=pol(E),d=j%AN,an=M.annee(E);

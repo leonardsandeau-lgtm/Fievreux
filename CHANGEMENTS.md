@@ -747,3 +747,12 @@ Avis de Léonard : en vitesse rapide, « les messages et décisions qui enchaîn
 - Mesuré, joueur automatique, trois tirages de quatre ans : salles occupées 65 à 91 % du temps, contre 14 à 17 % en version 15. Environ 4 % de patients soignés en moins en année 4.
 - Petits événements : environ cinq histoires avec décision par an, une situation commune par trimestre, curiosités trois fois plus rares, mini-jeux plus espacés.
 - Corrigé : après un vote perdu au conseil, aucun partenariat ne peut plus être signé pendant trois mois, comme annoncé.
+
+## 93. Version 17 : politique, concurrence et partenariats reliés, moins d'interruptions
+
+- Une seule clinique (js/clinique.js) : sa force compte à la fois dans la politique, les partenariats et la concurrence. Elle démarche vos partenaires ; un accord contesté se garde, se négocie ou se perd, et peut se reprendre. Une convention avec elle est possible. Les accords font réagir maire, syndicats et ARS. Son état est affiché dans « La clinique », dans la fiche d'Édouard de Kergoat et dans la coopération.
+- Petits événements (js/causes.js) : chacun est rattaché à une situation de l'hôpital (lits, fatigue, saison, caisse, vétusté...). La cause est écrite en tête de la fiche. Sans cause, pas d'histoire. Les scènes sans enjeu vont dans « Nouvelles ».
+- Interruptions : les décisions sans urgence sont réunies sous « questions sans urgence », à toutes les vitesses. Mesuré, joueur automatique seul, trois parties de cinq ans : 23 fiches ouvertes d'elles-mêmes par an, contre 46 en version 15 ; 5 histoires par an, contre 18.
+- À trois : pacte à deux contre le premier du classement (js/duo.js, `front`), jusqu'au 31 décembre, que le troisième apprend. La place sur la carte est tirée au sort, et l'hôte n'a plus de place réservée (js/session3.js). Les parties de la version 16 reprennent.
+- Interface : barre du haut sur une ligne, confiance la plus basse nommée et chiffrée, noms qui ne se recouvrent plus dans « Politique », salles occupées et délai des rendez-vous d'imagerie dans « Flux », « Textes plus grands » dans le Menu (ordinateur).
+- Équilibre, joueur automatique, huit parties de quatre ans, version 16 puis 17 : patients sortis en année 4, 18 613 puis 18 665 ; caisse, 3,6 M€ puis 4,5 M€.

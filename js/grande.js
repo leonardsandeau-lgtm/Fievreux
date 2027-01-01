@@ -2,7 +2,7 @@
    Constat : au-delà de 600 lits environ, les études trouvent des déséconomies d'échelle (Giancotti, Guglielmo, Mauro, PLoS ONE, 2017) ;
    en 2024, 59,5 % de la valeur des constructions des hôpitaux publics est amortie (DREES, édition 2026).
    L'île est petite : le jeu fait apparaître ces effets dès huit services. Seuils et effets : réglages du jeu. */
-import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as P from"./politique.js";
+import{SERV}from"./donnees.js";import*as M from"./moteur.js";import*as V from"./vie.js";import*as P from"./politique.js";import*as CQ from"./clinique.js";
 const AN=364,lim=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),nb=(n,m)=>`${n} ${m}${n>1?"s":""}`,min=s=>s[0].toLowerCase()+s.slice(1);
 export const vifs=E=>E.bats.filter(b=>b.ok&&b.k!="arb"&&!b.som),SEUILG=8,ouvert=E=>!!E.gs||vifs(E).length>=SEUILG&&E.t>=728;
 export const gs=E=>E.gs??={n:{adm:0,silo:0,clin:0},r:{},t0:E.t};
@@ -26,7 +26,7 @@ clin:{t:"La clinique d'en face contre-attaque",x:"Votre succès l'inquiète. Ell
 export const cibleG=(E,k)=>{const G=gs(E),r=Object.keys(REM).filter(q=>REM[q].pb==k&&G.r[q]?.f<=E.t).reduce((s,q)=>s+REM[q].v,0),f=E.pol?.fait||{},n=T(E),an=M.annee(E);
  if(k=="adm")return lim(8*(n-SEUILG+1)+2*(E.regles||[]).length+6*(an-3)-r-(f.poles?20:0),0,95);
  if(k=="silo")return lim(7*(n-SEUILG+1)+(niv(E)-n)*3+6*(an-3)-r-(f.unique?22:0)-(E.bats.some(b=>b.k=="dim"&&b.am?.bord?.f<=E.t)?8:0),0,95);
- return E.voisinFerme?0:lim((M.part(E)-.62)*260+6*(an-2)-r-(E.par?.L.some(p=>p.k=="jourc"&&p.ok)?40:0)-(f.gardes?10:0),0,95)};
+ return CQ.cible(E,r)};
 export function peutG(E,k){const R=REM[k],G=gs(E);return!G.r[k]&&E.argent>=R.c&&(!R.ag||P.pol(E).ag>=1)}
 export function remede(E,k){if(!peutG(E,k))return null;const R=REM[k];if(R.ag)P.pol(E).ag--;if(R.c)M.verse(E,-R.c,R.t);gs(E).r[k]={f:E.t+R.j};return`${R.t} : en place dans ${nb(Math.round(R.j/7),"semaine")}.`}
 export const prixReno=b=>Math.round(SERV[b.k].cout*b.niv*.16/50)*50;
@@ -42,10 +42,10 @@ arbitrage:{t:"Deux services, une seule enveloppe",j:28,d:2,txt:E=>{const[a,b]=pr
  {t:E=>pr(E)[0]?SERV[pr(E)[0].k].nom:"Le premier",e:E=>{const b=pr(E)[0];return b?`${DEMG[b.k][1]} 000 €. Occupation ${Math.round((b.oc||0)*100)} %, fatigue ${Math.round(b.fat)}. Séjours et examens plus courts de 7 % dans ce service.`:""},si:E=>{const b=pr(E)[0];return!!b&&M.peutPayer(E,DEMG[b.k][1])},f:E=>{const[a,b]=pr(E);if(!a)return"";don(E,a);if(b){b.jal=(b.jal||0)+1;b.fat=lim(b.fat+4,8,96)}V.conf(E,"med",-1);return`Le matériel arrive ${SERV[a.k].de}. ${b?`On n'en parle pas ${SERV[b.k].de}, on en parle partout ailleurs.`:""}`}},
  {t:E=>pr(E)[1]?SERV[pr(E)[1].k].nom:"Le second",e:E=>{const b=pr(E)[1];return b?`${DEMG[b.k][1]} 000 €. Occupation ${Math.round((b.oc||0)*100)} %, fatigue ${Math.round(b.fat)}. Séjours et examens plus courts de 7 % dans ce service.`:""},si:E=>{const b=pr(E)[1];return!!b&&M.peutPayer(E,DEMG[b.k][1])},f:E=>{const[a,b]=pr(E);if(!b)return"";don(E,b);if(a){a.jal=(a.jal||0)+1;a.fat=lim(a.fat+4,8,96)}V.conf(E,"med",-1);return`Le matériel arrive ${SERV[b.k].de}.`}},
  {t:"Reporter les deux demandes",e:"Aucune dépense. Confiance des médecins −4.",f:E=>{for(const b of pr(E))b.jal=(b.jal||0)+1;V.conf(E,"med",-4);return"Les deux services sont enfin d'accord sur quelque chose : vous."}}]},
-debauche:{t:"La clinique ouvre un centre d'imagerie et de consultation",j:21,d:2,txt:E=>`Elle a repeint sa façade, et écrit à vos patients. Vous soignez ${Math.round(M.part(E)*100)} % des patients de la ville, elle le reste.`,c:[
- {t:"Répondre par des délais plus courts",e:"140 000 € par an. Rendez-vous sous dix jours, confiance des habitants +2.",f:E=>{V.effet(E,"dot",-140);V.effet(E,"usa",2);gs(E).n.clin=lim(gs(E).n.clin-20);return"Les rendez-vous tombent à dix jours. La clinique annonce neuf."}},
+debauche:{t:"La clinique ouvre un centre d'imagerie et de consultation",j:21,d:2,txt:E=>`${CQ.fermee(E)?"Ses urgences sont fermées, elle se concentre sur les rendez-vous. ":""}Elle a repeint sa façade, et écrit à vos patients. Vous soignez ${Math.round(M.part(E)*100)} % des patients de la ville, elle le reste.`,c:[
+ {t:"Répondre par des délais plus courts",e:"140 000 € par an. Rendez-vous sous dix jours, confiance des habitants +2.",f:E=>{V.effet(E,"dot",-140);V.effet(E,"usa",2);gs(E).n.clin=lim(gs(E).n.clin-20);CQ.renforce(E,-4);return"Les rendez-vous tombent à dix jours. La clinique annonce neuf."}},
  {t:"Retenir vos médecins",e:"180 000 € de primes, une fois. Confiance des médecins +4.",f:E=>{M.verse(E,-180);V.conf(E,"med",4);return"Personne ne part. Deux médecins demandent tout de même le numéro de la clinique, par curiosité."}},
- {t:"Laisser faire",e:"Deux médecins partent, la concurrence augmente.",f:E=>{const L=vifs(E).filter(b=>b.m>2).sort((a,b)=>b.m-a.m).slice(0,2);for(const b of L)b.m--;gs(E).n.clin=lim(gs(E).n.clin+20);return"Deux blouses de moins au vestiaire. Elles étaient repassées."}}]},
+ {t:"Laisser faire",e:"Deux médecins partent, la concurrence augmente.",f:E=>{const L=vifs(E).filter(b=>b.m>2).sort((a,b)=>b.m-a.m).slice(0,2);for(const b of L)b.m--;gs(E).n.clin=lim(gs(E).n.clin+20);CQ.renforce(E,8);return"Deux blouses de moins au vestiaire. Elles étaient repassées."}}]},
 territoire:{t:"Les hôpitaux voisins veulent des équipes communes",j:35,d:2,txt:()=>"Trois petits hôpitaux du groupement manquent de médecins. Ils proposent des équipes partagées, dirigées depuis chez vous. L'ARS y tient.",c:[
  {t:"Partager vos médecins deux jours par semaine",e:"ARS +6, recrutement médical +12 %, 220 000 € versés par an. Deux médecins de moins ici.",f:E=>{V.conf(E,"tut",6);V.effet(E,"recM",1.12);V.effet(E,"dot",220);const L=vifs(E).filter(b=>b.m>2).sort((a,b)=>b.m-a.m).slice(0,2);for(const b of L)b.m--;return"Vos médecins découvrent un hôpital où l'on se gare devant la porte."}},
  {t:"Prendre leurs patients compliqués",e:"6 % d'arrivées en plus, 260 000 € par an.",f:E=>{V.effet(E,"vague",1.06);V.effet(E,"dot",260);V.conf(E,"tut",3);return"Les transferts arrivent le vendredi à 17 h, tous."}},
@@ -60,7 +60,7 @@ export function passe(E){if(!ouvert(E))return;const G=gs(E),j=Math.floor(E.t),nu
  for(const b of E.bats)if(b.renF&&E.t>=b.renF){b.renF=0;b.reno=E.t;E.ev.push(["dit",`${SERV[b.k].nom} : travaux terminés, bâtiment remis à neuf.`])}
  if(E.seul||E.nuit||E.noir||E.inc||E.pol?.gr||E.cartes?.length||nu<SEUILG||j<(G.cT??G.t0+40)||j%AN>345)return;
  const an=M.annee(E),L=[],vieux=vifs(E).filter(b=>use(E,b)>45&&!b.renF).sort((a,b)=>use(E,b)-use(E,a))[0],vu=k=>j-(G.v?.[k]??-9999);
- if(vieux&&vu("toit")>200)L.push("toit");if(vu("arbitrage")>290&&duo(E))L.push("arbitrage");if(an>2&&!E.voisinFerme&&G.n.clin>18&&vu("debauche")>420)L.push("debauche");if(an>2&&vu("territoire")>9000)L.push("territoire");
+ if(vieux&&vu("toit")>200)L.push("toit");if(vu("arbitrage")>290&&duo(E))L.push("arbitrage");if(an>2&&G.n.clin>18&&vu("debauche")>420)L.push("debauche");if(an>2&&vu("territoire")>9000)L.push("territoire");
  if(!L.length||an>5&&!E.duo){G.cT=j+14;return}const k=L[Math.floor(V.de1(E,"gr"+j)*L.length)];if(k=="toit")E.toitB=vieux.id;if(k=="arbitrage")E.arb=duo(E);(G.v??={})[k]=j;G.cT=j+48+Math.floor(V.de1(E,"gt"+j)*45);V.pose(E,k)}
 export const SAVOIR={
 taille:["Grandir ne rend pas toujours plus efficace","Une revue de la littérature de 2017 situe les économies d'échelle entre 200 et 300 lits, et l'effet inverse au-delà d'environ 600 lits. Le jeu fait apparaître ces difficultés dès huit services, parce que l'île est petite.","Giancotti, Guglielmo et Mauro, PLoS ONE, 2017"],

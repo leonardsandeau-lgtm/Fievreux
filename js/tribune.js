@@ -1,6 +1,6 @@
 /* L'écran Politique : qui vous soutient, qui vous combat, ce qui se vote et ce qui se négocie.
    Il lit politique.js et transmet les gestes. Chaque bouton porte data-po="geste:argument". */
-import*as RV from"./rivaux.js";import{SERV}from"./donnees.js";import*as P from"./politique.js";import*as MR from"./maire.js";import*as R0 from"./rapport.js";import{SYND,GENS,LIENS,CAMPS,DOSSIERS,SERVICES,TRAITS_CHEF,PARTICIPATION,SOURCE_ELECTIONS,qui as leQui}from"./gens.js";
+import*as RV from"./rivaux.js";import{SERV}from"./donnees.js";import*as P from"./politique.js";import*as MR from"./maire.js";import*as CQ from"./clinique.js";import{COOP}from"./coop.js";import*as R0 from"./rapport.js";import{SYND,GENS,LIENS,CAMPS,DOSSIERS,SERVICES,TRAITS_CHEF,PARTICIPATION,SOURCE_ELECTIONS,qui as leQui}from"./gens.js";
 import{tetes,portrait,vignette,picto}from"./vignettes.js";import{estFilm,projette}from"./cinema.js";import{image}from"./histoires.js";
 const J="#f0b91e",R="#c22d25",VE="#197754",N="#152a63",GR="#8d8b85",cap=s=>s[0].toUpperCase()+s.slice(1),n1=v=>v.toLocaleString("fr",{maximumFractionDigits:1});
 const mot=r=>r>=72?"Allié":r>=60?"Bien disposé":r>28?r>=42?"Neutre":"Méfiant":"Adversaire",teint=r=>r>=60?VE:r>=42?GR:r>28?"#d06a12":R,hum=r=>r>=66?"gai":r<=28?"dur":r<42?"inquiet":"neutre";
@@ -11,7 +11,7 @@ let qui=null,essai=null;
 const bt=(a,t,x="",ok=1,c="g")=>`<button class="bt ch ${c}" data-po="${a}" ${ok?"":"disabled"}>${t}${x?`<small>${x}</small>`:""}</button>`,barre=(v,c)=>`<i class="jg"><i style="width:${Math.max(0,Math.min(100,v)).toFixed(1)}%;background:${c}"></i></i>`;
 
 /* ---------- le cercle : plus une personne est proche de vous, plus elle vous soutient */
-const ANG={roche:-108,vauquelin:-72,victor:-38,odile:-144,nadia:182,patrice:149,francoise:121,thomas:96,solene:70,maire:46,kergoat:20,castaing:-9};
+const ANG={roche:-106,vauquelin:-74,victor:-47,odile:-133,nadia:197,patrice:163,francoise:132,thomas:104,solene:76,maire:48,kergoat:17,castaing:-17};
 function place(E,k){const r=P.pol(E).g[k].r,d=112+(100-r)*1.55,a=ANG[k]*Math.PI/180;return[500+Math.cos(a)*d*1.72,292+Math.sin(a)*d*.98]}
 function cercle(E){const g=P.pol(E).g,el=(r,c)=>{const d=112+(100-r)*1.55;return`<ellipse cx="500" cy="292" rx="${(d*1.72).toFixed(0)}" ry="${(d*.98).toFixed(0)}" fill="${c}"/>`};let li="";
  for(const[a,b]of LIENS){const v=P.lien(E,a,b),gu=v<=-60,vif=qui==a||qui==b;if(!gu&&!vif)continue;const[x,y]=place(E,a),[X,Y]=place(E,b);li+=`<path d="M${x.toFixed(0)} ${(y-4).toFixed(0)}L${X.toFixed(0)} ${(Y-4).toFixed(0)}" stroke="${v<-20?R:v>10?VE:GR}" stroke-width="${(3+Math.abs(v)/11).toFixed(1)}" ${gu?'stroke-dasharray="14 8"':""} opacity="${vif?1:.7}"/>`}
@@ -26,6 +26,7 @@ function personne(E){const k=qui,G=leQui(E,k),p=P.pol(E),att=k=="vauquelin"&&G.m
  return`<section class="pan"><div class="ph2" style="--c:${teint(g.r)}">${portrait(G.f,hum(g.r))}<div><h2>${G.n}</h2><p>${cap(G.m)}</p><b>${mot(g.r)}, ${Math.round(g.r)} sur 100</b></div></div><p class="gr"><b>Ce qui compte pour ${k=="odile"||k=="nadia"||k=="francoise"||k=="vauquelin"||k=="castaing"||k=="solene"?"elle":"lui"}.</b> ${G.veut}</p>${att?"<p>Son appui comptera quand le bloc ouvrira.</p>":e?`<p><b>${g.r>50?"Vous y gagnez":"Vous le payez"} : ${RIEN[k][g.r>50?0:1]}.</b></p>`:`<p>Allié à partir de 72 : ${RIEN[k][0]}. Adversaire sous 28 : ${RIEN[k][1]}.</p>`}
  ${bt("voir:"+k,"Prendre une demi-journée pour l'écouter",p.ag<1?"Votre agenda est plein.":E.t<(g.vu??-99)+28?"Vous venez de vous voir.":"La relation gagne 7 points.",P.peutVoir(E,k))}
  ${att?"":bt("aide:"+k,SERVICES[k][0],(p.sv[k]&&E.t<p.sv[k]+364?"Déjà demandé cette année. ":g.r<60?"Il faut une relation de 60. ":"")+SERVICES[k][1]+" La relation perd 18 points.",P.pretService(E,k))}
+ ${k=="kergoat"?CQ.etat(E,COOP,E.gs?.n?.clin||0):""}
  ${p.dos?avisDe(E,k):""}
  ${g.m.length?`<h3>Ce dont ${G.n.split(" ")[0]=="Docteur"?"le docteur "+G.n.split(" ").pop():G.n.split(" ")[0]} se souvient</h3><ul class="mm">${g.m.map(m=>`<li><b style="color:${m.v>0?VE:R}">${m.v>0?"+":"−"}${Math.abs(m.v)}</b>${m.x}</li>`).join("")}</ul>`:""}
  <h3>Ses relations</h3>${Lk.map(([a,b,,x])=>{const o=a==k?b:a,v=P.lien(E,a,b);return`<div class="lk"><button class="ln" data-q="${o}">${leQui(E,o).n}</button><span style="color:${v<-20?R:v>10?VE:"inherit"}">${v<=-60?"En guerre":v<-20?"Se supportent mal":v>35?"Proches":v>10?"S'entendent":"Se croisent"}</span>${v<=-60&&x?`<p>${x}</p>`:""}${v<10?`<div class="sg"><button data-po="paix:${a}:${b}" ${p.ag<1?"disabled":""}>Les réunir, une demi-journée</button><button data-po="raison:${k}:${o}" ${E.t<(p.trT??-99)+28?"disabled":""}>Donner raison à ${G.n.split(" ").pop()}</button></div>`:""}</div>`}).join("")}</section>`}

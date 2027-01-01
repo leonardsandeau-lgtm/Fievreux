@@ -2,7 +2,7 @@
    E.riv a la même forme que E.duo, pour ce qui se compare : classement de l'année, voies et projets uniques, quartiers, conseil municipal, situations communes, défis, grève nationale, appels à projets.
    Ici, un automate répond à la place du second joueur. Pas de coups bas, pas de négociation, pas de carte commune : il faudrait un vrai directeur en face.
    Ses résultats sont une courbe simple, plus ou moins forte selon qui a gagné l'année d'avant. Réglages du jeu. */
-import*as M from"./moteur.js";import*as V from"./vie.js";import*as D from"./duo.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as CX from"./annee.js";
+import*as M from"./moteur.js";import*as V from"./vie.js";import*as D from"./duo.js";import*as RV from"./rivaux.js";import*as MA from"./mairie.js";import*as PG from"./partage.js";import*as VO from"./voies.js";import*as CX from"./annee.js";import*as CQ from"./clinique.js";
 const AN=364,lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),jour=E=>Math.floor(E.t),de=(E,s)=>V.de1(E,"kg"+s);
 export const LUI="Kergoat",ELLE="clinique d'en face";
 const naitre=E=>{const q=jour(E)%AN,an=M.annee(E);E.riv={seul:1,hote:1,moi:"Vous",lui:LUI,hM:"hôpital de Port-Clair",hL:ELLE,R:null,prud:1,vig:0,fait:{},pac:{},pal:[],af:[],out:[],n:0,lu:0,J:[],f:.92,vn:{},regA:E.t<30?1:q<182?an:an+1,j0:jour(E),sin:-1};
@@ -12,7 +12,7 @@ const naitre=E=>{const q=jour(E)%AN,an=M.annee(E);E.riv={seul:1,hote:1,moi:"Vous
 /* elle ne peut pas exceller partout non plus : sept niveaux au plus */
 const SUITE=["spec","parc","spec","spec","rech","parc","prox"];
 const niveaux=(E,d)=>{const n={};let k=Math.min(SUITE.length,Math.floor((E.t-(d.j0>30?d.j0-240:60))/(250/d.f)));for(const v of SUITE.slice(0,Math.max(0,k)))n[v]=(n[v]||0)+1;for(const u in d.un||{})if(d.un[u].o=="l")n[VO.UNI[u].v]=4;return n};
-function portrait(E,d){const a=E.t/AN,f=d.f,y=Math.min(a,8),so=lim(700+430*y,0,2900)*f*(.94+.12*de(E,"s"+Math.floor(E.t/28))),ra=.085/f,at=.03/f,fa=35/f,soi=lim(58*f,20,90),ec=lim((5+8*y)*f,0,90),ma=.035*f*(.6+.8*de(E,"m"+M.annee(E))),n=d.vn,q=d.R?.q||Object.fromEntries(Object.keys(MA.QUARTIERS).map(k=>[k,0])),usa=lim(54*f+6,20,92);
+function portrait(E,d){const a=E.t/AN,f=d.f,y=Math.min(a,8),so=lim(700+430*y,0,2900)*f*(.94+.12*de(E,"s"+Math.floor(E.t/28)))*(CQ.fermee(E)?.82:1),ra=.085/f,at=.03/f,fa=35/f,soi=lim(58*f,20,90),ec=lim((5+8*y)*f,0,90),ma=.035*f*(.6+.8*de(E,"m"+M.annee(E))),n=d.vn,q=d.R?.q||Object.fromEntries(Object.keys(MA.QUARTIERS).map(k=>[k,0])),usa=lim(54*f+6-(CQ.fermee(E)?5:0)+2*CQ.elleA(E).length,20,92);
  return{t:E.t,X:{so,tr:so*ra,pa:0,gr:0,at,soi,fa,ma},usa,med:lim(64*f,20,92),tut:lim(56*f,20,92),soi,fa,lits:Math.round(50+22*y),eff:Math.round(80+38*y),ch:[],q,vo:{n,sp:"coeur"},rg:0,z:{ar:0,vig:0,cp:0},
   mq:{at,ima:3,eff:Math.round(80+38*y),age:y>2?1:0,tr:.07/f,usa:Math.round(usa),soi:Math.round(soi),des:1,med:Math.round(64*f),ma,mat:0,qua:Math.round(lim(76*f,30,95)),mor:0,mai:48,gre:1,eco:ec,cam:0},
   k:{so:Math.round(so*10)/10,ra,at,fa,soi,va:.07/f,ma,vq:d.R?MA.tenus(E,-1).length:0,ec,vp:VO.KV.map(v=>{const z=n[v]||0;return z?VO.PTSN[Math.min(z,5)]:0}),cx:CX.epreuve(E),am:d.amK?.an==M.annee(E)?d.amK.k:0,aw:10}}}
