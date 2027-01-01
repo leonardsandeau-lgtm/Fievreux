@@ -33,7 +33,7 @@ export function pas(E, dt, o) {
       F = (b.salles || []).slice(0, n);
     while (F.length < n) F.push(0);
     /* le soir : un examen en plus sur quatre */ const d =
-        DUR * (1 + Math.max(0, b.fat - 55) * 0.006) * (J.s ? 0.78 : 1),
+        DUR * (1 + Math.max(0, b.fat - 55) * 0.006) * (J.s ? 0.78 : 1) * (E.m?.dima || 1),
       garde = J.g && n > 1 ? 1 : 0;
     for (;;) {
       const L = F.map((f, i) => [f, i]).filter((z) => z[0] <= E.t);

@@ -2,6 +2,7 @@
 import * as IG from "./imagerie.js";
 import { TEL } from "./tel.js";
 import * as CA from "./cadres.js";
+import * as PL from "./poles.js";
 import { portrait } from "./vignettes.js";
 import * as CX from "./annee.js";
 import * as EN from "./entrees.js";
@@ -665,7 +666,7 @@ export function pupitre({ eur, nb, duree, projection, ident, graphe, conseil }) 
       ab = T.reduce((s, b) => s + (b.ab || 0.07) * b.s, 0) / Math.max(1, S),
       cyc = E.cyc || "j",
       an = Math.max(28, E.t % AN);
-    return `<div class="g4 hd"><div><b>${S} / ${C}</b>soignants</div><div><b>${Md} / ${Cm}</b>médecins</div><div><b>${pc(ab, 1)}</b>d'absents</div><div><b>${Math.round(E.fm || 30)} %</b>de fatigue moyenne</div><div><b>${E.an.entS}</b>arrivées cette année</div><div><b>${E.an.parS}</b>départs cette année</div><div><b>${Math.round(Q.comp(E))}</b>de compétence sur 100</div></div>${CA.ecran(E, portrait)}
+    return `<div class="g4 hd"><div><b>${S} / ${C}</b>soignants</div><div><b>${Md} / ${Cm}</b>médecins</div><div><b>${pc(ab, 1)}</b>d'absents</div><div><b>${Math.round(E.fm || 30)} %</b>de fatigue moyenne</div><div><b>${E.an.entS}</b>arrivées cette année</div><div><b>${E.an.parS}</b>départs cette année</div><div><b>${Math.round(Q.comp(E))}</b>de compétence sur 100</div></div>${CA.ecran(E, portrait)}${PL.ecran(E, portrait)}
  <div class="g2 ge"><section class="pan"><h2>Service par service</h2><table class="tt eq"><thead><tr><th></th><th>Soignants</th><th>Médecins</th><th>Absents</th><th>Fatigue</th><th></th></tr></thead><tbody>${T.map(
    (b) => {
      const s = M.cible(b, "S"),

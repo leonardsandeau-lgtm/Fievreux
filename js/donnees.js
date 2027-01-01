@@ -489,11 +489,24 @@ export const PAT = {
       ["bloc", 0.07],
       ["hdj", 0.3],
     ],
-    r: 1.55,
+    r: 1.85,
     cv: 0.4,
     col: C.V2,
   },
-  chimio: { nom: "Séance de chimiothérapie", prog: 4, e: [["hdj", 0.35]], r: 0.62, cv: 0.12, col: C.MA },
+  chimio: { nom: "Séance de chimiothérapie", prog: 4, e: [["hdj", 0.35]], r: 0.8, cv: 0.12, col: C.MA },
+  /* plusieurs examens le même jour. La recette et les étapes suivent le réglage du joueur : js/ambulatoire.js */
+  bilan: {
+    nom: "Bilan en une journée",
+    prog: 1.5,
+    e: [
+      ["hdj", 0.14],
+      ["lab", 0.04],
+      ["ima", 0.05],
+    ],
+    r: 0.42,
+    cv: 0.06,
+    col: C.CI,
+  },
   naissance: { nom: "Naissance", prog: 1.9, e: [["mat", 3.8]], r: 3.3, cv: 0.45, col: C.RO },
   dialyse: { nom: "Séance de dialyse", prog: 16, e: [["dia", 0.42]], r: 0.34, cv: 0.06, col: C.VI },
   /* nv : les malades des services récents. s, le service ; n, combien par jour ; m, les mois chargés. Voir js/services.js */

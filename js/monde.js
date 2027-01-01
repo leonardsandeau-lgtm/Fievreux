@@ -1,4 +1,6 @@
 /* L'île en 3D. Ce fichier lit l'état du moteur et le dessine ; il ne décide de rien. */
+import { porte } from "./moteur.js";
+import { tas } from "./logistique.js";
 import { bizarre } from "./bizarre.js";
 import { foule } from "./foule.js";
 import { fetes } from "./fetes.js";
@@ -1607,17 +1609,69 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
   imL.frustumCulled = false;
   S.add(imL);
   /* le chariot de la logistique, et le robot qui passe dessous */
-  const CHA = new T.InstancedMesh(
-      lotG((q) => {
-        q.bo(0.72, 0.62, 1.05, BL, 0, 0.24, 0)
-          .bo(0.76, 0.07, 1.1, "#e9e8e4", 0, 0.86, 0)
-          .bo(0.62, 0.05, 0.05, "#9c9b95", 0, 0.98, -0.56)
-          .bo(0.05, 0.3, 0.05, "#9c9b95", -0.3, 0.72, -0.56)
-          .bo(0.05, 0.3, 0.05, "#9c9b95", 0.3, 0.72, -0.56);
-        for (const a of [-0.28, 0.28]) for (const b of [-0.4, 0.4]) q.bl(0.1, FE, a, 0.1, b, 6);
+  const roues = (q) => {
+      for (const a of [-0.28, 0.28]) for (const b of [-0.4, 0.4]) q.bl(0.1, FE, a, 0.1, b, 6);
+      return q.bo(0.62, 0.05, 0.05, "#9c9b95", 0, 0.98, -0.56);
+    },
+    chariotG = (f) => {
+      const m = new T.InstancedMesh(
+        lotG((q) => f(roues(q))),
+        mat,
+        60,
+      );
+      m.frustumCulled = false;
+      m.count = 0;
+      m.castShadow = true;
+      S.add(m);
+      return m;
+    },
+    /* une silhouette par circuit, pour les reconnaître sans les toucher */
+    CHA = {
+      /* l'armoire à plateaux : deux portes, des grilles d'aération */
+      rep: chariotG((q) => {
+        q.bo(0.74, 1.12, 1.02, BL, 0, 0.2, 0).bo(0.78, 0.07, 1.06, "#e9e8e4", 0, 1.32, 0);
+        for (const k of [-1, 1]) {
+          q.bo(0.02, 1, 0.03, FE, k * 0.38, 0.26, 0);
+          for (const h of [0.95, 1.05, 1.15]) q.bo(0.02, 0.03, 0.3, FE, k * 0.38, h, 0.26);
+          q.bo(0.04, 0.2, 0.04, "#e9e8e4", k * 0.39, 0.62, -0.08);
+        }
       }),
+      /* le chariot de soins : des tiroirs, un plateau, une boîte à aiguilles */
+      med: chariotG((q) => {
+        q.bo(0.6, 0.72, 0.8, "#f4f3ee", 0, 0.2, 0);
+        for (let i = 0; i < 4; i++)
+          q.bo(0.52, 0.13, 0.04, BL, 0, 0.25 + i * 0.17, 0.41).bo(0.2, 0.03, 0.05, FE, 0, 0.3 + i * 0.17, 0.43);
+        q.bo(0.66, 0.05, 0.86, "#d9dcdf", 0, 0.92, 0)
+          .bo(0.16, 0.2, 0.16, J, 0.2, 0.97, 0.22)
+          .bo(0.22, 0.12, 0.22, BL, -0.12, 0.97, -0.05);
+      }),
+      /* la cage à linge : des barreaux et des piles pliées */
+      lin: chariotG((q) => {
+        q.bo(0.74, 0.06, 1.06, "#9c9b95", 0, 0.2, 0);
+        for (const a of [-0.35, 0.35])
+          for (const b of [-0.5, -0.17, 0.17, 0.5]) q.bo(0.035, 1.05, 0.035, "#b9bdc2", a, 0.24, b);
+        for (let i = 0; i < 3; i++)
+          for (const b of [-0.24, 0.24]) q.bo(0.58, 0.24, 0.4, i % 2 ? "#eef4fa" : BL, 0, 0.28 + i * 0.3, b);
+        q.bo(0.72, 0.04, 0.04, "#b9bdc2", 0, 1.28, 0.5).bo(0.72, 0.04, 0.04, "#b9bdc2", 0, 1.28, -0.5);
+      }),
+      /* le bac à déchets : un couvercle incliné, deux sacs qui dépassent */
+      dec: chariotG((q) => {
+        q.bo(0.68, 0.7, 0.96, BL, 0, 0.2, 0)
+          .geo(new T.BoxGeometry(0.74, 0.06, 1.04), FE, 0, 0.98, 0, 0, 0.12)
+          .bl(0.17, J, 0.1, 1.06, 0.2, 7)
+          .bl(0.14, J, -0.14, 1.05, 0.05, 7)
+          .bo(0.3, 0.2, 0.02, J, 0, 0.45, 0.49);
+      }),
+    },
+    /* les sacs qui s'entassent devant un service quand le ramassage prend du retard : blancs pour le linge, jaunes pour les déchets à risque */
+    SACS = new T.InstancedMesh(
+      lotG((q) =>
+        q
+          .geo(new T.SphereGeometry(0.19, 7, 5).scale(1.15, 0.8, 1), BL, 0, 0.13, 0)
+          .geo(new T.ConeGeometry(0.07, 0.14, 5).rotateX(Math.PI), BL, 0, 0.33, 0),
+      ),
       mat,
-      120,
+      260,
     ),
     TOR = new T.InstancedMesh(
       lotG((q) =>
@@ -1626,12 +1680,13 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       mat,
       60,
     );
-  for (const o of [CHA, TOR]) {
+  const LCHA = Object.values(CHA);
+  for (const o of [SACS, TOR]) {
     o.frustumCulled = false;
     o.count = 0;
     S.add(o);
   }
-  let nC = 0,
+  let nC = { rep: 0, med: 0, lin: 0, dec: 0 },
     nT = 0,
     cache = 0; /* sous les rubans, les passants s'effacent : seuls restent les flux */
   const OMB = new T.InstancedMesh(
@@ -1875,7 +1930,8 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     VL[0] = VOI.filter((v) => v.s == 1 && !v.k);
     VL[1] = VOI.filter((v) => v.s == 2 || (v.s == 1 && v.k) || (v.s == 3 && v.k < 0.5) || v.s == 5);
     for (const k in FO) cF[k] = 0;
-    nL = nO = nC = nT = 0;
+    nL = nO = nT = 0;
+    nC = { rep: 0, med: 0, lin: 0, dec: 0 };
     pluie = [1, 10].includes(mois(E));
     const rang = {},
       un = vit > 4 ? 4 : vit > 2 ? 2 : 1,
@@ -2070,6 +2126,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     if (gPiq.visible) piquet(t, zp);
     if (E.inc) dehors(E, E.inc, t);
     PASS.image(E, 0, t, dt, vit, pas, ferme);
+    sacs(E);
     ambulances(E, dt * (vit ? pas : 0), t, zp);
     for (const v of VEH)
       for (const k of [-0.95, 0, 0.95]) EC.fixe(v.x + Math.sin(v.r) * k, v.z + Math.cos(v.r) * k, 0.52);
@@ -2113,10 +2170,13 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     }
     imL.count = nL;
     OMB.count = nO;
-    CHA.count = nC;
+    for (const k in CHA) {
+      CHA[k].count = nC[k];
+      CHA[k].instanceMatrix.needsUpdate = true;
+      if (CHA[k].instanceColor) CHA[k].instanceColor.needsUpdate = true;
+    }
     TOR.count = nT;
-    for (const o of [imL, OMB, CHA, TOR]) o.instanceMatrix.needsUpdate = true;
-    if (CHA.instanceColor) CHA.instanceColor.needsUpdate = true;
+    for (const o of [imL, OMB, TOR]) o.instanceMatrix.needsUpdate = true;
   };
   const GRIS = { v: "#8d8b85" },
     porteurOu = (q, id, t, m) => {
@@ -2134,11 +2194,11 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       EC,
       clic,
       signe: (x, z, t) => poseEn("dm", VI, x, 1.62 + Math.sin(t * 2.4) * 0.05, z, t),
-      chariot: (x, z, r, c, rob) => {
-        if (nC >= 120 || (cache && z < cache)) return;
+      chariot: (x, z, r, c, rob, k = "rep") => {
+        if (nC[k] >= 60 || (cache && z < cache)) return;
         M4.compose(VA.set(x, 0.05 + (rob ? 0.12 : 0), z), QA.setFromAxisAngle(HAUT, r), SA.set(GC, GC, GC));
-        CHA.setMatrixAt(nC, M4);
-        CHA.setColorAt(nC++, col.set(c));
+        CHA[k].setMatrixAt(nC[k], M4);
+        CHA[k].setColorAt(nC[k]++, col.set(c));
         if (rob) {
           M4.compose(VA.set(x, 0.05, z), QA.setFromAxisAngle(HAUT, r), SA.set(GC, GC, GC));
           TOR.setMatrixAt(nT++, M4);
@@ -2834,20 +2894,62 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     RUB = rubans(S, 0.1),
     RUS = dans ? null : rubans(SOUS.S, 0.07);
   let enBas = 0;
+  let sacC = "",
+    sacM = null;
+  function sacs(E) {
+    const [l, d] = tas(E),
+      c = [l, d, E.bats.length, E.netV, (E.t / 7) | 0].join();
+    SACS.visible = l + d > 0;
+    if (c == sacC && sacM === E.bats) return;
+    sacC = c;
+    sacM = E.bats;
+    let n = 0;
+    if (l + d)
+      for (const b of E.bats) {
+        const D = SERV[b.k];
+        if (!b.ok || !D.lits || D.g != "soin" || b.som) continue;
+        const p = porte(E, b);
+        if (p == null) continue;
+        const x = ((p % N) + 0.5) * P,
+          z = (((p / N) | 0) + 0.5) * P,
+          dx = x < b.x * P ? 1 : x > (b.x + D.t) * P ? -1 : 0,
+          dz = dx ? 0 : z < b.z * P ? 1 : -1;
+        for (let i = 0; i < l * 2 + d * 2 && n < 260; i++) {
+          const j = i % 4,
+            e = (j - 1.5) * 0.36 + (i > 3 ? 0.2 : 0),
+            g = 0.82 + ((i * 7 + b.id) % 5) * 0.07;
+          M4.compose(
+            VA.set(
+              x + dx * (P / 2 - 0.2 - (i > 7 ? 0.34 : 0)) + (dx ? 0 : e),
+              0.05 + (i > 3 && i < 8 ? 0.24 : 0),
+              z + dz * (P / 2 - 0.2 - (i > 7 ? 0.34 : 0)) + (dx ? e : 0),
+            ),
+            QA.setFromAxisAngle(HAUT, i * 1.9),
+            SA.set(g, g, g),
+          );
+          SACS.setMatrixAt(n, M4);
+          SACS.setColorAt(n++, col.set(i < l * 2 ? "#dbe6f0" : J));
+        }
+      }
+    SACS.count = n;
+    SACS.instanceMatrix.needsUpdate = true;
+    if (SACS.instanceColor) SACS.instanceColor.needsUpdate = true;
+  }
   /* les mêmes personnages servent aux deux niveaux : ils changent de scène */
   function niveau(v) {
     if (enBas == v) return;
     enBas = v;
     const s = v ? SOUS.S : S;
     for (const k in FO) s.add(FO[k]);
-    s.add(imL, OMB, CHA, TOR);
+    s.add(imL, OMB, ...LCHA, TOR);
     PASS.vide();
     PM.clear();
   }
   function enSous(E, t, dt, op) {
     CLIC = [];
     for (const k in FO) cF[k] = 0;
-    nL = nO = nC = nT = 0;
+    nL = nO = nT = 0;
+    nC = { rep: 0, med: 0, lin: 0, dec: 0 };
     pluie = 0;
     pas = ALLURE(op.vit || 0);
     SOUS.maj(E, t);

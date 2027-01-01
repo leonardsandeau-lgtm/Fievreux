@@ -321,6 +321,8 @@ export function retire(E, id) {
 
 /* par quelle entrée arrive chaque flux : entrees.js remplit ces deux règles */
 export const acces = { parts: () => [["pont", 1]], case: () => null };
+/* comment les chariots se partagent entre les circuits : logistique.js remplit cette règle. [circuit, part, local de départ, gêne] */
+export const circuits = { parts: () => null };
 export const dehors = (p) => p == "pont" || p == "pont2" || p == "sta" || /^e:/.test(p);
 /* ---------- le calcul des trajets. Chaque trajet choisit le chemin le moins encombré, par parts successives */
 const POIDS = { pat: 2.6, soi: 0.22, pub: 0.42, logi: 1.7 },
@@ -414,6 +416,7 @@ export function net(E) {
   const vol = VISITES[F.vis][1],
     liv = LIVR[F.liv][1],
     arm = ARM[F.arm][1];
+  const CQ = circuits.parts(E) || [["", 1, null, liv]];
   let S = 0;
   for (const b of O) {
     const s = b.s + b.m + (b.is || 0),
@@ -430,7 +433,25 @@ export function net(E) {
     if (b.k == "urg") vient("pub", b, occ * 0.7);
     const g = li && so ? 3 + occ * 0.4 : b.k == "bloc" ? 9 : li ? 3 : 1.5,
       u = quai && P2[b.id] != null;
-    met("logi", u ? "q" : log && log != b ? log.id : PL, b.id, g, u ? 1 : 0);
+    /* les circuits qui partent du même endroit font un seul trajet sur la carte */
+    const V = new Map();
+    for (const [q, part, loc, ge] of CQ) {
+      const r = u && loc && pret(loc),
+        a = r ? "l" + r.id : u ? "q" : log && log != b ? log.id : PL;
+      const o = V.get(a) || { v: 0, g: 0, qs: [] };
+      o.v += g * part;
+      o.g += g * part * ge;
+      if (q) o.qs.push([q, g * part]);
+      V.set(a, o);
+    }
+    for (const [a, o] of V) {
+      met("logi", a, b.id, o.v, u ? 1 : 0);
+      const d = D.at(-1);
+      if (d?.t == "logi" && d.b == b.id && d.a == a) {
+        d.g = o.g / o.v;
+        d.qs = o.qs;
+      }
+    }
   }
   if (log) {
     const d = D.filter((z) => z.t == "logi" && z.a == log.id).reduce((s, z) => s + z.v, 0);
@@ -491,7 +512,9 @@ export function net(E) {
           ? [z0]
           : p == "q"
             ? [R[quai.id]]
-            : [P2[p]]
+            : p[0] == "l"
+              ? [R[+p.slice(1)]]
+              : [P2[p]]
         : p == "pont"
           ? [z0]
           : p == "pont2"
@@ -517,12 +540,12 @@ export function net(E) {
         q = d.niv ? Qs : Q,
         l = d.niv ? Ls : L,
         ar = d.t == "pat" ? 1 : 2,
-        w = v * ar * POIDS[d.t] * (d.t == "logi" && !d.niv ? liv : 1);
+        w = v * ar * POIDS[d.t] * (d.t == "logi" && !d.niv ? (d.g ?? 1) : 1);
       for (const x of c) {
         q[x] += w;
         l[d.t][x] += v * ar;
       }
-      RT.push({ t: d.t, a: d.a, b: d.b, niv: d.niv, v, c });
+      RT.push({ t: d.t, a: d.a, b: d.b, niv: d.niv, v, c, g: d.g, qs: d.qs?.map(([q, w]) => [q, w / parts]) });
     }
   }
   /* le pont et son parvis sont larges : l'encombrement se compte après */
@@ -564,9 +587,9 @@ export function net(E) {
     for (const r of RT)
       if (r.t == "logi") {
         v += r.v;
-        if (!r.niv) x += (r.v * r.c.filter((c) => L.pat[c] > 1).length) / r.c.length;
+        if (!r.niv) x += ((r.g ?? 1) * r.v * r.c.filter((c) => L.pat[c] > 1).length) / r.c.length;
       }
-    st.x = v ? (x / v) * liv : 0;
+    st.x = v ? x / v : 0;
   }
   st.pas = S ? 3400 + (st.soi.tot / S) * 7 : 0;
   st.vet = vet

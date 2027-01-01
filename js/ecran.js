@@ -72,6 +72,10 @@ import * as NO from "./nouveau.js";
 import * as POL from "./politique.js";
 import * as SV from "./parties.js";
 import * as RS from "./reseau.js";
+import * as PL from "./poles.js";
+import * as HJ from "./ambulatoire.js";
+import * as LG from "./logistique.js";
+import * as CH from "./chariots.js";
 import * as FX from "./plans.js";
 import { JARDINS, MODJ } from "./jardins.js";
 import { icoJ } from "./jardinage.js";
@@ -824,6 +828,8 @@ function ficheBat(b) {
     }${F ? `<p>Circuit assis : ${b.ass || 0} fauteuils occupés sur ${F}.</p>` : ""}<button class="bt g" data-tri5>Régler le tri et les deux circuits</button></section>`;
   }
   if (b.k == "ima" && b.ok) s += IG.fiche(E, b, eur);
+  if (b.k == "hdj") s += HJ.fiche(E, b, eur);
+  s += PL.fiche(E, b);
   s += SJ.bouton(E, b);
   s += AP.fiche(E, b, eur);
   if (b.acc?.length)
@@ -903,6 +909,7 @@ const PREN = [
     hanche: [62, 24],
     cataracte: [60, 28],
     chimio: [38, 40],
+    bilan: [45, 35],
     enfant: [1, 8],
     fin: [56, 38],
     crise: [18, 50],
@@ -2649,6 +2656,11 @@ document.addEventListener("click", (e) => {
     peint();
     return vues();
   }
+  if (d.hj) {
+    HJ.regle(E, d.hj);
+    son("clic");
+    return fiche();
+  }
   if (d.img) {
     IG.regle(E, d.img);
     son("clic");
@@ -2895,6 +2907,15 @@ document.addEventListener("click", (e) => {
     V.apprends(E, "f_" + { arm: "soi", vis: "pub", liv: "logi" }[a]);
     return peint();
   }
+  if (d.lg) {
+    LG.regle(E, d.lg);
+    son("clic");
+    return peint();
+  }
+  if (d.lgs) {
+    CH.choisit(d.lgs);
+    return peint();
+  }
   if (d.ssp) {
     E.ss.pat = +d.ssp;
     E.netV = (E.netV || 0) + 1;
@@ -3048,6 +3069,13 @@ document.addEventListener("click", (e) => {
       conf();
     }
     return fiche();
+  }
+  if (d.pol) {
+    const r = PL.geste(E, d.pol);
+    if (r) dit(r);
+    son("clic");
+    comptes();
+    return peint();
   }
   if (d.cad) {
     const r = CA.geste(E, d.cad);

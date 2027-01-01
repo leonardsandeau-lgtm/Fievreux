@@ -3,13 +3,16 @@ import { SERV, N, pont, C } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as R from "./reseau.js";
 import { panneau } from "./entrees.js";
+import * as CH from "./chariots.js";
+import { CIRC } from "./logistique.js";
 const nb = (n, m) => `${n.toLocaleString("fr")} ${m}${n > 1 ? "s" : ""}`,
   ln = (v) => Math.round(v).toLocaleString("fr"),
   pc = (v) => Math.round(v * 100) + " %",
   clair = (c) => (c == C.J ? "#262624" : "#fff");
 const O = { pat: -2.6, soi: 2.6, pub: 7.8, logi: -7.8 };
 /* le plan de l'île, vu de dessus, avec les rubans d'un type ou de tous */
-export function plan(E, type, niv = 0) {
+/* q : un seul circuit de la logistique, ou les malades conduits d'un service à l'autre */
+export function plan(E, type, niv = 0, q = null) {
   const n = R.net(E),
     i = E.ile,
     K = 24,
@@ -21,6 +24,8 @@ export function plan(E, type, niv = 0) {
   let s = "";
   for (const r of n.RT) {
     if (r.niv != niv || (type && r.t != type)) continue;
+    if (q == "bra" && !(typeof r.a == "number" && typeof r.b == "number")) continue;
+    if (q && q != "bra" && r.qs && !r.qs.some((z) => z[0] == q)) continue;
     for (let j = 1; j < r.c.length; j++) {
       const a = Math.min(r.c[j - 1], r.c[j]),
         b = Math.max(r.c[j - 1], r.c[j]),
@@ -52,7 +57,7 @@ export function plan(E, type, niv = 0) {
   for (const z of L) {
     const w = 1.5 + 5 * Math.sqrt(z.v / mx),
       o = type ? 0 : O[z.t] * 0.9;
-    s += `<path d="M${x(z.a) + o} ${y(z.a) + o}L${x(z.b) + o} ${y(z.b) + o}" stroke="${R.TYPES[z.t].c}" stroke-width="${w.toFixed(1)}" stroke-linecap="square"/>`;
+    s += `<path d="M${x(z.a) + o} ${y(z.a) + o}L${x(z.b) + o} ${y(z.b) + o}" stroke="${q ? CIRC[q].c : R.TYPES[z.t].c}" stroke-width="${w.toFixed(1)}" stroke-linecap="square"/>`;
   }
   const bx = E.bats.filter((b) => b.k != "arb"),
     X0 = Math.max(0, Math.min(pont(E), ...bx.map((b) => b.x)) - i.x0 - 1) * K,
@@ -67,7 +72,8 @@ export const onglets = (E, cur) =>
       return `<button data-fx="${k}" aria-pressed="${cur == k}" ${v ? "" : "disabled"} style="--c:${t.c};--i:${clair(t.c)}">${t.t}</button>`;
     })
     .join("")}</div>`;
-export function ecranType(E, t, { eur, choix, jauge }) {
+export function ecranType(E, t, { eur, choix }) {
+  if (t == "logi" && E.lg) return CH.ecran(E, { eur, plan, onglets: onglets(E, t), encombre });
   const n = R.net(E),
     s = n.st[t],
     F = R.regl(E),
@@ -108,7 +114,7 @@ export function ecranType(E, t, { eur, choix, jauge }) {
     )}<p>${["Un visiteur sur deux en plus. Les familles apprécient, les équipes sont souvent interrompues.", "Le réglage habituel.", "Moitié moins de monde. Les familles vous le reprocheront."][F.vis]}</p>`;
   }
   if (t == "logi") {
-    ch = D("Sur le chemin des malades", pc(n.st.x), n.st.x > 0.7) + D("Par le niveau -1", pc(s.bas));
+    ch = D("Sur le chemin des malades", pc(Math.min(1, n.st.x)), n.st.x > 0.7) + D("Par le niveau -1", pc(s.bas));
     re =
       "Un chariot de linge sale qui croise un brancard ralentit les deux, et transporte des microbes. Séparer les circuits réduit les événements indésirables, jusqu'à 18 %.";
     lev = `<h3>Heures de livraison</h3>${choix(

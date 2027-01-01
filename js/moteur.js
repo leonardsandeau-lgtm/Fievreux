@@ -266,7 +266,7 @@ const compte = () => ({
     jour: 0,
   }),
   COURT = new Set(["bobo", "radio", "dialyse"]),
-  JOURS = new Set(["cataracte", "chimio"]);
+  JOURS = new Set(["cataracte", "chimio", "bilan"]);
 function poseLibre(E, k, x, z) {
   const D = SERV[k],
     b = {
@@ -367,7 +367,17 @@ function carte(E) {
 }
 const plan = (E) => E.carte || carte(E);
 /* le réseau (reseau.js) branche ici le passage par le bas et le ralentissement des allées encombrées */
-export const lien = { entree: () => null, chemin: () => null, frein: () => 0, issue: () => 0, sortie: () => {} };
+export const lien = {
+  entree: () => null,
+  chemin: () => null,
+  frein: () => 0,
+  issue: () => 0,
+  sortie: () => {},
+  rdv: () => 1,
+  envie: () => 1,
+  vient: () => {},
+  nuit: () => 0,
+};
 export const relie = (E, b) => {
   const d = plan(E).sortie;
   return voisins(E, b).some((c) => d[c] >= 0);
@@ -1057,7 +1067,14 @@ function paie(E, p, cas) {
   let r = 0,
     v = 0;
   if (cas == "guéri") {
-    r = P.r * dim * (E.m?.val || 1) * (E.tarif || 1) * (p.had ? 0.93 : 1) * (p.uh ? 0.35 : 1) * (p.ubx ? 0.3 : 1);
+    r =
+      (p.vr ?? P.r) *
+      dim *
+      (E.m?.val || 1) *
+      (E.tarif || 1) *
+      (p.had ? 0.93 : 1) *
+      (p.uh ? 0.35 : 1) *
+      (p.ubx ? 0.3 : 1);
     v = P.cv * log * (E.m?.cv || 1);
   } else if (cas == "transféré") {
     r = 0.2;
@@ -1099,6 +1116,7 @@ function avanceEtape(E, p) {
   for (;;) {
     const s = p.e[p.i + 1];
     if (!s) {
+      if (lien.nuit(E, p)) continue;
       if (E.pontF > E.t) {
         p.et = "soin";
         p.f = 0.25;
@@ -1112,7 +1130,7 @@ function avanceEtape(E, p) {
       E.an.sorties++;
       if (!COURT.has(p.k)) {
         E.an.sej++;
-        if (JOURS.has(p.k)) E.an.jour++;
+        if (JOURS.has(p.k) && !p.conv) E.an.jour++;
       }
       sort(E, p, "guéri");
       return;
@@ -1286,7 +1304,9 @@ function entre(E, p, b) {
   if (p.siege && b.k == "urg") b.ass = (b.ass || 0) + 1;
   else b.occ++;
   const s = p.e[p.i],
+    cad = lien.pole(E, b),
     fat =
+      (s[1] > 1 ? cad?.los || 1 : 1) *
       (1 + Math.max(0, b.fat - 55) * 0.006) *
       (E.m?.los || 1) *
       (s[1] > 1 ? IG.sejour(E) : 1) *
@@ -1321,7 +1341,10 @@ function entre(E, p, b) {
   /* un événement indésirable allonge le séjour. Il arrive surtout aux équipes fatiguées, et ne se voit que s'il est déclaré */
   if (SERV[b.k].lits && s[1] > 1) {
     const ty = natures[b.k == "ger" || b.k == "smr" ? (R() * 7) | 0 : 3 + ((R() * 7) | 0)];
-    if (R() < (0.015 + Math.max(0, b.fat - 35) * 0.0016) * (E.m?.ei || 1) * (1 - 0.22 * (E.proto?.[ty] || 0))) {
+    if (
+      R() <
+      (0.015 + Math.max(0, b.fat - 35) * 0.0016) * (E.m?.ei || 1) * (cad?.ei || 1) * (1 - 0.22 * (E.proto?.[ty] || 0))
+    ) {
       p.f *= 1.5;
       E.an.ei++;
       b.eiA = (b.eiA || 0) + 1;
@@ -1661,10 +1684,11 @@ export function avance(E, dt) {
           (E.m?.prog || 1) *
           (E.m?.["p:" + k] || 1) *
           E.pop *
+          lien.envie(E, k) *
           (0.5 + E.conf.med / 100) *
           dt,
     );
-    if (E.liste[k] >= 1 && R() < dt * 30) {
+    if (E.liste[k] >= 1 && lien.rdv(E, k) && R() < dt * 30) {
       const b = B.find((b) => (s == "bloc" ? places(E, b) - b.occ - b.res : libres(E, b)) > 0);
       const suite =
         !n2 ||
@@ -1676,6 +1700,7 @@ export function avance(E, dt) {
         p.i = 0;
         b.res++;
         p.mul = 1;
+        lien.vient(E, p);
         E.pats.push(p);
         marche(E, p, b);
       }
@@ -1786,6 +1811,7 @@ function jour(E) {
   const rh = appui(E, "rh");
   for (const b of E.bats) {
     const D = SERV[b.k],
+      cad = lien.pole(E, b),
       bs = besoin(b, "S"),
       n = baties(b);
     if (b.ok && !b.ch0) {
@@ -1812,7 +1838,8 @@ function jour(E) {
           (b.rap ? 14 : 0) -
           (b.renf || 0) +
           (E.m?.fat || 0) +
-          (b.chF || 0) -
+          (b.chF || 0) +
+          (cad?.fat || 0) -
           (rh ? 12 : 0) -
           (E.conf.soi - 50) * 0.12,
         8,
@@ -1822,7 +1849,7 @@ function jour(E) {
       usure += b.fat * b.s;
       ns += b.s;
       /* départs */
-      const pr = b.s * 0.13 * q * (0.4 + (b.fat / 50) ** 2) * (1.5 - E.conf.soi / 100);
+      const pr = b.s * 0.13 * q * (cad?.dep || 1) * (0.4 + (b.fat / 50) ** 2) * (1.5 - E.conf.soi / 100);
       if (R() < pr) {
         b.s--;
         A.parS++;

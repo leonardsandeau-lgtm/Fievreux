@@ -10,12 +10,19 @@ const X = (c) => ((c % N) + 0.5) * P,
   Z = (c) => (((c / N) | 0) + 0.5) * P;
 /* la voie de chaque type, comme les lignes de couleur au sol des hôpitaux */
 export const VOIE = { pat: -0.24, soi: 0.24, pub: 0.72, logi: -0.72 };
-const CH = [
-  [CI, "linge"],
-  [OR, "repas"],
-  [R, "médicaments"],
-  ["#6f6d66", "déchets"],
-];
+const CH = {
+  rep: [OR, "repas"],
+  med: ["#f0a9a3", "médicaments"],
+  lin: [CI, "linge"],
+  dec: ["#7d7b74", "déchets"],
+};
+/* le chariot suit les vraies proportions de son trajet */
+const circuit = (r, u) => {
+  if (!r.qs?.length) return ["lin", "rep", "med", "dec"][(u * 4) | 0];
+  let q = u * r.qs.reduce((s, z) => s + z[1], 0);
+  for (const [k, v] of r.qs) if ((q -= v) < 0) return k;
+  return "rep";
+};
 
 export function passants({ qui, chariot, centre, abri, EC, clic, signe }) {
   const A = [];
@@ -85,6 +92,7 @@ export function passants({ qui, chariot, centre, abri, EC, clic, signe }) {
           const id = nid++,
             inv = Math.random() < 0.5,
             p = points(E, r, niv, inv, r.t == "logi" ? 0.34 : 0.5 + ((id * 0.37) % 1) * 0.38),
+            ch = r.t == "logi" ? circuit(r, (id * 0.618) % 1) : "rep",
             a0 = allure(id * 7 + 3),
             a =
               r.t == "soi"
@@ -97,14 +105,15 @@ export function passants({ qui, chariot, centre, abri, EC, clic, signe }) {
             t: r.t,
             de: inv ? r.b : r.a,
             vers: inv ? r.a : r.b,
-            quoi: CH[id % 4][1],
+            quoi: CH[ch][1],
+            cq: ch,
             p,
             i: 0,
             x: p[0][0],
             z: p[0][1],
             r: 0,
             a,
-            ch: CH[id % 4][0],
+            ch: CH[ch][0],
             rob: rob && r.t == "logi",
             bq: r.t == "pub" && id % 4 == 0,
           });
@@ -171,7 +180,7 @@ export function passants({ qui, chariot, centre, abri, EC, clic, signe }) {
           Z = e.Z;
         clic(X, Z, a);
         if (a.t == "logi") {
-          chariot(X + s * 0.3, Z + c * 0.3, a.r, a.ch, a.rob);
+          chariot(X + s * 0.3, Z + c * 0.3, a.r, a.ch, a.rob, a.cq);
           if (!a.rob) qui(X - s * 0.5, Z - c * 0.5, a.r, a.a, pasY);
         } else {
           qui(X, Z, a.r, a.a, pasY, undefined, 0, a.bq);

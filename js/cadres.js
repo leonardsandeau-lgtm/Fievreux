@@ -119,6 +119,22 @@ const PEAU = ["#f2cfb0", "#e3b18a", "#c98d63", "#8d5a3b"],
   COIF = { f: ["long", "carre", "chignon", "tresses", "queue", "afro"], h: ["court", "ras", "afro"] },
   CHEV = ["#2a2320", "#5b3a22", "#8a8a86", "#b5672c"],
   HAB = ["#152a63", "#3b3b3a", "#7a2f52", "#2d5c4a"];
+/* une personne tirée d'une clé : toujours la même pour la même clé */
+export function personne(E, s) {
+  const r = (x) => V.de1(E, x + s),
+    g = r("cg") < 0.5 ? "f" : "h";
+  return {
+    n: nomDe(E, s, g),
+    f: [
+      PEAU[Math.floor(r("f1") * 4)],
+      COIF[g][Math.floor(r("f2") * COIF[g].length)],
+      CHEV[Math.floor(r("f3") * 4)],
+      HAB[Math.floor(r("f4") * 4)],
+      "#fff",
+      "badge",
+    ],
+  };
+}
 /* trois candidatures, jamais deux fois le même caractère. Elles changent à chaque recrutement */
 export function candidats(E, d) {
   const n = C(E).n,
@@ -126,23 +142,16 @@ export function candidats(E, d) {
   return [0, 1, 2].map((i) => {
     const s = d + n + i,
       r = (x) => V.de1(E, x + s),
-      g = r("cg") < 0.5 ? "f" : "h",
+      { n: nom, f } = personne(E, s),
       tp = KT[(i0 + i) % 4],
       q = 1 + Math.floor(r("ch") * 3);
     return {
-      n: nomDe(E, s, g),
+      n: nom,
       tp,
       q,
       sal: Math.round((80 + 22 * q + 16 * r("cs")) / 5) * 5,
       x: TEMP[tp].x[Math.floor(r("cx") * 3)],
-      f: [
-        PEAU[Math.floor(r("f1") * 4)],
-        COIF[g][Math.floor(r("f2") * COIF[g].length)],
-        CHEV[Math.floor(r("f3") * 4)],
-        HAB[Math.floor(r("f4") * 4)],
-        "#fff",
-        "badge",
-      ],
+      f,
     };
   });
 }

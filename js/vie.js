@@ -11,6 +11,9 @@ import * as Q from "./metier.js";
 import * as P from "./politique.js";
 import * as LV from "./leviers.js";
 import * as RS from "./reseau.js";
+import * as LO from "./logistique.js";
+import * as PL from "./poles.js";
+import * as HJ from "./ambulatoire.js";
 import * as DC from "./deces.js";
 import * as TE from "./terrains.js";
 import * as SN from "./station.js";
@@ -109,13 +112,16 @@ export const PROJETS = {
   },
 };
 /* les modules appelés une fois par jour de jeu, dans cet ordre */
-const CHAQUE_JOUR = [LV, DC, TE, SN, EN, SJ, AC, TJ, AP, GD, RG, CO, DU, VI, MR, EC, CX, CA, GR, DE];
+const CHAQUE_JOUR = [LV, DC, TE, SN, EN, SJ, AC, TJ, AP, GD, RG, CO, DU, VI, MR, EC, CX, CA, GR, DE, LO, HJ, PL];
 /* ---------- l'assemblage des règles. L'ordre compte : il fixe celui des calculs */
 inscrit({
   effets: [
     Q,
     P,
     RS,
+    LO,
+    HJ,
+    PL,
     LV,
     DC,
     TE,
@@ -1234,6 +1240,9 @@ Object.assign(
   Q.SAVOIR,
   P.SAVOIR,
   RS.SAVOIR,
+  LO.SAVOIR,
+  HJ.SAVOIR,
+  PL.SAVOIR,
   DC.SAVOIR,
   TE.SAVOIR,
   EN.SAVOIR,
