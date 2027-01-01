@@ -121,7 +121,13 @@ export function plan(o) {
       d = Math.min(...z),
       e = Math.max(...z),
       L = Math.max(b - a, e - d, 14);
-    w().regarde((a + b) / 2 + L * 0.06, (d + e) / 2 + L * 0.1, lim(o.tel ? 24 / L : 34 / L, 0.45, 2.1));
+    /* un accident au bord de l'île : reculer un peu pour le montrer */
+    const r = ["tribune", "ferry", "rail", "chlore"].includes(c.k) ? 1 : 0;
+    w().regarde(
+      (a + b) / 2 + L * (0.06 + r * 0.1),
+      (d + e) / 2 + L * (0.1 + r * 0.1),
+      lim(o.tel ? 24 / L : 34 / L, 0.45, 2.1) * (1 - r * 0.16),
+    );
   }
   const ou = (s) => {
     const p = s.b ? w().pos(s.b) : null,

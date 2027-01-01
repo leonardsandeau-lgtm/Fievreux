@@ -68,6 +68,9 @@ import { citoyens } from "./citoyens.js";
 import { vert } from "./vert.js";
 import * as EN from "./entrees.js";
 import * as RUA from "./chaussee.js";
+import { centre as centreC } from "./crises.js";
+import { sinistres as scenesCrise } from "./sinistres.js";
+const RIEN = {};
 import { T as P, places, baties, mois, routeAmb, versPorte, entreeAmb } from "./moteur.js";
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   M4 = new T.Matrix4(),
@@ -2852,6 +2855,18 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
   S.add(conf);
   rep(90, (i) => conf.setColorAt(i, col.set([R, B, J, V, RO][i % 5])));
 
+  const SIN = dans
+    ? null
+    : scenesCrise(S, {
+        pos: (E, s) => {
+          const o = s.b && BAT.get(s.b),
+            b = o && E.bats.find((z) => z.id == s.b);
+          if (b) return { x: o.g.position.x, y: 0.1, z: o.g.position.z, d: (SERV[b.k].t * P) / 2 - 0.1, H: o.H, b: 1 };
+          const [x, z] = centreC(E, s);
+          return { x: x * P, y: 0.1, z: z * P, d: 0.5, H: 0.6, b: 0 };
+        },
+        cote: (E) => ({ x: CO + 11, z: (E.ile.z1 + 1) * P + 5, ex: CO, ez: (E.ile.z1 + 1) * P + 7 }),
+      });
   const FET = dans ? null : fetes(S, P, MER),
     BIZ = dans ? null : bizarre(S, P, (x, y, z) => ecran(x, y, z), MER);
   if (!dans) for (const o of BATO) o.userData.flotte = 1;
@@ -3900,6 +3915,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       }
       CIT.image({ ...op.cit, cle: c0 }, lieu, parcellesV(vi.duo), chem, t, !INT.actif() && !op.flux && !op.tempete);
     }
+    SIN?.(INT.actif() || op.flux ? RIEN : E, t, calme);
     VER.image(E, libreV(E));
     VER.G.visible = !INT.actif();
     for (const [, o] of BAT) {
