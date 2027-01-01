@@ -167,11 +167,11 @@ faux:{m:"cher",t:"Le docteur Valmont n'existe pas",u:["cadre discret","cadres di
 car:{m:"aff",t:"Un car s'est renversé",u:["équipe d'urgence","équipes d'urgence"],ex:"flot",g:"Le plan blanc",not:"cs_afflux",co:1,K:["fracture","radio","bobo","fracture"],si:E=>1,po:()=>1,
  deb:["Un car de vacanciers est couché sur la route des plages. Les premiers blessés arrivent par leurs propres moyens.","Le car d'une fanfare a quitté la route. Les blessés arrivent, et les tubas aussi."],
  sg:["Le verglas est annoncé sur la route des plages."],
- me:{t:"Déclencher le plan blanc",e:"120 000 €. Deux équipes de plus dans trois heures, tout le reste ralentit. L'ARS est informée sans délai.",c:120,f:(E,c,x)=>{x.plus(2,3);x.effet("los",1.04,6);x.tut(2);return"Les agents rappelés arrivent en ordre. L'ARS informe le préfet."}}},
+ me:{t:"Demander au SAMU de répartir les blessés",e:"Moins de blessés arrivent chez vous. Une équipe tient la liaison pendant un point.",c:0,f:(E,c,x)=>{x.G(.78);x.pause(1,12);return"Le médecin régulateur répartit les blessés entre plusieurs hôpitaux."}}},
 tribune:{m:"aff",t:"Une tribune s'est effondrée",u:["équipe d'urgence","équipes d'urgence"],ex:"flot",g:"Le plan blanc",not:"cs_afflux",co:1,K:["radio","fracture","bobo","fracture"],si:E=>VI.taille(E)>0,po:()=>1,
  deb:["Le stade fêtait un but. La tribune est descendue avec tout le monde. Les supporters des deux camps arrivent ensemble.","Le concert commençait quand le gradin a plié. Des blessés légers, d'abord. Beaucoup."],
  sg:["Le match de samedi se joue à guichets fermés, dans un vieux stade."],
- me:{t:"Déclencher le plan blanc",e:"120 000 €. Deux équipes de plus dans trois heures, tout le reste ralentit. L'ARS est informée sans délai.",c:120,f:(E,c,x)=>{x.plus(2,3);x.effet("los",1.04,6);x.tut(2);return"Les agents rappelés arrivent en ordre. L'ARS informe le préfet."}}},
+ me:{t:"Demander au SAMU de répartir les blessés",e:"Moins de blessés arrivent chez vous. Une équipe tient la liaison pendant un point.",c:0,f:(E,c,x)=>{x.G(.78);x.pause(1,12);return"Le médecin régulateur répartit les blessés entre plusieurs hôpitaux."}}},
 chlore:{m:"aff",t:"Ils toussent, et ils sentent la piscine",u:["équipe d'urgence","équipes d'urgence"],ex:"flot",g:"La décontamination",not:"cs_chlore",co:1,K:["infection","bobo","infection","bobo"],si:E=>1,po:()=>1,sale:1,
  deb:["Un mélange de produits à la piscine municipale. Quarante personnes arrivent, les yeux rouges et les vêtements humides.","Un nuage piquant au centre nautique. Un bus dépose tout le monde devant votre porte, moteur tournant."],
  sg:["La piscine municipale a changé de fournisseur de produits."],
@@ -179,12 +179,12 @@ chlore:{m:"aff",t:"Ils toussent, et ils sentent la piscine",u:["équipe d'urgenc
 ferry:{m:"aff",t:"Le ferry a heurté le quai",u:["équipe d'urgence","équipes d'urgence"],ex:"flot",g:"Le plan blanc",not:"cs_afflux",co:1,K:["fracture","bobo","radio","chute"],si:E=>1,po:()=>1,
  deb:["Pleine vitesse, plein brouillard, plein de monde sur le pont supérieur. Les secours comptent encore.","Le ferry du matin a manqué le quai, pas le môle. Des entorses, des fractures et un mariage à bord."],
  sg:["Le brouillard couvre le port depuis deux jours. Le ferry circule."],
- me:{t:"Déclencher le plan blanc",e:"120 000 €. Deux équipes de plus dans trois heures, tout le reste ralentit. L'ARS est informée sans délai.",c:120,f:(E,c,x)=>{x.plus(2,3);x.effet("los",1.04,6);x.tut(2);return"Les agents rappelés arrivent en ordre. L'ARS informe le préfet."}}},
+ me:{t:"Demander au SAMU de répartir les blessés",e:"Moins de blessés arrivent chez vous. Une équipe tient la liaison pendant un point.",c:0,f:(E,c,x)=>{x.G(.78);x.pause(1,12);return"Le médecin régulateur répartit les blessés entre plusieurs hôpitaux."}}},
 rail:{m:"aff",t:"Accident sur la ligne",u:["équipe d'urgence","équipes d'urgence"],ex:"flot",g:"Le plan blanc",not:"cs_afflux",co:1,K:["radio","bobo","fracture","chute"],si:E=>VI.niv(E)>0,po:()=>1.3,
  tt:E=>["","Le bus a manqué le virage","Deux tramways se sont touchés","Une rame s'est arrêtée trop fort"][VI.niv(E)]||"Accident sur la ligne",
  deb:["C'était l'heure de pointe. Les voyageurs debout sont tombés les uns sur les autres.","Un frein d'urgence, quatre-vingts personnes, et beaucoup de poignets."],
  sg:["Le conducteur de la ligne signale des freins qui chantent."],
- me:{t:"Déclencher le plan blanc",e:"120 000 €. Deux équipes de plus dans trois heures, tout le reste ralentit. L'ARS est informée sans délai.",c:120,f:(E,c,x)=>{x.plus(2,3);x.effet("los",1.04,6);x.tut(2);return"Les agents rappelés arrivent en ordre. L'ARS informe le préfet."}}}};
+ me:{t:"Demander au SAMU de répartir les blessés",e:"Moins de blessés arrivent chez vous. Une équipe tient la liaison pendant un point.",c:0,f:(E,c,x)=>{x.G(.78);x.pause(1,12);return"Le médecin régulateur répartit les blessés entre plusieurs hôpitaux."}}}};
 const DEGA=[["un blessé grave attend trop longtemps","M"],["des brancards bloquent le passage","F8U2"],["des blessés repartent chez le voisin","T3"],["une famille apprend la nouvelle par un inconnu","U5"]];
 for(const F of Object.values(FAM))if(F.m=="aff"){F.deg=DEGA;F.L=E=>{const u=B(E,"urg")[0],b=un(E,"bloc","ima"),m=plein(E);return[{...l(u,1.3),n:"Accueil et tri",r:0},b&&{...l(b,1.1),r:1},{...l(m[0],1),n:"Lits à libérer",r:2},m[1]&&{...l(m[1],.9),n:"Seconds soins",r:3},{...LIEU.pont(E),n:"Familles",q:.8,r:4}]}}
 /* les fausses alertes : elles ressemblent aux vraies, et coûtent la même vérification */
