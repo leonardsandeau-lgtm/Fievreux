@@ -4,6 +4,7 @@ import { N, N3, grille, ILE0, pont, SAL, SERV, ALLEE, PAT, SMR_R, REPLI, ETAPES,
 import * as TR from "./trio.js";
 import { effetsJ } from "./jardins.js";
 import * as IG from "./imagerie.js";
+import * as RE from "./regles.js";
 const lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),
   AN = 364,
   VIT = 38; // l'année compte 52 semaines ; VIT : distance parcourue en un jour
@@ -43,6 +44,7 @@ export function neuf(n = 50) {
     vus: {},
     cles: {},
     attU: 0.05,
+    rg: RE.REG,
     tuto: 0,
   };
   for (const [k, c] of Object.entries(PAT)) if (c.prog) E.liste[k] = 0;
@@ -423,10 +425,14 @@ export function dotees(b) {
   return Math.min(b.ouv, Math.floor(n * Math.min(1, s, m) + (n < 5 ? 0.34 : 0.02)));
 }
 /* une panne ou un incendie retire la moitié des places */
+/* un grand hôpital a des files plus longues et davantage de transferts sans être moins bon : au-delà de cent places de soins, on juge en proportion */
+export const envergure = (E) =>
+  Math.max(1, E.bats.reduce((s, b) => s + (SERV[b.k].g == "soin" ? places(E, b) : 0), 0) / 100);
 export const places = (E, b) =>
   actif(E, b)
     ? Math.max(0, (b.hs > E.t ? Math.ceil(dotees(b) / 2) : dotees(b)) - (b.k == "urg" ? convertis(E, b) : 0)) +
-      (b.appoint || 0)
+      (b.appoint || 0) +
+      (b.vx && !(b.hs > E.t) ? Math.round((RE.vieux(E, b) * dotees(b)) / Math.max(1, baties(b))) : 0)
     : 0;
 /* le circuit assis : un box devient trois fauteuils, pour ceux qui tiennent assis. Il reste toujours cinq box pour les malades couchés */
 export const FAUT = 3,
@@ -1983,6 +1989,7 @@ function jour(E) {
     ur = E.bats.filter((b) => b.k == "urg"),
     fi = ur.reduce((s, b) => s + b.file.length, 0);
   /* les transferts de chaque jour, lissés : un hôpital qui envoie ses patients ailleurs perd l'ARS et les usagers */
+  const gt = envergure(E);
   E.trj = (E.trj || 0) * 0.97 + 0.03 * (E.transf - (E.tr0 || 0));
   E.tr0 = E.transf;
   const va = (k, c) => (E.conf[k] += (lim(c, 3, 97) - E.conf[k]) * 0.012),
@@ -2009,15 +2016,21 @@ function jour(E) {
   );
   va(
     "usa",
-    (E.m?.usa || 0) + IG.usagers(E) + 88 - fi * 1.6 - blo * 0.45 - E.attU * 50 - Math.min(50, E.trj * 3.6) + JA.us,
+    (E.m?.usa || 0) +
+      IG.usagers(E) +
+      88 -
+      (fi * 1.6 + blo * 0.45) / gt -
+      E.attU * 50 -
+      Math.min(50, (E.trj * 3.6) / gt) +
+      JA.us,
   );
   va(
     "tut",
     58 +
       lim(E.argent / 110, -40, 22) +
       (resultat(E) > 0 ? 8 : -6) -
-      fi * 0.6 -
-      Math.min(45, E.trj * 3.2) -
+      (fi * 0.6) / gt -
+      Math.min(45, (E.trj * 3.2) / gt) -
       Math.max(0, 50 - E.conf.usa) * 0.5 +
       (E.m?.tut || 0),
   );
@@ -2054,9 +2067,9 @@ function jour(E) {
   for (const b of E.bats) if (b.ok && SERV[b.k].lits) releve(E, b);
   if (!E.avalVu && E.pats.filter((p) => p.aval).length >= 2) E.avalVu = 1;
   E.cu = [
-    ["L'attente devant les urgences", fi * 1.6 + E.attU * 50],
-    ["Les patients bloqués dans un service", blo * 0.45],
-    ["Les transferts vers d'autres hôpitaux", Math.min(50, E.trj * 3.6)],
+    ["L'attente devant les urgences", (fi * 1.6) / gt + E.attU * 50],
+    ["Les patients bloqués dans un service", (blo * 0.45) / gt],
+    ["Les transferts vers d'autres hôpitaux", Math.min(50, (E.trj * 3.6) / gt)],
   ].sort((a, b) => b[1] - a[1]);
   for (const f in E.flux) if ((E.flux[f] *= 0.965) < 0.05) delete E.flux[f];
   E.fm = fm;
@@ -2594,6 +2607,7 @@ export function rouvre(s) {
         E.flux["va>" + i] = v * 0.28;
       } else E.flux["vg>" + i] = v;
     }
+  RE.reprise(E);
   return E;
 }
 /* ---------- les étapes du mandat */

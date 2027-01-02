@@ -5937,3 +5937,33 @@ body.bas1 #etiq .et:not(.su) {
 body.bas1 #etiq [data-tjn] {
   display: none;
 }
+/* recettes de chaque semaine */
+.rcb {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 120px;
+  margin: 12px 0;
+}
+.rcb i {
+  flex: 1;
+  min-height: 3px;
+}
+/* ce que chaque ligne de transport retire de la route */
+.tcb {
+  display: grid;
+  grid-template-columns: 9.5em 1fr 3.4em;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.tcb .jg {
+  margin: 0;
+}
+.tcb.on span,
+.tcb.on b {
+  font-weight: 800;
+}
+.tcb b {
+  text-align: right;
+}

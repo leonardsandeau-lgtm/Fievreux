@@ -160,8 +160,8 @@ export const TRAV = 14;
 /* ceux qui dévient chez vous */
 export const devies = (E) => (AMEN[fait(E, "rond")]?.stop ? [] : TR.liens(E).filter((d) => E.duo && d.R?.tj?.dv));
 /* la charge visée aujourd'hui */
-export function charge(E, n) {
-  const H = AC.demande(E),
+export function charge(E, n, tr = -1) {
+  const H = AC.demande(E) * (tr >= 0 ? VI.LIGNES[tr].pk / VI.LIGNES[VI.niv(E)].pk : 1),
     g = VI.taille(E),
     a = AMEN[fait(E, n)];
   let c = (NOEUD[n].ch(H, g) + /* chaque ville a son point faible */ (V.de1(E, "tz" + n) - 0.5) * 0.18) * (a?.ch || 1);
@@ -379,6 +379,23 @@ export const effets = (E) => {
       ? "L'avenue est fluide : candidats +2 %."
       : "Le temps perdu est trop court pour avoir un effet.";
 };
+/* voitures et transports en commun : ce que la ligne d'aujourd'hui retire de la route, et ce que ferait la suivante */
+function commun(E, n) {
+  const i = VI.niv(E),
+    L = VI.LIGNES,
+    k = VI.suivante(E),
+    w = VI.travaux(E),
+    p = (z) => `${Math.round(z * 100)} %`,
+    barre = (j) =>
+      `<div class="tcb${j == i ? " on" : ""}"><span>${L[j].t}</span><i class="jg"><i style="width:${lim(charge(E, n, j) / 1.9) * 100}%;background:${COU[etat(charge(E, n, j))]}"></i></i><b>${p(charge(E, n, j))}</b></div>`;
+  return `<section><h3>Transports en commun</h3>${[0, 1, 2, 3]
+    .filter((j) => j == i || j == i + 1 || (w && j == w.n))
+    .map(barre)
+    .join(
+      "",
+    )}<p>${w ? `${L[w.n].t} ouvre dans ${nb(Math.max(1, Math.ceil((w.f - E.t) / 7)), "semaine")} : ses voyageurs laissent leur voiture.` : k ? `${L[k].t} retire des voitures de l'avenue. La ligne se demande dans Ville.` : "La meilleure desserte possible est en service."}</p>${k && !w ? '<button class="bt g" data-ec="ville">Ouvrir la ville</button>' : ""}</section>
+`;
+}
 export function fiche(E, n, entete, eur) {
   const N = NOEUD[n],
     c = niveau(E, n),
@@ -391,7 +408,7 @@ export function fiche(E, n, entete, eur) {
     entete(N.t, COU[s]) +
     `<section><p><b>${MOT[s]}, ${Math.round(c * 100)} % de ce que la route peut porter.</b></p><i class="jg"><i style="width:${lim(c / 1.5) * 100}%;background:${COU[s]}"></i></i><p>${N.x}</p>${dv.length && n != "porte" ? `<p><b>${dv.map((d) => d.lui).join(" et ")} ${dv.length > 1 ? "dévient leurs" : "dévie ses"} voitures par ici.</b></p>` : ""}</section>
  <section><h3>De la ville à l'hôpital</h3>${ligneT(E)}<p>${effets(E)}</p></section>
- <section><h3>Aménager</h3>${w?.n == n ? `<p><b>${AMEN[w.k].t}</b>, encore ${nb(Math.max(1, Math.ceil(w.f - E.t)), "jour")} de travaux.</p>` : ""}${Object.entries(
+ ${commun(E, n)}<section><h3>Aménager</h3>${w?.n == n ? `<p><b>${AMEN[w.k].t}</b>, encore ${nb(Math.max(1, Math.ceil(w.f - E.t)), "jour")} de travaux.</p>` : ""}${Object.entries(
    AMEN,
  )
    .filter(([, A]) => A.n == n)
