@@ -70,6 +70,7 @@ import * as EN from "./entrees.js";
 import * as RUA from "./chaussee.js";
 import { centre as centreC } from "./crises.js";
 import { eaux } from "./eaux.js";
+import { plateau } from "./plateau.js";
 import { sinistres as scenesCrise } from "./sinistres.js";
 const RIEN = {};
 import { T as P, places, baties, mois, routeAmb, versPorte, entreeAmb } from "./moteur.js";
@@ -2880,6 +2881,12 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
           },
         }),
       );
+  const PLA = dans
+    ? null
+    : plateau(S, P, (id) => {
+        const o = BAT.get(id);
+        return o ? o.H * (o.sy ?? 1) : 0.3;
+      });
   const FET = dans ? null : fetes(S, P, MER),
     BIZ = dans ? null : bizarre(S, P, (x, y, z) => ecran(x, y, z), MER);
   if (!dans) for (const o of BATO) o.userData.flotte = 1;
@@ -3932,6 +3939,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     }
     SIN?.(INT.actif() || op.flux || E.cs?.pl ? RIEN : E, t, calme);
     EAU?.image(INT.actif() ? RIEN : E, t, calme);
+    PLA?.image(INT.actif() ? RIEN : E, t, calme);
     VER.image(E, libreV(E));
     VER.G.visible = !INT.actif();
     for (const [, o] of BAT) {

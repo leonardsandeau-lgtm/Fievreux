@@ -2,49 +2,35 @@
    Concept essayé et validé par Léonard (fil du comparatif, 02/01/2027), rendu plus difficile à sa demande. Débits, altitudes, prix et dégâts : réglages du jeu. Aucun dessin ici.
    j = E.cs.cr, des nombres et des listes seulement, pour la sauvegarde. Une case est un rang dans le rectangle de l'île : z * w + x. */
 import { SERV } from "./donnees.js";
+import {
+  melange,
+  voisins,
+  xz,
+  rang,
+  bat,
+  services,
+  somme,
+  parEquipe,
+  nomB as nomS,
+  liste as lis,
+  plur,
+  note,
+  souffre,
+} from "./cases.js";
+export { xz, rang, bat };
 import * as M from "./moteur.js";
 import { aLocal } from "./reseau.js";
 
 export const NT = 5;
 const PART = [0.14, 0.19, 0.22, 0.24, 0.21],
   SECONDE = 2; /* au troisième tour, l'eau entre par une deuxième rive */
-const melange = (s) => () => {
-  s = (s + 0x6d2b79f5) | 0;
-  let t = Math.imul(s ^ (s >>> 15), 1 | s);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-export const xz = (j, i) => [j.x0 + (i % j.w), j.z0 + ((i / j.w) | 0)];
-export const rang = (j, x, z) =>
-  x < j.x0 || z < j.z0 || x >= j.x0 + j.w || z >= j.z0 + j.h ? -1 : (z - j.z0) * j.w + x - j.x0;
-const VO = new Map();
-function voisins(j) {
-  const k = j.w + "x" + j.h;
-  if (!VO.has(k))
-    VO.set(
-      k,
-      Array.from({ length: j.w * j.h }, (_, i) => {
-        const x = i % j.w,
-          z = (i / j.w) | 0,
-          L = [];
-        if (x) L.push(i - 1);
-        if (x < j.w - 1) L.push(i + 1);
-        if (z) L.push(i - j.w);
-        if (z < j.h - 1) L.push(i + j.w);
-        return L;
-      }),
-    );
-  return VO.get(k);
-}
-export const bat = (E, id) => E.bats.find((b) => b.id == id);
-const malades = (E, b) => E.pats.reduce((n, p) => n + (p.b == b.id && p.et == "soin" && !p.mort ? 1 : 0), 0);
 const logi = (E) => E.bats.some((b) => b.k == "log" && M.actif(E, b));
 export const PELLE = (j) => (j.lo ? 1 : 2);
 /* le poste électrique, posé sur une case d'herbe : tant qu'il est au sec, les étages vivent */
 export const POSTE = 1e9;
-const LIVRE = 4;
-/* une équipe met à l'abri, en un tour, environ un douzième des patients : un grand service ne se déplace pas en une nuit, il faut l'entourer */
-const porte = (n) => Math.max(5, Math.round(n / 9 / 5) * 5);
+/* l'intensité du jour, 0 à 2 : ordinaire, forte, exceptionnelle. Dès la forte, trois sacs par tour au lieu de quatre */
+const LIVRE = (j) => (j.it ? 3 : 4);
+/* une équipe met à l'abri, en un tour, environ un neuvième des patients : un grand service ne se déplace pas en une nuit, il faut l'entourer */
 export const reste = (j, id) => Math.max(0, (j.pm[id] || 0) - (j.et[id] || 0));
 
 /* ---------- le terrain du jour */
@@ -108,11 +94,9 @@ function terrain(E, s, D) {
   j.db = PART.map((p) => Math.max(4, Math.round(tot * p)));
   return j;
 }
-export function cree(E, de, D, guide) {
-  const S = E.bats.filter((b) => b.ok && !b.som && SERV[b.k].g == "soin" && malades(E, b) > 0),
-    pm = {};
-  for (const b of S) pm[b.id] = malades(E, b);
-  const tot = Object.values(pm).reduce((a, b) => a + b, 0) || 1,
+export function cree(E, de, D, guide, _k, it = 0) {
+  const pm = services(E),
+    tot = somme(pm) || 1,
     s0 = Math.floor(de("crue") * 1e6);
   let meil = null;
   /* douze terrains tirés : on garde celui où l'eau menace, sans tout prendre d'avance */
@@ -126,7 +110,8 @@ export function cree(E, de, D, guide) {
       por: {},
       et: {},
       noy: [],
-      st: guide ? 2 : LIVRE,
+      st: guide ? 2 : it ? 3 : 4,
+      it,
       pa: logi(E) ? 2 : 1,
       lo: logi(E) ? 1 : 0,
       ma: 0,
@@ -134,7 +119,7 @@ export function cree(E, de, D, guide) {
       pr: 0,
       fa: 0,
       po: 0,
-      tr: porte(tot),
+      tr: parEquipe(tot),
       ge: aLocal(E, "ele") ? 1 : 0,
       nc: 0,
       gd: guide ? 1 : 0,
@@ -151,7 +136,7 @@ export function cree(E, de, D, guide) {
       k = avance(k).j;
     }
     j.mi = k.per / tot;
-    let e = Math.max(0, 0.6 - j.rien) * 1.5 + Math.max(0, j.mi - 0.12) * 2;
+    let e = Math.max(0, 0.6 - j.rien) * 2.5 + Math.max(0, j.mi - 0.12) * 2;
     if (guide) {
       j.cib = cibles(j);
       const m = vus(j, coule(j).eau).filter((k) => pm[k]);
@@ -269,7 +254,7 @@ export function avance(j) {
   k.po = 0;
   k.vg = 0;
   k.t++;
-  k.st += (k.gd && k.t == 1 ? 0 : LIVRE) + (k.ma == 1 ? LIVRE : 0);
+  k.st += (k.gd && k.t == 1 ? 0 : LIVRE(k)) + (k.ma == 1 ? 4 : 0);
   if (k.ma) k.ma = 2;
   if (k.pr == 1) {
     k.pr = 2;
@@ -469,12 +454,7 @@ export function tour(E, c, x) {
     if (n) {
       c.hr++;
       b.fat = Math.min(96, (b.fat || 0) + 8);
-      let q = Math.ceil(n / 6);
-      for (const p of E.pats)
-        if (q && p.b == id && p.et == "soin" && !p.mort) {
-          p.f = (p.f || 0) + 1.5;
-          q--;
-        }
+      souffre(E, id, n);
     }
     L.push(
       `${SERV[b.k].nom} sous l'eau : ${n ? `${n} patient${n > 1 ? "s" : ""} mouillé${n > 1 ? "s" : ""}${m ? `, ${m} à l'abri` : ""}` : m ? "tous les patients étaient à l'abri" : "du matériel perdu"}.`,
@@ -495,8 +475,7 @@ export function tour(E, c, x) {
 export const total = (j) => j.to;
 /* de 0, maîtrisée, à 3, débordée */
 export const noteF = (j) => {
-  const p = j.per / (total(j) || 1);
-  return p <= 0.05 ? 0 : p <= 0.28 ? 1 : p <= 0.55 ? 2 : 3;
+  return note(j.per / (total(j) || 1));
 };
 /* l'état de chaque lieu, pour la carte et pour les rivaux : 0 au sec, 60 menacé, 100 sous l'eau */
 export const etats = (j, S) => {
@@ -519,9 +498,7 @@ export const conseil = (j) =>
 const n0 = (j) => total(j) * 0.28;
 
 /* ---------- ce que l'écran de crise (cartecrise.js) montre et dit */
-const nomB = (E, id) => (id == POSTE ? "Électricité" : SERV[bat(E, id)?.k]?.nom || "Bâtiment"),
-  lis = (L) => (L.length > 1 ? L.slice(0, -1).join(", ") + " et " + L.at(-1) : L[0] || ""),
-  plur = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
+const nomB = (E, id) => (id == POSTE ? "Électricité" : nomS(E, id));
 export const VU = {
   but: "Gardez les patients au sec",
   joue: "L'eau monte",
@@ -582,7 +559,7 @@ export const VU = {
         "sac",
         n ? plur(n, "sac") : "Sacs posés",
         n > 0,
-        `Le camion apporte ${LIVRE} sacs par tour. Touchez l'herbe pour en poser un, retouchez-le pour le reprendre.`,
+        `Le camion apporte ${LIVRE(j)} sacs par tour. Touchez l'herbe pour en poser un, retouchez-le pour le reprendre.`,
       ],
       [
         "equipe",
@@ -638,7 +615,10 @@ export const VU = {
     if (m.includes(POSTE) && !w.ge && Object.values(w.et).some((n) => n))
       return ["L'eau va noyer l'électricité : les patients à l'étage seront en danger." + f, "r"];
     if (P.length) return [`L'eau va atteindre : ${lis(P.slice(0, 3).map((k) => nomB(E, k)))}.${f}`, "r"];
-    return ["Personne n'est menacé à ce tour." + f, f ? "" : "v"];
+    const s = j.t < NT - 1 ? vus(avance(w).j, coule(avance(w).j).eau).filter((k) => reste(w, k)) : [];
+    if (s.length)
+      return [`L'eau n'atteint personne à ce tour. Au suivant : ${lis(s.slice(0, 3).map((k) => nomB(E, k)))}.${f}`, ""];
+    return ["Personne n'est menacé pour l'instant." + f, f ? "" : "v"];
   },
   guide(E, j) {
     const e = etape(E, j);

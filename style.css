@@ -6175,3 +6175,14 @@ body.kc #kc {
     box-shadow: inset 0 0 0 7px var(--j);
   }
 }
+#kct span {
+  display: inline-block;
+  margin: -13px -22px -15px 20px;
+  padding: 13px 20px 15px;
+  background: #e0722a;
+  color: var(--e);
+}
+#kct .o2 {
+  background: var(--r);
+  color: #fff;
+}

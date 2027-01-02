@@ -10,9 +10,37 @@ import { existe, requis } from "./propos.js";
 import { FAM, RIEN, B, soin } from "./familles.js";
 import * as TQ from "./tactique.js";
 import * as CR from "./crue.js";
+import * as TQR from "./traque.js";
+import * as CAB from "./cables.js";
+import * as NUA from "./nuage.js";
+import * as SRC from "./source.js";
+import * as BLE from "./blesses.js";
 export { FAM };
 /* les crises jouées sur les cases de la carte, tour par tour. Les autres familles gardent, pour l'instant, leurs lieux et leurs équipes */
-export const PLANS = { crue: CR };
+export const PLANS = {
+  crue: CR,
+  contagion: TQR,
+  punaises: TQR,
+  faux: TQR,
+  sanglier: TQR,
+  disparu: TQR,
+  courant: CAB,
+  oxygene: CAB,
+  eau: CAB,
+  froid: CAB,
+  chaleur: CAB,
+  nuage: NUA,
+  legio: SRC,
+  toxi: SRC,
+  mono: SRC,
+  lot: SRC,
+  cyber2: SRC,
+  car: BLE,
+  tribune: BLE,
+  ferry: BLE,
+  rail: BLE,
+  chlore: BLE,
+};
 export const plan = (c) => (c?.pl ? PLANS[c.pl] : null);
 const AN = 364,
   lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),
@@ -218,22 +246,35 @@ export function commence(E, k, o = {}) {
   E.ev.push(["crise", 1]);
   return 1;
 }
+const INTENS = [0.85, 1.05, 1.3],
+  VIGI = [
+    [0.7, 0.27],
+    [0.45, 0.4],
+    [0.25, 0.45],
+  ];
+export const VIGILANCE = ["jaune", "orange", "rouge"];
 /* une crise sur les cases : le terrain, les patients à protéger, et l'aide du premier jeu */
 function ouvrePlan(E, c, F, h, o) {
   const P = PLANS[c.k],
     gd = !h.pl?.[c.k] && !o.duo,
+    /* la vigilance, jaune, orange ou rouge, est tirée au hasard : plus l'hôpital est grand, plus elle monte. Jamais deux rouges de suite */
+    u = de(E, "intens"),
+    [a, b] = VIGI[Math.min(2, taille(E))],
+    it = gd ? 0 : u < a ? 0 : u < a + b || h.it == 2 ? 1 : 2,
     D = lim(
       (1 + 0.06 * (Math.min(6, M.annee(E)) - 1) + serie(h) * 0.07) *
+        INTENS[it] *
         (1 - prepare(E, F)) *
         (E.csP?.pr == 1 ? 0.9 : 1) *
         (gd ? 0.85 : 1),
-      0.7,
+      0.65,
       1.5,
     ),
-    j = P.cree(E, (s) => de(E, s), D, gd);
+    j = P.cree(E, (s) => de(E, s), D, gd, c.k, it);
   if (!Object.keys(j.pm).length) return 0;
   (h.pl ??= {})[c.k] = 1;
-  Object.assign(c, { pl: c.k, cr: j, D, T: P.NT, eq: [], vo: [], dur: P.NT * PAS });
+  h.it = it;
+  Object.assign(c, { pl: c.k, cr: j, D, it, T: P.NT, eq: [], vo: [], dur: P.NT * PAS });
   if (E.csP?.pr == 2) j.eq++;
   E.csP = null;
   c.S = Object.keys(j.pm).map((b) => ({
@@ -285,7 +326,8 @@ function jouePlan(E, c, absent) {
   c.att = 0;
   c.tl = E.t;
   P.etats(c.cr, c.S);
-  if (c.t >= c.T) termine(E);
+  if (P.gagne?.(c.cr)) c.gagne = 1;
+  if (c.t >= c.T || c.gagne) termine(E);
   else E.ev.push(["crise", r.L.length ? 3 : 4, r.T[0] || 0]);
   return r;
 }
@@ -1378,7 +1420,7 @@ function termine(E) {
   c.S.forEach((s) => {
     s.u = 0;
   });
-  if (["enq", "cher"].includes(F.m) && !c.gagne) {
+  if (!c.pl && ["enq", "cher"].includes(F.m) && !c.gagne) {
     c.hr++;
     note(c, F.ko || `La cause est trouvée trop tard : ${min(c.S[c.ca].n)}. ${c.S[c.ca].ok}`);
     if (F.m == "enq") x.paye(60 + c.e * 30);
@@ -1410,7 +1452,15 @@ function termine(E) {
     V.effet(E, "fat", 4, 90);
     c.su = "Les équipes sont éprouvées. Il faudra trois mois pour récupérer.";
   }
-  h.L.push({ k: c.k, t: Math.floor(E.t), g: G, ca: F.m == "enq" ? c.S[c.ca].n : "", mo: c.mo, c: c.co2, d: c.duo });
+  h.L.push({
+    k: c.k,
+    t: Math.floor(E.t),
+    g: G,
+    ca: F.m == "enq" && !c.pl ? c.S[c.ca].n : "",
+    mo: c.mo,
+    c: c.co2,
+    d: c.duo,
+  });
   if (h.L.length > 40) h.L.shift();
   h.der = E.t;
   V.apprends(E, F.not);
