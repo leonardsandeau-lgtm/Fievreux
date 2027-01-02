@@ -161,6 +161,40 @@ const MEUB = {
   },
 };
 
+/* les murs d'un local, à sa couleur, avec une porte vers chaque galerie qui le touche */
+const MUR = 1.05;
+function murs(q, r, D, ouv) {
+  const cote = (v, x, z, tour) => {
+    const o = ouv(v),
+      L = o ? [-0.4, 0.4] : [0],
+      l = o ? P * 0.22 : P;
+    for (const k of L) {
+      const a = k * P,
+        X = tour ? x : x + a,
+        Z = tour ? z + a : z;
+      q.bo(tour ? 0.16 : l, MUR, tour ? l : 0.16, D.c, X, 0, Z).bo(
+        tour ? 0.24 : l + 0.06,
+        0.1,
+        tour ? l + 0.06 : 0.24,
+        "#fbf8ef",
+        X,
+        MUR,
+        Z,
+      );
+    }
+  };
+  for (let j = 0; j < D.h; j++)
+    for (let i = 0; i < D.w; i++) {
+      const x = r.x + i,
+        z = r.z + j,
+        c = z * N + x;
+      if (!j) cote(c - N, X0(c), Z0(c) - P / 2 + 0.08, 0);
+      if (j == D.h - 1) cote(c + N, X0(c), Z0(c) + P / 2 - 0.08, 0);
+      if (!i) cote(c - 1, X0(c) - P / 2 + 0.08, Z0(c), 1);
+      if (i == D.w - 1) cote(c + 1, X0(c) + P / 2 - 0.08, Z0(c), 1);
+    }
+}
+
 export function souterrain(mat) {
   const S = new T.Scene();
   S.background = new T.Color("#1f4a63");
@@ -232,7 +266,7 @@ export function souterrain(mat) {
               )
               .lerp(
                 c2.set(r ? "#f4f1e8" : joint ? "#f6f5f0" : "#8d8375"),
-                r ? 0.72 : G.g[c] > 1 || n.cr.has(c) ? (joint ? 0.12 : 0.45) : 0.5,
+                r ? 0.5 : G.g[c] > 1 || n.cr.has(c) ? (joint ? 0.12 : 0.45) : 0.5,
               ),
           );
           if (G.g[c] == 4) {
@@ -268,7 +302,8 @@ export function souterrain(mat) {
           M4.makeScale(1, e + 1.6, 1).setPosition(X, e / 2 - 0.8, Z);
           terre.setMatrixAt(a, M4);
           col.set(h(x, z) > 0.5 ? "#a58365" : "#9c7b5e");
-          if (b) col.set(SERV[b.k].c).lerp(c2.set("#cbb79c"), n.P[b.id] != null ? 0.18 : 0.62);
+          /* les services de surface restent au second plan : une empreinte claire, à peine teintée */
+          if (b) col.set(SERV[b.k].c).lerp(c2.set("#c9b596"), 0.86);
           terre.setColorAt(a++, col);
           if (!b && h(z, x) < 0.16)
             q.bl(
@@ -329,6 +364,8 @@ export function souterrain(mat) {
       } else MEUB[r.k](l, w, d);
       const o = groupe(X, 0.0, Z, g);
       l.fin(o);
+      o.scale.y = 1.25;
+      murs(q, r, D, (c) => ouv(c));
     }
     q.fin(g);
     k0 = cle(E);

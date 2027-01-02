@@ -1798,7 +1798,13 @@ const ETQ = new Map(),
 function etiqBas() {
   const vus = new Set(),
     P = 2.2,
-    met = (k, x, z, t, c, cl) => {
+    pris = [],
+    /* les locaux du sous-sol d'abord ; un service de surface ne s'affiche que là où il reste de la place */
+    met = (k, x, z, t, c, cl, y = 1.6) => {
+      const [X, Y] = w.ecran(x * P, y, z * P),
+        l = t.replace(/<[^>]*>/g, "").length * (cl == "su" ? 3.4 : 4.6) + 14;
+      if (cl == "su" && pris.some(([a, b, m]) => Math.abs(a - X) < m + l && Math.abs(b - Y) < 30)) return;
+      pris.push([X, Y, l]);
       vus.add(k);
       let e = ETS.get(k);
       if (!e) {
@@ -1807,32 +1813,35 @@ function etiqBas() {
         $("etiq").append(e);
         ETS.set(k, e);
       }
-      const cn = "et" + enc(c) + (cl ? " of" : "");
+      const cn = "et" + enc(c) + (cl ? " " + cl : "");
       if (e.className != cn) {
         e.className = cn;
         e.style.setProperty("--c", c);
       }
       mets(e, t);
-      const [X, Y] = w.ecran(x * P, 1.6, z * P);
       e.style.transform = `translate(${X.toFixed(0)}px,${Y.toFixed(0)}px) translate(-50%,-50%)`;
     },
     n = RS.net(E);
   for (const r of RS.sous(E).r) {
     const D = RS.LOC[r.k],
       s = Math.ceil((r.f - E.t) / 7);
-    if (!(s > 0 || n.R[r.id] == null || (!RS.estGal(outil) && w.C.zoom > 1.5) || ouvert?.f == "r:" + r.id)) continue;
     met(
       "r:" + r.id,
       r.x + D.w / 2,
-      r.z + D.h / 2 - 0.9,
+      r.z + 0.2,
       `${D.court}${s > 0 ? `<i>${s} sem.</i>` : n.R[r.id] == null ? "<i>sans galerie</i>" : ""}`,
       D.c,
+      "",
+      2.6,
     );
   }
   for (const b of E.bats)
     if (b.k != "arb") {
       const D = SERV[b.k],
-        t = D.t / 2;
+        t = D.t / 2,
+        pres = w.C.zoom > 1.5 || RS.estGal(outil) || touches.has(b.id);
+      /* vue d'ensemble : seuls les services encore sans galerie sont nommés */
+      if (!pres && n.P[b.id] != null) continue;
       const f = n.fautes[b.id];
       met(
         "b:" + b.id,
@@ -1841,11 +1850,9 @@ function etiqBas() {
         D.nom +
           (f
             ? `<i>${f[0] && f[1] ? "circuits mêlés" : f[1] ? "pas de galerie sale" : "pas de galerie propre"}</i>`
-            : n.P[b.id] != null
-              ? '<i class="p">relié</i>'
-              : ""),
+            : ""),
         D.c,
-        n.P[b.id] == null && !touches.has(b.id),
+        touches.has(b.id) ? "" : "su",
       );
     }
   for (const [k, e] of ETS)

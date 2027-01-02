@@ -7,7 +7,6 @@ import * as V from "./socle.js";
 import { GENS, DOSSIERS } from "./gens.js";
 import * as VI from "./territoire.js";
 import * as P from "./relations.js";
-import { galerieEn, localEn } from "./reseau.js";
 const AN = 364,
   lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),
   min = (s) => s[0].toLowerCase() + s.slice(1),
@@ -378,8 +377,6 @@ export function libreP(E, x, z, s = TP) {
   for (let j = 0; j < s; j++)
     for (let i = 0; i < s; i++) {
       if (M.caseA(E, x + i, z + j) !== 0) return 0;
-      const c = (z + j) * N + x + i;
-      if (galerieEn(E, c) || localEn(E, c)) return 0;
     }
   return 1;
 }

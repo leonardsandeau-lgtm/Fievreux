@@ -1,6 +1,7 @@
 # Changements
 
 ## 1, nuit du 25 au 26 décembre 2026
+
 - Le jeu passe en temps réel : une île à bâtir, des allées, seize services, des patients qui circulent.
 - Un patient garde sa place tant que la suivante n'est pas libre. Lits pleins, il est hébergé dans un autre service et y reste plus longtemps.
 - Un lit sert s'il est bâti, autorisé, doté et ouvert. Une fenêtre du bâtiment représente un lit.
@@ -8,6 +9,7 @@
 - Sept étapes ouvrent les bâtiments peu à peu.
 
 ## 2, même nuit
+
 - Nuit de garde heure par heure (17 h, 21 h, 1 h), jouée sur l'hôpital tel qu'il est bâti, avec main courante et leçon à retenir.
 - Treize cartes de l'année : congés d'été, tarif, grippe, canicule, cyberattaque, grève, normes, clinique voisine.
 - Budget prévisionnel chaque 1er janvier, comparé un an plus tard. Le compte de fin d'année explique ses écarts.
@@ -15,6 +17,7 @@
 - Départ après cinq ans : l'hôpital vit un an sans vous, puis plusieurs points sont jugés.
 
 ## 3, même nuit
+
 - Un clic sur un patient raconte son trajet et ce qu'il attend. Un repère le suit sur la carte.
 - La vue « Marge » propose trois clés de répartition : les couleurs changent, le résultat de l'hôpital reste le même.
 - Un carnet garde la notion de cours derrière chaque moment vécu, avec son unité d'enseignement.
@@ -23,17 +26,20 @@
 - Un clic n'est plus perdu quand les compteurs se rafraîchissent. Les étiquettes ne gênent plus la construction.
 
 ## 4, même nuit
+
 - Sept règles de la maison, deux emplacements la première année, quatre au plus. Chacune a un prix, un délai et un effet sur les patients.
 - Les événements indésirables allongent les séjours et ne se voient que s'ils sont déclarés.
 - L'ancienneté augmente la masse salariale chaque année.
 - Un essai appuie au hasard sur tous les boutons (`node essais/hasard.cjs`).
 
 ## 5, nuit du 26 décembre
+
 - La clinique d'en face est visible sur son îlot, avec sa part de patients. Elle suit la confiance des usagers.
 - Un patient sans lit quitte les urgences pour un autre hôpital après une journée. Ouvrir de la médecine ne bloque plus les urgences pour des mois.
 - Envoyer ses patients ailleurs coûte la confiance de l'ARS et des usagers, donc des dotations.
 
 ## 6, nuit du 26 décembre
+
 - Les trois premiers gestes sont guidés : regarder qui attend, bâtir des lits, faire passer le temps.
 - La fiche d'un patient indique le service suivant, et s'il manque à l'hôpital.
 - L'emprunt se demande au moment de bâtir, avec l'annuité à payer.
@@ -43,23 +49,27 @@
 - Le compte de fin d'année survit à un rechargement de la page.
 
 ## 7, nuit du 26 décembre
+
 - Un projet d'établissement se choisit à l'été de la première année : voir tout le monde à temps, soigner sur place, ou rentrer dormir chez soi. Il aide un flux, en charge un autre, et sa mesure reste affichée.
 - Il est jugé chaque année sur les patients réels, puis au départ, où cinq points sont comparés à votre dernière année.
 - Reprendre passe avant Nouvel hôpital, et effacer une partie demande une confirmation.
 
 ## 8, nuit du 26 décembre
+
 - Maternité, dialyse et soins critiques : l'ARS reçoit les dossiers pendant deux fenêtres par an. Le dossier peut partir avant le chantier. Un service bâti sans accord attend, vide.
 - Chaque automne, trois chefs de service demandent des moyens, d'après l'état réel de leur service. Une seule demande est financée, et son effet reste inscrit sur la fiche du service.
 - Aux urgences, le jeu conseille des box dès 68 % d'occupation moyenne (réglage du jeu) : les arrivées viennent par vagues.
 - L'essai d'équilibre rejoue tous les projets (`PROJET=0`, `1` ou `2`) et peut garder une partie (`SAUVE=fichier`).
 
 ## 9, nuit du 26 décembre
+
 - La seconde nuit de garde est différente : un car se renverse sur le pont, seize blessés arrivent d'un coup. Plan blanc, répartition avec le SAMU, accueil des familles.
 - Une chirurgie ouverte sans bloc reçoit la visite de l'ARS : une aide pour bâtir le bloc, ou la fermeture des lits.
 - Un délai demandé pour la mise aux normes ramène la commission l'année suivante.
 - Textes relus : des faits à la place des images.
 
 ## 10, nuit du 26 décembre
+
 - Au moment de bâtir, des arcs relient l'emplacement aux services partenaires, avec la distance en cases : vert jusqu'à 5, jaune jusqu'à 10, rouge au-delà. À stratégie égale, des services éloignés multiplient par quatre à huit les départs sans soins de la première année (trois graines essayées).
 - La ville grandit et vieillit (réglage du jeu) : les capacités des années 4 et 5 sont à revoir.
 - Trois caps réussissent sur les essais : territoire, proximité sans bloc, séjours sans nuit (`node essais/equilibre.mjs departs territoire 7`).
@@ -68,11 +78,13 @@
 - Écran de 1280 par 720 vérifié.
 
 ## 11, nuit du 26 décembre
+
 - Tout se joue aussi au clavier : flèches et Entrée posent un bâtiment ou une allée, espace active le bouton choisi.
 - Quand une carte ralentit le temps, la vitesse revient après la réponse.
 - Durée d'une partie de cinq ans, sans les pauses : 2 h 53 en vitesse 1, 58 minutes en vitesse 2, 22 minutes en vitesse 3.
 
 ## 12, nuit du 26 décembre, après un essai à regard neuf
+
 - La nuit de garde se joue même sans chirurgie : la gériatrie prête des lits, ou des chambres de médecine sont doublées. À 1 h, les lits gardés à 21 h servent vraiment.
 - Garder des lits prêts avant la grippe les laisse vides sur la carte, jusqu'à 10, puis les ouvre le soir de la garde.
 - Chaque partie tire deux traits du territoire parmi six, et décale les dates de plusieurs événements (réglage du jeu).
@@ -84,6 +96,7 @@
 - L'île reste visible à l'accueil, la barre commence avec deux boutons, une alerte attend deux jours avant de paraître, et tout s'arrête en pause.
 
 ## 13, nuit du 26 décembre
+
 - La faillite s'annonce : une alerte donne le mois où la caisse sera vide, puis celui de l'administration provisoire, d'après les huit dernières semaines. Une fois par an au plus, le jeu ralentit et ouvre la caisse.
 - La caisse liste ce qui pèse et se corrige : lits fermés d'un service plein, équipes payées pour des places vides.
 - Une équipe en sureffectif rejoint les postes vides, un agent par jour. Auparavant, fermer des lits ne libérait personne.
@@ -92,6 +105,7 @@
 - Deux parties perdues ont été rejouées depuis le gel des chantiers : l'une tient en rouvrant la chirurgie, l'autre en empruntant (`CAISSE=1` montre la caisse de chaque mois).
 
 ## 14, nuit du 26 décembre, relecture avec les cours
+
 - La cible du projet d'établissement ne compte que si 15 % des patients au plus repartent sans soins ou transférés (réglage du jeu). Le bilan dit quand ce seuil l'a fait perdre.
 - Les travaux et le robot se paient en caisse tout de suite, et pèsent sur le résultat par l'amortissement.
 - Au-delà de 30 % des recettes, emprunter demande la confiance de l'ARS, à 40 au moins, et aucun plan de redressement. Le droit retient trois critères, dont deux dépassés (code de la santé publique, D. 6145-70).
@@ -102,6 +116,7 @@
 - Sources du carnet corrigées, et une fiche ajoutée : trois cents naissances.
 
 ## 15, nuit du 26 décembre, sévérité
+
 - Un chantier ne peut plus être signé si ses versements, ajoutés à ceux en cours, mènent la caisse sous −400 000 €.
 - Au premier gel des chantiers, l'ARS propose une aide de 4 M€, une seule fois, contre un plan de redressement (réglage du jeu). Le plan s'appuie sur l'article L. 6143-3 du code de la santé publique.
 - Un sureffectif se résorbe : un agent par semaine rejoint un autre hôpital, trois pendant le plan. Fermer des lits finit donc par réduire la dépense.
@@ -109,6 +124,7 @@
 - Une première année a été jouée à la souris, dans un navigateur neuf : cinq bâtiments, déficit de 1,4 %, 3,5 M€ en caisse, aucune erreur.
 
 ## 16, nuit du 26 décembre, second essai critique
+
 - L'alerte de caisse tient compte des dates de versement des chantiers, demande quatorze jours de suite de prévision défavorable et ne se déclenche plus à tort en janvier. Sur les parties rejouées, chaque alerte restante précède une caisse inférieure à 250 000 €.
 - « D'où vient le blocage » porte sur deux semaines : la cause ne change plus d'un jour à l'autre.
 - Le cadre jaune n'est plus réécrit en continu, ses liens répondent à chaque clic. Il se réduit à son titre pendant la pose d'un bâtiment.
@@ -117,6 +133,7 @@
 - Attente en heures, trajet complet dans la fiche du patient, arbres d'hiver, photo de l'année plus nette.
 
 ## 17, 26 décembre, premier avis de joueur
+
 Demandes de Léonard : bâtiments plus variés, patients moins rapides, écrans du budget et des flux, davantage de mécanismes d'équipes, de qualité et de crises, jeu téléchargeable sur Mac, entrée dans les bâtiments, carte dégagée et détails à la demande.
 
 - Une semaine dure 84 secondes à la vitesse 1. Les patients marchent à allure humaine, y compris quand le temps accélère.
@@ -132,12 +149,14 @@ Demandes de Léonard : bâtiments plus variés, patients moins rapides, écrans 
 - Joueurs automatiques, cinq ans : celui qui suit les conseils du jeu garde quatre ou cinq points sur cinq sur les cinq graines essayées (3, 5, 7, 9, 14). Celui qui agrandit l'hôpital de jour sans patients pour le remplir peut faire faillite, après plus d'un an de caisse négative.
 
 ## 18, 26 décembre, recettes et dépenses
+
 - L'écran Budget s'ouvre sur deux barres à la même échelle, recettes et dépenses, puis sur le résultat prévu. Dessous, les deux colonnes se font face, avec les titres du cadre de l'EPRD (arrêté publié au Journal officiel du 31 décembre 2024) : à ce jour, fin d'année, l'an dernier ou prévision transmise.
 - La part des patients et des complémentaires, 7 % des séjours, et les moyennes nationales viennent de la DREES (Les établissements de santé, édition 2026, fiche 25, comptes 2024).
 - Le titre 3 des recettes, « Autres produits », n'apparaît pas : aucun mécanisme du jeu n'en produit.
 - La prévision transmise regroupe les titres 2 et 3 des dépenses. L'écran les partage comme l'an dernier.
 
 ## 19, 26 décembre, tempête et vitesse de marche
+
 - Pendant la tempête, le pont se vide en une seconde environ et reste vide : ni piéton, ni ambulance, ni recrue. Aucun transfert ne part, le patient garde sa place et attend la réouverture.
 - À la réouverture, les arrivées augmentent de 45 % pendant trois jours (réglage du jeu, déjà en place).
 - La marche suit la vitesse choisie : 2,4 fois plus rapide en vitesse 2, 4,5 fois en vitesse 3. Elle reste sous l'accélération du temps, qui est de 3 et de 8 fois, pour que l'on distingue encore les patients.
@@ -400,7 +419,9 @@ Sources : SFMU, Architecture des structures de médecine d'urgence, 2024 ; Séna
 - Dans les textes, « le plan blanc de l'hôpital » désigne le dispositif de crise ; « Plan blanc », avec une majuscule, le jeu.
 
 ## 53. À deux, aucune pause automatique
+
 Demande de Léonard, 26/12/2026. Cartes, histoires, bilan, budget, classement, gage, certification, incendie et onglet caché n'arrêtent plus le temps, ni pour l'un ni pour l'autre.
+
 - Les écrans de fin d'année s'ouvrent en panneau à gauche ; la carte reste visible.
 - Une carte attend au moins 36 secondes réelles, affiche ce délai et la réponse prise par défaut.
 - Le budget est reconduit au bout de 120 secondes, ou d'un bouton.
@@ -409,21 +430,26 @@ Demande de Léonard, 26/12/2026. Cartes, histoires, bilan, budget, classement, g
 - Restent : la pause voulue par un joueur, l'arrêt en cas de déconnexion, l'écran des règles au départ, et l'attente si l'un prend plus de trois jours de retard.
 
 ## 54. Objectifs : gériatrie avant réadaptation
+
 Les 1 000 k€ de chaque étape sont versés une fois, quel que soit l'ordre de construction. Les parties en cours sont converties (`E.ordG`).
 
 ## 55. Gages sans moquerie, spectacle au large
+
 - Le compliment mensuel est supprimé (« je veux pas que ce soit humiliant »). Statue et banderole ne visent plus personne ; le nom farfelu est proposé d'avance.
 - `js/fetes.js` : cinq apparitions rares sur la carte, sans effet sur la partie. Rien pendant une tempête, un incendie, ou si le système demande moins d'animations.
 - Le tableau du budget était décalé (une règle de style du tutoriel le touchait) : corrigé dans les deux modes.
 
 ## 56. Voir l'hôpital de l'autre, et des vitesses claires
+
 - `js/vitrine.js` : chacun envoie son plan (bâtiments, chantiers, allées, jardins, incendie) dès qu'il change, et ses patients quand on le regarde. L'argent, les coups et la vigilance ne partent pas.
 - L'îlot d'en face est le vrai hôpital de l'autre, avec les mêmes modèles. Un clic dessus ouvre son île en grand, en lecture seule, extérieur seulement (second rendu, un seul dessiné à la fois).
 - Vitesses : le prénom de l'autre est posé sur la vitesse qu'il a choisie ; une phrase dit laquelle s'applique, et un bouton propose la sienne.
 - Les parties à deux de la version précédente se reprennent. La sauvegarde est recopiée sous `hopital-a-deux-secours` à la première ouverture.
 
 ## 57. À deux, une seule carte
+
 Demande de Léonard, 26/12/2026 : un vrai temps réel, « partout si on réussit à prendre des terrains avant l'autre, mais nos deux hôpitaux restent éloignés ». Un terrain pris reste récupérable, cher et rarement.
+
 - Grille de 50 cases. L'hôpital de celui qui accueille est à l'ouest, l'autre 26 cases plus à l'est, chacun avec son pont vers la même ville. Mêmes coordonnées sur les deux ordinateurs. À un joueur, rien ne change.
 - `js/lots.js` : neuf terrains au milieu, 600 k€ le premier, 250 k€ de plus à chaque suivant, de proche en proche. Deux signatures au même instant : la date de jeu la plus basse l'emporte, celui qui accueille en cas d'égalité. Les deux ordinateurs calculent le même résultat, et le perdant est remboursé.
 - Reprise : une demande par an, sur un terrain sans bâtiment et sans couper l'autre de ses terres, à quatre fois le prix (trois avec trois quartiers). L'autre cède et reçoit la moitié, ou paie un quart pour garder. Un refus coûte un dixième.
@@ -435,7 +461,9 @@ Demande de Léonard, 26/12/2026 : un vrai temps réel, « partout si on réussit
 - `js/cles.js` : cette version range ses parties à part et ne modifie jamais celles des fichiers précédents, qui restent jouables.
 
 ## 58. À deux sans codes, et une caisse qui s'explique
+
 Demandes de Léonard, 26/12/2026 : « une technique plus simple [...] le truc d'envoi de code », puis « des grosses baisses de caisse [...] vraiment incompréhensible ».
+
 - `outils/lanceur.pl` : un programme Perl, fourni avec macOS, qui contient le jeu (construit par `outils/paquet.mjs`, second argument). Il sert la page à la même adresse à chaque fois (port 8321) et ne donne aucun autre fichier. Il refuse les adresses hors réseau local et les noms d'hôte inconnus. Il s'arrête avec sa fenêtre, ou après une heure sans joueur.
 - `js/wifi.js` : l'invité demande, l'hôte propose, l'invité répond, sans intervention. Une coupure ou une page rechargée relance la liaison. Les codes restent disponibles.
 - Le navigateur range les parties par adresse : « Récupérer notre partie » copie celle jouée en ouvrant le fichier, sans rien effacer dans l'ancien.
@@ -446,6 +474,7 @@ Demandes de Léonard, 26/12/2026 : « une technique plus simple [...] le truc d'
 - Menu à deux : « Enregistrer un fichier ».
 
 ## 59. Signer sous zéro, en le sachant
+
 Le jeu laisse toujours signer un chantier jusqu'à −400 000 € de caisse, avec une confirmation quand la caisse prévue passe sous zéro à la signature ou au second versement (choix du coordinateur, à confirmer par Léonard).
 
 ## 60. Des lits sans patients (partie à deux du 26/12/2026)
@@ -619,6 +648,7 @@ Quatorze situations à deux de plus (js/situations2.js), placées après les anc
 ## 82. Audit de cohérence et de gameplay
 
 Corrigé :
+
 - les onglets du haut ne s'ouvraient plus, défaut né du même jour ;
 - la mise de l'année parlait encore de cent points ;
 - « points » sans préciser s'il s'agissait d'influence ;
@@ -627,12 +657,14 @@ Corrigé :
 - le plateau de recherche compte désormais pour devenir CHU, au même titre qu'une antenne.
 
 Mesuré :
+
 - voies : 74 duels automatiques de quatre ans. Chaque voie gagne entre 42 et 60 % des années 2 à 4. Le gagnant change en cours de partie dans 60 duels sur 74 ;
 - temps morts : sur huit parties automatiques de six ans, l'écart le plus long entre deux événements va de 10 à 28 jours selon l'année, sans compter les scènes tirées à l'écran ;
 - environ 3 000 clics au hasard à deux sur la partie de l'année 4 : aucune erreur ;
 - réseau retardé d'environ 140 ms et second ordinateur ralenti : aucun arrêt mesuré en vitesse 1.
 
 Reste ouvert :
+
 - les situations se répètent encore à partir de l'année 6 : sur une partie automatique, 15 à 19 cartes jamais vues en année 5, puis 4 en année 6, contre une quarantaine la première année ;
 - les joueurs automatiques finissent souvent à court d'argent vers l'année 6, sans que l'on sache si des joueurs réels y arrivent aussi ;
 - les deux hôpitaux peuvent devenir CHU ;
@@ -644,6 +676,7 @@ Reste ouvert :
 Une année à deux relue du premier au dernier jour (`LIRE=1 node essais/duel.mjs`), puis les années 2 à 4.
 
 Corrigé :
+
 - faille d'équilibre : chuchoter au marché sans arrêt gagnait 10 années sur 10. Chaque rumeur augmente maintenant de 25 points le risque d'être reconnu pendant trois mois, le risque est affiché, et une voix reconnue perd 10 points de soutien et arrête la rumeur. Mesuré ensuite : 3 années gagnées sur 16 ;
 - pas de mise à choisir la première année : la carte arrivait le deuxième jour, avant que les épreuves aient un sens. Elle est aussi plus courte ;
 - un seul mot par chose : « habitants » (et non « usagers ») dans les effets, « ARS » (et non « agence ») ;
@@ -652,6 +685,7 @@ Corrigé :
 - accords au pluriel, contractions fautives.
 
 Mesuré sur des joueurs automatiques :
+
 - saboter dès que possible : 10 années gagnées sur 32 ; de temps en temps : 28 sur 48 ;
 - le gagnant d'une année gagne aussi la suivante 47 fois sur 72 ; écart médian de 7,8 % ; 9 années sur 96 se jouent à moins de 2 % ;
 - un joueur qui n'ouvre presque aucun service ne gagne presque jamais (1 année sur 24) ; un joueur moyen en gagne 4 sur 24.
@@ -710,6 +744,7 @@ Demande de Léonard (« TOUS ») : courte durée (UHCD), psychiatrie, pédiatrie
 - Mesuré (partie d'année 5, 80 jours, un tirage) : occupation des box 57 % sans courte durée, 50 % avec, 55 % si l'on y fait attendre une place. Joueur automatique qui bâtit les quatre services et la maternité en cinq ans, deux tirages : aucune faillite, caisse entre -1,2 et 3,5 M€ ; ouvrir trop vite coûte cher. Nombre de malades, durées, recettes et effets : réglages du jeu.
 
 ## 90. Version téléphone : essai de la première année, seul
+
 - Même jeu, même moteur, mêmes sauvegardes. Seule l'interface change, et seulement sur un écran tactile de moins de 600 points de côté (`js/tel.js`, `tel.css`, sous `body.tel`). L'ordinateur reste identique. `#tel` à la fin de l'adresse force l'affichage téléphone, pour les essais.
 - Barre du bas : Bâtir, Écrans, Alertes, Menu. Les fiches s'ouvrent depuis le bas et la carte se décale pour rester visible.
 - Gestes : un doigt déplace la carte, deux doigts l'agrandissent et la tournent. Pour bâtir : toucher un terrain, corriger, puis « Placer ici ». Les allées se tracent avec un doigt.
@@ -720,6 +755,7 @@ Demande de Léonard (« TOUS ») : courte durée (UHCD), psychiatrie, pédiatrie
 - Essais : `essais/iphone.cjs` (Safari, simulateur d'iPhone sur un Mac de GitHub).
 
 ## 91. Une icône sur l'écran d'accueil de l'iPhone
+
 - 27/12/2026, Léonard : l'essai marche sur son iPhone Air, 58 images par seconde. Il veut ouvrir le jeu depuis l'écran d'accueil.
 - `docs/iphone/` : le jeu, son icône, le plein écran, et une copie gardée par le téléphone pour jouer sans connexion. Une nouvelle version s'installe seule à l'ouverture suivante.
 - `docs/index.html` et `docs/version.json` ne changent pas : ni le lien des ordinateurs, ni l'application Mac et Windows ne sont touchés.
@@ -806,6 +842,7 @@ Demandes de Léonard : voir de nouveau les crises sur la carte ; moins de texte,
 **Crises sur la carte** (js/sinistres.js) : vingt-sept scènes, une par crise. Chaque lieu touché change d'aspect selon la gravité (touché, menacé, fermé), et l'accident se voit : car couché à l'entrée, ferry contre le quai, tribune effondrée, citerne et nuage, groupes électrogènes dans la nuit, eau qui monte. La caméra s'ouvre sur l'accident (js/criseplan.js). À plusieurs, chacun voit ses propres crises ; celles des autres hôpitaux ne sont pas transmises.
 
 **Hôpital de jour** (js/ambulatoire.js) : une journée ordinaire, fauteuil par fauteuil, avec les absents et les malades sans place. Chaque bouton annonce les malades reçus en une semaine avant d'être choisi.
+
 - Un bilan à quatre examens occupe un fauteuil toute la journée, un bilan à deux examens le libère plus tôt (réglage du jeu).
 - Le nombre d'absents varie d'un jour à l'autre : des rendez-vous en trop débordent certains jours.
 - Le samedi fatigue moins que la journée de treize heures. Seules les poches de chimiothérapie des absents sont perdues.
@@ -813,3 +850,15 @@ Demandes de Léonard : voir de nouveau les crises sur la carte ; moins de texte,
 **Niveau -1** : le passage superposé se dessine en deux hauteurs, la barre se range en galeries, locaux et machines avec les prix, et chaque service relié le dit sur la carte.
 
 **Juges extérieurs** : deux lectures critiques sur captures. Restent pour le nouveau déroulé des crises : cartons plus petits, annonce de la menace du tour suivant, équipes et blessés en mouvement.
+
+## 98. Version 22 : le niveau -1 se lit, les flux glissent, les ponts se raccordent
+
+Défauts signalés par Léonard le 02/01/2027.
+
+**Niveau -1** (js/sous.js, js/ecran.js) : chaque local du sous-sol a ses murs, à sa couleur, et une porte vers chaque galerie qui le touche. Les services de surface passent au second plan : une empreinte claire, un monte-charge. Vue d'ensemble : seuls les services sans galerie sont nommés ; les autres noms viennent en s'approchant ou en creusant.
+
+**Creuser sous un projet partenarial** (js/reseau.js) : un terrain cédé ou loué n'empêche plus une galerie ni un local. À l'inverse, un partenaire peut bâtir au-dessus d'une galerie. Seule la terre qui n'est pas encore à l'hôpital reste fermée.
+
+**Flux sans à-coups** : les flèches de la vue Flux partaient d'une place liée au rang du trajet, qui changeait à chaque calcul ; leur départ tient désormais au trajet lui-même (js/trafic.js). Un grand hôpital montre tous ses trajets, et non les 420 premières flèches. Les patients règlent leur pas sur la cadence du calcul, sans courir puis attendre (js/monde.js, `allant`).
+
+**Ponts** (js/chaussee.js, js/quais.js) : quand le second pont est à trois cases du premier, la dépose-minute et la livraison de nuit se font sur un quai étroit entre les deux, au lieu de déborder sur la voie des ambulances. Le parapet s'ouvre devant elles. Le quai des livraisons rejoint son parapet, le tramway a un butoir, les voyageurs ont des jambes.
