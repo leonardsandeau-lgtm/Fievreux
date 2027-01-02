@@ -4,6 +4,7 @@ import * as T from "./trois.js";
 import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, PEAU, Lot, groupe, vide, auto } from "./formes.js";
 import { fileN, fileS, sol, GI, RG } from "./circulation.js";
 import { relief as relA, onde } from "./cite.js";
+import { N } from "./donnees.js";
 import { T as P } from "./moteur.js";
 import { NOEUD, KN, fait, niveau, etat } from "./trajets.js";
 /* l'avenue dessinée : ses abscisses sont comptées depuis son axe */
@@ -42,8 +43,13 @@ const ici = (q, x, zr, f, y = 0) => {
       q[k].push(g);
     }
 };
-const gens = (q, x, z, c, h = 0.42) =>
-  q.cy(0.13, h, c, x, 0, z, 0.1, 6).bl(0.1, PEAU[(Math.abs(x * 7 + z * 3) | 0) % 4], x, h + 0.1, z, 6);
+/* un passant : des jambes, un manteau, une tête, à la taille de ceux qui marchent sur la carte */
+const gens = (q, x, z, c, h = 0.42, y = 0.08) => {
+  const t = h / 0.42;
+  q.bo(0.2 * t, 0.3 * t, 0.13 * t, "#39466b", x, y, z)
+    .cy(0.18 * t, 0.58 * t, c, x, y + 0.27 * t, z, 0.13 * t, 9)
+    .bl(0.16 * t, PEAU[(Math.abs(x * 7 + z * 3) | 0) % 4], x, y + 1.02 * t, z, 9);
+};
 const cone = (q, x, z) =>
   q
     .cy(0.15, 0.04, FE, x, 0, z, 0.15, 8)
@@ -70,6 +76,10 @@ const camion = (q, x, z, c, ry = 0) => {
       q[k].push(g);
     }
 };
+/* la largeur libre entre les deux ponts quand ils se suivent à trois cases, et la bretelle ouverte dans le parapet */
+const FENTE = 1.4;
+export const serre = (E, CO) => !!E.acc?.p2 && !E.acc.p2.e && ((E.acc.p2.c % N) + 0.5) * P - CO < 8;
+export const bretelle = (E) => ["depose", "nuit"].includes(fait(E, "porte"));
 const plateau = (q, l = 3.3, p = 8.4) => {
   /* une plateforme accrochée au pont */ q.bo(l, 0.22, p, "#b9b5aa", l / 2, -0.24, 0)
     .bo(l, 0.34, 0.14, "#8f8b80", l / 2, -0.5, p / 2 - 0.05)
@@ -80,8 +90,20 @@ const plateau = (q, l = 3.3, p = 8.4) => {
 };
 /* chaque aménagement, autour de son point. s : les côtés de la rue */
 const DES = {
-  depose: (q, z) =>
+  depose: (q, z, zr, serre) =>
     ici(q, 3.25, z, (o) => {
+      if (serre) {
+        /* le second pont est tout près : un simple quai tient entre les deux, et l'on descend depuis la voie */
+        plateau(o, FENTE);
+        o.bo(FENTE - 0.1, 0.1, 8.2, "#efe6d2", FENTE / 2, -0.02, 0).bo(0.14, 0.03, 8.2, J, 0.16, 0.08, 0);
+        for (const s of [-3, 0, 3]) o.cy(0.07, 2.1, "#197754", 1.2, 0, s, 0.07, 8);
+        o.bo(1.35, 0.1, 7.6, "#197754", 0.68, 2.1, 0).bo(1.37, 0.12, 0.3, BL, 0.68, 2.1, 0);
+        o.bo(0.3, 0.42, 1.6, BOIS, 1.1, 0.08, -1.5);
+        gens(o, 0.65, -0.3, R);
+        gens(o, 0.75, 0.5, B, 0.3);
+        gens(o, 0.6, 2.2, "#e0a01e");
+        return;
+      }
       plateau(o);
       o.bo(1.5, 0.03, 7.6, "#8a8c92", 0.85, -0.02, 0);
       rep(4, (i) => o.bo(1.5, 0.02, 0.08, BL, 0.85, 0.01, -3.6 + i * 2.4));
@@ -105,8 +127,21 @@ const DES = {
       gens(o, 2.25, 0.2, B, 0.3);
       gens(o, 2.1, 2.4, "#e0a01e");
     }),
-  nuit: (q, z) =>
+  nuit: (q, z, zr, serre) =>
     ici(q, 3.25, z, (o) => {
+      if (serre) {
+        plateau(o, FENTE);
+        camion(o, 0.72, -1.6, "#3a3f6b");
+        rep(3, (i) =>
+          o.bo(0.44, 0.34, 0.44, ["#c99f6b", "#d8b083", "#b98a58"][i], 0.75, 0.02 + (i >> 1) * 0.34, 1 + (i % 2) * 0.5),
+        );
+        poteau(o, 1.15, 3.3, 2.3);
+        o.geo(new T.CylinderGeometry(0.55, 0.55, 0.08, 22), "#1d2a5c", 1.15, 2.5, 3.3, 0, 0, 1.571)
+          .geo(new T.CylinderGeometry(0.32, 0.32, 0.1, 18), J, 1.11, 2.5, 3.32, 0, 0, 1.571)
+          .geo(new T.CylinderGeometry(0.27, 0.27, 0.13, 18), "#1d2a5c", 1.22, 2.58, 3.32, 0, 0, 1.571);
+        gens(o, 0.5, 2.3, OR, 0.42, 0);
+        return;
+      }
       plateau(o);
       o.bo(2.9, 0.05, 7.8, "#55565c", 1.5, -0.02, 0);
       camion(o, 0.95, -1.4, "#3a3f6b");
@@ -384,7 +419,7 @@ export function avenue(S, VS, VE) {
       if (!E.ile) return 0;
       CX = CO;
       const t = E.tj || {},
-        k = JSON.stringify([t.a, t.w?.n, E.ile.z1, CO]);
+        k = JSON.stringify([t.a, t.w?.n, E.ile.z1, CO, serre(E, CO)]);
       let ch = 0;
       if (k != cA) {
         cA = k;
@@ -395,7 +430,7 @@ export function avenue(S, VS, VE) {
         for (const n of KN) {
           const c = fait(E, n),
             zr = zDe(E, n) - Z0V;
-          if (c && DES[c]) DES[c](q, zr, zr);
+          if (c && DES[c]) DES[c](q, zr, zr, serre(E, CO));
         }
         if (t.w) chantier(q, E, t.w.n);
         q.fin(A);

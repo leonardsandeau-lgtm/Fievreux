@@ -106,3 +106,12 @@ test("un passage superposé laisse se croiser les deux réseaux, trois fois au p
   for (const i of [3, 5]) assert.ok(R.creuseTrace(E, [c(x0 + i, z0)], 4));
   assert.equal(R.creuseTrace(E, [c(x0 + 7, z0)], 4), 0);
 });
+test("on creuse sous le terrain cédé à un partenaire, pas sous la terre qui n'est pas à l'hôpital", () => {
+  const E = neuve(),
+    a = (E.ile.z0 + 2) * N + E.ile.x0 + 2;
+  E.g[a + 1] = 5;
+  assert.ok(R.creusable(E, a + 1));
+  assert.equal(R.tracee(E, a, a + 2).length, 3);
+  E.g[a + 1] = 6;
+  assert.ok(!R.creusable(E, a + 1));
+});

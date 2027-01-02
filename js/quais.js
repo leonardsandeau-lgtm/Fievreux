@@ -83,7 +83,7 @@ export function pont(q, A, z1, p) {
     else m(A.oz - 1.7, A.ox + 8.3, Math.max(A.ox + 8.3, x + 1.7));
   } else {
     gc(-1, z0);
-    gc(1, quai ? z0 + 8.4 : z0);
+    gc(1, quai ? A.oz + 8.4 : z0);
   }
 }
 /* le quai des livraisons, au bout du pont : un camion, des caisses. x : vers la droite, z : vers le large */

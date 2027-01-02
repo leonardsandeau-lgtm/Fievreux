@@ -191,6 +191,8 @@ export function passants({ qui, chariot, centre, abri, EC, clic, signe }) {
   };
 }
 
+const NF = 900,
+  sens = (r, q) => (Math.round(r.ph * 97) + q) % 2;
 /* les rubans : une ligne par type, large comme son volume. Les cases rouges sont celles où l'on se gêne */
 export function rubans(scene, y = 0.1) {
   const m = new T.MeshBasicMaterial({ color: "#ffffff" }),
@@ -198,7 +200,7 @@ export function rubans(scene, y = 0.1) {
     D = new T.InstancedMesh(
       new T.ConeGeometry(0.17, 0.5, 4).rotateX(Math.PI / 2),
       new T.MeshBasicMaterial({ color: "#ffffff" }),
-      420,
+      NF,
     ),
     mr = new T.MeshBasicMaterial({ color: R, transparent: true, opacity: 0.6 }),
     S = new T.InstancedMesh(new T.BoxGeometry(P * 0.98, 0.03, P * 0.98), mr, 300),
@@ -276,22 +278,26 @@ export function rubans(scene, y = 0.1) {
         S.count = s;
         S.instanceMatrix.needsUpdate = true;
         RT.sort((a, b) => b.v - a.v);
+        /* le départ des flèches tient au trajet, et non à son rang : un nouveau calcul ne les déplace plus */
+        for (const r of RT) r.ph ??= ((r.c[0] * 7 + r.c.at(-1) * 13 + r.t.length * 5) % 97) / 97;
+        /* un grand hôpital a des centaines de trajets : chacun garde au moins une flèche */
+        RT.n = RT.reduce((s, r) => s + Math.max(1, Math.round((r.c.length - 1) / 5)), 0);
       }
       mr.opacity = 0.45 + 0.2 * Math.sin(t * 2.4);
       let d = 0;
-      for (const [j, r] of RT.entries()) {
+      for (const r of RT) {
         const l = r.c.length - 1,
-          m = Math.max(1, Math.round(l / 5));
+          m = Math.max(1, Math.round((l / 5) * Math.min(1, NF / RT.n)));
         if (l < 1) continue;
-        for (let q = 0; q < m && d < 420; q++) {
-          let u = (t * 0.75 + (q * l) / m + j * 0.37) % l;
-          if (r.t != "pat" && (j + q) % 2) u = l - u - 1e-4;
+        for (let q = 0; q < m && d < NF; q++) {
+          let u = (t * 0.75 + (q * l) / m + r.ph * l) % l;
+          if (r.t != "pat" && sens(r, q)) u = l - u - 1e-4;
           const i = Math.min(l - 1, Math.floor(u)),
             f = u - i,
             a = r.c[i],
             b = r.c[i + 1],
             o = VOIE[r.t],
-            s = r.t != "pat" && (j + q) % 2 ? -1 : 1;
+            s = r.t != "pat" && sens(r, q) ? -1 : 1;
           V.set(X(a) + (X(b) - X(a)) * f + o, y + 0.09, Z(a) + (Z(b) - Z(a)) * f + o);
           Q.setFromAxisAngle(H, Math.atan2((X(b) - X(a)) * s, (Z(b) - Z(a)) * s));
           M4.compose(V, Q, E1);

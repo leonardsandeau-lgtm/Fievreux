@@ -290,12 +290,14 @@ export const permisSS = (E) => {
   const n = relies(E);
   return Object.keys(LOC).filter((k) => n >= LOC[k].n || sous(E).r.some((r) => r.k == k));
 };
+/* ce qui occupe la surface n'empêche pas de creuser : on passe sous un service, et sous le terrain cédé à un partenaire. Seule la terre qui n'est pas à l'hôpital (6, js/lots.js) reste fermée */
+const dessous = (E, x, z) => M.caseA(E, x, z) <= 5;
 export function peutLocal(E, k, x, z) {
   const D = LOC[k],
     G = sous(E);
   for (let j = 0; j < D.h; j++)
     for (let i = 0; i < D.w; i++) {
-      if (!M.dansIle(E, x + i, z + j) || M.caseA(E, x + i, z + j) >= 5) return 0;
+      if (!M.dansIle(E, x + i, z + j) || !dessous(E, x + i, z + j)) return 0;
       const c = ix(x + i, z + j);
       if (c == rampe(E) || G.g[c] || localEn(E, c)) return 0;
     }
@@ -315,7 +317,7 @@ export function poseLocal(E, k, x, z) {
 export const creusable = (E, c) => {
   const x = c % N,
     z = (c / N) | 0;
-  return M.dansIle(E, x, z) && M.caseA(E, x, z) < 5 && !localEn(E, c);
+  return M.dansIle(E, x, z) && dessous(E, x, z) && !localEn(E, c);
 };
 /* le tracé entre deux cases, depuis n'importe où : tout droit avec un seul coude si possible, sinon le plus court détour */
 export function tracee(E, a, b, n = 1) {

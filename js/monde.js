@@ -246,7 +246,8 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     NAV = [];
   const gP2 = groupe(0, 0, 0, S),
     gPk = groupe(0, 0, 0, S),
-    gRail = groupe(0, 0, 0, S);
+    gRail = groupe(0, 0, 0, S),
+    gBre = groupe(0, 0, 0, S);
   let A2 = null,
     p2C = "",
     pkC = "",
@@ -382,7 +383,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     PONT = p;
     CO = PONT * P + P / 2;
     const d = (p - 12) * P;
-    gCote.position.x = gRail.position.x = d;
+    gCote.position.x = gRail.position.x = gBre.position.x = d;
     gCar.position.x = CO + VE - 0.2;
     gBar.position.x = gPiq.position.x = CO;
     gEau.position.x = (PONT + 2.35) * P;
@@ -745,16 +746,21 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       .bo(0.12, 0.31, 37, "#efece3", CO - 3.25, -0.26, m)
       .bo(0.14, 0.02, 37, J, CO + TA, 0.045, m)
       .bo(0.14, 0.02, 37, CI, CO + TD, 0.045, m);
-    const parapet = (x, a, l, s) => {
-      q.bo(0.18, 0.66, l, "#d2d1cc", CO + x, -0.26, z1 + a + l / 2);
+    const parapet = (x, a, l, s, Q = q) => {
+      Q.bo(0.18, 0.66, l, "#d2d1cc", CO + x, -0.26, z1 + a + l / 2);
       rep(Math.floor(l / 6) + 1, (i) =>
-        q
-          .cy(0.05, 2.3, FE, CO + x, 0.4, z1 + a + 1 + i * 6, 0.04, 6)
+        Q.cy(0.05, 2.3, FE, CO + x, 0.4, z1 + a + 1 + i * 6, 0.04, 6)
           .bo(0.5, 0.09, 0.24, FE, CO + x + s * 0.2, 2.66, z1 + a + 1 + i * 6)
           .bl(0.13, "#fff1c4", CO + x + s * 0.36, 2.6, z1 + a + 1 + i * 6, 8, 1),
       );
     };
-    parapet(3.36, 0, 37, -1);
+    parapet(3.36, 0, 3.9, -1);
+    parapet(3.36, 12.3, 24.7, -1);
+    {
+      const g = new Lot();
+      parapet(3.36, 3.9, 8.4, -1, g);
+      g.fin(gBre);
+    }
     parapet(-5.62, 0, 3.2, 1);
     parapet(-5.62, 22.6, 14.4, 1);
     {
@@ -1923,6 +1929,14 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       [CO + TD + k, zp + ABD + 1.2],
       [CO + ABX, zp + ABD],
     ];
+  /* l'allure d'un patient : une case par temps de calcul d'une case, un peu plus vite s'il est en retard, un peu moins s'il est en avance */
+  const allant = (q, rem, dt, pas) => {
+    const vise =
+      q.iv && q.vu && !q.file
+        ? Math.min(PAS * pas, (P / q.iv) * Math.min(3, Math.max(0.55, 0.55 + (0.45 * rem) / P)))
+        : pas * Math.min(PAS, 0.5 + rem * 1.4);
+    return (q.al2 = q.al2 == null ? vise : q.al2 + (vise - q.al2) * Math.min(1, dt * 3));
+  };
   function gens(E, t, dt, vit) {
     CLIC = [];
     VL[0] = VOI.filter((v) => v.s == 1 && !v.k);
@@ -1996,6 +2010,10 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
         if (q.l != c) {
           q.f.push(droite(q.l < 0 ? (p.i < 0 ? c + N : c) : q.l, c, q.m));
           q.l = c;
+          /* la cadence du calcul, case après case : elle règle la marche, pour avancer d'un pas égal au lieu de courir puis d'attendre */
+          if (q.tc != null && t > q.tc && t - q.tc < 5)
+            q.iv = Math.min(4, q.iv ? q.iv * 0.6 + (t - q.tc) * 0.4 : t - q.tc);
+          q.tc = t;
           if (q.f.length > 70) q.f = q.f.slice(-3);
         }
         q.vu = 1;
@@ -2016,6 +2034,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
           PM.set(p.id, (q = { x, z, r: 0, f: [], l: p.c, m: 0.5 + al.l * 0.38, k: 0, al }));
         }
         q.vu = 1;
+        q.tc = null;
         q.file = [x, z, b];
       } else if (q) q.file = null;
       if (q) {
@@ -2052,9 +2071,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       }
       let rem = Math.hypot(but[0] - q.x, but[1] - q.z);
       for (let i = 1; i < Math.min(6, q.f.length); i++) rem += P;
-      let d = dehors
-          ? dt * 16
-          : dt * pas * (vit ? Math.min(PAS, 0.5 + rem * 1.4) : 0) * (q.pont ? 1 : EC.frein("p" + id)),
+      let d = dehors ? dt * 16 : dt * (vit ? allant(q, rem, dt, pas) : 0) * (q.pont ? 1 : EC.frein("p" + id)),
         mv = 0;
       while (d > 0 && but) {
         const dx = but[0] - q.x,
@@ -2597,6 +2614,9 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
         const zt = zp + 2.4,
           x0 = CO + (AE + AS) / 2;
         voie(q, (t) => [x0, zt + t * 4.6], 4.6, 1, -0.03);
+        /* le butoir : la voie s'arrête là */
+        q.bo(1.1, 0.34, 0.3, "#8d8b85", x0, -0.03, zt - 0.2);
+        rep(4, (i) => q.bo(0.27, 0.2, 0.08, i % 2 ? BL : R, x0 - 0.41 + i * 0.27, 0.31, zt - 0.12));
         for (const x of [AE, AS]) {
           voie(q, (t) => [x0 + (CO + x - x0) * t, zt + 4.6 + t * 2.6], 2.7, 1, -0.03);
           const h = Z0V - zt - 6.9;
@@ -3890,6 +3910,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     viseesV = visees(E);
     nVoi = Math.min(VOI.length, RUA.combien(E));
     RAL = RUA.allures(E);
+    gBre.visible = !RUA.bretelle(E);
     if (AVN.image(E, CO, { lit: op.tj && !INT.actif(), d: dt * (op.anime ? 1 : 0), t, cache: INT.actif() })) ombres();
     lignes(E, op, dv * 2.6, zp1 + 5.6, zp1);
     for (const v of VOI) roule(v, dv * 2.6, zp1 + 5.6, zp1);

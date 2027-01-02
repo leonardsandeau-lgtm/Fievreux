@@ -5,7 +5,6 @@ import { N, C } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as V from "./socle.js";
 import * as P from "./relations.js";
-import { galerieEn, localEn } from "./reseau.js";
 import * as VI from "./territoire.js";
 export const T = 4,
   VENDU = 5,
@@ -133,8 +132,6 @@ export function libre(E, x, z, n = T) {
   for (let j = 0; j < n; j++)
     for (let i = 0; i < n; i++) {
       if (M.caseA(E, x + i, z + j) !== 0) return 0;
-      const c = (z + j) * N + x + i;
-      if (galerieEn(E, c) || localEn(E, c)) return 0;
     }
   return 1;
 }
