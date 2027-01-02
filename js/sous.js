@@ -226,7 +226,7 @@ export function souterrain(mat) {
                     ? "#d8584f"
                     : G.g[c] == 2
                       ? "#9cc3e6"
-                      : G.g[c] == 3
+                      : G.g[c] >= 3
                         ? "#d3ab4f"
                         : "#e6e2d6",
               )
@@ -235,6 +235,17 @@ export function souterrain(mat) {
                 r ? 0.72 : G.g[c] > 1 || n.cr.has(c) ? (joint ? 0.12 : 0.45) : 0.5,
               ),
           );
+          if (G.g[c] == 4) {
+            /* le propre passe sur une dalle, le sale dessous : la dalle suit le sens de la galerie propre */
+            const pr = (k) => G.g[k] == 2 || G.g[k] == 1 || k == z0,
+              ho = pr(c - 1) || pr(c + 1) || !(pr(c - N) || pr(c + N)),
+              L = P * 0.62,
+              bo = (l, y, e, k, o = 0) =>
+                q.geo(new T.BoxGeometry(ho ? P : l, e, ho ? l : P), k, X + (ho ? 0 : o), y, Z + (ho ? o : 0));
+            bo(L + 0.24, 0.02, 0.03, "#5b4a33");
+            bo(L, 0.3, 0.09, "#9cc3e6");
+            for (const o of [-1, 1]) bo(0.07, 0.44, 0.2, "#f6f5f0", (o * L) / 2);
+          }
           if (!r) {
             /* les tuyaux courent sur les parois du fond, une lampe toutes les deux cases */ for (const [dx, dz] of [
               [0, -1],

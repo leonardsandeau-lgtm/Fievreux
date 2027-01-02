@@ -433,6 +433,14 @@ const GR = [
   ["Faire tourner", ["allee", "voie", "dep", "dem", "dim", "log", "rh", "ifsi", "arb"]],
   ["Quartiers et projets", []],
 ];
+/* au niveau -1 : ce qu'on creuse, ce qu'on y installe, les machines */
+const GRS = [
+  ["Galeries", Object.keys(RS.GAL)],
+  ["Locaux", ["quai", "vet", "lin", "dec", "cui", "mort", "ste"]],
+  ["Machines", ["pom", "ele", "pne", "rob"]],
+];
+let grS = 0,
+  dSS = null;
 function barre() {
   if (bas1) {
     $("bas").classList.add("plein");
@@ -440,14 +448,30 @@ function barre() {
       document.body.classList.remove("bb");
       if (w) taille();
     }
+    const L = [...Object.keys(RS.GAL), ...RS.permisSS(E)],
+      mo = (k) =>
+        Math.max(
+          0,
+          GRS.findIndex((g) => g[1].includes(k)),
+        ),
+      G = L.length > 7;
+    if (outil != dSS) {
+      dSS = outil;
+      if (outil) grS = mo(outil.replace(/^l:/, ""));
+    }
     return mets(
       $("bas"),
-      [...Object.keys(RS.GAL), ...RS.permisSS(E)]
-        .map((k) => {
-          const o = RS.estGal(k) ? k : "l:" + k;
-          return `<button data-o="${o}" aria-pressed="${outil == o}">${FX.icoSS(k)}<span>${RS.GAL[k]?.t || RS.LOC[k].court}</span></button>`;
-        })
-        .join("") +
+      (G
+        ? GRS.map(([t], i) => `<button class="gp" data-grs="${i}" aria-pressed="${grS == i}">${t}</button>`).join("")
+        : "") +
+        L.filter((k) => !G || mo(k) == grS)
+          .map((k) => {
+            const g = RS.GAL[k],
+              o = g ? k : "l:" + k,
+              r = !g && RS.sous(E).r.find((r) => r.k == k);
+            return `<button data-o="${o}" aria-pressed="${outil == o}">${FX.icoSS(k)}<span>${g?.t || RS.LOC[k].court}<b${r ? ' class="fa"' : ""}>${r ? (E.t < r.f ? "en travaux" : "construit") : g ? `${eur(RS.prixCase(k))} la case` : eur(RS.LOC[k].cout)}</b></span></button>`;
+          })
+          .join("") +
         (Object.keys(RS.LOC).length > RS.permisSS(E).length
           ? `<p class="sui">Reliez d'autres services pour ouvrir de nouveaux locaux.</p>`
           : ""),
@@ -808,7 +832,8 @@ function ficheBat(b) {
   }
   if (b.som) return s + ficheSommeil(b, D);
   const cv = b.k == "urg" ? M.convertis(E, b) : 0;
-  if (n) {
+  /* l'hôpital de jour montre ses fauteuils dans sa propre image */
+  if (n && !(b.k == "hdj" && E.hj)) {
     s += `<section><h3>${b.k == "ima" ? Math.round(IG.occupe(E, b, pl) * pl) : b.occ} ${D.unite == "lits" ? "patients" : b.k == "ima" ? "occupées" : "en cours"}, ${pl} ${D.unite} qui peuvent servir</h3><div class="lits">${Array.from({ length: n }, (_, i) => `<i class="${i < (b.k == "ima" ? Math.round(IG.occupe(E, b, pl) * pl) : b.occ) ? "o" : i < pl ? "" : i < pl + cv ? "a" : i < b.ouv ? "x" : "f"}"></i>`).join("")}</div><p class="leg"><span><i class="o"></i>occupé</span><span><i></i>prêt</span>${cv ? `<span><i class="a"></i>en fauteuils</span>` : ""}<span><i class="x"></i>sans équipe</span><span><i class="f"></i>fermé</span></p>${BA.compte(b.k) ? `<p>En moyenne, ${Math.round((b.oc ?? b.occ / Math.max(1, pl)) * pl)} lits servent.</p>` : ""}${b.garde > 0 && E.t < E.gardeFin ? `<p><b>${nb(b.garde, "lit")} ${b.garde > 1 ? "gardés vides" : "gardé vide"} pour la grippe.</b></p>` : ""}</section>`;
   }
   if (b.k == "urg") {
@@ -1816,7 +1841,9 @@ function etiqBas() {
         D.nom +
           (f
             ? `<i>${f[0] && f[1] ? "circuits mêlés" : f[1] ? "pas de galerie sale" : "pas de galerie propre"}</i>`
-            : ""),
+            : n.P[b.id] != null
+              ? '<i class="p">relié</i>'
+              : ""),
         D.c,
         n.P[b.id] == null && !touches.has(b.id),
       );
@@ -3148,6 +3175,10 @@ document.addEventListener("click", (e) => {
   if (d.et) {
     w.etage(+d.et);
     return dedans();
+  }
+  if (d.grs != null) {
+    grS = +d.grs;
+    return barre();
   }
   if (d.gr) {
     grp = grp == +d.gr ? -1 : +d.gr;

@@ -207,7 +207,12 @@ export const GAL = {
     c: "#9cc3e6",
     x: "Repas, linge propre, médicaments, brancards et équipes. Reliez-la au quai de livraison.",
   },
-  gal3: { n: 3, t: "Galerie sale", c: "#c9a24a", x: "Linge sale et déchets. Reliez-la au local des déchets." },
+  gal3: {
+    n: 3,
+    t: "Galerie sale",
+    c: "#c9a24a",
+    x: "Linge sale et déchets. Elle part de la rampe et passe sous les services. Le local des déchets s'ouvre à trois services reliés.",
+  },
   gal4: {
     n: 4,
     t: "Passage superposé",
@@ -215,6 +220,7 @@ export const GAL = {
     x: "Le propre passe au-dessus du sale, sans se toucher. Trois au plus.",
   },
 };
+export const prixCase = (k) => (k == "gal4" ? PRIXPONT : PRIXGAL);
 export const estGal = (o) => !!GAL[o];
 const ss = (E) => (E.ss ??= { g: {}, r: [], id: 1, pat: 0 });
 export const sous = (E) => E.ss || { g: {}, r: [], id: 1, pat: 0 };

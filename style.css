@@ -352,7 +352,7 @@ body.fi #vues {
   height: 58px;
   width: 74px;
 }
-#bas button:hover:not(:disabled) {
+#bas button:hover:not(:disabled):not([aria-pressed="true"]) {
   background: #e9e8e4;
 }
 #bas button[aria-pressed="true"] {
@@ -2500,7 +2500,8 @@ body.bas1 #alertes {
   display: none;
 }
 .et.of {
-  opacity: 0.6;
+  background: #e6dccb;
+  color: #4a3a2b;
 }
 #bas .sui {
   align-self: center;
@@ -5843,7 +5844,80 @@ button.ord:hover {
     700 13px "Nunito Sans",
     sans-serif;
 }
+body.bas1.outil #etiq .et {
+  opacity: 1;
+}
 body.bas1.outil #etiq .of {
   font-size: 12px;
-  opacity: 0.55;
+  opacity: 0.8;
+}
+/* l'hôpital de jour, une journée en image */
+.hjd {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+}
+.hjd text {
+  font:
+    800 12px Jost,
+    sans-serif;
+  fill: #262624;
+}
+.hjl {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 15px;
+}
+.hjl li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hjl svg {
+  width: 22px;
+  height: 23px;
+}
+.hjr button {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 3px;
+}
+.hjr small {
+  margin: 0;
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+#bas button[data-o] b {
+  display: block;
+  font-weight: 700;
+  color: #6b4a2f;
+}
+#bas button[data-o] b.fa {
+  color: #197754;
+}
+#bas button[data-o][aria-pressed="true"] b {
+  color: #f0b91e;
+}
+.hjr em {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 2px 0;
+  font:
+    800 18px Jost,
+    sans-serif;
+}
+.hjr em svg {
+  width: 20px;
+  height: 21px;
+}
+.hjr [aria-pressed="true"] em svg {
+  background: #fff;
 }

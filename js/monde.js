@@ -3865,7 +3865,9 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     batiments(E, op.vue);
     if (dans) nv = op.nv;
     else {
-      nv += ((op.nuit ?? (calme ? 0 : Math.max(FET.nuit(), nuitDe(E)))) - nv) * Math.min(1, dt * 3);
+      /* coupure de courant : la nuit tombe sur l'île, les lumières qui restent se voient */
+      const noir = E.cs?.k == "courant" && !E.cs.fini ? 0.9 : 0;
+      nv += (Math.max(noir, op.nuit ?? (calme ? 0 : Math.max(FET.nuit(), nuitDe(E)))) - nv) * Math.min(1, dt * 3);
       lumiere();
     }
     if (op.tempete && !ferme) {
@@ -4063,6 +4065,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     RUB.image(E, op.flux, 0, op.type, t);
     gObj.visible = !!op.objet;
     gCar.visible = !!op.car;
+    /* pendant une crise, rien ne distrait de l'accident */ gMois.visible = !E.cs || !!E.cs.fini;
     sinistres(E, op, t);
     for (const v of VOI) v.o.visible = !!v.s && v.s != 4 && !op.car && !op.tempete && !tramV(v);
     if (op.car || op.tempete) for (const R0 of LT.r) for (const g of R0) g.visible = false;

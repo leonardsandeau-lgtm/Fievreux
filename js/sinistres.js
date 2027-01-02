@@ -283,12 +283,11 @@ const D = {
       }),
   },
   crue: {
-    flaque: ["#4f7f93", [1.5, 2.3, 3.3]],
+    flaque: ["#8b7046", [1.5, 2.3, 3.3]],
     lieu: (q, l, d) => {
       if (l < 2) sacs(q, d + 0.55, l ? 2 : 1);
       else rep(5, (i) => q.bo(0.7, 0.14, 0.3, MA, Math.cos(i * 2.1) * (d + 1), 0.28, Math.sin(i * 2.1) * (d + 0.9), i));
     },
-    vague: 1,
   },
   nuage: {
     lieu: (q, l, d, H) => {
@@ -407,7 +406,6 @@ const D = {
   },
   ferry: {
     triage: 1,
-    vague: 1,
     cote: (q) => {
       const t = 0.26;
       q.geo(new T.BoxGeometry(3.2, 1.5, 9), B, 0, 0.3, 0, 0.35, 0, t)
@@ -765,21 +763,6 @@ export function sinistres(S, { pos, haut, cote }) {
         petits.setColorAt(m, col.set(BL));
         pose(petits, m++, x + 0.2, 0.52 + y, z, 0.2, 0.26, 0.04);
       });
-    if (K.vague)
-      rep(18, (i) => {
-        const u = (t * 0.2 + h(i)) % 1;
-        petits.setColorAt(m, col.set("#e4f1f6"));
-        pose(
-          petits,
-          m++,
-          E.ile.x0 * 2.2 - 2.6 + u * 1.8,
-          -1.2 + Math.sin(u * Math.PI) * 0.35,
-          (E.ile.z0 + (i / 18) * (E.ile.z1 - E.ile.z0 + 1)) * 2.2,
-          0.5,
-          0.35,
-          1.7,
-        );
-      });
     petits.count = m;
     feux.forEach(([x, y, z], i) => {
       const a = Math.floor(t * 3 + i) % 2;
@@ -811,3 +794,6 @@ export function sinistres(S, { pos, haut, cote }) {
 }
 /* les crises qui ont leur scène, pour les essais */
 export const SCENES = Object.keys(D);
+/* la scène se joue-t-elle au bord de l'île, ou à l'entrée ? */
+export const bord = (k) => (D[k]?.cote ? 1 : 0);
+export const entree = (k) => (D[k]?.entree ? 1 : 0);

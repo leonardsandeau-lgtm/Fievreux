@@ -2,6 +2,7 @@
 import * as CS from "./crises.js";
 import * as T from "./tactique.js";
 import { INFO } from "./alerte.js";
+import * as SI from "./sinistres.js";
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]),
   tx = (x, E) => (typeof x == "function" ? x(E) : x),
   lim = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -122,10 +123,12 @@ export function plan(o) {
       e = Math.max(...z),
       L = Math.max(b - a, e - d, 14);
     /* un accident au bord de l'île : reculer un peu pour le montrer */
-    const r = ["tribune", "ferry", "rail", "chlore"].includes(c.k) ? 1 : 0;
+    const r = SI.bord(c.k),
+      /* un accident à l'entrée : la remonter au-dessus du panneau de texte */
+      v = SI.entree(c.k) && !o.tel ? 0.3 : 0;
     w().regarde(
       (a + b) / 2 + L * (0.06 + r * 0.1),
-      (d + e) / 2 + L * (0.1 + r * 0.1),
+      (d + e) / 2 + L * (0.1 + r * 0.1 + v),
       lim(o.tel ? 24 / L : 34 / L, 0.45, 2.1) * (1 - r * 0.16),
     );
   }
