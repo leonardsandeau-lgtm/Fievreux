@@ -263,8 +263,9 @@ function ouvrePlan(E, c, F, h, o) {
     gd = !h.pl?.[c.k] && !o.duo,
     /* la vigilance, jaune, orange ou rouge, est tirée au hasard : plus l'hôpital est grand, plus elle monte. Jamais deux rouges de suite */
     u = de(E, "intens"),
-    [a, b] = VIGI[Math.min(2, taille(E))],
-    it = o.it ?? (gd ? 0 : u < a ? 0 : u < a + b || h.it == 2 ? 1 : 2),
+    /* une crise commune a la même vigilance pour tous */
+    [a, b] = VIGI[o.duo ? 1 : Math.min(2, taille(E))],
+    it = o.it ?? (gd ? 0 : u < a ? 0 : u < a + b || (h.it == 2 && !o.duo) ? 1 : 2),
     D = lim(
       (1 + 0.06 * (Math.min(6, M.annee(E)) - 1) + serie(h) * 0.07) *
         INTENS[it] *

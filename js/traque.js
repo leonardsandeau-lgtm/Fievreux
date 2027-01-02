@@ -6,6 +6,7 @@ import {
   melange,
   voisins,
   xz,
+  bati,
   rang,
   bat,
   services,
@@ -415,6 +416,11 @@ export const conseil = (j) =>
 /* ---------- ce que l'écran montre et dit */
 const loinT = (j, z) => issues(j, z.i);
 export const VU = {
+  cadre: (j) =>
+    bati(
+      j,
+      j.m.map((z) => z.i),
+    ),
   but: (j) => tx(j).but,
   joue: "Il avance",
   fin: "Dernier tour",
@@ -540,6 +546,13 @@ export const VU = {
     const w = copie(j);
     w.gd = 0;
     robot(E, w, 2);
+    /* sans barrière utile aux yeux des cadres, on entoure la case où il s'arrêtera */
+    if (!j.nf.length && !w.nf.length) {
+      const p = chemin(j, j.m[0]).p,
+        f = p.at(-1) ?? j.m[0].i;
+      const V = voisins(j)[f];
+      w.nf = V.filter((i) => passe(j, i) && !p.includes(i) && !j.m.some((z) => z.i == i)).slice(0, barres(j));
+    }
     const cib = [...j.nf, ...w.nf.filter((i) => !j.nf.includes(i))];
     if (w.nf.length <= j.nf.length)
       return j.nf.length ? { tour: 1, m: "Il s'arrêtera près de vos barrières. Passez au tour suivant." } : null;
@@ -547,7 +560,7 @@ export const VU = {
       cib,
       faits: j.nf,
       q: `Posez d'abord ${plur(w.nf.length - j.nf.length, "barrière")}`,
-      m: "Les points montrent ses prochains pas. Touchez les cases jaunes pour lui barrer la route.",
+      m: `${tx(j).le} suivra les points. Touchez les cases jaunes pour lui barrer la route.`,
     };
   },
   montre: (E, j, w) => ({

@@ -1,6 +1,6 @@
 /* Ceux qui marchent, et les rubans qui montrent les flux. Chaque passant suit un trajet calculé par le réseau : rien n'est décoratif. */
 import * as T from "./trois.js";
-import { R, BL, OR, CI } from "./formes.js";
+import { R, BL, OR } from "./formes.js";
 import { N } from "./donnees.js";
 import { T as P } from "./moteur.js";
 import { net, TYPES, aLocal, dehors } from "./reseau.js";
@@ -14,7 +14,7 @@ export const VOIE = { pat: -0.24, soi: 0.24, pub: 0.72, logi: -0.72 };
 export const CH = {
   rep: [OR, "repas"],
   med: ["#f0a9a3", "médicaments"],
-  lin: [CI, "linge"],
+  lin: ["#6a3f9c", "linge"],
   dec: ["#7d7b74", "déchets"],
 };
 /* le chariot suit les vraies proportions de son trajet */
@@ -212,6 +212,14 @@ export function parBatiment(E, f, niv = 0) {
     }
   return o;
 }
+/* les cases trop pleines que traverse le filtre choisi ; toutes, si rien n'est choisi */
+export function genes(E, f) {
+  const n = net(E),
+    o = new Set();
+  if (!f) n.fr.forEach((v, c) => v && o.add(c));
+  else for (const r of n.RT) if (!r.niv && part(r, f)) for (const c of r.c) if (n.fr[c]) o.add(c);
+  return o;
+}
 const NF = 900,
   sens = (r, q) => (Math.round(r.ph * 97) + q) % 2;
 /* les rubans : une ligne par type, large comme son volume. Les cases rouges sont celles où l'on se gêne */
@@ -318,8 +326,8 @@ export function rubans(scene, y = 0.1, voile = 0) {
         if (I.instanceColor) I.instanceColor.needsUpdate = true;
         let s = 0;
         if (!niv)
-          for (let c = 0; c < N * N && s < 300; c++)
-            if (n.fr[c]) {
+          for (const c of genes(E, type))
+            if (s < 300) {
               M4.makeTranslation(X(c), y - 0.03, Z(c));
               S.setMatrixAt(s++, M4);
             }

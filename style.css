@@ -6182,6 +6182,9 @@ body.kc #kc {
   background: #e0722a;
   color: var(--e);
 }
+#kct .o0 {
+  background: var(--j);
+}
 #kct .o2 {
   background: var(--r);
   color: #fff;
@@ -6296,4 +6299,91 @@ body.bas1 #etiq [data-tjn] {
 }
 #cle.fx p {
   max-width: 470px;
+}
+/* un service qui tient encore : son délai sur la même ligne */
+.kl.l button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 3px 7px 4px;
+}
+.kl.l b {
+  font-size: 14px;
+  gap: 6px;
+}
+.kl.l em {
+  font-size: 14px;
+  background: var(--j);
+  padding: 0 5px;
+}
+/* au doigt : pendant une crise, seuls les services à surveiller portent leur nom ; pendant un filtre, la légende se range au-dessus des boutons */
+body.tel .kl.p.rien {
+  display: none;
+}
+body.tel .kl b {
+  font-size: 13px;
+}
+body.tel .kl em {
+  font-size: 12px;
+}
+body.tel .kl button {
+  padding: 3px 6px 4px;
+}
+body.tel #etiq .ff {
+  font-size: 12px;
+  padding: 2px 5px;
+}
+body.tel #cle.fx:has([aria-pressed="true"]) p {
+  display: none;
+}
+body.tel.fxv #vues {
+  bottom: calc(var(--hb) + 116px);
+}
+body.tel #cle .fc button {
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 13px;
+}
+.cb3 {
+  margin: 6px 0 14px;
+}
+.cb3 dt {
+  font-size: 15px;
+}
+.cb3 dd {
+  margin: 2px 0 8px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cb3 i {
+  height: 22px;
+  min-width: 3px;
+}
+.cb3 b {
+  font:
+    700 20px/1 Jost,
+    sans-serif;
+}
+/* en crise, un service tranquille se réduit à une pastille ; son nom revient au survol ou quand on le touche */
+.kl u {
+  text-decoration: none;
+}
+.kl:is(.p, .l):not(.se) u {
+  display: none;
+}
+.kl:is(.p, .l) button:is(:hover, :focus-visible) u {
+  display: inline;
+}
+.kl.l:not(.se) button:not(:hover, :focus-visible) b {
+  display: none;
+}
+/* pendant un filtre, les gains et les pertes d'argent se taisent */
+body.fxv .gn {
+  display: none;
+}
+/* avant tout choix, chaque filtre montre sa couleur */
+#cle.fx:not(:has([aria-pressed="true"])) button {
+  background: var(--c);
+  color: var(--i);
 }

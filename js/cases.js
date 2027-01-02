@@ -122,3 +122,13 @@ export function ose(E, j, L, P, prix, c = 1) {
 /* en rouge, une carte que l'on peut finir sans perte ne convient pas */
 export const perte = (j) => (j.it > 1 && j.mi < 0.03 ? 0.5 : 0);
 export const danger = (n) => `${plur(n, "patient")} en danger, et aucun retour possible.`;
+/* les coins de ce qu'il faut montrer : les bâtiments, avec une case de marge, et les cases données en plus */
+export function bati(j, plus = []) {
+  const L = [];
+  for (let i = 0; i < j.bt.length; i++)
+    if (j.bt[i] > 0 || plus.includes(i)) {
+      const [x, z] = xz(j, i);
+      L.push([x - 1, z - 1], [x + 2, z - 1], [x - 1, z + 2], [x + 2, z + 2]);
+    }
+  return L.length ? L : null;
+}

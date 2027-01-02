@@ -878,3 +878,21 @@ Point de départ : la partie de Léonard, année 11, passée de la version 15 à
 **Sous-sol** (js/fouilles.js) : galeries revêtues, canalisations, éclairage, extincteurs, chariots rangés, dalles et pieux sous les bâtiments, coupe du terrain, carrelage et personnel dans chaque local, ombres.
 
 **Ponts** : les files s'écartent, voitures et ambulances se croisent sans se toucher (js/monde.js, js/quais.js).
+
+## 100. Version 24 : les crises se jouent sur la carte, les flux se filtrent
+
+Demandes de Léonard, 02/01/2027 : exploiter l'essai de la crue (« C'est bon j'arrive à jouer »), plus de trois crises, plus difficile, intensité variable, « Crise extrême = choix extrêmes », « Toujours des suites dans la partie car la congruence est la clé », flux par filtres « sans tout colorer du premier abord ».
+
+**Vingt-trois crises tour par tour** sur la vraie carte (js/cartecrise.js, js/plateau.js, règles communes dans js/cases.js). Sept familles de gestes : poser et détourner (js/crue.js), encercler (js/traque.js), relier et rationner (js/cables.js), jouer avec le vent (js/nuage.js), livrer par la mer (js/detroit.js), chercher la source (js/source.js), trier et transporter (js/blesses.js). L'aperçu d'un geste est calculé par les règles elles-mêmes. La première crise est guidée. Les crises sans règles de carte gardent leur ancien déroulé.
+
+**Vigilance jaune, orange ou rouge**, tirée au sort. En rouge, aucune carte ne se gagne sans perte ; le premier message le dit ; un seul choix extrême, irréversible, avec son prix affiché avant de valider.
+
+**Cinq pannes, cinq règles** : le groupe électrogène faiblit ; la citerne d'oxygène se vide ; un service raccordé à l'eau remplit sa réserve ; un service chauffé profite à ses voisins ; la demande de frais monte.
+
+**Suites** (js/suites.js) : service à rouvrir ou à moderniser, familles à recevoir sous quinze jours (code de la santé publique, L. 1142-4), presse sur le parvis, qui se souvient de ce qui a été dit aux familles. Une nouvelle crise efface les suites en cours sans pénalité.
+
+**Bilan** (js/poste.js) : trois barres, sans rien faire, votre partie, meilleur résultat trouvé.
+
+**Flux par filtres** (js/trafic.js, `part`, `genes`) : la carte pâlit, puis un seul flux se colore ; la logistique se détaille en repas, médicaments, linge et déchets. Le nombre de passages par jour s'affiche sur chaque service, toucher un service isole ses trajets. Bouton « Flux » toujours présent.
+
+Durées, montants et pourcentages sans source citée : réglages du jeu.

@@ -3,7 +3,7 @@ import { SERV, N, pont, C } from "./donnees.js";
 import * as R from "./reseau.js";
 import { panneau } from "./entrees.js";
 import * as CH from "./chariots.js";
-import { CH as CHAR } from "./trafic.js";
+import { CH as CHAR, genes } from "./trafic.js";
 import { CIRC } from "./logistique.js";
 const nb = (n, m) => `${n.toLocaleString("fr")} ${m}${n > 1 ? "s" : ""}`,
   ln = (v) => Math.round(v).toLocaleString("fr"),
@@ -144,7 +144,8 @@ export const legende = (E, cur, bas) => {
   const V = R.vus(E),
     T = (t) =>
       `<button data-fxl="${t}" aria-pressed="${cur.split(":")[0] == t}" style="--c:${R.TYPES[t].c};--i:${clair(R.TYPES[t].c)}">${R.TYPES[t].t}</button>`,
-    n = R.net(E);
+    n = R.net(E),
+    g = bas ? 0 : genes(E, cur).size;
   /* un flux à la fois ; la logistique se détaille par circuit */
   return (
     V.map(T).join("") +
@@ -156,7 +157,7 @@ export const legende = (E, cur, bas) => {
           )
           .join("")}</div>`
       : "") +
-    `<p>${!cur ? "Choisissez un flux : lui seul se colore. " : "Les nombres sont des passages par jour. Touchez un service pour ne voir que ses trajets. "}${bas ? `${Object.keys(n.P2).length ? `En bas : ${pc(n.st.soi.bas)} des trajets de soignants, ${pc(n.st.logi.bas)} des chariots.` : "Rien ne passe encore en bas."}` : n.nc ? `En rouge, ${nb(n.nc, "case")} où l'on se gêne.` : "Personne ne se gêne pour l'instant."}${V.length < 4 ? " D'autres flux se distingueront quand l'hôpital grandira." : ""}</p>`
+    `<p>${!cur ? "Choisissez un flux : lui seul se colore. " : "Les nombres sont des passages par jour. Touchez un service pour ne voir que ses trajets. "}${bas ? `${Object.keys(n.P2).length ? `En bas : ${pc(n.st.soi.bas)} des trajets de soignants, ${pc(n.st.logi.bas)} des chariots.` : "Rien ne passe encore en bas."}` : g ? "En rouge, les passages bouchés : touchez-les pour savoir par qui." : "Aucun passage bouché sur ce trajet."}${V.length < 4 ? " D'autres flux se distingueront quand l'hôpital grandira." : ""}</p>`
   );
 };
 

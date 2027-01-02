@@ -6,6 +6,7 @@ import {
   melange,
   voisins,
   xz,
+  bati,
   rang,
   services,
   grille,
@@ -426,6 +427,7 @@ export const conseil = (j) =>
     ? "Deux choses manquent tour à tour : la route, puis les places. Ouvrir un lieu aux familles libère la première, reporter des opérations un tour plus tôt ouvre les secondes."
     : "Les familles avaient un lieu, les ambulances avaient une route, et les places étaient prêtes un tour avant.";
 export const VU = {
+  cadre: (j) => bati(j),
   but: "Chaque blessé doit trouver une place",
   joue: "Les ambulances passent le pont",
   fin: "Dernier tour",

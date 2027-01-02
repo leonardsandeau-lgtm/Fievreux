@@ -58,12 +58,24 @@ const alerteT = (c) =>
         ? `« ${CS.ALERTE[c.niv].t} » ne suffisait pas pour une crise de cette ampleur.`
         : `« ${CS.ALERTE[c.niv].t} » était proportionné à la situation.`;
 /* une crise jouée sur les cases : ce qui a été évité, ce que l'on aurait pu faire de mieux, et la leçon de terrain */
+/* la crise en trois barres : sans rien faire, votre partie, la meilleure trouvée */
+const barres = (c, P, j) => {
+  const n = P.total(j),
+    L = [
+      ["Sans rien faire", Math.round(j.rien * n), "#c9c8c2"],
+      ["Vous", j.per, "#1a2a5e"],
+      ...(c.it && j.mi != null ? [["Meilleur résultat trouvé", Math.min(j.per, Math.round(j.mi * n)), "#197754"]] : []),
+    ],
+    M = Math.max(1, ...L.map((l) => l[1])),
+    u = P.VU.mal?.(j) || "patients en danger";
+  return `<h3>${u.replace(/^./, (x) => x.toUpperCase())}, sur ${n}</h3><dl class="cb3">${L.map(([t, v, k]) => `<dt>${t}</dt><dd><i style="width:${Math.round((v / M) * 78)}%;background:${k}"></i><b>${v}</b></dd>`).join("")}</dl>`;
+};
 const surCases = (c) => {
   const P = CS.plan(c),
     j = c.cr,
-    mi = Math.round((j.mi ?? 0) * P.total(j)),
-    X = j.xt && c.S.find((s) => s.b == j.xt.b)?.n;
-  return `<p>${P.phrase(j)}</p>${j.xt ? `<p>Votre choix extrême a mis ${j.xt.n} patient${j.xt.n > 1 ? "s" : ""} en danger${X ? ` : ${X}` : ""}.</p>` : ""}${c.it > 1 && j.mi != null ? `<p>${j.per <= mi ? "Personne n'a fait mieux sur cette carte." : `Sur cette carte, le meilleur résultat trouvé est ${mi}.`}</p>` : ""}${c.sx?.length ? `<h3>Sur la carte, il reste à</h3><p>${c.sx.join("<br>")}</p>` : ""}<h3>À retenir de cette carte</h3><p>${P.conseil(j)}</p>${c.niv ? `<h3>Le niveau d'alerte</h3><p>${alerteT(c)}</p>` : ""}`;
+    X = j.xt && c.S.find((s) => s.b == j.xt.b)?.n,
+    seul = P.VU.muet?.(j) || j.rien == null;
+  return `${seul ? `<p>${P.phrase(j)}</p>` : `${P.debut ? `<p>${P.debut(j)}</p>` : ""}${barres(c, P, j)}`}${j.xt ? `<p>Votre choix extrême a mis ${j.xt.n} patient${j.xt.n > 1 ? "s" : ""} en danger${X ? ` : ${X}` : ""}.</p>` : ""}${c.sx?.length ? `<h3>Sur la carte, il reste à</h3><p>${c.sx.join("<br>")}</p>` : ""}<h3>À retenir de cette carte</h3><p>${P.conseil(j)}</p>${c.niv ? `<h3>Le niveau d'alerte</h3><p>${alerteT(c)}</p>` : ""}`;
 };
 export function fiche(E, entete, eur) {
   const c = E.cs,

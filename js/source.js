@@ -4,6 +4,7 @@ import { SERV } from "./donnees.js";
 import {
   melange,
   xz,
+  bati,
   rang,
   bat,
   services,
@@ -288,6 +289,8 @@ export const etats = (j, S) => {
     s.v = (j.mal[s.b] || 0) > j.pm[s.b] * 0.6 ? 100 : A.includes(s.b) ? 60 : 10;
   }
 };
+export const debut = (j) =>
+  j.ok ? `Source trouvée en ${plur(j.t, "tour")}. ${tx(j).so}.` : "La source n'a pas été trouvée à temps.";
 export const phrase = (j) =>
   `${j.ok ? `Source trouvée en ${plur(j.t, "tour")}. ${tx(j).so}.` : "La source n'a pas été trouvée à temps."} ${plur(j.per, "personne")} sur ${j.to} ${j.per > 1 ? "ont été atteintes" : "a été atteinte"}, contre ${Math.round(j.to * j.rien)} sans enquête.`;
 export const conseil = (j) =>
@@ -295,6 +298,7 @@ export const conseil = (j) =>
     ? "Des prélèvements éloignés les uns des autres ont coupé l'île en morceaux. Chercher là où il y a des malades aurait pris plus de temps."
     : "Un prélèvement sert autant quand il répond « loin » : il élimine une partie de l'île. Les écarter les uns des autres en apprend plus que de les grouper.";
 export const VU = {
+  cadre: (j) => bati(j),
   but: (j) => tx(j).but,
   joue: (j) => (j.nf.length ? "Les résultats arrivent" : "La nuit passe"),
   fin: "Dernier tour",
@@ -372,7 +376,7 @@ export const VU = {
           id,
           nomB(E, id),
           j.pm[id],
-          `${m ? `${m} ${tx(j).mal}` : ""}${p ? `${m ? ", " : ""}protégé` : ""}`,
+          `${m ? `${m} ${tx(j).mal}` : ""}${p ? `${m ? ", " : ""}${m ? "protégé" : "Protégé"}` : ""}`,
           p ? "v" : m > j.pm[id] * 0.6 ? "k" : m ? "r" : "",
         ];
       })

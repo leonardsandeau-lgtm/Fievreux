@@ -95,24 +95,39 @@ export function carte(o) {
     info = -1;
   };
   /* l'île entière, aussi grande que l'écran le permet entre les bandeaux du haut et du bas */
+  /* la crue, la fumée et les barques se jouent sur toute l'île ; ailleurs, l'image se resserre sur ce qui est bâti */
   function cadre() {
-    const I = o.E().ile,
+    const E = o.E(),
+      I = E.ile,
       W = o.w(),
-      large = I.x1 - I.x0 + 1,
-      n = V().nord ? 6 : 0,
-      prof = I.z1 - I.z0 + 1 + n,
       [x0, y0] = W.ecran(0, 0, 0),
       [x1, y1] = W.ecran(1, 0, 0),
       [x2, y2] = W.ecran(0, 0, 1),
       z = W.cam()[0],
-      L = large * o.T * Math.abs(x1 - x0) + prof * o.T * Math.abs(x2 - x0),
-      H = large * o.T * Math.abs(y1 - y0) + prof * o.T * Math.abs(y2 - y0),
+      n = V().nord ? 6 : 0,
+      C4 = [
+        [I.x0, I.z0 - n],
+        [I.x1 + 1, I.z0 - n],
+        [I.x0, I.z1 + 1],
+        [I.x1 + 1, I.z1 + 1],
+      ],
+      q = V().cadre?.(C().cr),
+      L = q || C4,
+      X = L.map(([x, z]) => (x * (x1 - x0) + z * (x2 - x0)) * o.T),
+      Y = L.map(([x, z]) => (x * (y1 - y0) + z * (y2 - y0)) * o.T),
+      a = [Math.min(...X), Math.max(...X), Math.min(...Y), Math.max(...Y)],
       haut = o.tel ? 130 : 150,
       bas = o.tel ? 250 : 190,
-      k = lim(z * Math.min((innerWidth * 0.97) / L, (innerHeight - haut - bas) / H), 0.4, 2.1),
+      k = lim(
+        z * Math.min((innerWidth * (q ? 0.86 : 0.97)) / (a[1] - a[0]), (innerHeight - haut - bas) / (a[3] - a[2])),
+        0.4,
+        2.1,
+      ),
       /* le milieu de la place libre est plus haut que celui de l'écran */
-      d = ((bas - haut) / 2 / (Math.abs(y1 - y0) + Math.abs(y2 - y0))) * (z / k);
-    W.regarde((I.x0 + large / 2) * o.T + d, (I.z0 - n + prof / 2) * o.T + d, k);
+      mx = (a[0] + a[1]) / 2,
+      my = (a[2] + a[3]) / 2 + (((bas - haut) / 2) * z) / k,
+      dt = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
+    W.regarde((mx * (y2 - y0) - my * (x2 - x0)) / dt, (my * (x1 - x0) - mx * (y1 - y0)) / dt, k);
   }
   const guide = () => (an ? null : V().guide(o.E(), C().cr));
   /* la partie telle qu'elle serait avec le geste essayé */
@@ -274,7 +289,7 @@ export function carte(o) {
             : sel
               ? [vu.lieu(E, j, sel), ""]
               : vu.dit(E, j, w);
-    if (!an && c.it > 1 && !c.t && !act && !sel && info < 0 && !c.act)
+    if (!an && c.it > 1 && !c.t && !c.cr.xt && !act && !sel && info < 0 && !c.act)
       m = [
         "Vigilance rouge : tout sauver sera impossible. Touchez un service pour voir ce que coûterait son sacrifice.",
         "r",
@@ -314,12 +329,12 @@ export function carte(o) {
       }
       if (!e.parentNode) o.hote().append(e);
       e.hidden = false;
-      const k = `kl ${z[4] || (z[3] ? "" : "c")}${z[0] == (sel || g?.bat) ? " se" : ""}`;
+      const k = `kl ${z[4] || (z[3] ? "" : z[2] ? "c p" : "c")}${z[0] == (sel || g?.bat) ? " se" : ""}`;
       if (e.className != k) e.className = k;
       e.z = z;
       mets(
         e,
-        `<button data-kl="${z[0]}"><b>${h(z[1].replace(/ \(.*\)/, ""))}${z[2] ? `<span>${PERS}${z[2]}</span>` : ""}</b>${z[3] ? `<em>${h(z[3])}</em>` : ""}</button>`,
+        `<button data-kl="${z[0]}" title="${h(z[1])}"><b><u>${h(z[1].replace(/ \(.*\)/, ""))}</u>${z[2] ? `<span>${PERS}${z[2]}</span>` : ""}</b>${z[3] ? `<em>${h(z[3])}</em>` : ""}</button>`,
       );
     });
     for (let i = L.length; i < LC.length; i++) LC[i].hidden = true;
@@ -375,9 +390,16 @@ export function carte(o) {
       }),
       haut = pts.offsetTop + pts.offsetHeight + 4,
       bas = innerHeight - bar.offsetHeight - (o.tel ? msg.offsetHeight : 0) - 4;
-    for (let k = 0; k < 10; k++)
+    /* les cases à toucher restent dégagées */
+    for (const i of VUE.cib || []) {
+      const q = P().xz(j, i),
+        [x, y] = W.ecran((q[0] + 0.5) * o.T, 0.1, (q[1] + 0.5) * o.T);
+      Q.unshift({ f: 1, x, y, l: 24, t: 30 });
+    }
+    for (let k = 0; k < 24; k++)
       for (let a = 0; a < Q.length; a++) {
         const A = Q[a];
+        if (A.f) continue;
         A.x = lim(A.x, A.l + 4, innerWidth - A.l - 4);
         A.y = lim(A.y, haut + A.t / 2, bas - A.t / 2);
         for (let b = 0; b < a; b++) {
@@ -385,6 +407,11 @@ export function carte(o) {
             dx = A.l + B.l + 4 - Math.abs(A.x - B.x),
             dy = (A.t + B.t) / 2 + 4 - Math.abs(A.y - B.y);
           if (dx <= 0 || dy <= 0) continue;
+          if (B.f) {
+            if (dy < dx) A.y += (A.y > B.y + 20 ? 1 : -1) * dy;
+            else A.x += (A.x >= B.x ? 1 : -1) * dx;
+            continue;
+          }
           if (dy < dx) {
             const s = ((A.y >= B.y ? 1 : -1) * dy) / 2;
             A.y += s;
@@ -396,7 +423,8 @@ export function carte(o) {
           }
         }
       }
-    for (const q of Q) q.e.style.transform = `translate(${q.x.toFixed(0)}px,${q.y.toFixed(0)}px) translate(-50%,-50%)`;
+    for (const q of Q)
+      if (q.e) q.e.style.transform = `translate(${q.x.toFixed(0)}px,${q.y.toFixed(0)}px) translate(-50%,-50%)`;
   }
   return {
     ouvre,

@@ -6,6 +6,7 @@ import {
   melange,
   voisins,
   xz,
+  bati,
   rang,
   bat,
   services,
@@ -79,6 +80,14 @@ const TX = {
     coul: "#a9d0e8",
     ic: "cable",
   },
+};
+/* ce qui distingue les cinq pannes : une règle chacune, dite au premier tour */
+const REGLE = {
+  courant: "Au tour 4, le groupe faiblit",
+  oxygene: "La citerne perd une unité à chaque tour",
+  eau: "Un service raccordé remplit sa réserve : raccordez-les à tour de rôle",
+  froid: "Un service chauffé garde au chaud ceux qui le touchent presque",
+  chaleur: "À partir du tour 3, les grands services demandent une unité de plus",
 };
 const tx = (j) => TX[j.k],
   LIGNE = [8, 6, 5],
@@ -157,8 +166,55 @@ export const copie = (j) => ({
 export const SEC = 2,
   FAIBLE = 3;
 export const puissance = (j, t = j.t) =>
-  Math.round(j.cap * (t >= FAIBLE ? 0.6 : 1)) + (t >= SEC ? j.c2 : 0) + (j.ma == 2 ? 2 : 0);
-export const veut = (j, id) => (j.de[id] ? Math.ceil(j.be[id] / 2) : j.be[id]);
+  (j.k == "oxygene"
+    ? Math.max(Math.round(j.cap * 0.5), j.cap - t)
+    : Math.round(
+        j.cap *
+          (t >= FAIBLE && j.k == "courant"
+            ? 0.6
+            : j.k == "eau"
+              ? 0.75
+              : j.k == "chaleur"
+                ? 1
+                : j.k == "froid"
+                  ? 0.8
+                  : 1),
+      )) +
+  (t >= SEC ? j.c2 : 0) +
+  (j.ma == 2 ? 2 : 0);
+export const veut = (j, id) => {
+  const n = j.be[id] + (j.k == "chaleur" && j.t >= 2 && j.pm[id] > 30 ? 1 : 0);
+  return j.de[id] ? Math.ceil(n / 2) : n;
+};
+/* les services à deux cases au plus d'un autre : la chaleur passe de l'un à l'autre */
+const PRO = new WeakMap();
+const proches = (j) => {
+  if (!PRO.has(j.pm)) {
+    const C = {},
+      o = {};
+    j.bt.forEach((b, i) => j.pm[b] && (C[b] ??= []).push(i));
+    for (const a in C)
+      o[a] = Object.keys(C).filter((b) => b != a && C[a].some((i) => C[b].some((k) => ecart(j, i, k) < 3)));
+    PRO.set(j.pm, o);
+  }
+  return PRO.get(j.pm);
+};
+/* en panne de chauffage, ce qui profite de la chaleur d'un voisin */
+const tiede = (j, S) =>
+  new Set(
+    j.k == "froid"
+      ? Object.keys(j.pm)
+          .map(Number)
+          .filter((id) => !S.has(id) && proches(j)[id]?.some((b) => S.has(+b)))
+      : [],
+  );
+/* ceux qui profitent d'un abandon : autant de services que d'unités libérées, plus un, les plus pressés d'abord */
+export const aides = (j, p) =>
+  Object.keys(j.pm)
+    .map(Number)
+    .filter((id) => id != p && !j.noi.includes(id) && !j.on.includes(id))
+    .sort((a, b) => j.au[a] - j.au[b] || j.pm[b] - j.pm[a])
+    .slice(0, j.be[p] + 1);
 export const charge = (j) => j.on.reduce((s, id) => s + veut(j, id), 0);
 const sources = (j) => (j.t >= SEC ? j.so : [j.so[0]]);
 /* ce que la ligne atteint : les sources, les câbles, et les services déjà raccordés qui la prolongent */
@@ -207,12 +263,14 @@ export function trace(j, id) {
 export function avance(j) {
   const k = copie(j),
     S = new Set(servis(j)),
+    D = tiede(j, S),
     T = [];
   for (const id of Object.keys(j.pm).map(Number)) {
     if (S.has(id)) {
-      k.au[id] = Math.max(1, k.au[id]);
+      k.au[id] = Math.max(1, j.k == "eau" ? Math.min(3, k.au[id] + 1) : k.au[id]);
       continue;
     }
+    if (D.has(id)) continue;
     k.au[id] = Math.max(0, k.au[id] - 1);
     if (!k.au[id] && !k.noi.includes(id)) {
       k.noi.push(id);
@@ -266,6 +324,8 @@ export function manque(E, j, k, id) {
   if (k == "ville") return j.ma ? "Déjà appelée" : "";
   return "";
 }
+/* vivre à l'essentiel a un prix : un patient sur douze le supporte mal */
+const fragiles = (j, p) => Math.ceil(j.pm[p] / 12);
 export function decide(E, j, k, p) {
   if (manque(E, j, k, p)) return 0;
   if (k == "relie") {
@@ -285,13 +345,15 @@ export function decide(E, j, k, p) {
     return 1;
   }
   if (k == "extreme") {
+    for (const id of aides(j, p)) j.au[id]++;
     sacrifie(j, p, Math.ceil(j.pm[p] / 2));
     j.noi.push(p);
     j.on = j.on.filter((b) => b != p);
-    for (const id in j.au) if (!j.noi.includes(+id)) j.au[id]++;
   } else if (k == "reserve") j.au[p] += 2;
-  else if (k == "moitie") j.de[p] = 1;
-  else if (k == "ville") j.ma = 1;
+  else if (k == "moitie") {
+    j.de[p] = 1;
+    j.per += fragiles(j, p);
+  } else if (k == "ville") j.ma = 1;
   else return 0;
   j.fa++;
   return 1;
@@ -325,7 +387,7 @@ export function robot(E, j, n) {
       for (const k of ["relie", "reserve", "moitie"]) {
         const w = copie(j);
         if (!decide(E, w, k, id)) continue;
-        const v = prix(w, n + 1) + (k == "relie" ? (w.nf.length - j.nf.length) * 0.05 : 0.2);
+        const v = prix(w, n + 1) + (k == "relie" ? (w.nf.length - j.nf.length) * 0.05 : 0.2 + w.per - j.per);
         if (v < m[0]) m = [v, k, id];
       }
       if (j.on.includes(id))
@@ -376,6 +438,7 @@ export const conseil = (j) =>
     : "Vous avez choisi qui pouvait attendre, et la ligne est passée de service en service.";
 const nomL = (j, n) => plur(n, tx(j).li);
 export const VU = {
+  cadre: (j) => bati(j, j.so),
   but: (j) => tx(j).but,
   joue: (j) => tx(j).joue,
   fin: "Dernier tour",
@@ -405,12 +468,16 @@ export const VU = {
     moitie: {
       t: "Garder l'essentiel",
       s: "1 équipe",
-      dit: (E, j, w, id) => `Ce service se contente de ${plur(veut(w, id), "unité")} au lieu de ${veut(j, id)}.`,
+      dit: (E, j, w, id) =>
+        `Ce service se contente de ${plur(veut(w, id), "unité")} au lieu de ${veut(j, id)}. ${danger(w.per - j.per)}`,
     },
     extreme: {
-      t: "L'abandonner aux autres",
+      t: "Sacrifier ce service",
       s: "1 équipe, sans retour",
-      dit: (E, j, w) => `Ses réserves partent ailleurs : chaque autre service tient un tour de plus. ${danger(w.xt.n)}`,
+      dit: (E, j, w, id) => {
+        const A = aides(j, id);
+        return `${A.length ? `Un tour de plus pour ${liste(A.map((b) => nomB(E, b)))}.` : "Personne n'en profite."} ${danger(w.xt.n)}`;
+      },
     },
     ville: {
       t: "Appeler la ville",
@@ -441,7 +508,7 @@ export const VU = {
         "eclair",
         p < 0 ? `${-p} de trop` : `${p} sur ${puissance(j)} libre${p > 1 ? "s" : ""}`,
         p > 0,
-        `Chaque service demande de 1 à 3 unités.${j.t < SEC ? ` Une seconde source arrive au tour ${SEC + 1}.` : ""}${j.t < FAIBLE ? ` Au tour ${FAIBLE + 1}, la première faiblira.` : ""}`,
+        `Chaque service demande de 1 à 3 unités.${j.t < SEC ? ` Une seconde source arrive au tour ${SEC + 1}.` : ""} ${REGLE[j.k]}.`,
       ],
       [
         "equipe",
@@ -464,8 +531,8 @@ export const VU = {
           id,
           nomB(E, id),
           j.pm[id],
-          n ? tx(j).vide : s ? "Raccordé" : u ? `${tx(j).re} : dernier tour` : `${tx(j).re} : ${w.au[id]} tours`,
-          n ? "k" : s ? "v" : u ? "r" : "",
+          n ? tx(j).vide : s ? "" : u ? "Dernier tour" : `${w.au[id]} tours`,
+          n ? "k" : s ? "v c" : u ? "r" : "l",
         ];
       });
     L.push([1e9, tx(j).so, 0, `${charge(w)} sur ${puissance(w)}`, charge(w) > puissance(w) ? "r" : "j", j.so[0]]);
@@ -478,27 +545,43 @@ export const VU = {
       P = Object.keys(j.pm)
         .map(Number)
         .filter((id) => !S.includes(id) && w.au[id] < 2 && !w.noi.includes(id)),
+      p1 = puissance(w, j.t + 1),
       f =
-        j.t == FAIBLE - 1
+        j.t == FAIBLE - 1 && p1 < puissance(w) && j.k == "courant"
           ? ` Au prochain tour, la première source faiblit : ${puissance(w, j.t + 1)} unités au lieu de ${puissance(w)}.`
           : "";
     if (charge(w) > puissance(w))
       return ["Trop de puissance demandée : tout va sauter. Débranchez un service." + f, "r"];
     if (P.length)
-      return [`Plus de réserve à la fin de ce tour : ${liste(P.slice(0, 3).map((k) => nomB(E, k)))}.${f}`, "r"];
-    return ["Chaque service tient ce tour." + f, f ? "" : "v"];
+      return [
+        `Plus de réserve à la fin de ce tour : ${liste(P.slice(0, 3).map((k) => nomB(E, k)))}.${f || (j.t < 1 ? ` ${REGLE[j.k]}.` : "")}`,
+        "r",
+      ];
+    return [(j.t < 2 ? `${REGLE[j.k]}.` : "Chaque service tient ce tour.") + f, f || j.t < 2 ? "" : "v"];
   },
   guide(E, j) {
     if (!j.gd || j.t) return null;
-    const P = Object.keys(j.pm)
-      .map(Number)
-      .filter((id) => !j.on.includes(id) && j.au[id] < 2 && !manque(E, j, "relie", id))[0];
+    const R = () => {
+        const w = copie(j);
+        w.gd = 0;
+        robot({ ...E, argent: 0 }, w, 2);
+        return w;
+      },
+      L = Object.keys(j.pm)
+        .map(Number)
+        .filter((id) => !j.on.includes(id) && !manque(E, j, "relie", id)),
+      P =
+        L.find((id) => j.au[id] < 2) ||
+        (j.on.length ? 0 : L.find((id) => R().on.includes(id)) || L.sort((a, b) => j.pm[b] - j.pm[a])[0]);
     if (P)
       return {
         bat: P,
         act: "relie",
         q: "Raccordez-le d'abord",
-        m: `Dernier tour de réserve : ${nomB(E, P)}. Touchez ce service.`,
+        m:
+          j.au[P] < 2
+            ? `Dernier tour de réserve : ${nomB(E, P)}. Touchez ce service.`
+            : `${nomB(E, P)} est à portée. Raccordez ce service : la ligne repartira de là.`,
       };
     return j.on.length
       ? { tour: 1, m: "Ce service est raccordé. Il peut maintenant prolonger la ligne vers ses voisins." }

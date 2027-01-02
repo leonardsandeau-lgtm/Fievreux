@@ -32,6 +32,9 @@ export function plateau(S, P, haut) {
     },
     dalle = inst(new T.BoxGeometry(P * 0.94, 0.06, P * 0.94), 700, 0.72),
     jaune = inst(new T.BoxGeometry(P * 0.96, 0.08, P * 0.96), 60, 0.9, J),
+    cible = inst(new T.BoxGeometry(P * 0.96, 0.08, P * 0.96), 40, 0.94, J),
+    bord = inst(new T.BoxGeometry(P * 1.16, 0.04, P * 1.16), 40, 0.98, FE),
+    vise = inst(new T.ConeGeometry(0.62, 1.2, 4).rotateX(Math.PI), 40, 0.99, J),
     pied = inst(new T.BoxGeometry(0.16, 0.9, 0.16), 200, 1, FE),
     barre = inst(new T.BoxGeometry(P * 0.92, 0.34, 0.14), 200, 1, R),
     blanc = inst(new T.BoxGeometry(P * 0.2, 0.35, 0.16), 400, 1, B),
@@ -48,6 +51,12 @@ export function plateau(S, P, haut) {
     pluie = inst(new T.BoxGeometry(0.05, 1.1, 0.05), 160, 0.7, "#bcd6ea"),
     amb = groupe(0, 0, 0, G);
   fume.castShadow = false;
+  /* la case à toucher se voit même derrière un bâtiment */
+  [bord, cible, vise].forEach((m, n) => {
+    m.material = new T.MeshBasicMaterial({ color: n ? J : FE, depthTest: false, transparent: true });
+    m.renderOrder = 7 + n;
+    m.castShadow = false;
+  });
   const mets = (m, x, y, z, r = 0, c = null, sx = 1, sy = 1, sz = 1) => {
     if (m.count >= m.instanceMatrix.count) return;
     M4.compose(P3.set(x, y, z), Q.setFromAxisAngle(X, r), E3.set(sx, sy, sz));
@@ -147,7 +156,14 @@ export function plateau(S, P, haut) {
           b = j.bt[i];
         mets(dalle, x, (b > 0 && b < 1e9 ? haut(b) + 0.15 : 0.06) + (n % 7) * 0.003, z, 0, co);
       });
-      for (const i of VUE.cib) mets(jaune, pos(i)[0], 0.14, pos(i)[1], 0, null, pu, 1, pu);
+      for (const i of VUE.cib) {
+        const [x, z] = pos(i),
+          fait = m.O.some((o) => o[0] == i);
+        mets(bord, x, 0.1, z, 0, null, pu, 1, pu);
+        mets(cible, x, 0.14, z, 0, null, pu, 1, pu);
+        /* une pointe descend sur la case qui reste à toucher */
+        if (!fait) mets(vise, x, 2.1 + (calme ? 0 : 0.35 * Math.sin(t * 5)), z);
+      }
       if (VUE.cur >= 0 && j.bt[VUE.cur] == 0) mets(jaune, pos(VUE.cur)[0], 0.12, pos(VUE.cur)[1], 0, null, 0.8, 1, 0.8);
       const b = VUE.sel && E.bats.find((b) => b.id == VUE.sel);
       if (b) {

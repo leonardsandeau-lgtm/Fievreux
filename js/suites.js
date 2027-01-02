@@ -31,13 +31,14 @@ const retire = (E, s) => {
 export function nait(E, { b, n, rouge, titre, garde }) {
   const L = [],
     B = b && bat(E, b);
-  /* trois objets au plus : une nouvelle crise clôt d'abord ce qui traînait */
-  for (const s of [...(E.sx || [])]) echoit(E, s);
+  /* trois objets au plus : une nouvelle crise efface ce qui traînait, sans pénalité */
+  for (const s of [...(E.sx || [])]) retire(E, s);
+  /* la presse attendue se souvient de ce qui a été dit aux familles de sa crise */
   E.sxF = 0;
   E.sxG = garde;
   if (rouge && B) {
     B.hs = Math.max(B.hs || 0, E.t + 45);
-    B.hsT = "fermé depuis la crise";
+    B.hsT = "à moitié fermé";
     ajoute(E, "ouv", b, n, 45, titre);
     L.push(`Rouvrir « ${SERV[B.k].nom} ».`);
   }
@@ -81,6 +82,7 @@ const CHOIX = {
       s: "Une semaine chargée pour le service",
       f: (E, s) => {
         E.sxF = 2;
+        if (E.sxP?.c == s.c) E.sxP.r = 2;
         V.conf(E, "usa", 4);
         V.conf(E, "soi", 1);
         const b = bat(E, s.b);
@@ -101,11 +103,11 @@ const CHOIX = {
   pre: [
     {
       t: "Expliquer la décision et son prix",
-      s: (E) => (E.sxF == 2 ? "Les familles savent déjà" : "Les familles l'apprendront par le journal"),
-      f: (E) => {
-        V.conf(E, "usa", E.sxF == 2 ? 4 : -3);
+      s: (E, s) => (s.r == 2 ? "Les familles savent déjà" : "Les familles l'apprendront par le journal"),
+      f: (E, s) => {
+        V.conf(E, "usa", s.r == 2 ? 4 : -3);
         V.conf(E, "tut", 2);
-        return E.sxF == 2
+        return s.r == 2
           ? "L'article est sévère et exact. Une famille y est citée : on lui avait dit la même chose."
           : "L'article est exact. Une famille dit avoir tout appris en le lisant.";
       },
@@ -149,6 +151,7 @@ export function passe(E) {
     const p = E.sxP;
     E.sxP = null;
     ajoute(E, "pre", p.b, p.n, 12, p.c);
+    E.sx.at(-1).r = p.r || 0;
     dit(E, "Un camion de la presse s'est garé devant l'hôpital. Il y reste douze jours.");
   }
 }
@@ -178,7 +181,7 @@ export function fiche(E, m, entete) {
   return `${entete(t, s.k == "fam" ? TEINTE.fam : "#152a63")}<section><p>${x}</p>${CHOIX[s.k]
     .map((c, i) => {
       const no = c.p && !M.peutPayer(E, c.p);
-      return `<button class="bt" data-su="${s.i}:${i}" ${no ? "disabled" : ""}>${c.t}<small>${no ? "La caisse ne le permet pas" : V.texte(c.s, E)}</small></button>`;
+      return `<button class="bt" data-su="${s.i}:${i}" ${no ? "disabled" : ""}>${c.t}<small>${no ? "La caisse ne le permet pas" : typeof c.s == "function" ? c.s(E, s) : c.s}</small></button>`;
     })
     .join("")}${s.k == "fam" ? "<p><small>Source : code de la santé publique, L. 1142-4</small></p>" : ""}</section>`;
 }

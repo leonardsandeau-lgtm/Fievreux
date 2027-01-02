@@ -351,6 +351,7 @@ const vues = () => {
 function cles() {
   const d = $("cle");
   d.classList.toggle("fx", vue == "flux");
+  document.body.classList.toggle("fxv", vue == "flux" && !ecr);
   if (vue == "flux" && !E.noir && !E.nuit) {
     d.hidden = !!ecr;
     if (!RS.vu(E, typeC.split(":")[0])) typeC = "";
@@ -1873,7 +1874,12 @@ function etiquettes() {
   }
   $("etiq").style.visibility = "";
   const FB = vue == "flux" ? TF.parBatiment(E, typeC) : {};
+  /* au doigt, seuls les sept lieux les plus fréquentés portent leur nom */
+  const seuilF = TL.TEL ? Object.values(FB).sort((a, b) => b - a)[6] || 0 : 0;
   const vus = new Set();
+  /* le même ennui dans plus de trois bâtiments : une seule étiquette, avec leur nombre */
+  const memes = {};
+  for (const b of E.bats) if (b.ok && b.hs > E.t && b.hsT) (memes[b.hsT] ??= []).push(b.id);
   for (const b of E.bats) {
     const D = SERV[b.k],
       p = w.pos(b.id);
@@ -1886,8 +1892,12 @@ function etiquettes() {
           ? "sans allée"
           : m == "ars"
             ? `ARS ${Math.ceil((b.ars - E.t) / 7)} sem.`
-            : b.hs > E.t
-              ? b.hsT || "en panne"
+            : b.hs > E.t && !E.sx?.some((z) => z.k == "ouv" && z.b == b.id)
+              ? memes[b.hsT]?.length > 3
+                ? memes[b.hsT][0] == b.id
+                  ? `${memes[b.hsT].length} bâtiments : ${b.hsT}`
+                  : ""
+                : b.hsT || "en panne"
               : b.clos > E.t
                 ? "fermé aux entrées"
                 : b.file.length > 4
@@ -1898,7 +1908,7 @@ function etiquettes() {
                       ? "sans équipe"
                       : "",
       ic = E.noir ? "" : ic0,
-      nf = FB[b.id],
+      nf = (FB[b.id] || 0) >= seuilF ? FB[b.id] : 0,
       on = vue == "flux" ? nf > 0.5 || survolB == b.id || sel == b.id : ic || survolB == b.id || sel == b.id,
       li = outil && pose ? liens.find((z) => z.id == b.id) : null;
     if (!on && !li) continue;
@@ -1982,6 +1992,8 @@ function etiqT() {
         s = TJ.etat(c),
         W = E.tj?.w?.n == n && E.tj.w;
       if (!o && s < 2 && !W) continue;
+      /* un circuit de la logistique part de l'intérieur : le pont ne le concerne pas */
+      if (vue == "flux" && typeC.startsWith("logi")) continue;
       const [x, z] = w.noeud(E, n);
       pose1(
         n,
