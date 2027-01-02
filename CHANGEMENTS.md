@@ -798,3 +798,18 @@ Principe de Léonard : organiser les flux fait partie du jeu.
 **Code** : règles sans dessin et sans dépendance circulaire, mise en forme par prettier, analyse par eslint, essais automatiques (`npm run verifie`, rejoués sur GitHub). L'analyse a retrouvé un défaut de la version 18 : les lignes de couleur au sol vers les urgences avaient disparu.
 
 **Juges extérieurs** : interface et gameplay, sur captures, sans connaître le jeu. Gameplay : 11 sur 20 avant corrections. Retenu : croisements expliqués sur la carte, aperçu du tracé, limite de l'équipe par créneau, contrepartie pour chaque cadre, distance avant et après un déménagement, rouge réservé aux vrais blocages. Non retenu pour l'instant : hôpital de jour en une seule image, barre du niveau -1 en groupes.
+
+## 97. Version 21 : les crises se voient, l'hôpital de jour se lit en image
+
+Demandes de Léonard : voir de nouveau les crises sur la carte ; moins de texte, davantage d'écrans graphiques.
+
+**Crises sur la carte** (js/sinistres.js) : vingt-sept scènes, une par crise. Chaque lieu touché change d'aspect selon la gravité (touché, menacé, fermé), et l'accident se voit : car couché à l'entrée, ferry contre le quai, tribune effondrée, citerne et nuage, groupes électrogènes dans la nuit, eau qui monte. La caméra s'ouvre sur l'accident (js/criseplan.js). À plusieurs, chacun voit ses propres crises ; celles des autres hôpitaux ne sont pas transmises.
+
+**Hôpital de jour** (js/ambulatoire.js) : une journée ordinaire, fauteuil par fauteuil, avec les absents et les malades sans place. Chaque bouton annonce les malades reçus en une semaine avant d'être choisi.
+- Un bilan à quatre examens occupe un fauteuil toute la journée, un bilan à deux examens le libère plus tôt (réglage du jeu).
+- Le nombre d'absents varie d'un jour à l'autre : des rendez-vous en trop débordent certains jours.
+- Le samedi fatigue moins que la journée de treize heures. Seules les poches de chimiothérapie des absents sont perdues.
+
+**Niveau -1** : le passage superposé se dessine en deux hauteurs, la barre se range en galeries, locaux et machines avec les prix, et chaque service relié le dit sur la carte.
+
+**Juges extérieurs** : deux lectures critiques sur captures. Restent pour le nouveau déroulé des crises : cartons plus petits, annonce de la menace du tour suivant, équipes et blessés en mouvement.
