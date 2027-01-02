@@ -69,6 +69,7 @@ import { vert } from "./vert.js";
 import * as EN from "./entrees.js";
 import * as RUA from "./chaussee.js";
 import { centre as centreC } from "./crises.js";
+import { eaux } from "./eaux.js";
 import { sinistres as scenesCrise } from "./sinistres.js";
 const RIEN = {};
 import { T as P, places, baties, mois, routeAmb, versPorte, entreeAmb } from "./moteur.js";
@@ -2867,6 +2868,18 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
         },
         cote: (E) => ({ x: CO + 11, z: (E.ile.z1 + 1) * P + 5, ex: CO, ez: (E.ile.z1 + 1) * P + 7 }),
       });
+  const EAU = dans
+    ? null
+    : eaux(
+        S,
+        P,
+        Object.assign((E) => ({ x: CO + 3.1, z: (E.ile.z1 + 1) * P + 5 }), {
+          haut: (id) => {
+            const o = BAT.get(id);
+            return o ? o.H * (o.sy ?? 1) : 2;
+          },
+        }),
+      );
   const FET = dans ? null : fetes(S, P, MER),
     BIZ = dans ? null : bizarre(S, P, (x, y, z) => ecran(x, y, z), MER);
   if (!dans) for (const o of BATO) o.userData.flotte = 1;
@@ -3348,7 +3361,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
   const ALE = alerte(S, P);
   function sinistres(E, op, t) {
     secours(E, op.inc, t);
-    ALE.image(E, t, !dans);
+    ALE.image(E.cs?.pl ? RIEN : E, t, !dans);
     const I = op.inc,
       b = op.feu && BAT.get(op.feu),
       nf = I ? Math.max(2, Math.round(14 * Math.min(1, 0.25 + I.I / 60))) : 14,
@@ -3917,7 +3930,8 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       }
       CIT.image({ ...op.cit, cle: c0 }, lieu, parcellesV(vi.duo), chem, t, !INT.actif() && !op.flux && !op.tempete);
     }
-    SIN?.(INT.actif() || op.flux ? RIEN : E, t, calme);
+    SIN?.(INT.actif() || op.flux || E.cs?.pl ? RIEN : E, t, calme);
+    EAU?.image(INT.actif() ? RIEN : E, t, calme);
     VER.image(E, libreV(E));
     VER.G.visible = !INT.actif();
     for (const [, o] of BAT) {
@@ -3925,12 +3939,12 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       if (o.grue) o.grue.userData.t.rotation.y = Math.sin(tv * 0.35 + o.g.position.x) * 1.2 + 2.4;
       const k = lim((t - o.nait) * 3),
         e = k < 1 ? 1 + Math.sin(k * 3.14) * 0.12 : 1;
-      const bB = op.flux && !INT.actif() ? 0.14 : 1;
+      const bB = INT.actif() ? 1 : op.flux ? 0.14 : op.plat ? 0.3 : 1;
       o.sy = (o.sy ?? 1) + (bB - (o.sy ?? 1)) * (calme ? 1 : Math.min(1, dt * 6));
       o.g.scale.set(1, (k < 1 ? Math.max(0.05, k) * e : 1) * o.sy, 1);
     }
-    if (!!op.flux != basB) {
-      basB = !!op.flux;
+    if (!!(op.flux || op.plat) != basB) {
+      basB = !!(op.flux || op.plat);
       tB = t;
     }
     if (t - tB < 1.2) ombres();

@@ -9,7 +9,11 @@ import * as Q from "./metier.js";
 import { existe, requis } from "./propos.js";
 import { FAM, RIEN, B, soin } from "./familles.js";
 import * as TQ from "./tactique.js";
+import * as CR from "./crue.js";
 export { FAM };
+/* les crises jouées sur les cases de la carte, tour par tour. Les autres familles gardent, pour l'instant, leurs lieux et leurs équipes */
+export const PLANS = { crue: CR };
+export const plan = (c) => (c?.pl ? PLANS[c.pl] : null);
 const AN = 364,
   lim = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x)),
   min = (s) => s.replace(/^./, (c) => c.toLowerCase());
@@ -118,6 +122,7 @@ export function commence(E, k, o = {}) {
     });
   const R0 = (s) => de(E, s);
   c.h0 = [2, 5, 8, 11, 14, 17, 20, 23][Math.floor(R0("h") * 8)];
+  if (PLANS[k] && ouvrePlan(E, c, F, h, o)) return 1;
   let S = (F.S || F.L)(E)
     .filter(Boolean)
     .map((s) => ({ ...s, n: s.n || SERV[E.bats.find((b) => b.id == s.b)?.k]?.nom || "Lieu" }));
@@ -207,21 +212,82 @@ export function commence(E, k, o = {}) {
   if (E.csP?.pr == 1) note(c, "La vérification demandée a servi : les équipes ont pris de l'avance.");
   E.csP = null;
   if (o.duo && O) {
-    const d = E.duo;
-    d.cs = {
-      an: o.an,
-      s: E.tri ? 4 : 3,
-      env: 0,
-      dev: 0,
-      recu: 0,
-      lui: null,
-      fin: 0,
-      ...(E.tri ? { L: {}, E: {}, D: {}, et: {} } : {}),
-    };
+    commun(E, o);
   }
   point(E, c, F);
   E.ev.push(["crise", 1]);
   return 1;
+}
+/* une crise sur les cases : le terrain, les patients à protéger, et l'aide du premier jeu */
+function ouvrePlan(E, c, F, h, o) {
+  const P = PLANS[c.k],
+    gd = !h.pl?.[c.k] && !o.duo,
+    D = lim(
+      (1 + 0.06 * (Math.min(6, M.annee(E)) - 1) + serie(h) * 0.07) *
+        (1 - prepare(E, F)) *
+        (E.csP?.pr == 1 ? 0.9 : 1) *
+        (gd ? 0.85 : 1),
+      0.7,
+      1.5,
+    ),
+    j = P.cree(E, (s) => de(E, s), D, gd);
+  if (!Object.keys(j.pm).length) return 0;
+  (h.pl ??= {})[c.k] = 1;
+  Object.assign(c, { pl: c.k, cr: j, D, T: P.NT, eq: [], vo: [], dur: P.NT * PAS });
+  if (E.csP?.pr == 2) j.eq++;
+  E.csP = null;
+  c.S = Object.keys(j.pm).map((b) => ({
+    b: +b,
+    n: SERV[E.bats.find((z) => z.id == b).k].nom,
+    q: 0,
+    cap: 1,
+    p0: 1,
+    v: 0,
+    u: 0,
+    tr: [],
+    vu: 0,
+    off: 0,
+  }));
+  P.etats(j, c.S);
+  note(c, F.deb[Math.floor(de(E, "d") * F.deb.length)]);
+  if (o.duo && O) commun(E, o);
+  c.pn = 1;
+  E.ev.push(["crise", 1]);
+  return 1;
+}
+/* la crise commune : les secours partagés, les prêts et les convois */
+function commun(E, o) {
+  E.duo.cs = {
+    an: o.an,
+    s: E.tri ? 4 : 3,
+    env: 0,
+    dev: 0,
+    recu: 0,
+    lui: null,
+    fin: 0,
+    ...(E.tri ? { L: {}, E: {}, D: {}, et: {} } : {}),
+  };
+}
+/* un tour sur les cases */
+function jouePlan(E, c, absent) {
+  const P = plan(c);
+  if (absent) note(c, "Sans consigne, les cadres décident.");
+  const r = P.tour(E, c, {
+    ...outils(E, c),
+    arret: (b, j, t) => arret(E, { b }, j, t),
+  });
+  for (const t of r.L) note(c, t);
+  c.hi.push({ t: c.t, ced: r.T, mou: r.mou, O: [] });
+  c.h += PAS;
+  c.px = (c.px || 0) + (100 * PAS * r.mou) / (P.total(c.cr) || 1);
+  c.t++;
+  c.pn++;
+  c.att = 0;
+  c.tl = E.t;
+  P.etats(c.cr, c.S);
+  if (c.t >= c.T) termine(E);
+  else E.ev.push(["crise", r.L.length ? 3 : 4, r.T[0] || 0]);
+  return r;
 }
 /* une équipe arrive là où il y a le moins de monde, en commençant par les lieux importants */
 function arrive(c, i) {
@@ -353,19 +419,22 @@ export function annule(E, i) {
   e.o = null;
   return 1;
 }
+/* le plan blanc, déclenché depuis le plan de la crise : l'argent, la fatigue, les opérations reportées */
+export const blanc = (E) => alerte(E, 2);
 /* le niveau d'alerte ne baisse pas pendant la crise : ce qui est mobilisé l'est */
 export function alerte(E, k) {
   const c = E.cs;
   if (!c || c.fini || k <= c.niv || !ALERTE[k]) return 0;
   const x = outils(E, c),
     a = ALERTE[k],
-    d = a.n - ALERTE[c.niv].n;
+    d = c.pl ? 0 : a.n - ALERTE[c.niv].n;
   x.paye(a.c - ALERTE[c.niv].c);
   x.plus(d, PAS);
   if (k == 2) {
     x.fat(5);
     if (B(E, "bloc").length) E.stopProg = Math.max(E.stopProg || 0, E.t + 5);
   } else x.fat(2);
+  if (c.pl) E.ev.push(["crise", 4]);
   c.niv = k;
   c.nT = c.t;
   c.act = 1;
@@ -381,6 +450,7 @@ export function alerte(E, k) {
 export function joue(E, absent) {
   const c = E.cs;
   if (!c || c.fini || !c.tac) return 0;
+  if (c.pl) return jouePlan(E, c, absent);
   const F = FAM[c.k],
     m = F.m;
   if (c.co) tranche(E, 1, 1);
@@ -493,7 +563,8 @@ export const outils = (E, c) => ({
     c.co2 += n;
   },
   plus: (n, h = 0) => {
-    if (h) c.q.push([c.t + Math.ceil(h / PAS), n]);
+    if (c.pl) c.cr.fa -= n;
+    else if (h) c.q.push([c.t + Math.ceil(h / PAS), n]);
     else {
       for (let i = 0; i < n; i++) arrive(c);
       montre(c);
@@ -504,6 +575,10 @@ export const outils = (E, c) => ({
     montre(c);
   },
   pause: (n, h) => {
+    if (c.pl) {
+      c.cr.fa += n;
+      return;
+    }
     for (let i = 0; i < n; i++) {
       const L = c.eq.filter((e) => !(e.ab > c.t));
       if (L.length < 2) return;
@@ -526,6 +601,10 @@ export const outils = (E, c) => ({
     montre(c);
   },
   entree: (v) => {
+    if (c.pl) {
+      c.cr.vg = (c.cr.vg || 0) + v;
+      return;
+    }
     const z = c.A.find((z) => z[0] == 0);
     if (z) z[1] = Math.max(0, z[1] + v);
     else if (v > 0) c.A.push([0, v]);
@@ -1243,6 +1322,7 @@ export function pas(E) {
 export function cadres(E) {
   const c = E.cs,
     m = mode(c);
+  if (c.pl) return plan(c).robot(E, c.cr, 1);
   for (const e of c.eq) e.o = null;
   for (const [i] of [...c.A].sort((a, b) => c.S[b[0]].q + b[1] - c.S[b[0]].cap - (c.S[a[0]].q + a[1] - c.S[a[0]].cap)))
     if (equipePour(c, i)) ordonne(E, { p: i, a: "renforcer" });
@@ -1279,6 +1359,7 @@ export function tournant(c) {
 }
 /* le niveau d'alerte était-il proportionné ? */
 export const juste = (c) => {
+  if (c.pl) return c.niv && plan(c).noteF(c.cr) == 0 && c.cr.rien < 0.5 ? 1 : 0;
   if (!c.niv && c.hr > 2) return -1;
   const b = c.D < 0.85 ? 0 : c.D < 1.25 ? 1 : 2;
   return c.niv == b || (b == 2 && c.niv == 1 && c.hr < 2) || (b == 1 && c.niv == 0 && !c.hr) ? 0 : c.niv > b ? 1 : -1;
@@ -1302,8 +1383,9 @@ function termine(E) {
     note(c, F.ko || `La cause est trouvée trop tard : ${min(c.S[c.ca].n)}. ${c.S[c.ca].ok}`);
     if (F.m == "enq") x.paye(60 + c.e * 30);
   }
-  c.g = c.hr == 0 ? 0 : c.hr <= 2 ? 1 : c.hr <= 5 ? 2 : 3;
+  c.g = c.pl ? plan(c).noteF(c.cr) : c.hr == 0 ? 0 : c.hr <= 2 ? 1 : c.hr <= 5 ? 2 : 3;
   c.ju = c.tac ? juste(c) : 0;
+  if (c.pl) V.apprends(E, F.not);
   if (c.ju) x.tut(-1);
   else if (c.niv) x.tut(1);
   F.fin?.(E, c);
@@ -1588,7 +1670,14 @@ export function prete(E) {
     });
   const c = E.cs,
     d = E.duo?.cs;
-  if (!c?.duo || c.fini || !d || d.env || c.eq.filter((e) => !(e.ab > c.t)).length < 2) return 0;
+  if (
+    !c?.duo ||
+    c.fini ||
+    !d ||
+    d.env ||
+    (c.pl ? plan(c).equipes(c.cr) < 1 : c.eq.filter((e) => !(e.ab > c.t)).length < 2)
+  )
+    return 0;
   c.act = 1;
   outils(E, c).pause(1, 24);
   d.env++;
@@ -1797,6 +1886,12 @@ export function robot(E, n) {
   if (!c) return;
   if (c.fini) return range(E);
   if (!c.tac) return pas(E);
+  if (c.pl) {
+    const avant = c.cr.pr;
+    plan(c).robot(E, c.cr, n == 3 ? 1 : n);
+    if (!avant && c.cr.pr) blanc(E);
+    return void joue(E);
+  }
   if (c.co)
     tranche(E, n > 1 ? (["expert", "achat", "double", "temoin", "salle", "voisin"].includes(c.co.k) ? 0 : 1) : 1);
   if (c.fini) return;
