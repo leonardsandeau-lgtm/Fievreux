@@ -28,7 +28,6 @@ export const mat = new T.MeshLambertMaterial({ vertexColors: true }),
 export const halo = new T.MeshBasicMaterial({
   vertexColors: true,
   blending: 2,
-  transparent: true,
   depthWrite: false,
   visible: false,
 });
@@ -65,7 +64,9 @@ const nappes = (l) => {
   g.setAttribute("color", new T.BufferAttribute(new Float32Array(K), 3));
   const m = new T.Mesh(g, halo);
   m.raycast = () => {};
+  /* dessinées après les sols et avant la mer, qui les recouvre : aucune nappe ne flotte sur l'eau */
   m.renderOrder = 2;
+  m.userData.eau = 1;
   return m;
 };
 export class Lot {

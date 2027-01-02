@@ -111,7 +111,41 @@ export function parc(q, co, z1, n, v, ch) {
   for (let e = 0; e < Math.max(1, n); e++) {
     const y = e * H;
     q.bo(PK.l, 0.22, PK.p, e ? G : "#77787c", x, y - 0.22, z);
-    if (!n) break;
+    if (!n) {
+      /* le chantier : sa clôture, ses palettes, ses fers en attente */
+      for (const s of [-1, 1]) {
+        rep(8, (i) =>
+          q.bo(
+            PK.l / 8 - 0.12,
+            0.62,
+            0.08,
+            i % 2 ? BL : "#c22d25",
+            x + ((i - 3.5) * PK.l) / 8,
+            y,
+            z + s * (PK.p / 2 - 0.1),
+          ),
+        );
+        rep(6, (i) =>
+          q.bo(
+            0.08,
+            0.62,
+            PK.p / 6 - 0.12,
+            i % 2 ? "#c22d25" : BL,
+            x + s * (PK.l / 2 - 0.1),
+            y,
+            z + ((i - 2.5) * PK.p) / 6,
+          ),
+        );
+      }
+      for (const a of [-1, 0, 1])
+        for (const b of [-1, 1]) q.bo(0.3, 0.5 + 0.3 * (a + 1), 0.3, G, x + a * 4.2, y, z + b * 3.9);
+      rep(4, (i) =>
+        q
+          .bo(1.5, 0.16, 1, "#b9763f", x - 2.2, y + i * 0.2, z + 0.4)
+          .bo(1.1, 0.24, 0.8, "#b9603f", x + 2, y + i * 0.25, z - 1),
+      );
+      break;
+    }
     for (const s of [-1, 1]) {
       q.bo(PK.l, 0.5, 0.14, "#5b7fa8", x, y + 0.02, z + (s * PK.p) / 2);
       if (s < 0 || e) q.bo(0.14, 0.5, PK.p, "#5b7fa8", x + (s * PK.l) / 2, y + 0.02, z);

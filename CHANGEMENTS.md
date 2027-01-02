@@ -896,3 +896,12 @@ Demandes de Léonard, 02/01/2027 : exploiter l'essai de la crue (« C'est bon j'
 **Flux par filtres** (js/trafic.js, `part`, `genes`) : la carte pâlit, puis un seul flux se colore ; la logistique se détaille en repas, médicaments, linge et déchets. Le nombre de passages par jour s'affiche sur chaque service, toucher un service isole ses trajets. Bouton « Flux » toujours présent.
 
 Durées, montants et pourcentages sans source citée : réglages du jeu.
+
+## 101. Version 25 : la ville en détail, la lumière du jour, du soir et de la nuit
+
+- **Matières de la ville.** Tuiles, ardoises, briques, enduits, pavés, herbe et vitres ont leur dessin, calculé par la carte graphique (`js/detail.js`, motifs `ville`, `ouvrage`, `allumee`). Aucun objet de plus à afficher, donc aucune perte de fluidité de ce côté.
+- **Immeubles et rues.** Volets, appuis de fenêtre, jardinières, antennes, verrières de toit, édicules d'escalier, ventilations. Sur les trottoirs : réverbères, vélos attachés, potelets, corbeilles, bacs à fleurs, différents d'une parcelle à l'autre.
+- **Un vrai jour.** Le soleil se déplace, les ombres tournent et s'allongent. Le soir, la lumière devient dorée ; les fenêtres et les réverbères s'allument avant la nuit. La nuit, la lune éclaire l'autre côté des façades et chaque réverbère pose une nappe de lumière au sol (`halo`, `js/formes.js`). La mer prend les reflets du soir et de la lune.
+- **Fluidité.** Les ombres se recalculent au plus une image sur douze, moins souvent si l'ordinateur ralentit. Si l'appareil demande moins d'animations, la lumière reste fixe.
+- **Corrections d'affichage.** Les horloges du clocher et de la mairie sont de face ; un quartier qui ne penche pour personne n'a plus de drapeau gris ; le parking en construction a sa clôture et ses matériaux.
+- Dessin seulement : aucune règle ne change, les parties en cours reprennent. Vaut seul, à deux et à trois.

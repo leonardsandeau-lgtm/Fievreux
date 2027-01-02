@@ -13,6 +13,7 @@ export function citoyens(S) {
     F = [];
   let CO = [];
   const mat = (l, x, y, z, c, h = 5.4) => {
+    /* un quartier qui ne penche pour personne n'a pas de drapeau */ if (c == GR) return;
     l.cy(0.09, h, FE, x, y, z, 0.07, 7).bl(0.15, J, x, y + h, z, 7);
     F.push({ x, y: y + h - 1.35, z, c });
   };

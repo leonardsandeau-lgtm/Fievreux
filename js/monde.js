@@ -213,6 +213,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
   mer.rotation.x = -Math.PI / 2;
   mer.position.y = -1.3;
   mer.userData.eau = 1;
+  mer.renderOrder = 3;
   if (!dans) S.add(mer);
   const MER = dans ? null : laMer(S);
   let merK = "",
@@ -2951,7 +2952,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       );
     },
     cloche = (c, l) => Math.max(0, 1 - Math.abs(phase - c) / l),
-    OCC = [new T.Color("#f3b48e"), new T.Color("#8a8fd0"), new T.Color("#ffa65a"), new T.Color("#ffdcc4")];
+    OCC = [new T.Color("#f3b48e"), new T.Color("#8a8fd0"), new T.Color("#ff9440"), new T.Color("#cdb9ea")];
   let phD = -1,
     phO = -1,
     tO = 0,
@@ -2976,14 +2977,16 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     mMer.color.lerpColors(cJ.mer, cN.mer, nv).lerp(OCC[1], or * 0.3);
     mEc.color.copy(mMer.color).lerp(col.set(BL), 0.4 - 0.2 * nv);
     soleil.color.lerpColors(...SO, nv).lerp(OCC[2], or * 0.7);
-    soleil.intensity = (2.05 - 1.15 * nv + 0.35 * or) * dip;
+    soleil.intensity = (2.05 - 1.15 * nv + 0.75 * or) * dip;
     ciel.color.lerpColors(...CH2, nv).lerp(OCC[3], or * 0.6);
     ciel.groundColor.lerpColors(...CS, nv);
-    ciel.intensity = 1.55 - 0.1 * nv - 0.25 * or;
-    lampe.emissiveIntensity = nv * 1.25;
-    halo.visible = nv > 0.05;
-    halo.opacity = nv * 0.62;
-    NUIT.value = nv;
+    ciel.intensity = 1.55 - 0.1 * nv - 0.5 * or;
+    /* au crépuscule, les fenêtres et les réverbères s'allument avant la nuit */
+    const lu = calme || dans ? nv : Math.max(nv, 0.6 * ease(cloche(0.63, 0.07)));
+    lampe.emissiveIntensity = lu * 1.25;
+    halo.visible = lu > 0.05;
+    halo.opacity = lu * 0.62;
+    NUIT.value = lu;
     SOIR.value = or;
   }
   const nuitDe = () => {
