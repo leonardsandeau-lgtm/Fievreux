@@ -1463,7 +1463,7 @@ export function cite(S, ombres) {
         q,
         (t) => {
           const z = 1 + t * 8.6;
-          return [a + (fileS(z, -2.45) + fileN(z, -0.85)) / 2, Z0 + z];
+          return [a + (fileS(z, -2.52) + fileN(z, -0.76)) / 2, Z0 + z];
         },
         14,
         0.11,
@@ -1665,7 +1665,7 @@ export function cite(S, ombres) {
         /* le tramway : du terminus ouest jusqu'au pont. Une voie par sens, qui se rejoignent au terminus */ const [
             os,
             on,
-          ] = v.pr === s ? [1.05, 2.5] : [-2.45, -0.85],
+          ] = v.pr === s ? [0.95, 2.6] : [-2.52, -0.76],
           zr = Z0 + RUE,
           cx = ax - 4.65,
           cz = zr - 2.86,

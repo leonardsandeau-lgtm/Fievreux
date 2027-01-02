@@ -6,6 +6,7 @@ import { SERV, PAT, TRI, C, N, JOUR, ALLEE, SAL, ETAPES, grille, N3 } from "./do
 import * as BA from "./bassin.js";
 import * as TL from "./tel.js";
 import * as IG from "./imagerie.js";
+import * as RE from "./regles.js";
 import * as TJ from "./trajets.js";
 import * as CHA from "./chaussee.js";
 import * as T3 from "./trio.js";
@@ -1200,6 +1201,7 @@ function ficheChiffre(k) {
       entete("La clinique d'en face", "#44443f") +
       `<section><p class="gr">${E.voisinFerme ? "Ses urgences ont fermé. Ses patients passent maintenant par votre pont." : `Sur cent habitants qui ont besoin de soins, ${Math.round(M.part(E) * 100)} viennent chez vous. Les autres préfèrent la clinique.`}</p><p>Ce choix suit la confiance des habitants, donc l'attente et les transferts.</p><dl class="cq"><dt>Patients transférés cette année, faute de place ou de service</dt><dd>${E.an.transf}</dd></dl></section>`
     );
+  if (k == "maj") return E.maj ? RE.fiche(E, entete) : "";
   if (k == "jo") return ficheJournal();
   if (k == "carnet") {
     const L = [...(E.carnet || [])].reverse();
@@ -5215,6 +5217,11 @@ const elan = (v, dt) => {
 };
 function vit(dt) {
   const A2 = !!E.duo && !salonO;
+  /* les règles ont changé depuis la dernière fois : on le dit une fois, quand rien d'autre n'est ouvert */
+  if (E.maj && !E.maj.vu && !ouvert && !ecr && !bloque && !E.cs && !E.nuit && !E.inc && !salonO) {
+    E.maj.vu = 1;
+    fiche({ f: "maj" });
+  }
   if (A2) {
     if (S2.marche(E) && !regl) {
       for (const c of E.cartes || []) c.r = (c.r ?? 0) + dt;

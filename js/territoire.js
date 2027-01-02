@@ -107,10 +107,10 @@ export const KQ = Object.keys(QU);
 
 /* ---------- les transports. Chaque hôpital a sa desserte ; p : habitants demandés, c : part payée par l'hôpital, j : durée des travaux */
 export const LIGNES = [
-  { t: "Une route de campagne", u: "la route", va: 0.98, rec: 0.96, pk: 1.1 },
+  { t: "Une route de campagne", u: "la route", va: 0.98, rec: 0.96, pk: 1.15 },
   { t: "Le bus", u: "le bus", p: 50, c: 180, j: 90, va: 1, rec: 1, pk: 1 },
-  { t: "Le tramway", u: "le tramway", p: 65, c: 480, j: 210, va: 1.03, rec: 1.05, pk: 0.85 },
-  { t: "Le métro", u: "le métro", p: 150, c: 950, j: 320, va: 1.06, rec: 1.1, pk: 0.7 },
+  { t: "Le tramway", u: "le tramway", p: 65, c: 480, j: 210, va: 1.03, rec: 1.05, pk: 0.72 },
+  { t: "Le métro", u: "le métro", p: 150, c: 950, j: 320, va: 1.06, rec: 1.1, pk: 0.52 },
 ];
 /* règle validée par Léonard : route puis bus dans un bourg, tramway à partir d'une ville moyenne, métro dans une métropole seulement. 150 est la population de départ d'une métropole */
 export const mul = (E) => (E.tri ? 2.6 : E.duo ? 1.8 : 1);

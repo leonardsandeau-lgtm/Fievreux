@@ -3,6 +3,7 @@ import * as T from "./trois.js";
 import { rep, Lot, vide, groupe, R, B, J, V, V2, BL, FE, OR, CI, RO, MA } from "./formes.js";
 import { SERV, N, pont } from "./donnees.js";
 import { T as P } from "./moteur.js";
+import * as FO from "./fouilles.js";
 import { net, sous, LOC, rampe, noye, localEn } from "./reseau.js";
 const X0 = (c) => ((c % N) + 0.5) * P,
   Z0 = (c) => (((c / N) | 0) + 0.5) * P;
@@ -195,13 +196,17 @@ function murs(q, r, D, ouv) {
     }
 }
 
-export function souterrain(mat) {
+export function souterrain(mat, ombres) {
   const S = new T.Scene();
   S.background = new T.Color("#1f4a63");
   S.add(new T.HemisphereLight("#ffffff", "#8a7a6a", 1.7));
   const so = new T.DirectionalLight("#fff0d8", 1.7);
   so.position.set(60, 70, 18);
   S.add(so, so.target);
+  so.castShadow = true;
+  so.shadow.mapSize.set(2048, 2048);
+  so.shadow.bias = -0.0006;
+  so.shadow.normalBias = 0.03;
   const mer = new T.Mesh(
     new T.PlaneGeometry(900, 900).rotateX(-Math.PI / 2),
     new T.MeshBasicMaterial({ color: "#27627f" }),
@@ -212,6 +217,8 @@ export function souterrain(mat) {
     fond = new T.InstancedMesh(new T.BoxGeometry(P, 0.1, P), new T.MeshLambertMaterial({ color: "#ffffff" }), N * N);
   for (const o of [terre, fond]) {
     o.frustumCulled = false;
+    o.castShadow = o === terre;
+    o.receiveShadow = true;
     S.add(o);
   }
   const g = groupe(0, 0, 0, S),
@@ -280,23 +287,8 @@ export function souterrain(mat) {
             bo(L, 0.3, 0.09, "#9cc3e6");
             for (const o of [-1, 1]) bo(0.07, 0.44, 0.2, "#f6f5f0", (o * L) / 2);
           }
-          if (!r) {
-            /* les tuyaux courent sur les parois du fond, une lampe toutes les deux cases */ for (const [dx, dz] of [
-              [0, -1],
-              [-1, 0],
-            ])
-              if (!cr((z + dz) * N + x + dx)) {
-                [
-                  [R, 0.44],
-                  [CI, 0.32],
-                  [J, 0.2],
-                ].forEach(([k, y]) =>
-                  dz
-                    ? q.geo(new T.CylinderGeometry(0.045, 0.045, P, 6), k, X, y, Z - P / 2 + 0.09, 0, 0, 1.57)
-                    : q.geo(new T.CylinderGeometry(0.045, 0.045, P, 6), k, X - P / 2 + 0.09, y, Z, 0, 1.57),
-                );
-              }
-          }
+          if (!r) FO.galerie(q, x, z, X, Z, H, c == z0 ? 1 : G.g[c], (dx, dz) => cr((z + dz) * N + x + dx));
+          else if (E.t < r.f && h(x, z) < 0.5) q.bo(0.8, 0.1, 0.5, "#8f7256", X, 0, Z, h(z, x) * 3);
         } else {
           const e = H + (b ? 0.05 : h(x, z) * 0.05);
           M4.makeScale(1, e + 1.6, 1).setPosition(X, e / 2 - 0.8, Z);
@@ -305,15 +297,20 @@ export function souterrain(mat) {
           /* les services de surface restent au second plan : une empreinte claire, à peine teintée */
           if (b) col.set(SERV[b.k].c).lerp(c2.set("#c9b596"), 0.86);
           terre.setColorAt(a++, col);
-          if (!b && h(z, x) < 0.16)
-            q.bl(
-              0.12 + h(x, z) * 0.14,
-              h(x, z) > 0.5 ? "#c9b294" : "#77614c",
-              X + (h(x, 1) - 0.5) * 1.3,
+          if (b && b.k != "arb")
+            FO.dalle(
+              q,
+              x,
+              z,
+              X,
+              Z,
               e,
-              Z + (h(z, 2) - 0.5) * 1.3,
-              5,
+              c2.set(SERV[b.k].c).lerp(col.set("#d9d3c4"), 0.45).getStyle(),
+              (dx, dz) => E.g[(z + dz) * N + x + dx] != E.g[c],
             );
+          else FO.terrain(q, x, z, X, Z, e);
+          if (z == i0.z1) FO.coupe(q, x, z, X, Z, 0, 1, e);
+          if (x == i0.x1) FO.coupe(q, x, z, X, Z, 1, 0, e);
         }
       }
     terre.count = a;
@@ -335,11 +332,7 @@ export function souterrain(mat) {
         b = E.bats.find((b) => b.id == id),
         X = ((c % N) + 0.5) * P + 0.62,
         Z = (((c / N) | 0) + 0.5) * P - 0.62;
-      q.bo(0.78, 2.5, 0.78, "#dfe7ea", X, 0, Z)
-        .bo(0.86, 0.16, 0.86, SERV[b.k].c, X, 2.5, Z)
-        .bo(0.52, 1.35, 0.05, SERV[b.k].c, X, 0.02, Z + 0.4)
-        .bo(0.04, 1.3, 0.07, BL, X, 0.04, Z + 0.41)
-        .bo(0.05, 1.35, 0.52, SERV[b.k].c, X - 0.4, 0.02, Z);
+      FO.monte(q, X, Z, SERV[b.k].c);
     }
     for (const r of G.r) {
       const D = LOC[r.k],
@@ -361,13 +354,30 @@ export function souterrain(mat) {
           ),
         );
         l.bo(w, 0.1, 0.1, J, 0, 0.7, d / 2).bo(w, 0.1, 0.1, FE, 0, 0.5, d / 2);
-      } else MEUB[r.k](l, w, d);
+      } else {
+        FO.interieur(l, r.k, D.c, w, d);
+        MEUB[r.k](l, w, d);
+      }
       const o = groupe(X, 0.0, Z, g);
       l.fin(o);
-      o.scale.y = 1.25;
+      o.scale.y = 1.1;
       murs(q, r, D, (c) => ouv(c));
     }
     q.fin(g);
+    /* les ombres se calculent une fois par dessin : le cadre suit l'île */
+    const cx = ((i0.x0 + i0.x1 + 1) / 2) * P,
+      cz = ((i0.z0 + i0.z1 + 1) / 2) * P,
+      ra = Math.hypot(i0.x1 - i0.x0 + 1, i0.z1 - i0.z0 + 1) * P * 0.52,
+      cam = so.shadow.camera;
+    so.target.position.set(cx, 0, cz);
+    so.position.set(cx + 42, 62, cz + 12);
+    so.target.updateMatrixWorld();
+    cam.left = cam.bottom = -ra;
+    cam.right = cam.top = ra;
+    cam.near = 1;
+    cam.far = 75 + ra * 2;
+    cam.updateProjectionMatrix();
+    ombres?.();
     k0 = cle(E);
   }
   const cle = (E) => {

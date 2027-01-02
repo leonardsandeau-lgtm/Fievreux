@@ -14,6 +14,8 @@ import * as RS from "./reseau.js";
 import * as LO from "./logistique.js";
 import * as PL from "./poles.js";
 import * as HJ from "./ambulatoire.js";
+import * as RE from "./regles.js";
+import * as RC from "./recettes.js";
 import * as DC from "./deces.js";
 import * as TE from "./terrains.js";
 import * as SN from "./station.js";
@@ -112,7 +114,33 @@ export const PROJETS = {
   },
 };
 /* les modules appelés une fois par jour de jeu, dans cet ordre */
-const CHAQUE_JOUR = [LV, DC, TE, SN, EN, SJ, AC, TJ, AP, GD, RG, CO, DU, VI, MR, EC, CX, CA, GR, DE, LO, HJ, PL];
+const CHAQUE_JOUR = [
+  RE,
+  RC,
+  LV,
+  DC,
+  TE,
+  SN,
+  EN,
+  SJ,
+  AC,
+  TJ,
+  AP,
+  GD,
+  RG,
+  CO,
+  DU,
+  VI,
+  MR,
+  EC,
+  CX,
+  CA,
+  GR,
+  DE,
+  LO,
+  HJ,
+  PL,
+];
 /* ---------- l'assemblage des règles. L'ordre compte : il fixe celui des calculs */
 inscrit({
   effets: [

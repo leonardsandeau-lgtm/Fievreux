@@ -1,5 +1,6 @@
 /* Quatre des cinq écrans de détail : flux, budget, équipes, qualité. Chacun montre l'état, puis donne les leviers qui agissent dessus. */
 import * as IG from "./imagerie.js";
+import * as RC from "./recettes.js";
 import { TEL } from "./tel.js";
 import * as CA from "./cadres.js";
 import * as PL from "./poles.js";
@@ -554,6 +555,15 @@ export function pupitre({ eur, nb, duree, projection, ident, graphe, conseil }) 
  <div><h3>À venir d'ici le 31 décembre</h3><table class="tt vc"><tbody>${D.map((d) => `<tr><td>${M.dateDe(E, d.t)}. ${SERV[d.b.k].nom}, second versement</td><td class="m">${eur(-d.m)}</td></tr>`).join("") || "<tr><td>Aucun versement de chantier</td><td></td></tr>"}${cp > 0.5 ? `<tr><td>Emprunts à rembourser, hors intérêts</td><td class="m">${eur(-cp)}</td></tr>` : ""}${fc == null ? "" : l("Caisse prévue au 31 décembre, sans nouveau chantier", fc, "to")}</tbody></table></div></div>
  <h3>Les derniers mouvements</h3>${J.length ? `<table class="tt vc"><tbody>${J.map((z) => `<tr><td>${M.dateDe(E, z.t)}. ${z.x}</td><td class="${z.m < 0 ? "m" : ""}">${eur(z.m, 1)}</td></tr>`).join("")}</tbody></table>` : "<p>Aucun mouvement hors du courant.</p>"}</section>`;
   }
+  /* les recettes de chaque semaine, et ce qui s'est dégradé quand elles baissent */
+  function semaines(E) {
+    const L = E.rc || [];
+    if (L.length < 4) return "";
+    const m = Math.max(...L.map((z) => z.r), 1),
+      b = RC.baisse(E),
+      C = RC.causes(E);
+    return `<section class="pan"><h2>Recettes, semaine par semaine</h2><div class="rcb" role="img" aria-label="Recettes des ${L.length} dernières semaines, de ${eur(L[0].r)} à ${eur(L.at(-1).r)}">${L.map((z, i) => `<i style="height:${((z.r / m) * 100).toFixed(1)}%;background:${b && i >= L.length - 3 ? R : CR[0]}" title="${eur(z.r)}"></i>`).join("")}</div>${b ? `<p><b>${Math.round(b * 100)} % de moins sur les trois dernières semaines.</b></p>` : `<p>${eur(L.at(-1).r)} la semaine dernière.</p>`}${b && C.length ? `<h3>Ce qui a changé en même temps</h3><table class="tt"><thead><tr><th></th><th>Avant</th><th>Maintenant</th></tr></thead><tbody>${C.map((c) => `<tr><td>${c.t}</td><td>${c.a}</td><td class="m">${c.b}</td></tr>`).join("")}</tbody></table>` : ""}</section>`;
+  }
   function budget(E) {
     const A = E.an,
       F = M.finAnnee(E),
@@ -617,7 +627,7 @@ export function pupitre({ eur, nb, duree, projection, ident, graphe, conseil }) 
                   .join("")}`
         }</section>`;
       };
-    return `${CX.bandeau(E)}${contrat(E)}${moyens(E)}<section class="pan bal"><div><h2>L'année ${M.annee(E)}${Z ? ", à ce rythme" : ""}</h2>${bande(B.r, CR, tr, "Recettes")}${bande(B.d, CD, td, "Dépenses")}</div><div class="solde" style="background:${sol < 0 ? R : VE}"><span>${sol < 0 ? "Déficit prévu" : "Excédent prévu"}</span><b>${eur(Math.abs(sol))}</b><span>${eur(R0, 1)} à ce jour</span></div></section>
+    return `${CX.bandeau(E)}${contrat(E)}${moyens(E)}<section class="pan bal"><div><h2>L'année ${M.annee(E)}${Z ? ", à ce rythme" : ""}</h2>${bande(B.r, CR, tr, "Recettes")}${bande(B.d, CD, td, "Dépenses")}</div><div class="solde" style="background:${sol < 0 ? R : VE}"><span>${sol < 0 ? "Déficit prévu" : "Excédent prévu"}</span><b>${eur(Math.abs(sol))}</b><span>${eur(R0, 1)} à ce jour</span></div></section>${semaines(E)}
  ${versCaisse(E)}<div class="g2 ff">${table("r", CR, "Recettes")}${table("d", CD, "Dépenses")}</div>
  <div class="g2"><div><section class="pan"><h2>La caisse : ${eur(E.argent)}</h2>${courbe(E)}<div class="g4"><div><b>${eur(M.reste(E))}</b>à verser aux chantiers</div><div><b>${eur(E.dette.reduce((s, d) => s + d.reste, 0))}</b>de dette</div><div><b>${eur(E.dette.reduce((s, d) => s + d.an, 0))}</b>remboursés par an</div><div><b>${eur(cap)}</b>d'emprunt possible</div></div><div class="sg em">${[1000, 2000, 5000].map((m) => `<button data-e="${m}" ${m > cap ? "disabled" : ""}>Emprunter ${eur(m)}</button>`).join("")}</div></section><section class="pan"><h2>Les services</h2>${choix(
    "tri",

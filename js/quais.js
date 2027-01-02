@@ -4,7 +4,7 @@ import { rep, R, J, V2, BL, FE, CI, OR, VI } from "./formes.js";
 import { N } from "./donnees.js";
 import { T as P } from "./moteur.js";
 export const LARG2 = 1.62,
-  VOIEA = 0.72;
+  VOIEA = 0.86;
 /* le parc : sa façade est à CO−6.7, sa porte des voitures à z1+ZQ, celle des piétons à z1+ZP */
 export const PK = { x: -12.1, l: 10.6, z: 20.6, p: 11.4, ZQ: 20.6, ZP: 15.6, par: 12 };
 const roue = (q, x, y, z) => {
