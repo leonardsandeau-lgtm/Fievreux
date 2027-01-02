@@ -517,3 +517,159 @@ export const conseil = (j) =>
       ? "Un sac de sable n'arrête pas l'eau, il l'envoie ailleurs. Regarder où elle ira au tour suivant compte autant que de la bloquer."
       : "Vous avez choisi par où l'eau passait.";
 const n0 = (j) => total(j) * 0.28;
+
+/* ---------- ce que l'écran de crise (cartecrise.js) montre et dit */
+const nomB = (E, id) => (id == POSTE ? "Électricité" : SERV[bat(E, id)?.k]?.nom || "Bâtiment"),
+  lis = (L) => (L.length > 1 ? L.slice(0, -1).join(", ") + " et " + L.at(-1) : L[0] || ""),
+  plur = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
+export const VU = {
+  but: "Gardez les patients au sec",
+  joue: "L'eau monte",
+  fin: "Dernier tour",
+  rien: "Aucun patient mouillé.",
+  zone: ["bassin"],
+  libres: ["bassin", "pompes", "maire"],
+  act: {
+    abri: {
+      t: "Mettre à l'abri",
+      s: "1 équipe",
+      dit(E, j, w, id) {
+        const n = reste(j, id) - reste(w, id),
+          r = reste(w, id),
+          e = (bat(E, id)?.niv || 1) > 1;
+        return `${plur(n, "patient")} ${e ? (n > 1 ? "montent à l'étage" : "monte à l'étage") : n > 1 ? "partent vers des lits libres" : "part vers un lit libre"}${r ? `, ${r} restent en bas` : ""}.${e && j.pe >= 0 && !j.ge ? " À l'étage, il leur faut du courant." : ""}`;
+      },
+    },
+    portes: {
+      t: "Barrer les portes",
+      s: "1 équipe, 1 jeu de panneaux",
+      dit: () => "L'eau n'entre pas pendant deux tours. Ensuite, les panneaux cèdent.",
+    },
+    bassin: {
+      t: "Creuser un bassin",
+      s: "1 équipe, pelleteuse",
+      ou: "Touchez l'herbe : la pelleteuse y creuse un carré de quatre cases.",
+      non: "Il faut quatre cases d'herbe libres. Touchez un autre endroit.",
+      dit(E, j, w) {
+        const n = coule(j).neuves.length - coule(w).neuves.length;
+        return n > 0
+          ? `Ce bassin retient l'eau : ${plur(n, "case")} de plus ${n > 1 ? "restent" : "reste"} au sec.`
+          : "L'eau n'arrive pas ici à ce tour : ce bassin ne change rien pour l'instant.";
+      },
+    },
+    pompes: {
+      t: "Lancer les pompes",
+      s: "1 équipe",
+      dit: (E, j, w) =>
+        `${plur(coule(j).neuves.length - coule(w).neuves.length, "case")} de moins sous l'eau à ce tour.`,
+    },
+    maire: {
+      t: "Appeler le maire",
+      s: "1 équipe, 4 sacs de plus",
+      dit: () => "Le maire envoie quatre sacs de plus au prochain tour. Un seul appel.",
+    },
+  },
+  lieuEn: (j, i) => (j.bt[i] > 0 ? j.bt[i] : 0),
+  surLieu: (E, j, id) => (j.noy.includes(id) ? [] : id == POSTE ? ["portes"] : j.pm[id] ? ["abri", "portes"] : []),
+  ancre: (j, i) => ancre(j, i),
+  touche: (E, j, i) => pose(j, i),
+  moyens: (E, j) => {
+    const n = sacs(j),
+      e = equipes(j),
+      p = j.t >= PELLE(j);
+    return [
+      [
+        "sac",
+        n ? plur(n, "sac") : "Sacs posés",
+        n > 0,
+        `Le camion apporte ${LIVRE} sacs par tour. Touchez l'herbe pour en poser un, retouchez-le pour le reprendre.`,
+      ],
+      [
+        "equipe",
+        e ? `${plur(e, "équipe")} libre${e > 1 ? "s" : ""}` : j.eq > 1 ? "Équipes prises" : "Équipe prise",
+        e > 0,
+        `Une équipe fait une action par tour. Elle met ${j.tr} patients à l'abri, barre des portes ou creuse.`,
+      ],
+      [
+        "pelle",
+        p ? "Pelleteuse prête" : `Pelleteuse au tour ${PELLE(j) + 1}`,
+        p && e > 0,
+        p
+          ? "La pelleteuse creuse un bassin, avec une équipe."
+          : `La pelleteuse arrive au tour ${PELLE(j) + 1}. Elle permettra de creuser un bassin.`,
+      ],
+    ];
+  },
+  lieu: (E, j, id) =>
+    id == POSTE
+      ? "Sans le poste électrique, les patients à l'étage sont en danger."
+      : `${nomB(E, id)} : ${reste(j, id)} patients au rez-de-chaussée${j.et[id] ? `, ${j.et[id]} à l'abri` : ""}.`,
+  lieux(E, j, w) {
+    const m = vus(w, coule(w).eau),
+      L = Object.keys(j.pm).map((k) => {
+        const id = +k,
+          n = reste(w, id),
+          no = w.noy.includes(id);
+        return [
+          id,
+          nomB(E, id),
+          n,
+          no ? "Sous l'eau" : m.includes(id) && n ? "L'eau arrive" : w.et[id] ? `${w.et[id]} à l'abri` : "",
+          no ? "k" : m.includes(id) && n ? "r" : !n ? "v" : "",
+        ];
+      });
+    if (j.pe >= 0)
+      L.push([
+        POSTE,
+        "Électricité",
+        0,
+        w.noy.includes(POSTE) ? "Sous l'eau" : m.includes(POSTE) ? "L'eau arrive" : "",
+        w.noy.includes(POSTE) ? "k" : m.includes(POSTE) ? "r" : "j",
+        j.pe,
+      ]);
+    return L;
+  },
+  dit(E, j, w) {
+    const r = coule(w),
+      m = vus(w, r.eau),
+      P = m.filter((k) => reste(w, k)).sort((a, b) => reste(w, b) - reste(w, a)),
+      f = j.t == SECONDE - 1 ? " Au tour suivant, l'eau entrera aussi par les cases rouges." : "";
+    if (r.rompt.length) return ["L'eau n'a plus d'issue : elle va emporter un sac." + f, "r"];
+    if (m.includes(POSTE) && !w.ge && Object.values(w.et).some((n) => n))
+      return ["L'eau va noyer l'électricité : les patients à l'étage seront en danger." + f, "r"];
+    if (P.length) return [`L'eau va atteindre : ${lis(P.slice(0, 3).map((k) => nomB(E, k)))}.${f}`, "r"];
+    return ["Personne n'est menacé à ce tour." + f, f ? "" : "v"];
+  },
+  guide(E, j) {
+    const e = etape(E, j);
+    if (e == "sacs") {
+      const n = j.cib.filter((i) => !j.sac.includes(i)).length;
+      return {
+        cib: j.cib,
+        faits: j.sac,
+        q: `Posez d'abord ${plur(n, "sac")}`,
+        m: n > 1 ? "L'eau arrive. Touchez les deux cases jaunes pour poser vos sacs." : "Encore un sac.",
+      };
+    }
+    if (e == "tour")
+      return {
+        tour: 1,
+        m: j.t ? "Ces patients sont à l'abri. Passez au tour suivant." : "L'eau ira ailleurs. Passez au tour suivant.",
+      };
+    if (e == "abri") {
+      const id = vise(E, j);
+      return {
+        bat: id,
+        act: "abri",
+        q: "Mettez d'abord des patients à l'abri",
+        m: `L'eau a contourné vos sacs. Touchez : ${nomB(E, id)}.`,
+      };
+    }
+    return null;
+  },
+  montre: (E, j, w, act) => ({
+    pv: coule(w),
+    zone: act == "bassin" ? j.al.map((a, i) => i).filter((i) => ancre(j, i) >= 0) : [],
+    rive: j.t == SECONDE - 1 ? j.en[1].filter((i) => !w.eau.includes(i)) : [],
+  }),
+};

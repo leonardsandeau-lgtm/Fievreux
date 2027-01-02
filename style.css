@@ -5921,3 +5921,257 @@ body.bas1.outil #etiq .of {
 .hjr [aria-pressed="true"] em svg {
   background: #fff;
 }
+
+/* la crise jouée sur les cases de la carte (cartecrise.js) */
+#kc,
+#kct,
+#kcp,
+#kcm {
+  display: none;
+}
+body.kc :is(#bas, #rang, #but, #alertes, #conf, #vues, #cle, #fiche, #demande, .pqs, .sam) {
+  display: none !important;
+}
+body.kc #etiq > :not(.kl) {
+  display: none !important;
+}
+#kct {
+  position: fixed;
+  left: 0;
+  top: 64px;
+  margin: 0;
+  background: var(--n);
+  color: #fff;
+  font:
+    800 28px/1.05 Jost,
+    sans-serif;
+  padding: 13px 22px 15px;
+}
+#kcp {
+  position: fixed;
+  right: 0;
+  top: 64px;
+  text-align: right;
+}
+#kcp div {
+  display: inline-flex;
+  background: var(--cl);
+}
+#kcp b {
+  display: grid;
+  place-items: center;
+  padding: 0 14px;
+  font:
+    800 19px Jost,
+    sans-serif;
+}
+#kcp i {
+  width: 46px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  font:
+    800 22px Jost,
+    sans-serif;
+}
+#kcp .f {
+  background: var(--e);
+  color: #fff;
+}
+#kcp .n {
+  background: var(--j);
+  color: var(--e);
+}
+#kcp p {
+  margin: 0;
+  background: var(--e);
+  color: #fff;
+  padding: 9px 16px;
+  font-weight: 700;
+  font-size: 15px;
+}
+#kcm {
+  position: fixed;
+  left: 0;
+  bottom: 92px;
+  width: min(520px, 60vw);
+  background: var(--cl);
+  font:
+    700 21px/1.22 Jost,
+    sans-serif;
+}
+#kcm p {
+  margin: 0;
+  padding: 14px 22px 15px;
+}
+#kcm.r {
+  background: var(--r);
+  color: #fff;
+}
+#kcm.v {
+  background: var(--v);
+  color: #fff;
+}
+#kc {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 92px;
+  background: #e2e1dc;
+  align-items: stretch;
+}
+body.kc :is(#kct, #kcp, #kcm) {
+  display: block;
+}
+body.kc #kc {
+  display: flex;
+}
+#kc button {
+  text-align: left;
+  padding: 8px 18px;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+}
+#kc strong {
+  font-size: 18px;
+  line-height: 1.1;
+}
+#kc em {
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1.15;
+}
+#kc button:disabled {
+  opacity: 1;
+  color: #63625d;
+}
+#kc .my {
+  display: flex;
+  background: var(--cl);
+}
+#kc .my button {
+  justify-items: center;
+  text-align: center;
+  padding: 8px 14px;
+  font-weight: 700;
+  font-size: 16px;
+  gap: 5px;
+}
+#kc .my svg {
+  height: 34px;
+  width: 38px;
+}
+#kc .my .n {
+  color: #6a6963;
+}
+#kc .my .n svg {
+  opacity: 0.35;
+}
+#kc .my [aria-pressed="true"] {
+  background: var(--j);
+}
+#kc .gs {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+}
+#kc .gs button:not(:disabled):hover {
+  background: #fff;
+}
+#kc .gs .v {
+  background: var(--v) !important;
+  color: #fff;
+  padding: 0 34px;
+}
+#kc .gs .v strong {
+  font-size: 24px;
+}
+#kc .ex {
+  background: var(--v);
+  color: #fff;
+  font:
+    800 27px/1.05 Jost,
+    sans-serif;
+  width: 290px;
+  text-align: center;
+}
+#kc .ex:disabled {
+  background: #c9c8c2;
+  color: #4d4c48;
+  font-size: 20px;
+}
+#kc .ici {
+  animation: ici 1s infinite alternate;
+}
+@keyframes ici {
+  to {
+    box-shadow: inset 0 0 0 7px var(--j);
+  }
+}
+.kl {
+  pointer-events: none;
+}
+.kl button {
+  pointer-events: auto;
+  background: var(--cl);
+  padding: 5px 9px 6px;
+  text-align: left;
+  display: block;
+  min-height: 32px;
+}
+.kl b {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font:
+    700 17px/1.1 Jost,
+    sans-serif;
+  white-space: nowrap;
+}
+.kl b span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.kl svg {
+  width: 9px;
+  height: 14px;
+  fill: currentColor;
+}
+.kl em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 15px;
+}
+.kl.r button {
+  background: var(--r);
+  color: #fff;
+}
+.kl.v button {
+  background: var(--v);
+  color: #fff;
+}
+.kl.k button {
+  background: var(--e);
+  color: #fff;
+}
+.kl.j button {
+  background: var(--j);
+  color: var(--e);
+}
+.kl.se button {
+  outline: 4px solid var(--j);
+}
+.kl button:focus-visible,
+#kc button:focus-visible {
+  outline: 4px solid var(--j);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #kc .ici {
+    animation: none;
+    box-shadow: inset 0 0 0 7px var(--j);
+  }
+}

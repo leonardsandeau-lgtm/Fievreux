@@ -3,6 +3,7 @@ import * as CS from "./crises.js";
 import * as T from "./tactique.js";
 import { INFO } from "./alerte.js";
 import * as SI from "./sinistres.js";
+import { carte } from "./cartecrise.js";
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]),
   tx = (x, E) => (typeof x == "function" ? x(E) : x),
   lim = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -513,7 +514,7 @@ export function plan(o) {
       svg.innerHTML = s;
     }
   }
-  return {
+  const anc = {
     ouvre,
     image,
     rejoue,
@@ -533,5 +534,21 @@ export function plan(o) {
       sel = i;
       peint();
     },
+  };
+  /* les crises sur les cases ont leur propre écran ; les autres gardent celui-ci */
+  const K = carte(o),
+    q = () => (K.on() || C()?.pl ? K : anc);
+  return {
+    ouvre: (v) => q().ouvre(v),
+    image: (dt) => q().image(dt),
+    rejoue: () => anc.rejoue(),
+    on: () => K.on() || on,
+    carte: () => K.on(),
+    anime: () => q().anime(),
+    touche: (id, c) => q().touche(id, c),
+    bouge: (c) => K.bouge(c),
+    peint: () => q().peint(),
+    execute: () => q().execute(),
+    choisit: (i) => anc.choisit(i),
   };
 }

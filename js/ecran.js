@@ -4205,6 +4205,7 @@ function clavierGal() {
   galerie(i, gal0 == null ? 1 : 3);
 }
 function bouge(c, etat) {
+  if (PLC.on()) return PLC.bouge(c);
   if (etat == 3 && !(bas1 && RS.estGal(outil))) return;
   if (etat == 3 && !c) c = pose ? [+pose.split(",")[1] % N, (+pose.split(",")[1] / N) | 0] : null;
   if (!outil || !c) {
@@ -4396,7 +4397,7 @@ function bouge(c, etat) {
 }
 let tPl = 0;
 function touche(c, id, e, pa, riv, ri) {
-  if (PLC.on()) return PLC.touche(id);
+  if (PLC.on()) return PLC.touche(id, c);
   if (E?.tri && riv && !bas1 && !outil && !id) T3.regarde(E, ri);
   if (outil == "dem") return toucheDem(c, id);
   if (outil == "dep" && !depB) return toucheDep(c, id);
@@ -5405,6 +5406,7 @@ function trame(ms) {
     vue: E.noir ? null : teinte[vue],
     tj: vue == "flux" || !!ouvert?.f?.startsWith("tj:"),
     flux: vue == "flux" && !E.noir,
+    plat: PLC.carte(),
     type: typeC,
     sous: bas1,
     duo: E.duo && {
