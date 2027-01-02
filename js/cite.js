@@ -3,6 +3,7 @@
 import * as T from "./trois.js";
 import { fileS, fileN, tic, rue, avenue, CARR } from "./circulation.js";
 import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, VI, PEAU, Lot, groupe, vide, MOIS } from "./formes.js";
+import { mVille, matiere } from "./detail.js";
 import { maison, pignon, sheds } from "./decor.js";
 import { lim, Z0, RUE, C0, DU, doux, relief, bout } from "./trame.js";
 export * from "./trame.js";
@@ -256,6 +257,25 @@ export const corps = (q, x, z, l, p, n, o = {}) => {
   }
   const Y = y0 + (o.rdc ? h : 0.1),
     HH = H - (o.rdc ? h : 0.1);
+  if (o.vo)
+    /* volets, appuis et jardinières, sur les deux longues façades */
+    for (let e = o.rdc ? 1 : 0; e < n; e++)
+      for (let i = 0; i < nx; i++)
+        for (const s of o.vo2 ? [o.vo2] : [-1, 1]) {
+          const a = x - l / 2 + ((i + 0.5) * l) / nx,
+            d = l / nx / 2 - (o.m || 0.24) / 2,
+            y = y0 + 0.32 + e * h,
+            u = hach(q.ox + a, q.oz + s * e + z, 29),
+            f = o.f || 0.5,
+            zf = z + s * (p / 2 + 0.05);
+          q.bo(d * 2 + 0.1, 0.05, 0.12, "#efe9da", a, y - 0.05, zf);
+          if (u < 0.16) q.bo(d * 2, f, 0.03, o.vo, a, y, zf);
+          else for (const v of [-1, 1]) q.bo(0.1, f + 0.02, 0.03, o.vo, a + v * (d + 0.04), y, zf);
+          if (u > 0.8)
+            q.bo(d * 1.6, 0.09, 0.12, "#8a5a3c", a, y, zf + s * 0.08)
+              .bl(0.1, [R, RO, J][((u * 60) % 3) | 0], a - 0.08, y + 0.13, zf + s * 0.08, 5)
+              .bl(0.09, "#3c8a5c", a + 0.1, y + 0.12, zf + s * 0.08, 5);
+        }
   for (let i = 1; i < nx; i++) q.bo(o.m || 0.24, HH, p + 0.07, mur, x - l / 2 + (i * l) / nx, Y, z);
   for (let i = 1; i < nz; i++) q.bo(l + 0.07, HH, o.m || 0.24, mur, x, Y, z - p / 2 + (i * p) / nz);
   return y0 + H + 0.1;
@@ -288,9 +308,39 @@ const combles = (q, x, y, z, l, p, h = 0.95, c = ARD) => {
         .bo(0.22, 0.3, 0.31, VIT, x - l / 2 + ((i + 0.5) * l) / n, y + 0.27, z + s * (p / 2 - 0.165)),
     );
   q.bo(0.26, 0.7, p * 0.3, TUI, x + l * 0.28, y + h - 0.1, z);
+  /* mitrons, verrière de toit, antenne */
+  rep(3, (i) => q.cy(0.05, 0.2, "#c9774f", x + l * 0.28, y + h + 0.6, z + (i - 1) * p * 0.09, 0.06, 6));
+  const u = hach(q.ox + x, q.oz + z, 31);
+  if (u < 0.6) q.bo(0.5, 0.06, 0.36, "#9fc3d8", x - l * 0.2, y + h + 0.11, z + 0.1);
+  if (u > 0.35) antenne(q, x - l * 0.05, y + h + 0.1, z - p * 0.1);
+};
+const antenne = (q, x, y, z) => {
+  q.cy(0.02, 0.9, FE, x, y, z, 0.02, 4);
+  rep(3, (i) => q.bo(0.36 - i * 0.08, 0.02, 0.02, FE, x, y + 0.5 + i * 0.14, z, 0.6));
 };
 const terrasse = (q, x, y, z, l, p, k) => {
   q.bo(l + 0.12, 0.2, p + 0.12, "#d9d7cd", x, y, z);
+  /* un acrotère, l'édicule de l'escalier, une ventilation */
+  for (const s of [-1, 1])
+    q.bo(l + 0.14, 0.16, 0.1, "#efebe0", x, y + 0.2, z + s * (p / 2 + 0.01)).bo(
+      0.1,
+      0.16,
+      p + 0.14,
+      "#efebe0",
+      x + s * (l / 2 + 0.01),
+      y + 0.2,
+      z,
+    );
+  if (l > 2.4 && p > 1.8) {
+    q.bo(0.62, 0.6, 0.62, "#e4dfd2", x + l * 0.33, y + 0.2, z + p * 0.24)
+      .bo(0.26, 0.42, 0.03, "#5b4630", x + l * 0.33, y + 0.2, z + p * 0.24 + 0.32)
+      .bo(0.72, 0.07, 0.72, "#b9b7af", x + l * 0.33, y + 0.8, z + p * 0.24);
+    rep(2, (i) =>
+      q
+        .bo(0.34, 0.26, 0.34, "#c9c7bf", x - l * 0.34 + i * 0.5, y + 0.2, z - p * 0.3)
+        .cy(0.12, 0.03, "#55554f", x - l * 0.34 + i * 0.5, y + 0.46, z - p * 0.3, 0.12, 8),
+    );
+  }
   if (k == 1) {
     q.herbe(l * 0.76, 0.08, p * 0.76, x, y + 0.2, z);
     q.arbre(x - l * 0.2, z, 0.45, 0, y + 0.3);
@@ -332,7 +382,13 @@ const rangee = (q, z, n, h0, dh, P0, g = 1, p = 2.7, g2 = 0) => {
     if (i % 2 == g2) maison(q, x + w / 2, z, w - 0.04, h, p, c, t, 0);
     else {
       const e = Math.max(2, Math.round(h / 1.02));
-      corps(q, x + w / 2, z, w - 0.04, p, e, { mur: c, pas: 0.8, h: h / e });
+      corps(q, x + w / 2, z, w - 0.04, p, e, {
+        mur: c,
+        pas: 0.8,
+        h: h / e,
+        vo: ["#5b8f7a", "#8f3f26", "#3f6f8f", "#f6f3ea", "#7d6a9c"][((r * 50) | 0) % 5],
+        vo2: z < 0 ? -1 : 1,
+      });
       q.geo(pignon(p + 0.26, 0.95, w + 0.02), t, x + w / 2, h - 0.12, z, 1.571).bo(
         0.24,
         0.6,
@@ -355,7 +411,12 @@ const couronne = (q, n, o) => {
     cour = l - 2 * e;
   let y;
   const f = (x, z, a, b, m, k) => {
-    y = corps(q, x, z, a, b, m, { ...o, rdc: 1, mur: o.murs[k % o.murs.length] });
+    y = corps(q, x, z, a, b, m, {
+      ...o,
+      vo: o.zinc && o.zinc != ARD ? "#7f9a8c" : 0,
+      rdc: 1,
+      mur: o.murs[k % o.murs.length],
+    });
     o.zinc ? combles(q, x, y, z, a, b, 0.95, o.zinc) : terrasse(q, x, y, z, a, b, (k + (o.t || 0)) % 3);
   };
   f(0, -(p - e) / 2, l, e, n, 0);
@@ -367,7 +428,27 @@ const couronne = (q, n, o) => {
   q.herbe(cour, 0.1, cour, 0, -0.18, 0);
   q.arbre(-0.7, 0.5, 1).arbre(0.9, -0.6, 0.8);
 };
-const socle = (q, c = "#d8d2c2", h = 0) => q.bo(8.7, 1.5 + h, 8.9, c, 0, -1.62, 0),
+/* le trottoir vit : potelets, corbeille, vélos attachés, bac à fleurs, selon la parcelle */
+const trottoir = (q) => {
+  for (const s of [-1, 1]) {
+    const u = hach(q.ox, q.oz + s, 61),
+      z = s * 4.28;
+    if (u < 0.45) rep(6, (i) => q.cy(0.045, 0.34, "#4a4d55", -3.6 + i * 0.5, -0.12, z, 0.045, 5));
+    if (u > 0.3) q.cy(0.1, 0.36, "#2f6b4f", 1.1 + u, -0.12, z, 0.12, 7);
+    if (u > 0.55)
+      rep(3, (i) => {
+        const x = -2.6 + i * 0.34;
+        for (const a of [-0.17, 0.17]) q.geo(new T.TorusGeometry(0.13, 0.018, 4, 9), FE, x, 0.02, z + a * 0.9, 1.571);
+        q.bo(0.03, 0.05, 0.34, [R, B, J][i], x, 0.14, z).bo(0.16, 0.03, 0.03, FE, x, 0.24, z + 0.14);
+      });
+    else if (u > 0.2)
+      q.bo(0.9, 0.2, 0.3, "#a5a39b", 2.9, -0.12, z)
+        .bl(0.16, "#3c8a5c", 2.65, 0.14, z, 6)
+        .bl(0.13, [RO, J, R][((u * 30) | 0) % 3], 2.9, 0.16, z, 6)
+        .bl(0.16, "#3c8a5c", 3.15, 0.14, z, 6);
+  }
+};
+const socle = (q, c = "#d8d2c2", h = 0) => (trottoir(q), q.bo(8.7, 1.5 + h, 8.9, c, 0, -1.62, 0)),
   pelouse = (q, w = 8.5, d = 8.7) => q.herbe(w, 1.5, d, 0, -1.66, 0);
 const table = (q, x, z, c) =>
   q
@@ -1163,7 +1244,7 @@ export function cite(S, ombres) {
     forets = {},
     mTer = null,
     terT = null;
-  const mH = new T.MeshLambertMaterial({ color: "#8fc26c" }),
+  const mH = matiere(new T.MeshLambertMaterial({ color: "#8fc26c" }), "herbe"),
     mTronc = new T.MeshLambertMaterial({ color: MA }),
     mFeu = new T.MeshLambertMaterial({ color: BL });
   const axes = (v) => (v.duo > 1 ? [C0, C0 + DU, C0 + 2 * DU] : v.duo ? [C0, C0 + DU] : [C0]),
@@ -1241,7 +1322,7 @@ export function cite(S, ombres) {
     g.setAttribute("position", new T.BufferAttribute(new Float32Array(Q), 3));
     g.setAttribute("color", new T.BufferAttribute(new Float32Array(Q.length), 3));
     g.computeVertexNormals();
-    const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true }));
+    const m = new T.Mesh(g, mVille);
     m.receiveShadow = true;
     gSol.add(m);
     mTer = m;
@@ -1334,7 +1415,7 @@ export function cite(S, ombres) {
       return q;
     },
     clos = (q, g, k, v) => {
-      q.fin(g);
+      q.fin(g, 1, mVille);
       if (q.G.a.length) q.G.fin(g, 0, mH);
       plante(g, k, q.F, v);
     };
@@ -1748,7 +1829,7 @@ export function cite(S, ombres) {
           .bo(1, 0.8, 0.9, "#33506e", ax + 8, 1.1, Z0 + RUE - 2.2);
       }
     });
-    q.fin(gRue);
+    q.fin(gRue, 1, mVille);
   }
   function roulant(v) {
     for (const o of VEH) {

@@ -6,17 +6,52 @@ const hach = (x, z, s = 1) => {
   const v = Math.sin(x * 127.1 + z * 311.7 + s * 74.7) * 43758.5453;
   return v - Math.floor(v);
 };
-export const HORL = { value: 0 };
+export const HORL = { value: 0 },
+  /* la nuit, de 0 à 1 : les fenêtres de la ville s'allument une à une */
+  NUIT = { value: 0 };
 const COMMUN = `
-varying vec3 vWp;varying vec3 vWn;uniform float uT;
+varying vec3 vWp;varying vec3 vWn;uniform float uT;uniform float uN;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float bruit(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 /* un joint : 1 sur la ligne. l : demi-largeur. Il s'efface quand il devient plus fin qu'un point de l'écran */
 float joint(float x,float pas,float l,float px){float d=abs(fract(x/pas+.5)-.5)*pas;return(1.-smoothstep(l,l+px,d))*clamp(l*2.2/px,0.,1.);}
 vec2 plan(){vec3 n=abs(vWn);return n.y>.6?vWp.xz:n.x>n.z?vWp.zy:vWp.xy;}
 `;
+/* la ville : la matière se lit sur la couleur et la pente. Toit, vitre, brique, enduit, pavé, bitume, herbe.
+   e reçoit la lumière des fenêtres, la nuit */
+const VILLE = `vec3 n=vWn;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/max(mx,.001);
+float px=(fwidth(vWp.x)+fwidth(vWp.y)+fwidth(vWp.z))*.4;
+bool vert=c.g>c.r*1.12&&c.g>c.b*1.15,vitre=c.b>c.r*1.9&&c.b>c.g*1.35&&mx<.5&&mx>.2&&c.g>.14;
+if(n.y>.25&&n.y<.96&&!vert&&mx<.56){
+ float d=clamp(1.5-px*7.,0.,1.),u=abs(n.x)>abs(n.z)?vWp.z:vWp.x,y=vWp.y/max(.3,sqrt(1.-n.y*n.y));
+ float rg=floor(y/.17),r=mod(rg,2.)*.1;vec2 id=vec2(floor((u+r)/.2),rg);
+ c*=1.+(h21(id)-.5)*.34*d;c*=1.-.34*d*smoothstep(.72,1.,fract(y/.17));c*=1.-.16*d*joint(u+r,.2,.012,px);
+ c*=.93+.14*bruit(vWp.xz*.9);
+}else if(abs(n.y)<.25){
+ float u=abs(n.x)>abs(n.z)?vWp.z:vWp.x,y=vWp.y;
+ if(vitre){
+  vec2 id=vec2(floor(u/.95),floor(y*.98));float h=h21(id+7.),f=fract(y*.98),g=fract((u+y*1.3)*.42);
+  c*=.72+.5*f;c+=vec3(.1,.13,.16)*smoothstep(.42,.5,g)*(1.-smoothstep(.62,.7,g));
+  if(h<.3)c=mix(c,vec3(.62,.58,.5),.5*step(.5,f));
+  float a=step(h21(id+31.),.46*uN);e+=vec3(1.,.66,.26)*a*smoothstep(.15,.6,uN)*(.55+.5*h);
+ }else if(c.r>c.g*2.1&&c.r>c.b*2.6&&mx<.55&&c.g>.045){
+  float d=clamp(1.5-px*12.,0.,1.),rg=floor(y/.13),r=mod(rg,2.)*.17;
+  c*=1.+(h21(vec2(floor((u+r)/.34),rg))-.5)*.34*d;c=mix(c,c*1.5+.05,.55*d*max(joint(u+r,.34,.011,px),joint(y,.13,.011,px)));
+ }else if(mx>.3&&sa<.62&&!vert){
+  float d=clamp(1.4-px*5.,0.,1.);c*=1.+(bruit(vec2(u*3.1,y*.75))-.5)*.13*d;c*=1.+(bruit(vec2(u,y)*9.)-.5)*.06*d;
+  c*=1.-.07*d*joint(y,.5,.014,px);
+ }
+ c*=.84+.16*smoothstep(-.2,.9,y);
+}else if(n.y>.96){
+ vec2 q=vWp.xz;float d=clamp(1.4-px*7.,0.,1.);
+ if(vert){c*=1.+(floor(bruit(q*.8)*4.)/4.-.4)*.16;c*=1.+(step(.6,bruit(q*vec2(7.,3.)))-.3)*.14*d;}
+ else if(c.r>c.g*2.1&&c.g>.045){vec2 k=q/.24;c*=1.+(h21(floor(k))-.5)*.3*d;c*=1.-.2*d*max(joint(k.x,1.,.05,px*4.),joint(k.y,1.,.05,px*4.));}
+ else if(sa<.16&&mx<.42){c*=1.+(h21(floor(q*13.))-.5)*.1*d;c*=1.+(bruit(q*.7)-.5)*.14;}
+ else if(mx>.42&&sa<.5){vec2 k=vec2(q.x+mod(floor(q.y/.42),2.)*.21,q.y)/.42;c*=1.+(h21(floor(k))-.5)*.13*d;c*=1.-.17*d*max(joint(k.x,1.,.03,px*2.4),joint(k.y,1.,.03,px*2.4));}
+}`;
 /* k : ce que devient la couleur c, au point p du plan de la face, px étant la taille d'un point de l'écran */
 const MOTIF = {
+  ville: VILLE,
   dalles: `vec2 q=vWp.xz;float px=fwidth(q.x)+fwidth(q.y);px*=.6;float r=mod(floor(q.y/.55),2.)*.275;vec2 id=floor(vec2((q.x+r)/.55,q.y/.55));float d=clamp(1.4-px*9.,0.,1.);c*=1.+(h21(id)-.5)*.13*d;c*=1.-.2*max(joint(q.x+r,.55,.014,px),joint(q.y,.55,.014,px));c*=1.+(bruit(q*9.)-.5)*.05*d;`,
   herbe: `vec2 q=vWp.xz;float px=(fwidth(q.x)+fwidth(q.y))*.6;float d=clamp(1.5-px*10.,0.,1.);float g=bruit(q*.55),e=bruit(q*vec2(7.,3.)+3.);c*=1.+(floor(g*4.)/4.-.4)*.16;c*=1.+(step(.62,e)-.3)*.12*d;c*=1.-.1*d*step(.86,bruit(q*vec2(16.,5.)));`,
   route: `vec2 q=vWp.xz;float px=(fwidth(q.x)+fwidth(q.y))*.6;float d=clamp(1.4-px*8.,0.,1.);c*=1.+(h21(floor(q*14.))-.5)*.07*d;`,
@@ -34,6 +69,7 @@ vWn=normalize(mat3(modelMatrix)*objectNormal);vWp=(modelMatrix*vec4(transformed,
 export function matiere(m, k) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uT = HORL;
+    s.uniforms.uN = NUIT;
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vWp;varying vec3 vWn;")
       .replace("#include <project_vertex>", "#include <project_vertex>\n" + nor);
@@ -41,13 +77,15 @@ export function matiere(m, k) {
       .replace("#include <common>", "#include <common>\n" + COMMUN)
       .replace(
         "#include <color_fragment>",
-        `#include <color_fragment>\n{vec3 c=diffuseColor.rgb;${MOTIF[k]}diffuseColor.rgb=c;}`,
-      );
+        `#include <color_fragment>\nvec3 e=vec3(0.);{vec3 c=diffuseColor.rgb;${MOTIF[k]}diffuseColor.rgb=c;}`,
+      )
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=e;");
   };
   m.customProgramCacheKey = () => "mo" + k;
   return m;
 }
 export const mBrique = matiere(new T.MeshLambertMaterial({ vertexColors: true }), "brique"),
+  mVille = matiere(new T.MeshLambertMaterial({ vertexColors: true }), "ville"),
   mPanneau = matiere(new T.MeshLambertMaterial({ vertexColors: true }), "panneau");
 
 /* ---------- les enseignes : le nom du service, peint sur une plaque */
@@ -253,6 +291,7 @@ export const PIECE = {
 export function vitre(m) {
   m.onBeforeCompile = (s) => {
     s.uniforms.uT = HORL;
+    s.uniforms.uN = NUIT;
     s.vertexShader = s.vertexShader
       .replace(
         "#include <common>",

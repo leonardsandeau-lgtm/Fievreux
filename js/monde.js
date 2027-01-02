@@ -12,7 +12,19 @@ import { traces } from "./traces.js";
 import * as ES from "./estacade.js";
 import * as QU0 from "./quartiers.js";
 import * as T from "./trois.js";
-import { vitre, PIECE, matiere, HORL, mBrique, mPanneau, plaque, facadePres, parvis, toitPres } from "./detail.js";
+import {
+  vitre,
+  PIECE,
+  matiere,
+  HORL,
+  NUIT,
+  mBrique,
+  mPanneau,
+  plaque,
+  facadePres,
+  parvis,
+  toitPres,
+} from "./detail.js";
 import {
   R,
   B,
@@ -2931,6 +2943,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     ciel.groundColor.lerpColors(...CS, nv);
     ciel.intensity = 1.55 + 0.1 * nv;
     lampe.emissiveIntensity = nv * 1.25;
+    NUIT.value = nv;
   }
   /* un jour visible dure au moins quarante-cinq secondes, même quand le temps accélère */
   let phase = 0.3;
