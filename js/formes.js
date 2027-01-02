@@ -24,6 +24,50 @@ export const rep = (n, f) => {
   ease = (x) => x * x * (3 - 2 * x);
 export const mat = new T.MeshLambertMaterial({ vertexColors: true }),
   lampe = new T.MeshLambertMaterial({ vertexColors: true, emissive: "#ffb52e", emissiveIntensity: 0 });
+/* la nappe de lumière au pied des lampes : un disque additif, clair au centre, visible la nuit seulement */
+export const halo = new T.MeshBasicMaterial({
+  vertexColors: true,
+  blending: 2,
+  transparent: true,
+  depthWrite: false,
+  visible: false,
+});
+const nappes = (l) => {
+  const P = [],
+    K = [];
+  for (const g of l) {
+    g.computeBoundingBox();
+    const { min: a, max: b } = g.boundingBox;
+    if (b.x - a.x > 0.75 || b.z - a.z > 0.75 || b.y - a.y > 0.6 || a.y < 1 || b.y > 3.6) continue;
+    const x = (a.x + b.x) / 2,
+      z = (a.z + b.z) / 2,
+      r = a.y * 1.05;
+    for (let i = 0; i < 14; i++)
+      for (const [q, k, e] of [
+        [0, i, 1],
+        [0.5, i + 1, 0.27],
+        [0.5, i, 0.27],
+        [0.5, i, 0.27],
+        [0.5, i + 1, 0.27],
+        [1, i, 0],
+        [1, i, 0],
+        [0.5, i + 1, 0.27],
+        [1, i + 1, 0],
+      ]) {
+        const t = (k / 14) * 6.2832;
+        P.push(x + Math.cos(t) * r * q, 0.1, z + Math.sin(t) * r * q);
+        K.push(0.62 * e, 0.36 * e, 0.1 * e);
+      }
+  }
+  if (!P.length) return null;
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.BufferAttribute(new Float32Array(P), 3));
+  g.setAttribute("color", new T.BufferAttribute(new Float32Array(K), 3));
+  const m = new T.Mesh(g, halo);
+  m.raycast = () => {};
+  m.renderOrder = 2;
+  return m;
+};
 export class Lot {
   constructor() {
     this.a = [];
@@ -59,7 +103,8 @@ export class Lot {
     return this.geo(new T.ExtrudeGeometry(s, { depth: e, bevelEnabled: false }), c, x, y, z, ry, rx);
   }
   fin(p, omb = 1, ma = mat) {
-    const o = new T.Group();
+    const o = new T.Group(),
+      n = this.b.length && nappes(this.b);
     for (const [l, m] of [
       [this.a, ma],
       [this.b, lampe],
@@ -71,6 +116,7 @@ export class Lot {
         q.receiveShadow = true;
         o.add(q);
       }
+    if (n) o.add(n);
     p.add(o);
     return o;
   }

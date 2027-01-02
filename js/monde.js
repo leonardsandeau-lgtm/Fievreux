@@ -18,6 +18,8 @@ import {
   matiere,
   HORL,
   NUIT,
+  SOIR,
+  mOuvrage,
   mBrique,
   mPanneau,
   plaque,
@@ -44,6 +46,7 @@ import {
   ease,
   mat,
   lampe,
+  halo,
   Lot,
   vide,
   groupe,
@@ -359,7 +362,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       if (p) {
         const q = new Lot();
         dessinePont2(q, A2, z1, { ...p, et: a.at(-1) });
-        q.fin(gP2);
+        q.fin(gP2, 1, mOuvrage);
         if (p.ok && p.u == "deux") {
           const g = groupe(A2.ox, 0, A2.oz, gP2),
             l = new Lot();
@@ -380,7 +383,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       if (k) {
         const q = new Lot();
         dessineParc(q, CO, z1, n, garees, !!k.f);
-        q.fin(gPk);
+        q.fin(gPk, 1, mOuvrage);
       }
       gRail.visible = !n;
       ombres();
@@ -510,7 +513,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
         }
       }
     });
-    q.fin(gLot);
+    q.fin(gLot, 1, mOuvrage);
     ombres();
   }
   /* l'appel du SAMU : un gyrophare sur le quai de la ville, au même endroit pour les deux joueurs */
@@ -524,7 +527,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       .bo(1.3, 0.12, 0.4, BL, 0, 0.08, 0)
       .bo(0.4, 0.12, 1.3, BL, 0, 0.08, 0)
       .cy(0.09, 3.4, FE, 0, 0.1, 0, 0.09, 6);
-    q.fin(gApp);
+    q.fin(gApp, 1, mOuvrage);
     gApp.add(Object.assign(new T.Mesh(new T.SphereGeometry(0.62, 14, 10), mApp), {}));
     gApp.children.at(-1).position.y = 3.9;
   }
@@ -736,11 +739,11 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     O.minZoom = 0.3;
     const X = mi ? (N > 50 ? 38 * P : 25 * P) : cx,
       D = mi && N > 50 ? 108 : 82;
-    Object.assign(soleil.shadow.camera, { left: -D, right: D, top: 92, bottom: -92, near: 0.5, far: 300 });
+    Object.assign(soleil.shadow.camera, { left: -D, right: D, top: 92, bottom: -92, near: 0.5, far: 360 });
     soleil.shadow.camera.updateProjectionMatrix();
     const zo = cz + 48;
     soleil.target.position.set(X, 0, zo);
-    soleil.position.set(X + 45 * 1.6, 58 * 1.6, zo - 14 * 1.6);
+    astre();
     ombres();
     return 1;
   }
@@ -798,7 +801,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       for (const e of [-1.6, 1.6]) q.bo(0.1, 1.8, 0.1, FE, CO - 7.05, 0.04, z1 + z + e);
     }
     rep(5, (i) => q.bo(10, 1.4, 1.1, "#8d8b85", CO - 1.2, -1.66, z1 + 4 + i * 7));
-    q.fin(gCote);
+    q.fin(gCote, 1, mOuvrage);
   }
   /* les îlots et le phare. À deux, ils laissent la place aux terrains et au second pont */
   if (!dans) {
@@ -853,7 +856,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     q.cy(1.05, 0.16, "#44443f", -3, 7.9, 2)
       .cy(0.55, 0.9, "#fff1c4", -3, 8.05, 2, 0.55, 14, 1)
       .cy(0.85, 0.75, R, -3, 8.95, 2, 0.02, 14);
-    q.fin(S);
+    q.fin(S, 1, mOuvrage);
   }
 
   /* ---------- allées, arbres et objets du mois */
@@ -2923,30 +2926,66 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     BIZ = dans ? null : bizarre(S, P, (x, y, z) => ecran(x, y, z), MER);
   if (!dans) for (const o of BATO) o.userData.flotte = 1;
   if (dans) for (const o of [...BATO, oi, chute]) o.visible = false;
-  /* ---------- jour et nuit : un cycle visible vaut une semaine */
-  let nv = 0,
+  /* ---------- jour et nuit : un cycle visible vaut une semaine.
+     Un jour visible dure au moins quarante-cinq secondes, même quand le temps accélère */
+  let phase = 0.3,
+    nv = 0,
     nvD = -1;
   const cJ = { ciel: new T.Color("#8fc7e6"), mer: new T.Color("#4b9cc6") },
     cN = { ciel: new T.Color("#22335c"), mer: new T.Color("#456690") },
     SO = [new T.Color("#fff4de"), new T.Color("#8fa6ff")],
     CH2 = [new T.Color("#ffffff"), new T.Color("#8fa0dc")],
     CS = [new T.Color("#a9b7c9"), new T.Color("#3b4780")];
-  function lumiere() {
-    if (Math.abs(nv - nvD) < 0.004) return;
+  /* le soleil va de l'est au sud, bas le matin et le soir ; la lune prend l'autre côté. Il baisse en changeant */
+  const astre = () => {
+      const u = lim(((phase + 0.08) % 1) / 0.78),
+        lune = phase > 0.7 && phase < 0.92,
+        fixe = calme || dans,
+        a = fixe ? -0.3 : lune ? 1.95 : -0.72 + 1.05 * u,
+        e = fixe ? 0.89 : lune ? 0.85 : 0.42 + 0.56 * Math.sin(3.1416 * Math.min(1, 0.12 + u * 0.9)),
+        t = soleil.target.position;
+      soleil.position.set(
+        t.x + 165 * Math.cos(e) * Math.cos(a),
+        t.y + 165 * Math.sin(e),
+        t.z + 165 * Math.cos(e) * Math.sin(a),
+      );
+    },
+    cloche = (c, l) => Math.max(0, 1 - Math.abs(phase - c) / l),
+    OCC = [new T.Color("#f3b48e"), new T.Color("#8a8fd0"), new T.Color("#ffa65a"), new T.Color("#ffdcc4")];
+  let phD = -1,
+    phO = -1,
+    tO = 0,
+    tI = 0.016,
+    tL = 0;
+  function lumiere(t = 0) {
+    /* les ombres suivent le soleil une image sur douze environ : la fluidité passe d'abord */
+    tI += (lim(t - tL) - tI) * 0.05;
+    tL = t;
+    if (Math.abs(nv - nvD) < 0.004 && Math.abs(phase - phD) < 0.002) return;
     nvD = nv;
-    S.background.lerpColors(cJ.ciel, cN.ciel, nv);
-    mMer.color.lerpColors(cJ.mer, cN.mer, nv);
+    phD = phase;
+    const or = calme || dans ? 0 : ease(Math.max(cloche(0.6, 0.13), 0.75 * cloche(0.97, 0.07))),
+      dip = calme || dans ? 1 : 1 - Math.max(cloche(0.7, 0.025), cloche(0.92, 0.025));
+    if (!calme && !dans && Math.abs(phase - phO) > 0.0015 && t - tO > Math.max(tel ? 0.3 : 0.12, tI * 12)) {
+      phO = phase;
+      tO = t;
+      astre();
+      ombres();
+    }
+    S.background.lerpColors(cJ.ciel, cN.ciel, nv).lerp(OCC[0], or * 0.75);
+    mMer.color.lerpColors(cJ.mer, cN.mer, nv).lerp(OCC[1], or * 0.3);
     mEc.color.copy(mMer.color).lerp(col.set(BL), 0.4 - 0.2 * nv);
-    soleil.color.lerpColors(...SO, nv);
-    soleil.intensity = 2.05 - 0.95 * nv;
-    ciel.color.lerpColors(...CH2, nv);
+    soleil.color.lerpColors(...SO, nv).lerp(OCC[2], or * 0.7);
+    soleil.intensity = (2.05 - 1.15 * nv + 0.35 * or) * dip;
+    ciel.color.lerpColors(...CH2, nv).lerp(OCC[3], or * 0.6);
     ciel.groundColor.lerpColors(...CS, nv);
-    ciel.intensity = 1.55 + 0.1 * nv;
+    ciel.intensity = 1.55 - 0.1 * nv - 0.25 * or;
     lampe.emissiveIntensity = nv * 1.25;
+    halo.visible = nv > 0.05;
+    halo.opacity = nv * 0.62;
     NUIT.value = nv;
+    SOIR.value = or;
   }
-  /* un jour visible dure au moins quarante-cinq secondes, même quand le temps accélère */
-  let phase = 0.3;
   const nuitDe = () => {
     const h = phase;
     return ease(lim((h - 0.62) / 0.1)) * (1 - ease(lim((h - 0.92) / 0.08)));
@@ -3921,7 +3960,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       /* coupure de courant : la nuit tombe sur l'île, les lumières qui restent se voient */
       const noir = E.cs?.k == "courant" && !E.cs.fini ? 0.9 : 0;
       nv += (Math.max(noir, op.nuit ?? (calme ? 0 : Math.max(FET.nuit(), nuitDe(E)))) - nv) * Math.min(1, dt * 3);
-      lumiere();
+      lumiere(t);
     }
     if (op.tempete && !ferme) {
       ARR.length = 0;

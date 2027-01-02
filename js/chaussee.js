@@ -4,6 +4,7 @@ import * as T from "./trois.js";
 import { rep, R, B, J, V, V2, BL, FE, OR, CI, MA, RO, PEAU, Lot, groupe, vide, auto } from "./formes.js";
 import { fileN, fileS, sol, GI, RG } from "./circulation.js";
 import { relief as relA, onde } from "./cite.js";
+import { mOuvrage } from "./detail.js";
 import { N } from "./donnees.js";
 import { T as P } from "./moteur.js";
 import { NOEUD, KN, fait, niveau, etat } from "./trajets.js";
@@ -433,7 +434,7 @@ export function avenue(S, VS, VE) {
           if (c && DES[c]) DES[c](q, zr, zr, serre(E, CO));
         }
         if (t.w) chantier(q, E, t.w.n);
-        q.fin(A);
+        q.fin(A, 1, mOuvrage);
       }
       L.visible = !!o.lit;
       if (o.lit) {
