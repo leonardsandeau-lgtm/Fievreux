@@ -81,10 +81,10 @@ const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)),
   col = new T.Color();
 /* le pont, de gauche à droite en arrivant : le trottoir (départs dehors, arrivées dedans), les voitures (sortie, entrée), les ambulances (sortie, entrée).
    Piétons et ambulances ne se croisent donc jamais entre le pont et les urgences */
-const VE = -0.85,
-  VS = -2.45,
-  AE = 2.5,
-  AS = 1.05,
+const VE = -0.76,
+  VS = -2.52,
+  AE = 2.6,
+  AS = 0.95,
   LARG = 3.2,
   TA = -3.85,
   TD = -4.95,
@@ -2920,7 +2920,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
   };
 
   /* ---------- vues d'ensemble : les rubans de flux, sur les allées et dans les galeries */
-  const SOUS = dans ? null : souterrain(mat),
+  const SOUS = dans ? null : souterrain(mat, ombres),
     RUB = rubans(S, 0.1),
     RUS = dans ? null : rubans(SOUS.S, 0.07);
   let enBas = 0;

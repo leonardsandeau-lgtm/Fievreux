@@ -862,3 +862,19 @@ Défauts signalés par Léonard le 02/01/2027.
 **Flux sans à-coups** : les flèches de la vue Flux partaient d'une place liée au rang du trajet, qui changeait à chaque calcul ; leur départ tient désormais au trajet lui-même (js/trafic.js). Un grand hôpital montre tous ses trajets, et non les 420 premières flèches. Les patients règlent leur pas sur la cadence du calcul, sans courir puis attendre (js/monde.js, `allant`).
 
 **Ponts** (js/chaussee.js, js/quais.js) : quand le second pont est à trois cases du premier, la dépose-minute et la livraison de nuit se font sur un quai étroit entre les deux, au lieu de déborder sur la voie des ambulances. Le parapet s'ouvre devant elles. Le quai des livraisons rejoint son parapet, le tramway a un butoir, les voyageurs ont des jambes.
+
+## 99. Version 23 : une mise à jour s'explique, une chute de recettes aussi
+
+Point de départ : la partie de Léonard, année 11, passée de la version 15 à la 21. Ses recettes ont perdu un quart sans que le jeu en dise la cause. Diagnostic fait sur sa partie : imagerie, trois quarts de la baisse ; bouchons, un sixième.
+
+**Reprise d'une ancienne partie** (js/regles.js) : `E.rg` garde la version des règles connue. Les salles d'imagerie en trop restent ouvertes et s'arrêtent une à une en deux ans, avec huit semaines de préavis. Une fiche dit une fois ce qui change.
+
+**Recettes** (js/recettes.js, js/pupitre.js) : l'écran Budget montre les vingt dernières semaines. Au-delà de 12 % de baisse sur trois semaines, un message, et un tableau avant et maintenant : patients envoyés ailleurs, places, scanner, bouchons, brancards, confiance. Le tableau compare des mesures ; il ne prouve pas une cause.
+
+**Confiance des habitants** : files et transferts se jugent à la taille de l'hôpital au-delà de cent places de soins (`envergure`, js/moteur.js).
+
+**Bouchons et transports en commun** : le tramway retire 28 % des voitures, le métro 48 % (réglages du jeu, 15 et 30 % auparavant). La fiche d'un point de passage compare la route avec la ligne d'aujourd'hui et la suivante.
+
+**Sous-sol** (js/fouilles.js) : galeries revêtues, canalisations, éclairage, extincteurs, chariots rangés, dalles et pieux sous les bâtiments, coupe du terrain, carrelage et personnel dans chaque local, ombres.
+
+**Ponts** : les files s'écartent, voitures et ambulances se croisent sans se toucher (js/monde.js, js/quais.js).
