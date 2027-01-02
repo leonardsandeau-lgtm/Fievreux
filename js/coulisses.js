@@ -382,13 +382,13 @@ const bati = (E, x, z) =>
       for (let i = 0; i < n; i++) c += bati(E, x + n + k, z + i + k) + bati(E, x + i + k, z + n + k);
     return c;
   };
-function devant(E, b) {
+export function devant(E, b) {
   let m = null;
   for (let j = -6; j < 9; j++)
     for (let i = -6; i < 9; i++) {
       const x = b.x + i,
         z = b.z + j;
-      if (E.g[z * N + x] !== 0 || bati(E, x, z)) continue;
+      if (E.g[z * N + x] !== 0 || bati(E, x, z) || E.mq?.some((m) => m.x == x && m.z == z && m.f > E.t)) continue;
       const v =
         Math.hypot(i - 1, j - 1) +
         cachee(E, x, z, 1) * 1.5 +

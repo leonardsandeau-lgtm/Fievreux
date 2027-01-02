@@ -2941,7 +2941,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
 
   /* ---------- vues d'ensemble : les rubans de flux, sur les allées et dans les galeries */
   const SOUS = dans ? null : souterrain(mat, ombres),
-    RUB = rubans(S, 0.1),
+    RUB = rubans(S, 0.1, 1),
     RUS = dans ? null : rubans(SOUS.S, 0.07);
   let enBas = 0;
   let sacC = "",
@@ -3027,7 +3027,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
       }
     if (SPM.size > 60) SPM.clear();
     finFoule();
-    RUS.image(E, op.flux, 1, op.type, t);
+    RUS.image(E, op.flux, 1, op.type, t, op.fb);
   }
   const SPM = new Map();
   /* la clinique d'en face, sur son îlot. Ses fenêtres s'éteignent quand ses urgences ferment */
@@ -4105,7 +4105,7 @@ export function monde(toile, { calme = false, tel = 0, touche, bouge, survol, do
     duoV(E, op.duo, t);
     MQ.image(E, t, clic, !INT.actif() && !op.flux);
     if (!dans) MQ.ronde(E, op.gar, maison(E), t, !INT.actif() && !op.flux && !op.tempete);
-    RUB.image(E, op.flux, 0, op.type, t);
+    RUB.image(E, op.flux, 0, op.type, t, op.fb);
     gObj.visible = !!op.objet;
     gCar.visible = !!op.car;
     /* pendant une crise, rien ne distrait de l'accident */ gMois.visible = !E.cs || !!E.cs.fini;

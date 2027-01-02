@@ -42,7 +42,10 @@ export function plateau(S, P, haut) {
     corps = inst(new T.CylinderGeometry(0.25, 0.34, 0.85, 9), 500),
     tete = inst(new T.SphereGeometry(0.24, 10, 8), 500),
     bete = inst(new T.SphereGeometry(0.6, 12, 9), 8),
+    nue = inst(new T.SphereGeometry(1.5, 12, 9), 20, 0.96, "#3a4048"),
     fume = inst(new T.SphereGeometry(P * 0.72, 10, 8), 700, 0.5, "#6d6660"),
+    boite = inst(new T.BoxGeometry(0.85, 0.85, 0.85), 30),
+    pluie = inst(new T.BoxGeometry(0.05, 1.1, 0.05), 160, 0.7, "#bcd6ea"),
     amb = groupe(0, 0, 0, G);
   fume.castShadow = false;
   const mets = (m, x, y, z, r = 0, c = null, sx = 1, sy = 1, sz = 1) => {
@@ -64,6 +67,20 @@ export function plateau(S, P, haut) {
       for (const a of [-0.75, 0.9]) l.geo(new T.CylinderGeometry(0.24, 0.24, 0.14, 10), FE, s, 0.24, a, 0, 0, 1.57);
     return l.fin(amb);
   };
+  /* cinq barques de pêche, qui font l'aller et le retour à chaque tour */
+  const barque = () => {
+    const l = new Lot();
+    l.bo(1.7, 0.55, 3.6, B, 0, 0.1, 0)
+      .bo(1.25, 0.4, 0.7, B, 0, 0.15, -2.05)
+      .bo(1.74, 0.16, 3.64, R, 0, 0.42, 0)
+      .bo(1.3, 0.08, 3.1, "#a97c4f", 0, 0.62, 0)
+      .bo(0.95, 0.95, 0.9, BLEU, 0, 0.65, 1.1)
+      .bo(0.97, 0.3, 0.5, CI, 0, 1.15, 0.9)
+      .bo(1.1, 0.1, 1.05, B, 0, 1.6, 1.1)
+      .cy(0.05, 1.1, FE, 0, 1.7, 1.2);
+    return l.fin(amb);
+  };
+  const BAR = [];
   const CAM = [];
   let cle = "",
     pris = null;
@@ -138,6 +155,13 @@ export function plateau(S, P, haut) {
         for (const i of C) mets(jaune, pos(i)[0], haut(b.id) + 0.12, pos(i)[1], 0, null, 1.04, 1, 1.04);
       }
     }
+    /* l'hélicoptère de l'accalmie */
+    if (m.F)
+      for (let i = 0; i < 3; i++) {
+        const C = j.bt.map((v, i) => i).filter((i) => j.bt[i] == m.F),
+          p = pos(C[C.length >> 1]);
+        mets(boite, p[0] - 1 + i, haut(m.F) + 0.6 + (an ? 0 : 0.1 * Math.sin(t * 3 + i)), p[1], 0, "#f0b91e");
+      }
     const V = voisins(j),
       li = new Set(m.O.filter((o) => o[1] == "cable" || o[1] == "source").map((o) => o[0]));
     for (const [i, k, co] of m.O) {
@@ -245,6 +269,43 @@ export function plateau(S, P, haut) {
         g.rotation.y = Math.atan2(x1 - x0, z1 - z0);
       }
     for (; u < CAM.length; u++) CAM[u].visible = false;
+    /* les barques : à mi-chemin pendant les ordres, puis jusqu'à l'île et retour */
+    (m.B || []).forEach(([a, b, cap, q], n) => {
+      const g = (BAR[n] ??= barque()),
+        [x, z0] = pos(a),
+        [, z1] = pos(b),
+        s = an ? (f < 0.6 ? f / 0.6 : 1 - (f - 0.6) / 0.4) : 0.45,
+        z = z0 + (z1 - z0) * s,
+        y = calme ? 0 : Math.sin(t * 2 + n * 1.7) * 0.07 * (3 - cap);
+      g.visible = true;
+      g.position.set(x, y - 0.15, z);
+      g.rotation.y = an && f > 0.6 ? 0 : Math.PI;
+      if (!an || f < 0.6)
+        for (let i = 0; i < cap; i++)
+          if (q[i]) mets(boite, x, y + 0.95, z + 0.95 - i * 0.98, 0, q[i]);
+          else if (!an) mets(boite, x, y + 0.56, z + 0.95 - i * 0.98, 0, "#f6f6f3", 1, 0.08, 1);
+    });
+    for (let n = m.B?.length || 0; n < BAR.length; n++) BAR[n].visible = false;
+    /* les grains : un nuage noir et sa pluie, et la trace jaune de l'endroit où il sera */
+    for (const [i, l, nx] of m.G || []) {
+      const [x0, z] = pos(i),
+        x = an && nx >= 0 ? x0 + (pos(nx)[0] - x0) * f : x0;
+      for (const [a, b, s] of [
+        [-0.8, 0, 0.9],
+        [0, -0.5, 1.15],
+        [0.8, 0.2, 0.95],
+        [0.1, 0.9, 0.8],
+      ])
+        mets(nue, x + a * l * 1.7, 4.6 + 0.15 * Math.sin(t + a * 3), z + b * 1.8, 0, null, s * l, s * 0.62, s);
+      for (let k = 0; k < 16 * l; k++) {
+        const u = calme ? (k * 0.37) % 1 : (t * 1.6 + k * 0.37) % 1;
+        mets(pluie, x + Math.sin(k * 12.9) * 1.9 * l, 3.9 - 3.6 * u, z + Math.cos(k * 7.7) * 1.9);
+      }
+      if (!an && nx >= 0 && nx != i) {
+        const s = Math.sign(pos(nx)[0] - x0);
+        for (let a = 0; a < 3; a++) mets(jaune, x + s * (2.2 * l + a * 0.9), 3.4, z, 0, null, 0.28, 2, 0.17 * (3 - a));
+      }
+    }
     for (const z of L) {
       z.instanceMatrix.needsUpdate = true;
       if (z.instanceColor) z.instanceColor.needsUpdate = true;

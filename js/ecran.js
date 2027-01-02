@@ -1,4 +1,6 @@
 /* L'écran : il montre l'état, il transmet les gestes. */
+import * as TF from "./trafic.js";
+import * as SU from "./suites.js";
 import * as CAL from "./calme.js";
 import * as WF from "./wifi.js";
 import "./vie.js"; // en premier : elle charge les règles dans le bon ordre
@@ -319,7 +321,7 @@ const vues = () => {
   const loin = E.bats.filter((b) => b.k != "arb").length > 3;
   mets(
     $("vues"),
-    `<button data-plus aria-expanded="${!!plus}" class="pl">${plus ? "Fermer" : "Menu"}</button>${RS.ouvertSS(E) && !plus ? `<button data-niv="${bas1 ? 0 : 1}" class="nv1" title="Touche N">${bas1 ? "Remonter" : "Niveau -1"}</button>` : ""}${bas1 && RS.net(E).cr.size && E.lg ? `<button data-crx class="crx"><b>${RS.net(E).cr.size}</b> ${RS.net(E).cr.size > 1 ? "croisements" : "croisement"}<em>incidents +${LG.surcroit(E)} %</em></button>` : ""}` +
+    `<button data-plus aria-expanded="${!!plus}" class="pl">${plus ? "Fermer" : "Menu"}</button>${RS.ouvertSS(E) && !plus ? `<button data-niv="${bas1 ? 0 : 1}" class="nv1" title="Touche N">${bas1 ? "Remonter" : "Niveau -1"}</button>` : ""}${!plus && loin ? `<button data-fxo aria-pressed="${vue == "flux"}" class="fl1">${vue == "flux" ? "Quitter les flux" : "Flux"}</button>` : ""}${bas1 && RS.net(E).cr.size && E.lg ? `<button data-crx class="crx"><b>${RS.net(E).cr.size}</b> ${RS.net(E).cr.size > 1 ? "croisements" : "croisement"}<em>incidents +${LG.surcroit(E)} %</em></button>` : ""}` +
       (!plus
         ? ""
         : `${loin ? `<button data-f="regles">Règles, ${(E.regles || []).length} sur ${V.emplacements(E)}</button>` : ""}${E.jo?.length ? `<button data-f="jo">Nouvelles</button>` : ""}${E.carnet?.length ? `<button data-f="carnet">Carnet, ${E.carnet.length}</button>` : ""}` +
@@ -351,7 +353,7 @@ function cles() {
   d.classList.toggle("fx", vue == "flux");
   if (vue == "flux" && !E.noir && !E.nuit) {
     d.hidden = !!ecr;
-    if (!RS.vu(E, typeC)) typeC = "";
+    if (!RS.vu(E, typeC.split(":")[0])) typeC = "";
     return mets(d, FX.legende(E, typeC, bas1));
   }
   d.hidden = vue != "mar" || !!E.noir || !!E.nuit;
@@ -1362,7 +1364,7 @@ function fiche(x) {
   if (pt && pt.et != "marche" && pt.et != "file") sel = pt.b;
   else if (pt) sel = null;
   const s = ouvert.g
-    ? PG.fiche(E, ouvert.g)
+    ? PG.fiche(E, ouvert.g, entete)
     : pt
       ? fichePatient(pt)
       : ouvert.n
@@ -1870,6 +1872,7 @@ function etiquettes() {
     return;
   }
   $("etiq").style.visibility = "";
+  const FB = vue == "flux" ? TF.parBatiment(E, typeC) : {};
   const vus = new Set();
   for (const b of E.bats) {
     const D = SERV[b.k],
@@ -1895,7 +1898,8 @@ function etiquettes() {
                       ? "sans équipe"
                       : "",
       ic = E.noir ? "" : ic0,
-      on = ic || survolB == b.id || sel == b.id || vue == "flux",
+      nf = FB[b.id],
+      on = vue == "flux" ? nf > 0.5 || survolB == b.id || sel == b.id : ic || survolB == b.id || sel == b.id,
       li = outil && pose ? liens.find((z) => z.id == b.id) : null;
     if (!on && !li) continue;
     vus.add(b.id);
@@ -1910,10 +1914,14 @@ function etiquettes() {
     }
     const s = li
       ? `${D.nom}<i class="${li.d <= 5 ? "p" : li.d <= 10 ? "m" : "l"}">${nb(li.d, "case")}${li.d0 && li.d0 != li.d ? ` au lieu de ${li.d0}` : ""}</i>`
-      : (survolB == b.id || sel == b.id || vue == "flux" || !ic || ic == "sans équipe" ? D.nom : "") +
-        (ic ? (survolB == b.id || sel == b.id || vue == "flux" || ic == "sans équipe" ? `<i>${ic}</i>` : ic) : "") +
-        (sel == b.id && entrable(b) && !E.nuit ? '<i class="en">Entrer</i>' : "");
+      : vue == "flux"
+        ? D.nom + (nf ? `<i>${Math.max(1, Math.round(nf))}</i>` : "")
+        : (survolB == b.id || sel == b.id || !ic || ic == "sans équipe" ? D.nom : "") +
+          (ic ? (survolB == b.id || sel == b.id || ic == "sans équipe" ? `<i>${ic}</i>` : ic) : "") +
+          (sel == b.id && entrable(b) && !E.nuit ? '<i class="en">Entrer</i>' : "");
     e.classList.toggle("li", !!li);
+    e.classList.toggle("ff", vue == "flux");
+    if (vue == "flux") e.style.setProperty("--f", TF.teinte(typeC) || D.c);
     mets(e, s);
     const [x, y] = w.ecran(p[0], w.haut(b.id) + 2.4, p[1]);
     e.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) translate(-50%,-50%)`;
@@ -1954,6 +1962,21 @@ function etiqT() {
       e.style.transform = `translate(${A.toFixed(0)}px,${b.toFixed(0)}px) translate(-50%,-50%)`;
     };
   if (!E.noir && !E.nuit && !outil && !chezO) {
+    /* ce qu'une crise a laissé à régler */
+    for (const s of E.sx || []) {
+      const m = E.mq?.find((m) => m.s == s.i && m.k == "suite");
+      if (m)
+        pose1(
+          "sx" + s.i,
+          SU.mot(E, s),
+          SU.TEINTE[s.k],
+          s.k == "ouv",
+          { sx: m.i },
+          (m.x + 0.5) * M.T,
+          2.6,
+          (m.z + 0.5) * M.T,
+        );
+    }
     for (const n of TJ.KN) {
       const c = TJ.niveau(E, n),
         s = TJ.etat(c),
@@ -2934,8 +2957,15 @@ document.addEventListener("click", (e) => {
     PU.type(d.fx);
     return peint();
   }
+  /* les filtres de flux : la carte pâlit, puis un seul flux se colore */
+  if (d.fxo !== undefined) {
+    vue = vue == "flux" ? "" : "flux";
+    typeC = "";
+    fiche(null);
+    return vues();
+  }
   if (d.fxl !== undefined) {
-    typeC = d.fxl;
+    typeC = typeC == d.fxl ? (d.fxl.split(":")[1] ? "logi" : "") : d.fxl;
     return cles();
   }
   if (d.fxv) {
@@ -3022,6 +3052,18 @@ document.addEventListener("click", (e) => {
   if (d.q) {
     TR.choisit(d.q);
     return peint();
+  }
+  if (d.sx) return fiche({ g: { t: "marque", i: +d.sx } });
+  if (d.su) {
+    const r = SU.geste(E, d.su);
+    if (r) {
+      dit(r, 7000);
+      son("etape");
+      ferme();
+    }
+    comptes();
+    conf();
+    return;
   }
   if (d.po) {
     const r = TR.geste(E, d.po);
@@ -5422,6 +5464,7 @@ function trame(ms) {
     flux: vue == "flux" && !E.noir,
     plat: PLC.carte(),
     type: typeC,
+    fb: vue == "flux" && sel ? sel : 0,
     sous: bas1,
     duo: E.duo && {
       m: E.duo.gaM?.k,

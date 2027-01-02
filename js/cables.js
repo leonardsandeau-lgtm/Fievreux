@@ -19,6 +19,11 @@ import {
   plur,
   note,
   souffre,
+  offre,
+  sacrifie,
+  ose,
+  perte,
+  danger,
 } from "./cases.js";
 export { xz, rang };
 export const NT = 5;
@@ -76,7 +81,7 @@ const TX = {
   },
 };
 const tx = (j) => TX[j.k],
-  LIGNE = [9, 8, 7],
+  LIGNE = [8, 6, 5],
   VITAL = { rea: 3, bloc: 3, urg: 2, dia: 2, mat: 2 };
 export function cree(E, de, D, guide, k = "courant", it = 0) {
   const s0 = Math.floor(de("cables") * 1e6),
@@ -95,7 +100,7 @@ export function cree(E, de, D, guide, k = "courant", it = 0) {
       L = G.bt.map((b, i) => i).filter((i) => !G.bt[i] && i != e),
       F = L.filter((i) => ecart(G, i, e) > 9 && (i % G.w < 2 || i % G.w > G.w - 3 || ((i / G.w) | 0) < 2)),
       au = {};
-    for (const id of ids) au[id] = Math.min(3, 1 + Math.floor(r() * 2.4) + (guide ? 1 : 0));
+    for (const id of ids) au[id] = Math.min(it ? 2 : 3, 1 + Math.floor(r() * 2.4) + (guide ? 1 : 0));
     /* un service au moins n'a presque plus de réserve : il presse dès le premier tour */
     au[ids[(r() * ids.length) | 0]] = 1;
     const j = {
@@ -112,7 +117,7 @@ export function cree(E, de, D, guide, k = "courant", it = 0) {
       it,
       de: {},
       on: [],
-      cap: Math.max(3, Math.round(B * (0.5 - it * 0.05)) + (tx({ k }).aide && aLocal(E, tx({ k }).aide) ? 2 : 0)),
+      cap: Math.max(3, Math.round(B * (0.48 - it * 0.06)) + (tx({ k }).aide && aLocal(E, tx({ k }).aide) ? 2 : 0)),
       c2: Math.max(2, Math.round((B * 0.3) / Math.max(0.85, D))),
       noi: [],
       eq: 1,
@@ -133,7 +138,7 @@ export function cree(E, de, D, guide, k = "courant", it = 0) {
       w = avance(w).j;
     }
     j.mi = w.per / tot;
-    const q = Math.max(0, 0.55 - j.rien) * 2 + Math.max(0, j.mi - 0.15) * 2 + (j.mi == 0 && it ? 0.1 : 0);
+    const q = Math.max(0, 0.55 - j.rien) * 2 + Math.max(0, j.mi - 0.15) * 2 + (j.mi == 0 && it ? 0.1 : 0) + perte(j);
     if (!meil || q < meil[0]) meil = [q, j];
     if (q < 0.02) break;
   }
@@ -256,6 +261,7 @@ export function manque(E, j, k, id) {
   }
   if (k == "coupe") return j.on.includes(id) ? "" : "Pas raccordé";
   if (equipes(j) < 1) return j.eq > 1 ? "Équipes déjà prises" : "Équipe déjà prise";
+  if (k == "extreme") return j.noi.includes(id) ? tx(j).vide : "";
   if (k == "moitie") return j.de[id] ? "Déjà fait" : j.be[id] < 2 ? "Il demande déjà le minimum" : "";
   if (k == "ville") return j.ma ? "Déjà appelée" : "";
   return "";
@@ -278,7 +284,12 @@ export function decide(E, j, k, p) {
     j.pr = 1;
     return 1;
   }
-  if (k == "reserve") j.au[p] += 2;
+  if (k == "extreme") {
+    sacrifie(j, p, Math.ceil(j.pm[p] / 2));
+    j.noi.push(p);
+    j.on = j.on.filter((b) => b != p);
+    for (const id in j.au) if (!j.noi.includes(+id)) j.au[id]++;
+  } else if (k == "reserve") j.au[p] += 2;
   else if (k == "moitie") j.de[p] = 1;
   else if (k == "ville") j.ma = 1;
   else return 0;
@@ -306,6 +317,7 @@ export function robot(E, j, n) {
     decide(E, j, "coupe", w);
   }
   if (n > 1 && !j.t && E.argent > 200) decide(E, j, "blanc");
+  if (n > 1) ose(E, j, Object.keys(j.pm).map(Number), { copie, decide }, (w) => prix(w, 3));
   for (let u = 0; u < 12; u++) {
     let m = [prix(j, n + 1) - 0.3, null];
     for (const id of Object.keys(j.pm).map(Number)) {
@@ -395,6 +407,11 @@ export const VU = {
       s: "1 équipe",
       dit: (E, j, w, id) => `Ce service se contente de ${plur(veut(w, id), "unité")} au lieu de ${veut(j, id)}.`,
     },
+    extreme: {
+      t: "L'abandonner aux autres",
+      s: "1 équipe, sans retour",
+      dit: (E, j, w) => `Ses réserves partent ailleurs : chaque autre service tient un tour de plus. ${danger(w.xt.n)}`,
+    },
     ville: {
       t: "Appeler la ville",
       s: "1 équipe",
@@ -403,7 +420,11 @@ export const VU = {
   },
   lieuEn: (j, i) => (j.pm[j.bt[i]] ? j.bt[i] : 0),
   surLieu: (E, j, id) =>
-    !j.pm[id] || j.noi.includes(id) ? [] : j.on.includes(id) ? ["coupe", "moitie"] : ["relie", "reserve", "moitie"],
+    !j.pm[id] || j.noi.includes(id)
+      ? []
+      : j.on.includes(id)
+        ? offre(j, ["coupe", "moitie"])
+        : offre(j, ["relie", "reserve", "moitie"]),
   touche: (E, j, i) => pose(j, i),
   moyens: (E, j) => {
     const n = lignes(j),

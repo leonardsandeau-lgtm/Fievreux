@@ -91,6 +91,37 @@ const VAN = (l, x, z, c) => {
   for (const a of [-0.45, 0.5])
     for (const b of [-0.4, 0.4]) l.geo(cyl(0.15, 0.15, 0.09), FE, x + a, 0.15, z + b, 0, 1.571);
 };
+/* les suites d'une crise (js/suites.js) : un service à rouvrir, des familles, la presse */
+const SUITE = {
+  ouv: (l) => {
+    for (const s of [-0.75, 0.75]) l.bo(0.08, 0.95, 0.08, FE, s, 0, 0.35);
+    l.bo(1.7, 0.3, 0.06, J, 0, 0.55, 0.35);
+    for (let i = 0; i < 4; i++) l.bo(0.2, 0.3, 0.07, FE, -0.62 + i * 0.42, 0.55, 0.351);
+    l.cy(0.3, 0.55, "#3f86b5", -0.4, 0, -0.45, 0.3, 12).bo(0.6, 0.4, 0.45, R, 0.45, 0, -0.45);
+    pers(l, 0, -0.1, OR, 1, 0, { toq: J });
+  },
+  fam: (l) => {
+    l.bo(1.5, 0.1, 0.4, "#a97c4f", 0, 0.28, -0.5);
+    for (const s of [-0.6, 0.6]) l.bo(0.1, 0.28, 0.36, FE, s, 0, -0.5);
+    pers(l, -0.5, 0.15, "#6a3f9c", 0).bo(0.01, 0.01, 0.01, BL, 0, 0, 0);
+    pers(l, 0, 0.3, "#3f86b5", 2);
+    pers(l, 0.35, 0.2, RO, 1, 0, { e: 0.7 });
+  },
+  pre: (l) => {
+    VAN(l, -0.3, -0.35, "#6a3f9c");
+    l.cy(0.03, 0.8, FE, -0.5, 0.7, -0.35, 0.03, 6).geo(
+      new T.SphereGeometry(0.32, 12, 8).scale(1, 0.4, 1),
+      BL,
+      -0.5,
+      1.5,
+      -0.35,
+      0,
+      0.7,
+    );
+    pers(l, 0.35, 0.55, "#c22d25", 2);
+    pers(l, 0.9, 0.3, "#22304f", 0).bo(0.22, 0.18, 0.34, FE, 0.9, 0.78, 0.5);
+  },
+};
 export function marques(S, P) {
   const G0 = groupe(0, 0, 0, S),
     L = new Map();
@@ -139,13 +170,14 @@ export function marques(S, P) {
           pers(l, n * 0.62, n * 0.5, "#22304f", 1, 0, { toq: "#22304f" });
           pers(l, n * 0.45, n * 0.72, "#22304f", 3, 0, { toq: "#22304f" });
           l.bo(0.9, 0.02, 0.5, J, n * 0.62, 0.01, n * 0.75).bo(0.5, 0.35, 0.4, FE, n * 0.72, 0.02, n * 0.3);
-        } else (INC[m.c] || INC.papier)(l);
+        } else if (m.k == "suite") SUITE[m.c](l);
+        else (INC[m.c] || INC.papier)(l);
         l.fin(g);
         L.set(m.i, { g, m });
       }
     }
     for (const { g, m } of L.values()) {
-      if (m.k == "inc") {
+      if (m.k == "inc" || m.k == "suite") {
         g.position.set((m.x + 0.5) * P, 0.06, (m.z + 0.5) * P);
         g.scale.setScalar(1.35);
       }

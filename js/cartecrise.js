@@ -5,7 +5,9 @@
 import * as CS from "./crises.js";
 import { VUE } from "./eaux.js";
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]),
-  lim = (x, a, b) => Math.max(a, Math.min(b, x));
+  lim = (x, a, b) => Math.max(a, Math.min(b, x)),
+  /* un texte de la crise peut dépendre de la partie en cours */
+  tx = (v, j) => (typeof v == "function" ? v(j) : v);
 const IC = {
   sac: '<path d="M1 8h21v17H1zM24 13h8l5 6v6H24z" fill="#152a63"/><path d="M4 2h15v6H4z" fill="#e0a100"/><circle cx="9" cy="27" r="5"/><circle cx="29" cy="27" r="5"/>',
   equipe:
@@ -19,6 +21,8 @@ const IC = {
   cable: '<path d="M4 2h6v8h8V2h6v8h3v9a9 9 0 0 1-9 9v5h-8v-5a9 9 0 0 1-9-9v-9h3z" fill="#e0a100"/>',
   eclair: '<path d="M21 1 6 19h10l-4 14 18-20H19z" fill="#e0a100"/>',
   tube: '<path d="M11 2h16v5h-3v20a5 5 0 0 1-10 0V7h-3z" fill="#152a63"/><path d="M16 15h6v12a3 3 0 0 1-6 0z" fill="#c22d25"/>',
+  barque:
+    '<path d="M1 18h36l-6 11H7z" fill="#152a63"/><path d="M8 8h9v9H8z" fill="#c22d25"/><path d="M20 8h9v9h-9z" fill="#f0b91e"/>',
   vent: '<path d="M1 8h23v5H1zM1 16h32v5H1zM1 24h17v5H1z" fill="#152a63"/><path d="m24 3 10 7.500-10 7.500z" fill="#c22d25"/>',
   rideau:
     '<path d="M2 3h34v6H2z" fill="#152a63"/><path d="M5 11h4v20H5zM13 11h4v14h-4zM21 11h4v20h-4zM29 11h4v14h-4z" fill="#3f86b5"/>',
@@ -90,16 +94,25 @@ export function carte(o) {
     rate = 0;
     info = -1;
   };
+  /* l'île entière, aussi grande que l'écran le permet entre les bandeaux du haut et du bas */
   function cadre() {
     const I = o.E().ile,
-      a = (I.x1 - I.x0 + 1) * o.T,
-      b = (I.z1 - I.z0 + 1) * o.T,
-      L = Math.max(a, b);
-    o.w().regarde(
-      ((I.x0 + I.x1 + 1) / 2) * o.T + L * (o.tel ? 0.03 : 0.04),
-      ((I.z0 + I.z1 + 1) / 2) * o.T + L * (o.tel ? 0.16 : 0.07),
-      lim(o.tel ? 21 / L : 37 / L, 0.4, 2.1),
-    );
+      W = o.w(),
+      large = I.x1 - I.x0 + 1,
+      n = V().nord ? 6 : 0,
+      prof = I.z1 - I.z0 + 1 + n,
+      [x0, y0] = W.ecran(0, 0, 0),
+      [x1, y1] = W.ecran(1, 0, 0),
+      [x2, y2] = W.ecran(0, 0, 1),
+      z = W.cam()[0],
+      L = large * o.T * Math.abs(x1 - x0) + prof * o.T * Math.abs(x2 - x0),
+      H = large * o.T * Math.abs(y1 - y0) + prof * o.T * Math.abs(y2 - y0),
+      haut = o.tel ? 130 : 150,
+      bas = o.tel ? 250 : 190,
+      k = lim(z * Math.min((innerWidth * 0.97) / L, (innerHeight - haut - bas) / H), 0.4, 2.1),
+      /* le milieu de la place libre est plus haut que celui de l'écran */
+      d = ((bas - haut) / 2 / (Math.abs(y1 - y0) + Math.abs(y2 - y0))) * (z / k);
+    W.regarde((I.x0 + large / 2) * o.T + d, (I.z0 - n + prof / 2) * o.T + d, k);
   }
   const guide = () => (an ? null : V().guide(o.E(), C().cr));
   /* la partie telle qu'elle serait avec le geste essayé */
@@ -115,7 +128,7 @@ export function carte(o) {
     const av = P().copie(c.cr),
       r = CS.joue(E);
     if (!r) return;
-    an = { t: 0, j: av, r: r.r, T: r.T, L: r.L, d: r.d || Math.min(3.4, 1.1 + (r.r?.neuves?.length || 0) / 9) };
+    an = { t: 0, j: av, r: r.r, T: r.T, L: r.L, v: r.v, d: r.d || Math.min(3.4, 1.1 + (r.r?.neuves?.length || 0) / 9) };
     lache();
     o.son("pose");
     peint();
@@ -149,11 +162,17 @@ export function carte(o) {
     else if (d.ki) info = i0 == +d.ki ? -1 : +d.ki;
     else if (d.kb) o.son(CS.blanc(E) ? "etape" : "refus");
     else if (d.kd) o.son((d.kd == "sec" ? CS.secours(E) : CS.prete(E)) ? "etape" : "refus");
-    else if (d.ka) {
+    else if (d.ka && V().net?.includes(d.ka)) {
+      /* un petit geste, sans validation : la barque se charge caisse par caisse */
+      const ok = P().decide(E, c.cr, d.ka, sel);
+      if (ok) c.act = 1;
+      o.son(ok ? "pose" : "refus");
+      if (d.ka == "vide" || V().plein?.(c.cr, sel)) sel = 0;
+    } else if (d.ka) {
       act = d.ka;
       pos = -1;
       rate = 0;
-      if (V().libres.includes(act)) sel = 0;
+      if (tx(V().libres, c.cr).includes(act)) sel = 0;
       o.son("clic");
     } else if (d.kl) return void touche(+d.kl);
     peint();
@@ -193,7 +212,7 @@ export function carte(o) {
       rate = pos < 0 ? 1 : 0;
       o.son(rate ? "refus" : "clic");
     } else if (act) return 1;
-    else if (id) {
+    else if (id && !(xz && V().partout)) {
       sel = sel == id || !V().surLieu(E, j, id).length ? 0 : id;
       o.son("clic");
     } else if (sel) sel = 0;
@@ -217,12 +236,15 @@ export function carte(o) {
     Object.assign(
       VUE,
       { an: an && { j: an.j, r: an.r, t: an.t, d: an.d }, w },
-      an ? { pv: null, cib: [], zone: [], rive: [] } : vu.montre(E, j, w, act, pos),
+      an ? { pv: null, cib: [], zone: [], rive: [] } : ((m) => ({ cib: [], ...m, m }))(vu.montre(E, j, w, act, pos)),
     );
     if (g?.cib) VUE.cib = g.cib;
     VUE.sel = an ? 0 : sel || g?.bat || 0;
     /* en haut : le but et les tours */
-    mets(tit, h(vu.but));
+    const pe =
+      j.per && !vu.muet?.(j) ? `${j.per} ${vu.mal ? tx(vu.mal, j) : `patient${j.per > 1 ? "s" : ""} en danger`}` : "";
+    tit.className = pe ? "r" : "";
+    mets(tit, `${h(pe || tx(vu.but, j))}<span class="o${c.it || 0}">Vigilance ${CS.VIGILANCE[c.it || 0]}</span>`);
     const n = an ? an.j.t : Math.min(c.t, c.T - 1);
     mets(
       pts,
@@ -232,7 +254,10 @@ export function carte(o) {
     const A = vu.act[act],
       M = an ? null : vu.moyens(E, j);
     let m = an
-      ? [an.t < an.d ? vu.joue : an.L.slice(0, 2).join(" ") || vu.rien, an.t < an.d ? "" : an.L.length ? "r" : "v"]
+      ? [
+          an.t < an.d ? tx(vu.joue, j) : an.L.slice(0, 2).join(" ") || an.v || vu.rien,
+          an.t < an.d ? "" : an.L.length ? "r" : "v",
+        ]
       : info >= 0
         ? [M[info][3], ""]
         : act
@@ -249,18 +274,25 @@ export function carte(o) {
             : sel
               ? [vu.lieu(E, j, sel), ""]
               : vu.dit(E, j, w);
+    if (!an && c.it > 1 && !c.t && !act && !sel && info < 0 && !c.act)
+      m = [
+        "Vigilance rouge : tout sauver sera impossible. Touchez un service pour voir ce que coûterait son sacrifice.",
+        "r",
+      ];
     if (!an && ret && !act && !sel && info < 0 && !g && !j.fa) m = [ret + " " + m[0], m[1] || "r"];
     mets(msg, `<p>${h(m[0])}</p>`);
     msg.className = m[1];
     /* en bas : les moyens, les gestes, le tour suivant */
-    const offre = an || (g && !g.act) ? [] : act ? [] : sel ? vu.surLieu(E, j, sel) : g ? [] : vu.libres,
+    const offre = an || (g && !g.act) ? [] : act ? [] : sel ? vu.surLieu(E, j, sel) : g ? [] : tx(vu.libres, j),
       geste = (k) => {
         const q = P().manque(E, j, k, sel);
         return bt(
           `data-ka="${k}"`,
-          vu.act[k].t,
+          tx(vu.act[k].t, j),
           q || vu.act[k].s,
-          (q ? "disabled " : "") + (g?.act == k ? 'class="ici"' : ""),
+          (q ? "disabled " : "") +
+            (g?.act == k ? 'class="ici"' : k == "extreme" ? 'class="xt"' : "") +
+            (vu.act[k].c && !q ? ` style="--c:${vu.act[k].c}"` : ""),
         );
       },
       d = c.duo && E.duo?.cs,
@@ -270,7 +302,7 @@ export function carte(o) {
       bar,
       `<div class="my">${(M || vu.moyens(E, c.cr)).map(([k, t, ok], i) => `<button data-ki="${i}" class="${ok ? "" : "n"}" aria-pressed="${info == i}"><svg viewBox="0 0 38 34" aria-hidden="true">${IC[k]}</svg><span>${h(t)}</span></button>`).join("")}</div>
 <div class="gs">${act ? bt('data-kx="non"', "Annuler") + (pret ? bt('data-kx="ok"', "Valider", "", `class="v${g?.act ? " ici" : ""}"`) : "") : offre.map(geste).join("") + (sel && !g ? bt('data-kx="non"', "Retour") : "") + (!sel && !g && !an ? bt('data-kb="1"', "Plan blanc", c.niv > 1 ? "Déclenché" : 90 > E.argent ? "90 000 €, caisse vide" : "1 équipe de plus, 90 000 €", c.niv > 1 || 90 > E.argent ? "disabled" : "") + (d ? bt('data-kd="sec"', "Appeler les secours", d.s ? "1 équipe, réserve commune" : "Plus aucune équipe", d.s ? "" : "disabled") + bt('data-kd="env"', "Prêter une équipe", d.env ? "C'est fait" : `À ${E.duo.lui}`, d.env ? "disabled" : "") : "") : "")}</div>
-<button data-kx="tour" class="ex${g?.tour ? " ici" : ""}" ${an || q ? "disabled" : ""}>${an ? h(vu.joue) : h(q || (c.t == c.T - 1 ? vu.fin : "Tour suivant"))}</button>`,
+<button data-kx="tour" class="ex${g?.tour ? " ici" : ""}" ${an || q ? "disabled" : ""}>${an ? h(tx(vu.joue, j)) : h(q || (c.t == c.T - 1 ? vu.fin : "Tour suivant"))}</button>`,
     );
     /* un nom par lieu, avec ses patients et son état */
     const L = vu.lieux(E, j, w);
@@ -282,12 +314,12 @@ export function carte(o) {
       }
       if (!e.parentNode) o.hote().append(e);
       e.hidden = false;
-      const k = `kl ${z[4] || ""}${z[0] == (sel || g?.bat) ? " se" : ""}`;
+      const k = `kl ${z[4] || (z[3] ? "" : "c")}${z[0] == (sel || g?.bat) ? " se" : ""}`;
       if (e.className != k) e.className = k;
       e.z = z;
       mets(
         e,
-        `<button data-kl="${z[0]}"><b>${h(z[1])}${z[2] ? `<span>${PERS}${z[2]}</span>` : ""}</b>${z[3] ? `<em>${h(z[3])}</em>` : ""}</button>`,
+        `<button data-kl="${z[0]}"><b>${h(z[1].replace(/ \(.*\)/, ""))}${z[2] ? `<span>${PERS}${z[2]}</span>` : ""}</b>${z[3] ? `<em>${h(z[3])}</em>` : ""}</button>`,
       );
     });
     for (let i = L.length; i < LC.length; i++) LC[i].hidden = true;

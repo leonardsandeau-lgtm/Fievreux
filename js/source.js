@@ -1,7 +1,25 @@
 /* L'enquête : une source cachée rend malade autour d'elle, un peu plus loin à chaque tour. Un prélèvement dit à quelle distance elle se trouve, et le laboratoire répond au tour suivant. Les cases encore possibles restent éclairées : on coupe l'île en deux, puis en deux encore.
    Distances, délais et rayon : réglages du jeu. Aucun dessin ici. */
 import { SERV } from "./donnees.js";
-import { melange, xz, rang, bat, services, somme, grille, ecart, nomB, liste, plur, note, souffre } from "./cases.js";
+import {
+  melange,
+  xz,
+  rang,
+  bat,
+  services,
+  somme,
+  grille,
+  ecart,
+  nomB,
+  liste,
+  plur,
+  note,
+  souffre,
+  offre,
+  sacrifie,
+  ose,
+  danger,
+} from "./cases.js";
 export { xz, rang };
 export const NT = 6;
 const TX = {
@@ -14,6 +32,7 @@ const TX = {
     coul: "#3f86b5",
     ferme: "Couper l'eau ici",
     prot: "Filtres aux robinets",
+    tout: "Couper toute l'eau",
   },
   toxi: {
     but: "Trouvez l'aliment en cause",
@@ -24,6 +43,7 @@ const TX = {
     coul: "#8a3f8f",
     ferme: "Arrêter les repas ici",
     prot: "Repas scellés",
+    tout: "Arrêter tous les repas",
   },
   mono: {
     but: "Trouvez la fuite de monoxyde",
@@ -34,6 +54,7 @@ const TX = {
     coul: "#55554f",
     ferme: "Arrêter le chauffage ici",
     prot: "Ouvrir les fenêtres",
+    tout: "Arrêter tout le chauffage",
   },
   lot: {
     but: "Trouvez le lot de perfusions en cause",
@@ -44,6 +65,7 @@ const TX = {
     coul: "#c22d25",
     ferme: "Retirer les caisses ici",
     prot: "Changer de lot",
+    tout: "Arrêter toutes les perfusions",
   },
   cyber2: {
     but: "Trouvez le poste par où ils sont entrés",
@@ -54,6 +76,7 @@ const TX = {
     coul: "#262624",
     ferme: "Débrancher cette zone",
     prot: "Isoler du réseau",
+    tout: "Tout débrancher",
   },
 };
 const tx = (j) => TX[j.k];
@@ -125,7 +148,7 @@ const carre = (j, i) => {
 };
 /* les services que la source touche à ce tour, avec le nombre de nouveaux malades */
 export function atteints(j) {
-  if (j.ok) return [];
+  if (j.ok || j.xs) return [];
   const R = rayon(j),
     o = {};
   j.bt.forEach((b, i) => {
@@ -147,6 +170,7 @@ export function avance(j) {
   if (k.ma) k.ma = 2;
   k.nf = [];
   k.fa = 0;
+  if (k.xs) k.xs--;
   k.t++;
   if (k.pr == 1) {
     k.pr = 2;
@@ -187,7 +211,11 @@ export function decide(E, j, k, p) {
     j.fer.push(...L);
     if (L.includes(j.sr)) j.ok = 1;
   } else if (k == "protege") j.prot.push(p);
-  else if (k == "labo") j.ma = 1;
+  else if (k == "extreme") {
+    const b = Object.keys(j.pm).sort((a, b) => j.pm[b] - j.pm[a])[0];
+    sacrifie(j, +b, Math.max(2, Math.round(j.to * 0.07)));
+    j.xs = 2;
+  } else if (k == "labo") j.ma = 1;
   else if (k == "blanc") {
     j.pr = 1;
     return 1;
@@ -197,6 +225,8 @@ export function decide(E, j, k, p) {
 }
 export function robot(E, j, n) {
   if (n < 1) return;
+  /* deux tours de gagnés ne valent leur prix que si beaucoup de monde va tomber malade */
+  if (n > 1) ose(E, j, [0], { copie, decide }, (w) => bilan(w, 3) - w.per);
   const P = possibles(j),
     S = new Set(P);
   const mei = j.bt.map((b, i) => [i, carre(j, i).filter((k) => S.has(k)).length]).sort((a, b) => b[1] - a[1])[0];
@@ -270,7 +300,8 @@ export const VU = {
   fin: "Dernier tour",
   rien: "Aucun nouveau malade.",
   zone: ["ferme"],
-  libres: ["ferme", "labo"],
+  mal: (j) => `${tx(j).mal}`,
+  libres: (j) => offre(j, ["ferme", "labo"]),
   act: {
     ferme: {
       t: (j) => tx(j).ferme,
@@ -289,6 +320,11 @@ export const VU = {
       t: (j) => tx(j).prot,
       s: "1 équipe",
       dit: () => "Plus aucun nouveau malade dans ce service jusqu'à la fin.",
+    },
+    extreme: {
+      t: (j) => tx(j).tout,
+      s: "1 équipe, sans retour",
+      dit: (E, j, w) => `Aucun nouveau cas pendant deux tours, mais certains patients en dépendent. ${danger(w.xt.n)}`,
     },
     labo: {
       t: "Renforcer le laboratoire",

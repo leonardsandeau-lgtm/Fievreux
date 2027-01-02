@@ -1,5 +1,6 @@
 /* La fiche de toute personne visible sur la carte : qui c'est, d'où elle vient, où elle va, et ce que cela dit de l'hôpital.
    Les trajets viennent du réseau : ils existent vraiment. Les noms sont tirés du numéro de la personne, donc stables. */
+import * as SU from "./suites.js";
 import { SERV, PAT } from "./donnees.js";
 import * as M from "./moteur.js";
 import * as P from "./politique.js";
@@ -121,18 +122,19 @@ const CHARGE = {
   ],
 };
 /* ce qui est posé par terre : un incident, des scellés */
-function ficheMarque(E, i) {
+function ficheMarque(E, i, entete) {
   const m = (E.mq || []).find((z) => z.i == i);
   if (!m) return "";
   const j = Math.max(1, Math.ceil(m.f - E.t));
   if (m.k == "scelle")
     return `<section><h2>Terrain sous scellés</h2><p>La police fouille ces seize cases. Rien ne s'y construit pendant encore ${j} ${j > 1 ? "jours" : "jour"}.</p></section>`;
+  if (m.k == "suite") return SU.fiche(E, m, entete);
   const a = E.duo?.af.find((z) => z.c == m.c);
   return a
     ? `<section><h2>${a.x}</h2><p>${a.fin || "Un accident, ou quelqu'un ? Le dossier est ouvert."}</p><button class="bt" data-du="on:coups">Voir les indices</button></section>`
     : "";
 }
-export function fiche(E, a) {
+export function fiche(E, a, entete) {
   const al = a.a || allure(a.n ?? a.i ?? 1);
   if (a.pk) return fichePers(E, a.pk, a);
   if (a.t == "soi") {
@@ -169,7 +171,7 @@ export function fiche(E, a) {
     const g = P.pol(E).gr;
     return `${tete("#8f1f19", visage(al, "#c22d25", ""), nom(a.i + 90, al), "En grève", "dur")}<p>${g?.ph ? `${Math.round(g.part * 100)} % des soignants participent. Un accord demande 50 % des voix syndicales.` : "Le piquet se prépare."}</p><button class="bt" data-ecran="politique">Négocier</button></section>`;
   }
-  if (a.t == "marque") return ficheMarque(E, a.i);
+  if (a.t == "marque") return ficheMarque(E, a.i, entete);
   if (a.t == "mairie")
     return `<section><h2>La mairie</h2>${MR.ecranMaire(E)}<p>${E.t >= EC.DEBUT ? (MR.couleur(E) == "v" ? "Un cinquième du prix de vos chantiers écologiques est payé par la ville, et les changements y vont plus vite." : "La transition écologique avance moins vite : la mairie regarde ailleurs.") : ""}</p><button class="bt" data-ec="vol:ville">Ouvrir la ville</button></section>`;
   if (a.t == "quartier") {

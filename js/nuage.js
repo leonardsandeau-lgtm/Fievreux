@@ -16,6 +16,12 @@ import {
   plur,
   note,
   souffre,
+  offre,
+  sacrifie,
+  ose,
+  perte,
+  danger,
+  ecart,
 } from "./cases.js";
 export { xz, rang };
 export const NT = 5;
@@ -74,7 +80,8 @@ export function cree(E, de, D, guide, _k, it = 0) {
       w = avance(w).j;
     }
     j.mi = w.per / tot;
-    const q = Math.max(0, 0.6 - j.rien) * 2 + Math.max(0, j.mi - 0.18) * 2 + (guide && !touches(j).length ? 2 : 0);
+    const q =
+      Math.max(0, 0.6 - j.rien) * 2 + Math.max(0, j.mi - 0.18) * 2 + (guide && !touches(j).length ? 2 : 0) + perte(j);
     if (!meil || q < meil[0]) meil = [q, j];
     if (q < 0.02) break;
   }
@@ -89,7 +96,8 @@ export const copie = (j) => ({
   et: { ...j.et },
   exp: [...j.exp],
 });
-const PAS = 4;
+const PAS = 4,
+  ASPIRE = 4;
 const bruit = (j, a, b) => {
   const s = Math.sin(a * 12.9898 + b * 78.233 + j.gr) * 43758.5453;
   return s - Math.floor(s);
@@ -102,6 +110,9 @@ export function souffle(j) {
     larg = dx ? j.h : j.w,
     ce = (j.ce[j.ve[j.t] == j.ve[0] ? 0 : 1] / 100) * larg;
   let nu = new Set(j.nu);
+  /* un service sacrifié aspire la fumée autour de lui */
+  const C = j.as ? j.bt.map((b, i) => i).filter((i) => j.bt[i] == j.xt.b) : [],
+    pris = (i) => C.some((k) => ecart(j, i, k) <= ASPIRE);
   for (let s = 0; s < PAS; s++) {
     const n = new Set();
     for (const i of nu) {
@@ -127,7 +138,7 @@ export function souffle(j) {
           if (j.ri[k]) arr.add(k);
           else n.add(k);
         }
-    nu = n;
+    nu = C.length ? new Set([...n].filter((k) => !pris(k))) : n;
     for (const k of nu) vu.add(k);
   }
   return { nu: [...nu], vu: [...vu], arr: [...arr] };
@@ -166,6 +177,7 @@ export function avance(j) {
   if (k.ma) k.ma = 2;
   k.nf = [];
   k.fa = 0;
+  if (k.as) k.as--;
   k.t++;
   if (k.pr == 1) {
     k.pr = 2;
@@ -195,13 +207,18 @@ export function manque(E, j, k, id) {
   if (k == "blanc") return j.pr ? "Déclenché" : "";
   if (equipes(j) < 1) return j.eq > 1 ? "Équipes déjà prises" : "Équipe déjà prise";
   if (k == "ferme") return j.exp.includes(id) ? "Déjà dans la fumée" : ferme(j, id) ? "Déjà fermé" : "";
+  if (k == "extreme") return j.exp.includes(id) ? "Déjà dans la fumée" : j.nc ? "Plus de ventilation" : "";
   if (k == "abri") return j.nc ? "Plus de ventilation" : reste(j, id) ? "" : "Tous à l'abri";
   if (k == "ville") return j.ma ? "Déjà appelés" : "";
   return "";
 }
 export function decide(E, j, k, p) {
   if (manque(E, j, k, p)) return 0;
-  if (k == "ferme") j.por[p] = 2;
+  if (k == "extreme") {
+    sacrifie(j, p, Math.ceil(reste(j, p) / 2));
+    j.exp.push(p);
+    j.as = 2;
+  } else if (k == "ferme") j.por[p] = 2;
   else if (k == "abri") j.et[p] = (j.et[p] || 0) + Math.min(j.tr, reste(j, p));
   else if (k == "ville") j.ma = 1;
   else if (k == "blanc") {
@@ -225,6 +242,7 @@ export function robot(E, j, n) {
   if (n < 1) return;
   const H = n + 1;
   if (n > 1 && !j.t && E.argent > 200) decide(E, j, "blanc");
+  if (n > 1) ose(E, j, Object.keys(j.pm).map(Number), { copie, decide }, (w) => prix(w, 3));
   for (let u = equipes(j); u > 0; u--) {
     let m = [prix(j, H) - 0.5, null];
     for (const k of ["ferme", "abri"])
@@ -322,6 +340,12 @@ export const VU = {
         return `${plur(n, "patient")} dans une salle sans fenêtre${r ? `, ${r} restent exposés` : ""}. Il leur faut la ventilation.`;
       },
     },
+    extreme: {
+      t: "Y aspirer la fumée",
+      s: "1 équipe, sans retour",
+      dit: (E, j, w) =>
+        `Sa ventilation tourne à l'envers : pendant deux tours, il prend la fumée à ${ASPIRE} cases autour de lui. ${danger(w.xt.n)}`,
+    },
     ville: {
       t: "Appeler les pompiers",
       s: "1 équipe, 5 rideaux de plus",
@@ -329,7 +353,7 @@ export const VU = {
     },
   },
   lieuEn: (j, i) => (j.bt[i] == AIR || j.pm[j.bt[i]] ? j.bt[i] : 0),
-  surLieu: (E, j, id) => (j.exp.includes(id) ? [] : id == AIR ? ["ferme"] : ["ferme", "abri"]),
+  surLieu: (E, j, id) => (j.exp.includes(id) ? [] : id == AIR ? ["ferme"] : offre(j, ["ferme", "abri"])),
   touche: (E, j, i) => pose(j, i),
   moyens: (E, j) => {
     const n = rideaux(j),

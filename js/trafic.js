@@ -10,7 +10,8 @@ const X = (c) => ((c % N) + 0.5) * P,
   Z = (c) => (((c / N) | 0) + 0.5) * P;
 /* la voie de chaque type, comme les lignes de couleur au sol des hôpitaux */
 export const VOIE = { pat: -0.24, soi: 0.24, pub: 0.72, logi: -0.72 };
-const CH = {
+/* les circuits de la logistique, montrés un par un : la couleur du ruban et son nom */
+export const CH = {
   rep: [OR, "repas"],
   med: ["#f0a9a3", "médicaments"],
   lin: [CI, "linge"],
@@ -191,10 +192,30 @@ export function passants({ qui, chariot, centre, abri, EC, clic, signe }) {
   };
 }
 
+/* le filtre choisi sur la carte : un type de flux, ou un circuit de la logistique (« logi:lin »). Rend, pour chaque trajet, la part qui en relève */
+export const part = (r, f) => {
+  const [t, c] = f.split(":");
+  if (r.t != t) return 0;
+  if (!c) return 1;
+  const s = (r.qs || []).reduce((a, z) => a + z[1], 0);
+  return s ? r.qs.reduce((a, z) => a + (z[0] == c ? z[1] : 0), 0) / s : 0;
+};
+export const teinte = (f) => CH[f.split(":")[1]]?.[0] || TYPES[f.split(":")[0]]?.c;
+/* les passages par jour de chaque bâtiment, pour le filtre choisi */
+export function parBatiment(E, f, niv = 0) {
+  const o = {};
+  if (f)
+    for (const r of net(E).RT) {
+      if (r.niv != niv) continue;
+      const v = r.v * part(r, f);
+      if (v) for (const b of [r.a, r.b]) if (!dehors(b)) o[b] = (o[b] || 0) + v;
+    }
+  return o;
+}
 const NF = 900,
   sens = (r, q) => (Math.round(r.ph * 97) + q) % 2;
 /* les rubans : une ligne par type, large comme son volume. Les cases rouges sont celles où l'on se gêne */
-export function rubans(scene, y = 0.1) {
+export function rubans(scene, y = 0.1, voile = 0) {
   const m = new T.MeshBasicMaterial({ color: "#ffffff" }),
     I = new T.InstancedMesh(new T.BoxGeometry(1, 0.05, 1), m, 2600),
     D = new T.InstancedMesh(
@@ -212,6 +233,26 @@ export function rubans(scene, y = 0.1) {
   }
   g.visible = false;
   scene.add(g);
+  /* le voile : toute la carte pâlit, et seul le flux choisi, dessiné après lui, garde ses couleurs */
+  let V0 = null;
+  if (voile) {
+    for (const o of [I, D, S]) {
+      o.renderOrder = 9;
+      o.material.transparent = true;
+    }
+    V0 = new T.Mesh(
+      new T.PlaneGeometry(2, 2),
+      new T.MeshBasicMaterial({ color: "#f1f0e9", transparent: true, opacity: 0, depthTest: false, depthWrite: false }),
+    );
+    /* il se tient juste devant l'objectif, à chaque image */
+    const M0 = new T.Matrix4();
+    V0.onBeforeRender = (_r, _s, cam) =>
+      V0.matrixWorld.copy(cam.matrixWorld).multiply(M0.makeScale(900, 900, 1).setPosition(0, 0, -cam.near - 1));
+    V0.frustumCulled = false;
+    V0.renderOrder = 8;
+    V0.visible = false;
+    scene.add(V0);
+  }
   const M4 = new T.Matrix4(),
     Q = new T.Quaternion(),
     V = new T.Vector3(),
@@ -221,39 +262,46 @@ export function rubans(scene, y = 0.1) {
   let k0 = "",
     RT = [];
   return {
-    image(E, on, niv, type, t) {
+    image(E, on, niv, type, t, bat = 0) {
+      if (V0) {
+        const m = V0.material;
+        m.opacity += ((on ? 0.66 : 0) - m.opacity) * 0.16;
+        V0.visible = m.opacity > 0.01;
+      }
       g.visible = !!on;
       if (!on) return;
       const n = net(E),
-        k = [n.k, niv, type].join("|");
+        k = [n.k, niv, type, bat].join("|");
       if (k != k0) {
         k0 = k;
         const ar = {};
         RT = [];
         for (const r of n.RT) {
-          if (r.niv != niv || (type && r.t != type)) continue;
+          const p = type && r.niv == niv ? part(r, type) : 0;
+          if (!p || (bat && r.a != bat && r.b != bat)) continue;
           RT.push(r);
           for (let i = 1; i < r.c.length; i++) {
             const a = Math.min(r.c[i - 1], r.c[i]),
               b = Math.max(r.c[i - 1], r.c[i]),
               q = r.t + a + "," + b;
-            (ar[q] ??= { t: r.t, a, b, v: 0 }).v += r.v;
+            (ar[q] ??= { t: r.t, a, b, v: 0 }).v += r.v * p;
           }
         }
         const L = Object.values(ar),
+          ct = teinte(type),
           mx = Math.max(20, ...L.map((z) => z.v));
         let i = 0;
         const pt = new Map();
         for (const z of L) {
           if (i > 1300) break;
-          const w = 0.1 + 0.34 * Math.sqrt(z.v / mx),
-            o = VOIE[z.t],
+          const w = 0.16 + 0.62 * Math.sqrt(z.v / mx),
+            o = 0,
             hz = z.b - z.a == 1,
             x = (X(z.a) + X(z.b)) / 2 + o,
             zz = (Z(z.a) + Z(z.b)) / 2 + o;
           M4.makeScale(hz ? P : w, 1, hz ? w : P).setPosition(x, y + (o + 1) * 0.012, zz);
           I.setMatrixAt(i, M4);
-          I.setColorAt(i++, col.set(TYPES[z.t].c));
+          I.setColorAt(i++, col.set(ct));
           for (const c of [z.a, z.b]) {
             const q = z.t + c;
             if ((pt.get(q)?.w || 0) < w) pt.set(q, { w, c, o, t: z.t });
@@ -263,7 +311,7 @@ export function rubans(scene, y = 0.1) {
           if (i > 2590) break;
           M4.makeScale(z.w, 1, z.w).setPosition(X(z.c) + z.o, y + (z.o + 1) * 0.012, Z(z.c) + z.o);
           I.setMatrixAt(i, M4);
-          I.setColorAt(i++, col.set(TYPES[z.t].c));
+          I.setColorAt(i++, col.set(ct));
         }
         I.count = i;
         I.instanceMatrix.needsUpdate = true;
@@ -296,7 +344,7 @@ export function rubans(scene, y = 0.1) {
             f = u - i,
             a = r.c[i],
             b = r.c[i + 1],
-            o = VOIE[r.t],
+            o = 0,
             s = r.t != "pat" && sens(r, q) ? -1 : 1;
           V.set(X(a) + (X(b) - X(a)) * f + o, y + 0.09, Z(a) + (Z(b) - Z(a)) * f + o);
           Q.setFromAxisAngle(H, Math.atan2((X(b) - X(a)) * s, (Z(b) - Z(a)) * s));

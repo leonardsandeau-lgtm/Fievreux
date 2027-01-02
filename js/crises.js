@@ -15,6 +15,9 @@ import * as CAB from "./cables.js";
 import * as NUA from "./nuage.js";
 import * as SRC from "./source.js";
 import * as BLE from "./blesses.js";
+import * as DET from "./detroit.js";
+import { souffre } from "./cases.js";
+import * as SU from "./suites.js";
 export { FAM };
 /* les crises jouées sur les cases de la carte, tour par tour. Les autres familles gardent, pour l'instant, leurs lieux et leurs équipes */
 export const PLANS = {
@@ -30,6 +33,7 @@ export const PLANS = {
   froid: CAB,
   chaleur: CAB,
   nuage: NUA,
+  isole: DET,
   legio: SRC,
   toxi: SRC,
   mono: SRC,
@@ -260,7 +264,7 @@ function ouvrePlan(E, c, F, h, o) {
     /* la vigilance, jaune, orange ou rouge, est tirée au hasard : plus l'hôpital est grand, plus elle monte. Jamais deux rouges de suite */
     u = de(E, "intens"),
     [a, b] = VIGI[Math.min(2, taille(E))],
-    it = gd ? 0 : u < a ? 0 : u < a + b || h.it == 2 ? 1 : 2,
+    it = o.it ?? (gd ? 0 : u < a ? 0 : u < a + b || h.it == 2 ? 1 : 2),
     D = lim(
       (1 + 0.06 * (Math.min(6, M.annee(E)) - 1) + serie(h) * 0.07) *
         INTENS[it] *
@@ -318,6 +322,17 @@ function jouePlan(E, c, absent) {
     arret: (b, j, t) => arret(E, { b }, j, t),
   });
   for (const t of r.L) note(c, t);
+  /* le service sacrifié : ses patients en paient le prix tout de suite */
+  const X = c.cr.xt;
+  if (X && !c.xf) {
+    c.xf = 1;
+    c.hr++;
+    if (X.b) souffre(E, X.b, X.n * 6);
+    note(
+      c,
+      `Choix extrême${X.b ? ` : ${c.S.find((s) => s.b == X.b)?.n || "un service"}` : ""}. ${X.n} patients en danger.`,
+    );
+  }
   c.hi.push({ t: c.t, ced: r.T, mou: r.mou, O: [] });
   c.h += PAS;
   c.px = (c.px || 0) + (100 * PAS * r.mou) / (P.total(c.cr) || 1);
@@ -1452,6 +1467,18 @@ function termine(E) {
     V.effet(E, "fat", 4, 90);
     c.su = "Les équipes sont éprouvées. Il faudra trois mois pour récupérer.";
   }
+  /* un choix extrême, ou une crise mal tenue, laisse des traces sur la carte */
+  if (c.pl && (c.cr.xt || G > 1)) {
+    const X = c.cr.xt,
+      b = X?.b && PLANS[c.k] != SRC ? X.b : 0;
+    c.sx = SU.nait(E, {
+      b,
+      n: X ? X.n : Math.max(1, Math.round(c.cr.per / 6)),
+      rouge: X ? 1 : 0,
+      titre: F.tt?.(E) || F.t,
+      garde: F.g,
+    });
+  }
   h.L.push({
     k: c.k,
     t: Math.floor(E.t),
@@ -1515,6 +1542,7 @@ const calme = (E) =>
 const ecart = (E) => [135, 112, 92, 80][taille(E)];
 export function passe(E, j) {
   if (E.seul) return;
+  SU.passe(E);
   const h = H(E),
     an = M.annee(E);
   if (E.cs) {

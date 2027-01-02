@@ -47,9 +47,10 @@ export function services(E) {
 export const somme = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 /* une équipe s'occupe, en un tour, d'environ un neuvième des patients */
 export const parEquipe = (n) => Math.max(5, Math.round(n / 9 / 5) * 5);
-export function grille(E) {
+/* n : des rangs de mer ajoutés au nord de l'île */
+export function grille(E, n = 0) {
   const I = E.ile,
-    j = { x0: I.x0, z0: I.z0, w: I.x1 - I.x0 + 1, h: I.z1 - I.z0 + 1, bt: [] };
+    j = { x0: I.x0, z0: I.z0 - n, w: I.x1 - I.x0 + 1, h: I.z1 - I.z0 + 1 + n, bt: [] };
   for (let i = 0; i < j.w * j.h; i++) {
     const g = M.caseA(E, ...xz(j, i)),
       B = g < 0 ? bat(E, -g) : null;
@@ -98,3 +99,26 @@ export function souffre(E, id, n) {
       q--;
     }
 }
+
+/* ---------- la vigilance rouge : un seul choix extrême par crise, sans retour, dont le prix en patients est connu avant de valider. j.xt garde le service sacrifié et ce prix.
+   Décision de Léonard, 02/01/2027 : « Crise extrême = choix extrêmes » */
+export const offre = (j, L = []) => (j.it > 1 && !j.xt ? [...L, "extreme"] : L);
+export const sacrifie = (j, b, n) => {
+  j.xt = { b, n, t: j.t };
+  j.per += n;
+};
+/* pour les joueurs automatiques : le meilleur choix, ou aucun. P : les règles de la crise, prix(w) : ce que coûte la suite, et c : le poids d'un patient dans ce prix */
+export function ose(E, j, L, P, prix, c = 1) {
+  if (j.it < 2 || j.xt) return;
+  let m = [prix(j) - 1, null];
+  for (const b of L) {
+    const w = P.copie(j);
+    if (!P.decide(E, w, "extreme", b)) continue;
+    const v = prix(w) + w.xt.n * c;
+    if (v < m[0]) m = [v, b];
+  }
+  if (m[1] != null) P.decide(E, j, "extreme", m[1]);
+}
+/* en rouge, une carte que l'on peut finir sans perte ne convient pas */
+export const perte = (j) => (j.it > 1 && j.mi < 0.03 ? 0.5 : 0);
+export const danger = (n) => `${plur(n, "patient")} en danger, et aucun retour possible.`;

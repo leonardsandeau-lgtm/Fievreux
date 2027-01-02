@@ -20,6 +20,11 @@ import {
   plur,
   note,
   souffre,
+  offre,
+  sacrifie,
+  ose,
+  perte,
+  danger,
 } from "./cases.js";
 export { xz, rang };
 export const NT = 6;
@@ -99,11 +104,11 @@ export function cree(E, de, D, guide, k = "contagion", it = 0) {
         m: [],
         bar: [],
         nf: [],
-        st: 3,
+        st: it && !X.suite ? 2 : 3,
         it,
         por: {},
         tou: [],
-        pas: (k == "sanglier" ? 5 : 4) + (it > 1 || (it && !X.suite) ? 1 : 0),
+        pas: (k == "sanglier" ? 5 : 4) + (X.suite ? (it > 1 ? 1 : 0) : it),
         eq: 1,
         fa: 0,
         pr: 0,
@@ -135,6 +140,7 @@ export function cree(E, de, D, guide, k = "contagion", it = 0) {
       Math.max(0, 0.5 - j.rien) * 2 +
       Math.max(0, j.mi - 0.2) * 2 +
       (w.t < 3 && !guide ? 0.3 : 0) +
+      perte(j) +
       (chemin(j, j.m[0]).p.length ? 0 : 2);
     if (!meil || q < meil[0]) meil = [q, j];
     if (q < 0.02) break;
@@ -157,7 +163,7 @@ export function chemin(j, z) {
   const V = voisins(j),
     d = marche(j, [z.i], (i) => passe(j, i));
   let b = null;
-  if (tx(j).pont) b = d.has(j.en) ? [d.get(j.en), j.en, -1] : null;
+  if (tx(j).pont) b = j.xp ? null : d.has(j.en) ? [d.get(j.en), j.en, -1] : null;
   else
     for (const [i, n] of d) {
       if (b && n >= b[0]) continue;
@@ -215,6 +221,7 @@ export function avance(j) {
   k.nf = [];
   k.fa = 0;
   k.po = 0;
+  if (k.xp) k.xp--;
   k.t++;
   if (k.pr == 1) {
     k.pr = 2;
@@ -245,7 +252,16 @@ export function pose(j, i) {
   return 1;
 }
 /* les marcheurs ont un numéro de lieu à part, pour se laisser toucher */
-const QUI = 2e9;
+const QUI = 2e9,
+  PRES = 6;
+/* ceux que l'on peut attirer dans un service sacrifié : les deux plus proches */
+const proches = (j, id) =>
+  j.m
+    .map((z) => [Math.min(...j.bt.map((b, i) => (b == id ? ecart(j, i, z.i) : 99))), z.n])
+    .filter((z) => z[0] <= PRES)
+    .sort((a, b) => a[0] - b[0])
+    .slice(0, 2)
+    .map((z) => z[1]);
 const qui = (j, id) => (id >= QUI ? j.m.find((z) => z.n == id - QUI) : null);
 export function manque(E, j, k, id) {
   if (k == "blanc") return j.pr ? "Déclenché" : "";
@@ -257,6 +273,8 @@ export function manque(E, j, k, id) {
     return n > 1 ? `Il a encore ${n} issues. Il en faut une au plus` : "";
   }
   if (k == "portes") return j.tou.includes(id) ? "Déjà touché" : j.por[id] ? "Portes déjà fermées" : "";
+  if (k == "extreme" && !tx(j).pont)
+    return j.tou.includes(id) ? "Déjà touché" : proches(j, id).length ? "" : `${tx(j).le} est à plus de ${PRES} cases`;
   if (k == "ralentit") return j.po ? "C'est déjà demandé" : "";
   return "";
 }
@@ -265,6 +283,14 @@ export function decide(E, j, k, p) {
   if (k == "prend") {
     j.m = j.m.filter((z) => z.n != p - QUI);
     j.pris++;
+  } else if (k == "extreme" && tx(j).pont) {
+    sacrifie(j, 0, 2);
+    j.xp = 2;
+  } else if (k == "extreme") {
+    const L = proches(j, p);
+    sacrifie(j, p, tx(j).suite ? j.pm[p] : Math.ceil(j.pm[p] / 2));
+    j.tou.push(p);
+    j.m = j.m.filter((z) => !L.includes(z.n));
   } else if (k == "portes") j.por[p] = 2;
   else if (k == "ralentit") j.po = 1;
   else if (k == "blanc") {
@@ -296,6 +322,8 @@ export function robot(E, j, n) {
   if (n < 1) return;
   for (const z of [...j.m]) decide(E, j, "prend", QUI + z.n);
   if (n > 1 && !j.t && E.argent > 200 && j.to > 60) decide(E, j, "blanc");
+  if (n > 1)
+    ose(E, j, tx(j).pont ? [0] : Object.keys(j.pm).map(Number), { copie, decide }, (w) => prix(w, 3), 100 / j.to);
   for (let u = equipes(j); u > 0; u--) {
     let m = [prix(j, n + 1) - 1, null];
     for (const k of Object.keys(j.pm)) {
@@ -365,7 +393,7 @@ export function tour(E, c, x) {
   };
 }
 export const total = (j) => j.to;
-export const noteF = (j) => (tx(j).pont ? (j.fui ? 3 : j.t <= 3 ? 0 : 1) : note(j.per / j.to));
+export const noteF = (j) => (tx(j).pont ? (j.fui ? 3 : j.t <= 3 && !j.xt ? 0 : 1) : note(j.per / j.to));
 export const etats = (j, S) => {
   const m = j.m.map((z) => chemin(j, z).id);
   for (const s of S) {
@@ -392,7 +420,9 @@ export const VU = {
   fin: "Dernier tour",
   rien: "Aucun service touché.",
   zone: [],
-  libres: ["ralentit"],
+  muet: (j) => tx(j).pont,
+  mal: (j) => (j.k == "punaises" ? "lits à traiter" : j.k == "contagion" ? "patients exposés" : "patients concernés"),
+  libres: (j) => (tx(j).pont ? offre(j, ["ralentit"]) : ["ralentit"]),
   act: {
     prend: {
       t: "L'accompagner",
@@ -411,6 +441,14 @@ export const VU = {
         return `Personne n'entre ici pendant deux tours.${b < a ? " Un service de plus reste hors d'atteinte à ce tour." : " Il cherchera un autre service."}`;
       },
     },
+    extreme: {
+      t: (j) => (tx(j).pont ? "Fermer le pont" : j.k == "contagion" ? "Réserver aux malades" : "L'y enfermer"),
+      s: "1 équipe, sans retour",
+      dit: (E, j, w) =>
+        tx(j).pont
+          ? `Personne ne passe pendant deux tours, ambulances comprises. ${danger(w.xt.n)}`
+          : `${tx(j).suite ? plur(j.m.length - w.m.length, tx(j).un) + " de moins sur l'île. Ce service est perdu" : "Il entre, les portes se ferment derrière lui"} : ${danger(w.xt.n)}`,
+    },
     ralentit: {
       t: "Prévenir tout l'hôpital",
       s: "1 équipe",
@@ -421,7 +459,7 @@ export const VU = {
     const z = j.m.find((z) => z.i == i);
     return z ? QUI + z.n : j.pm[j.bt[i]] ? j.bt[i] : 0;
   },
-  surLieu: (E, j, id) => (id >= QUI ? ["prend"] : tx(j).pont || j.tou.includes(id) ? [] : ["portes"]),
+  surLieu: (E, j, id) => (id >= QUI ? ["prend"] : tx(j).pont || j.tou.includes(id) ? [] : offre(j, ["portes"])),
   touche: (E, j, i) => pose(j, i),
   moyens: (E, j) => {
     const n = barres(j),

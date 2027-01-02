@@ -16,6 +16,11 @@ import {
   plur,
   note,
   souffre,
+  offre,
+  sacrifie,
+  ose,
+  perte,
+  danger,
 } from "./cases.js";
 export { xz, rang, bat };
 import * as M from "./moteur.js";
@@ -136,7 +141,7 @@ export function cree(E, de, D, guide, _k, it = 0) {
       k = avance(k).j;
     }
     j.mi = k.per / tot;
-    let e = Math.max(0, 0.6 - j.rien) * 2.5 + Math.max(0, j.mi - 0.12) * 2;
+    let e = Math.max(0, 0.6 - j.rien) * 2.5 + Math.max(0, j.mi - 0.12) * 2 + perte(j);
     if (guide) {
       j.cib = cibles(j);
       const m = vus(j, coule(j).eau).filter((k) => pm[k]);
@@ -176,7 +181,10 @@ export const copie = (j) => ({
   et: { ...j.et },
   noy: [...j.noy],
 });
-export const debit = (j) => Math.max(0, Math.round((j.db[j.t] ?? 0) * (j.po ? 0.7 : 1)) + (j.vg || 0));
+const monte = (j) => Math.max(0, Math.round((j.db[j.t] ?? 0) * (j.po ? 0.7 : 1)) + (j.vg || 0));
+/* les sous-sols d'un service sacrifié se remplissent avant le reste */
+export const debit = (j) => Math.max(0, monte(j) - (j.cv || 0));
+export const soussol = (j, id) => Math.max(6, Math.min(16, j.bt.filter((b) => b == id).length * 2));
 export function coule(j) {
   const e = new Set(j.eau),
     s = new Set(j.sac),
@@ -250,6 +258,7 @@ export function avance(j) {
   for (const b in k.por) if (--k.por[b] <= 0) delete k.por[b];
   k.st -= k.nf.length;
   k.nf = [];
+  if (k.cv) k.cv = Math.max(0, k.cv - monte(j));
   k.fa = 0;
   k.po = 0;
   k.vg = 0;
@@ -320,6 +329,7 @@ const ailleurs = (E, j, id) =>
 export function manque(E, j, k, id) {
   const b = id && (id == POSTE ? { k: "poste" } : bat(E, id));
   if (k != "blanc" && equipes(j) < 1) return j.eq > 1 ? "Équipes déjà prises" : "Équipe déjà prise";
+  if (k == "extreme") return j.noy.includes(id) ? "Déjà sous l'eau" : "";
   if (["abri", "portes"].includes(k)) {
     if (!b || j.noy.includes(id)) return "Déjà sous l'eau";
     if (k == "abri") {
@@ -353,6 +363,10 @@ export function decide(E, j, k, p) {
   } else if (k == "portes") {
     j.por[p] = 2;
     j.pa--;
+  } else if (k == "extreme") {
+    sacrifie(j, p, Math.ceil(reste(j, p) / 2));
+    j.noy.push(p);
+    j.cv = soussol(j, p);
   } else if (k == "pompes") j.po = 1;
   else if (k == "maire") j.ma = 1;
   else if (k == "blanc") {
@@ -401,6 +415,7 @@ export function robot(E, j, n) {
     return;
   }
   if (!j.t && E.argent > 200) decide(E, j, "blanc");
+  ose(E, j, Object.keys(j.pm).map(Number), { copie, decide }, (w) => prix(w, 3));
   for (let u = equipes(j); u > 0; u--) {
     let m = [prix(j, 3) - 0.5, null];
     const essaie = (k, p) => {
@@ -522,6 +537,12 @@ export const VU = {
       s: "1 équipe, 1 jeu de panneaux",
       dit: () => "L'eau n'entre pas pendant deux tours. Ensuite, les panneaux cèdent.",
     },
+    extreme: {
+      t: "Livrer ce service à l'eau",
+      s: "1 équipe, sans retour",
+      dit: (E, j, w, id) =>
+        `Ses sous-sols retiennent ${soussol(j, id)} cases d'eau. ${w.xt.n ? danger(w.xt.n) : "Tous ses patients sont à l'étage. Aucun retour possible."}`,
+    },
     bassin: {
       t: "Creuser un bassin",
       s: "1 équipe, pelleteuse",
@@ -547,7 +568,8 @@ export const VU = {
     },
   },
   lieuEn: (j, i) => (j.bt[i] > 0 ? j.bt[i] : 0),
-  surLieu: (E, j, id) => (j.noy.includes(id) ? [] : id == POSTE ? ["portes"] : j.pm[id] ? ["abri", "portes"] : []),
+  surLieu: (E, j, id) =>
+    j.noy.includes(id) ? [] : id == POSTE ? ["portes"] : j.pm[id] ? offre(j, ["abri", "portes"]) : [],
   ancre: (j, i) => ancre(j, i),
   touche: (E, j, i) => pose(j, i),
   moyens: (E, j) => {

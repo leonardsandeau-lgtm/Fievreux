@@ -57,6 +57,14 @@ const alerteT = (c) =>
       : c.ju < 0
         ? `« ${CS.ALERTE[c.niv].t} » ne suffisait pas pour une crise de cette ampleur.`
         : `« ${CS.ALERTE[c.niv].t} » était proportionné à la situation.`;
+/* une crise jouée sur les cases : ce qui a été évité, ce que l'on aurait pu faire de mieux, et la leçon de terrain */
+const surCases = (c) => {
+  const P = CS.plan(c),
+    j = c.cr,
+    mi = Math.round((j.mi ?? 0) * P.total(j)),
+    X = j.xt && c.S.find((s) => s.b == j.xt.b)?.n;
+  return `<p>${P.phrase(j)}</p>${j.xt ? `<p>Votre choix extrême a mis ${j.xt.n} patient${j.xt.n > 1 ? "s" : ""} en danger${X ? ` : ${X}` : ""}.</p>` : ""}${c.it > 1 && j.mi != null ? `<p>${j.per <= mi ? "Personne n'a fait mieux sur cette carte." : `Sur cette carte, le meilleur résultat trouvé est ${mi}.`}</p>` : ""}${c.sx?.length ? `<h3>Sur la carte, il reste à</h3><p>${c.sx.join("<br>")}</p>` : ""}<h3>À retenir de cette carte</h3><p>${P.conseil(j)}</p>${c.niv ? `<h3>Le niveau d'alerte</h3><p>${alerteT(c)}</p>` : ""}`;
+};
 export function fiche(E, entete, eur) {
   const c = E.cs,
     F = CS.FAM[c.k],
@@ -67,7 +75,7 @@ export function fiche(E, entete, eur) {
     hi = c.hi?.length;
   return (
     te +
-    `<section><p class="cg" style="--c:${CO[c.g]}">${CS.NOTES[c.g]}</p>${hi ? `<div class="bpt" role="img" aria-label="Lieux perdus à chaque point">${c.hi.map((h) => `<i class="${h.ced.length ? "k" : ""}">${h.ced.length}</i>`).join("")}</div><p class="bl">Lieux perdus à chaque point</p><h3>Le tournant</h3><p>${phrase(c)}</p><button class="bt" data-cz="revoir">Revoir la crise</button><h3>Le niveau d'alerte</h3><p>${alerteT(c)}</p>` : ""}${S ? `<div class="ret"><h3>${S[0]}</h3><p>${S[1]}</p><small>Source : ${S[2]}</small></div>` : ""}<dl class="cq"><dt>Dégâts</dt><dd>${c.hr}</dd><dt>Décès</dt><dd class="${c.mo ? "m" : ""}">${c.mo}</dd><dt>Dépenses de crise</dt><dd>${eur(c.co2)}</dd>${c.rb ? `<dt>Remboursé par l'ARS</dt><dd class="p">${eur(c.rb)}</dd>` : ""}</dl>${c.su ? `<p>${c.su}</p>` : ""}<button class="bt j" data-cz="fin">Reprendre</button><details class="mcd"><summary>Main courante</summary><dl class="mc cj">${c.lg.map(([, h, t]) => `<dt>${h}</dt><dd>${t}</dd>`).join("")}</dl></details></section>`
+    `<section><p class="cg" style="--c:${CO[c.g]}">${CS.NOTES[c.g]}</p>${c.pl ? surCases(c) : ""}${hi && !c.pl ? `<div class="bpt" role="img" aria-label="Lieux perdus à chaque point">${c.hi.map((h) => `<i class="${h.ced.length ? "k" : ""}">${h.ced.length}</i>`).join("")}</div><p class="bl">Lieux perdus à chaque point</p><h3>Le tournant</h3><p>${phrase(c)}</p><button class="bt" data-cz="revoir">Revoir la crise</button><h3>Le niveau d'alerte</h3><p>${alerteT(c)}</p>` : ""}${S ? `<div class="ret"><h3>${S[0]}</h3><p>${S[1]}</p><small>Source : ${S[2]}</small></div>` : ""}<dl class="cq"><dt>Dégâts</dt><dd>${c.hr}</dd><dt>Décès</dt><dd class="${c.mo ? "m" : ""}">${c.mo}</dd><dt>Dépenses de crise</dt><dd>${eur(c.co2)}</dd>${c.rb ? `<dt>Remboursé par l'ARS</dt><dd class="p">${eur(c.rb)}</dd>` : ""}</dl>${c.su ? `<p>${c.su}</p>` : ""}<button class="bt j" data-cz="fin">Reprendre</button><details class="mcd"><summary>Main courante</summary><dl class="mc cj">${c.lg.map(([, h, t]) => `<dt>${h}</dt><dd>${t}</dd>`).join("")}</dl></details></section>`
   );
 }
 export function geste(E, x) {

@@ -6232,3 +6232,68 @@ body.bas1 #etiq [data-tjn] {
 .tcb b {
   text-align: right;
 }
+/* le but devient le constat dès la première perte ; le choix extrême se distingue des autres gestes */
+#kct.r {
+  background: #a51d16;
+}
+#kc .gs .xt:not(:disabled) {
+  background: #a51d16;
+  color: #fff;
+}
+#kc .gs .xt:not(:disabled) em {
+  color: #fff;
+}
+#kc .gs button[style]:not(:disabled) {
+  background: var(--c);
+  color: #fff;
+}
+#kc .gs button[style="--c:#f0b91e"]:not(:disabled) {
+  color: #262624;
+}
+/* un service que rien ne menace se fait discret */
+.kl.c button {
+  padding: 3px 7px 4px;
+}
+.kl.c b {
+  font-size: 14px;
+  gap: 6px;
+}
+.kl:is(.r, .k) {
+  z-index: 2;
+}
+.kl.se {
+  z-index: 3;
+}
+/* les filtres de flux : un bouton toujours là, un flux à la fois, les circuits de la logistique en dessous */
+#vues .fl1[aria-pressed="true"] {
+  background: var(--j);
+  color: var(--e);
+}
+#cle.fx button[aria-pressed="true"] {
+  background: var(--c);
+  color: var(--i);
+  box-shadow: inset 0 0 0 4px var(--e);
+}
+#cle.fx button:not([aria-pressed="true"]) {
+  background: var(--cl);
+  color: var(--e);
+}
+#cle .fc {
+  grid-column: 1/-1;
+  display: flex;
+}
+#cle .fc button {
+  flex: 1;
+}
+/* pendant un filtre, les noms s'effacent derrière les nombres */
+#etiq .ff {
+  background: var(--cl);
+  color: var(--e);
+}
+#etiq .ff i {
+  background: var(--f);
+  color: #fff;
+}
+#cle.fx p {
+  max-width: 470px;
+}

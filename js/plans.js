@@ -3,6 +3,7 @@ import { SERV, N, pont, C } from "./donnees.js";
 import * as R from "./reseau.js";
 import { panneau } from "./entrees.js";
 import * as CH from "./chariots.js";
+import { CH as CHAR } from "./trafic.js";
 import { CIRC } from "./logistique.js";
 const nb = (n, m) => `${n.toLocaleString("fr")} ${m}${n > 1 ? "s" : ""}`,
   ln = (v) => Math.round(v).toLocaleString("fr"),
@@ -142,12 +143,20 @@ function encombre(E) {
 export const legende = (E, cur, bas) => {
   const V = R.vus(E),
     T = (t) =>
-      `<button data-fxl="${t}" aria-pressed="${cur == t}" style="--c:${R.TYPES[t].c};--i:${clair(R.TYPES[t].c)}">${R.TYPES[t].t}</button>`,
+      `<button data-fxl="${t}" aria-pressed="${cur.split(":")[0] == t}" style="--c:${R.TYPES[t].c};--i:${clair(R.TYPES[t].c)}">${R.TYPES[t].t}</button>`,
     n = R.net(E);
+  /* un flux à la fois ; la logistique se détaille par circuit */
   return (
-    (V.length > 1 ? `<button data-fxl="" aria-pressed="${!cur}">Tous</button>` : "") +
     V.map(T).join("") +
-    `<p>${bas ? `${Object.keys(n.P2).length ? `En bas : ${pc(n.st.soi.bas)} des trajets de soignants, ${pc(n.st.logi.bas)} des chariots.` : "Rien ne passe encore en bas."}` : n.nc ? `En rouge, ${nb(n.nc, "case")} où l'on se gêne.` : "Personne ne se gêne pour l'instant."}${V.length < 4 ? " D'autres flux se distingueront quand l'hôpital grandira." : ""}</p>`
+    (cur.startsWith("logi")
+      ? `<div class="fc">${Object.entries(CHAR)
+          .map(
+            ([k, [c, n]]) =>
+              `<button data-fxl="logi:${k}" aria-pressed="${cur == "logi:" + k}" style="--c:${c};--i:${clair(c)}">${n.replace(/^./, (z) => z.toUpperCase())}</button>`,
+          )
+          .join("")}</div>`
+      : "") +
+    `<p>${!cur ? "Choisissez un flux : lui seul se colore. " : "Les nombres sont des passages par jour. Touchez un service pour ne voir que ses trajets. "}${bas ? `${Object.keys(n.P2).length ? `En bas : ${pc(n.st.soi.bas)} des trajets de soignants, ${pc(n.st.logi.bas)} des chariots.` : "Rien ne passe encore en bas."}` : n.nc ? `En rouge, ${nb(n.nc, "case")} où l'on se gêne.` : "Personne ne se gêne pour l'instant."}${V.length < 4 ? " D'autres flux se distingueront quand l'hôpital grandira." : ""}</p>`
   );
 };
 

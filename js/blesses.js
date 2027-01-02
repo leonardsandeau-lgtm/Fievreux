@@ -2,7 +2,24 @@
    Une barrière dévie la foule, et arrête aussi les ambulances. Aucun hasard pendant le tour : l'aperçu est exact. Règles écrites et mesurées dans le fil du comparatif, adaptées à l'île réelle. Nombres : réglages du jeu. Aucun dessin ici. */
 import { SERV } from "./donnees.js";
 import * as M from "./moteur.js";
-import { voisins, xz, rang, services, grille, entree, abords, nomB, liste, plur, note } from "./cases.js";
+import {
+  melange,
+  voisins,
+  xz,
+  rang,
+  services,
+  grille,
+  entree,
+  abords,
+  nomB,
+  liste,
+  plur,
+  note,
+  offre,
+  sacrifie,
+  ose,
+  danger,
+} from "./cases.js";
 export { xz, rang };
 export const NT = 5;
 const DUREE = 2,
@@ -21,6 +38,17 @@ const NIV = [
     chlore: "de la piscine",
   };
 const actif = (E, k) => E.bats.find((b) => b.k == k && b.ok && !b.som && M.actif(E, b));
+/* vider un service libère des places, et aggrave ceux que l'on déplace : presque tous en médecine, moins chez les opérés */
+function vidables(E, G, tous, non) {
+  return E.bats
+    .filter((b) => tous[b.id] > 6 && !non.includes(b.id) && SERV[b.k].unite == "lits" && abords(G, b.id).length)
+    .map((b) => {
+      const n = Math.max(6, Math.min(12, Math.round(tous[b.id] / 4)));
+      return [b.id, n, Math.ceil(n * (["cho", "chi", "amb"].includes(b.k) ? 0.6 : 0.85))];
+    })
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2);
+}
 export function cree(E, de, D, guide, k = "car", it = 0) {
   const G = grille(E),
     e = entree(E, G),
@@ -45,6 +73,10 @@ export function cree(E, de, D, guide, k = "car", it = 0) {
       .map((b, i) => i)
       .filter((i) => !G.bt[i] && (i % G.w == 0 || i % G.w == G.w - 1) && ((i / G.w) | 0) > G.h * 0.3);
   const r0 = de("blesses"),
+    r = melange(Math.floor(r0 * 1e6)),
+    /* chaque vague arrive plus ou moins forte que prévu */
+    va = [0, 1, 2, 3, 4].map(() => (guide ? 1 : 0.78 + r() * 0.44)),
+    vf = va.map(() => (guide ? 1 : 0.78 + r() * 0.44)),
     tous = services(E);
   let j,
     f = Math.min(1.25, Math.max(0.8, D));
@@ -58,13 +90,15 @@ export function cree(E, de, D, guide, k = "car", it = 0) {
       u: u.id,
       bl: bl?.id || 0,
       se: se?.id || 0,
+      /* en vigilance rouge : les deux services que l'on peut vider, [service, places, malades aggravés] */
+      vd: it > 1 ? vidables(E, G, tous, [u.id, bl?.id]) : [],
       en: e,
       pi,
       qu: N.x < 9 && bord.length ? bord[(r0 * bord.length) | 0] : -1,
       qx: N.x,
       it,
-      ar: (guide ? [4, 4, 5, 5, 5] : N.a).map((n) => Math.max(2, Math.round(n * f))),
-      fa2: (guide ? [6, 6, 6, 6, 5] : N.f).map((n) => Math.max(2, Math.round(n * f))),
+      ar: (guide ? [4, 4, 5, 5, 5] : N.a).map((n, i) => Math.max(2, Math.round(n * f * va[i]))),
+      fa2: (guide ? [6, 6, 6, 6, 5] : N.f).map((n, i) => Math.max(2, Math.round(n * f * vf[i]))),
       cu: 6 + Math.min(4, u.niv || 1),
       fo: [],
       bar: [],
@@ -112,6 +146,7 @@ export const lieuxB = (j) => [
   ...(fait(j, "soins") ? [[j.se, "", 6]] : []),
   ...(j.bl && fait(j, "bloc") && j.t > j.us.bloc ? [[j.bl, "", 5]] : []),
   ...(j.ten.length ? [[TENTE, "Tente", 4]] : []),
+  ...(j.xt ? [[j.xt.b, "", j.vd.find((v) => v[0] == j.xt.b)[1]]] : []),
 ];
 const pris = (j, k) => j.lits.reduce((s, l) => s + (l[0] == k && l[1] > j.t ? l[2] : 0), 0);
 export const arrive = (j) => Math.max(0, (j.ar[j.t] ?? 0) + (j.vg || 0) - (j.us.samu === j.t ? 4 : 0));
@@ -275,9 +310,10 @@ const carre = (j, p) => [p, p + 1, p + j.w, p + j.w + 1],
     !carre(j, p).some((i) => mur(j, i) || j.fo.includes(i) || [j.en, j.pi, j.qu].includes(i));
 export const ancre = (j, i) =>
   [i, i % j.w ? i - 1 : -1, i - j.w, i % j.w ? i - j.w - 1 : -1].find((p) => libre(j, p)) ?? -1;
-export function manque(E, j, k, _id) {
+export function manque(E, j, k, id) {
   if (k == "blanc") return j.pr ? "Déclenché" : "";
   if (equipes(j) < 1) return j.eq > 1 ? "Équipes déjà prises" : "Équipe déjà prise";
+  if (k == "extreme") return j.vd.some((v) => v[0] == id) ? "" : "Ce service ne se vide pas";
   if (fait(j, k)) return "Déjà fait";
   if (["familles", "soins"].includes(k)) {
     if (!j.se) return "Il faut un bâtiment d'accueil : self, école ou hôtel";
@@ -296,7 +332,8 @@ export function decide(E, j, k, p) {
     if (!libre(j, p)) return 0;
     j.ten = carre(j, p);
   }
-  j.us[k] = j.t;
+  if (k == "extreme") sacrifie(j, p, j.vd.find((v) => v[0] == p)[2]);
+  else j.us[k] = j.t;
   j.fa++;
   return 1;
 }
@@ -328,6 +365,15 @@ export function robot(E, j, n) {
       pose(b, m[1]);
     }
   };
+  if (n > 1)
+    ose(
+      E,
+      j,
+      j.vd.map((v) => v[0]),
+      { copie, decide },
+      (w) => prix(w, 4),
+      4,
+    );
   for (let u = equipes(j); u > 0; u--) {
     let m = [prix(j, H) - 0.2, null];
     const T = [];
@@ -384,6 +430,7 @@ export const VU = {
   joue: "Les ambulances passent le pont",
   fin: "Dernier tour",
   rien: "Aucun blessé n'attend.",
+  mal: (j) => (j.per > 1 ? "blessés en danger" : "blessé en danger"),
   zone: ["tente"],
   libres: ["tente", "samu", "filtre"],
   act: {
@@ -391,6 +438,12 @@ export const VU = {
       t: "Y accueillir les familles",
       s: "1 équipe",
       dit: () => "Les familles marchent vers ce bâtiment au lieu des urgences. Six groupes y entrent à chaque tour.",
+    },
+    extreme: {
+      t: "Vider ce service",
+      s: "1 équipe, sans retour",
+      dit: (E, j, w) =>
+        `${j.vd.find((v) => v[0] == w.xt.b)[1]} places pour les blessés, dès ce tour. ${danger(w.xt.n)}`,
     },
     soins: {
       t: "Y soigner des blessés",
@@ -428,9 +481,17 @@ export const VU = {
       dit: (E, j, w) => `${familles(w)} groupes de familles passent à ce tour, au lieu de ${familles(j)}.`,
     },
   },
-  lieuEn: (j, i) => ([j.u, j.bl, j.se].includes(j.bt[i]) ? j.bt[i] : 0),
+  lieuEn: (j, i) => ([j.u, j.bl, j.se, ...j.vd.map((v) => v[0])].includes(j.bt[i]) ? j.bt[i] : 0),
   surLieu: (E, j, id) =>
-    id == j.u ? ["sorties"] : id == j.bl && id ? ["bloc"] : id == j.se && id ? ["familles", "soins"] : [],
+    id == j.u
+      ? ["sorties"]
+      : id == j.bl && id
+        ? ["bloc"]
+        : id == j.se && id
+          ? ["familles", "soins"]
+          : j.vd.some((v) => v[0] == id)
+            ? offre(j)
+            : [],
   ancre: (j, i) => ancre(j, i),
   touche: (E, j, i) => pose(j, i),
   moyens: (E, j) => {
@@ -468,7 +529,7 @@ export const VU = {
     const p = prevoit(w),
       O = lieuxB(w),
       L = [];
-    for (const id of [w.u, w.bl, w.se, ...(w.ten.length ? [TENTE] : [])]) {
+    for (const id of [w.u, w.bl, w.se, ...w.vd.map((v) => v[0]), ...(w.ten.length ? [TENTE] : [])]) {
       if (!id) continue;
       const l = O.find((z) => z[0] == id),
         v = p.vers.find((z) => z.id == id)?.n || 0,
